@@ -1,0 +1,431 @@
+// API Types matching backend DTOs
+
+// Auth
+export interface LoginRequest {
+	email: string;
+	password: string;
+}
+
+export interface LoginResponse {
+	accessToken: string;
+	refreshToken: string;
+}
+
+export interface RegisterRequest {
+	email: string;
+	firstName: string;
+	lastName: string;
+	password: string;
+	website?: string; // Honeypot field for bot detection
+}
+
+export interface LogoutRequest {
+	refreshToken: string;
+}
+
+export interface ChangePasswordRequest {
+	currentPassword: string;
+	newPassword: string;
+}
+
+export interface ForgotPasswordRequest {
+	email: string;
+}
+
+export interface ResetPasswordRequest {
+	token: string;
+	newPassword: string;
+}
+
+export interface VerifyEmailRequest {
+	token: string;
+}
+
+export interface ResendVerificationEmailRequest {
+	email: string;
+}
+
+// User Role
+export type UserRole = 'User' | 'Admin';
+
+// User
+export interface User {
+	id: string;
+	email: string;
+	firstName: string;
+	lastName: string;
+	role?: UserRole;
+	languagePreference?: string;
+}
+
+export interface UpdateUserRequest {
+	firstName: string;
+	lastName: string;
+	languagePreference?: string;
+}
+
+export interface UpdateLanguagePreferenceRequest {
+	language: string;
+}
+
+// Song
+export interface Song {
+	id: string;
+	identifier: string; // Spotify ID
+	title: string;
+	artist: string;
+	album: string;
+	year: number;
+}
+
+export interface UpdateSongRequest {
+	title: string;
+	artist: string;
+	album: string;
+	year: number;
+}
+
+// Question
+export interface Question {
+	id: string;
+	songId: string;
+	question: string;
+	answer: string;
+	song?: Song;
+}
+
+export interface CreateQuestionRequest {
+	songId: string;
+	question: string;
+	answer: string;
+}
+
+export interface UpdateQuestionRequest {
+	question: string;
+	answer: string;
+}
+
+// Section
+export interface Section {
+	id: string;
+	title: string;
+	description: string;
+	questions: Question[];
+}
+
+export interface CreateSectionRequest {
+	title: string;
+	description: string;
+}
+
+export interface UpdateSectionRequest {
+	title: string;
+	description: string;
+}
+
+export interface AddQuestionToSectionRequest {
+	sectionId: string;
+	questionId: string;
+}
+
+// Publication Status
+export type PublicationStatus = 'Draft' | 'PendingApproval' | 'Approved' | 'Rejected';
+
+// Quiz
+export interface Quiz {
+	id: string;
+	title: string;
+	description: string;
+	decisiveQuestion: string;
+	decisiveAnswer: string;
+	sections: Section[];
+	isPublic: boolean;
+	publicationStatus: PublicationStatus;
+	rejectionReason: string | null;
+	ownerId: string | null;
+	coverImageUrl?: string | null;
+	coverImageThumbUrl?: string | null;
+	coverImageAuthor?: string | null;
+	coverImageAuthorUrl?: string | null;
+}
+
+// Public Quiz Summary (lightweight for landing page)
+export interface PublicQuizSummary {
+	id: string;
+	title: string;
+	description: string;
+	sectionCount: number;
+	questionCount: number;
+	createdAt: string;
+	creatorName: string;
+	coverImageUrl?: string | null;
+	coverImageThumbUrl?: string | null;
+	coverImageAuthor?: string | null;
+	coverImageAuthorUrl?: string | null;
+}
+
+export interface PublicQuizzesResponse {
+	items: PublicQuizSummary[];
+	totalCount: number;
+	page: number;
+	pageSize: number;
+	totalPages: number;
+	hasNextPage: boolean;
+	hasPreviousPage: boolean;
+}
+
+export interface GetPublicQuizzesParams {
+	page?: number;
+	pageSize?: number;
+	search?: string;
+}
+
+export interface QuizVisibility {
+	id: string;
+	isPublic: boolean;
+	publicationStatus: PublicationStatus;
+}
+
+export interface UpdateQuizVisibilityRequest {
+	isPublic: boolean;
+}
+
+// Quiz submission/approval types
+export interface QuizSubmission {
+	id: string;
+	publicationStatus: PublicationStatus;
+}
+
+export interface QuizApproval {
+	id: string;
+	publicationStatus: PublicationStatus;
+	reviewedAt: string;
+	reviewedById: string;
+}
+
+export interface QuizRejection {
+	id: string;
+	publicationStatus: PublicationStatus;
+	rejectionReason: string;
+	reviewedAt: string;
+	reviewedById: string;
+}
+
+export interface RejectQuizRequest {
+	reason: string;
+}
+
+// Pending approval quiz (for admin)
+export interface PendingApprovalQuiz {
+	id: string;
+	title: string;
+	description: string;
+	sectionCount: number;
+	questionCount: number;
+	submittedAt: string;
+	ownerId: string;
+	ownerName: string;
+	ownerEmail: string;
+	coverImageThumbUrl?: string | null;
+}
+
+export interface PendingApprovalQuizzesResponse {
+	items: PendingApprovalQuiz[];
+	totalCount: number;
+	page: number;
+	pageSize: number;
+	totalPages: number;
+	hasNextPage: boolean;
+	hasPreviousPage: boolean;
+}
+
+export interface GenerateQuizRequest {
+	songIds?: string[];
+	spotifyTrackIds?: string[];
+}
+
+export interface GenerateQuizResponse {
+	identifier: string; // Job ID
+}
+
+export interface PendingQuiz {
+	quizId: string;
+	ownerId: string;
+	startedAt: string;
+	phase: 'Queued' | 'ProcessingSongs' | 'GeneratingQuiz' | 'Completed' | 'Failed';
+}
+
+// Admin types
+export interface AdminGrantCreditRequest {
+	userId: string;
+}
+
+export interface AdminGrantCreditResponse {
+	creditId: string;
+	userId: string;
+	expiresAt: string;
+	source: string;
+}
+
+// Credit adjustment mode
+export type CreditAdjustmentMode = 'Set' | 'Adjust';
+
+export interface AdminAdjustCreditsRequest {
+	userId: string;
+	amount: number;
+	mode: CreditAdjustmentMode;
+}
+
+export interface AdminAdjustCreditsResponse {
+	userId: string;
+	previousBalance: number;
+	newBalance: number;
+	creditsAdded: number;
+	creditsRemoved: number;
+}
+
+export interface AdminChangeUserRoleRequest {
+	role: UserRole;
+}
+
+export interface AdminChangeUserRoleResponse {
+	userId: string;
+	email: string;
+	previousRole: UserRole;
+	newRole: UserRole;
+}
+
+export interface AdminUserSummary {
+	id: string;
+	email: string;
+	firstName: string;
+	lastName: string;
+	role: UserRole;
+	creditsAvailable: number;
+}
+
+export interface UpdateQuizRequest {
+	title: string;
+	description: string;
+	decisiveQuestion: string;
+	decisiveAnswer: string;
+}
+
+// Admin Quiz Summary (all quizzes listing)
+export interface AdminQuizSummary {
+	id: string;
+	title: string;
+	description: string;
+	publicationStatus: PublicationStatus;
+	ownerId: string | null;
+	ownerName: string;
+	ownerEmail: string;
+	sectionCount: number;
+	questionCount: number;
+	createdAt: string;
+	coverImageThumbUrl?: string | null;
+}
+
+export interface AllQuizzesResponse {
+	items: AdminQuizSummary[];
+	totalCount: number;
+	page: number;
+	pageSize: number;
+	totalPages: number;
+	hasNextPage: boolean;
+	hasPreviousPage: boolean;
+}
+
+export interface GetAllQuizzesParams {
+	page?: number;
+	pageSize?: number;
+	search?: string;
+	status?: PublicationStatus;
+}
+
+// Cover Image (regeneration result)
+export interface CoverImageDto {
+	quizId: string;
+	coverImageUrl?: string | null;
+	coverImageThumbUrl?: string | null;
+	coverImageAuthor?: string | null;
+	coverImageAuthorUrl?: string | null;
+}
+
+// Credits
+export interface CreditInfo {
+	id: string;
+	expiresAt: string;
+	source: string;
+	grantedAt: string;
+}
+
+export interface UserCreditsResponse {
+	available: number;
+	credits: CreditInfo[];
+	canGenerate: boolean;
+	nextGenerationAllowedAt: string | null;
+}
+
+// Payments
+export interface CreditPackage {
+	id: string;
+	name: string;
+	credits: number;
+	priceInCents: number;
+	currency: string;
+	description: string | null;
+	isBestValue: boolean;
+}
+
+export interface CreditPackagesResponse {
+	packages: CreditPackage[];
+	publishableKey: string;
+}
+
+export interface CheckoutSessionResponse {
+	sessionId: string;
+	url: string;
+}
+
+// Contact
+export interface ContactRequest {
+	email: string;
+	message: string;
+	website?: string; // Honeypot field
+}
+
+// Contact Message (Admin)
+export interface ContactMessage {
+	id: string;
+	email: string;
+	message: string;
+	isRead: boolean;
+	created: string;
+	readAt: string | null;
+}
+
+export interface ContactMessagesResponse {
+	items: ContactMessage[];
+	totalCount: number;
+	page: number;
+	pageSize: number;
+	totalPages: number;
+	hasNextPage: boolean;
+	hasPreviousPage: boolean;
+}
+
+export interface UnreadContactMessagesCountResponse {
+	count: number;
+}
+
+// API Error
+export interface ApiError {
+	code: string;
+	message: string;
+}
+
+// Result wrapper for API calls
+export type Result<T> =
+	| { success: true; data: T }
+	| { success: false; error: ApiError };

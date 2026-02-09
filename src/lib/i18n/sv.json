@@ -1,0 +1,1806 @@
+{
+	"common": {
+		"brand": "Quizlas",
+		"loading": "Laddar...",
+		"cancel": "Avbryt",
+		"delete": "Radera",
+		"deleting": "Raderar...",
+		"save": "Spara",
+		"close": "Stäng",
+		"back": "Tillbaka",
+		"next": "Nästa",
+		"view": "Visa",
+		"preview": "Förhandsgranska",
+		"share": "Dela",
+		"search": "Sök",
+		"goHome": "Gå till startsidan",
+		"goBack": "Gå tillbaka",
+		"tryAgain": "Försök igen",
+		"getStarted": "Kom igång",
+		"learnMore": "Läs mer",
+		"photoBy": "Foto av ",
+		"onUnsplash": " på Unsplash",
+		"skipToContent": "Hoppa till huvudinnehåll",
+		"shareButton": "Dela",
+		"deleteButton": "Radera",
+		"copyUrl": "Kopiera URL",
+		"expandMessage": "Expandera meddelande",
+		"collapseMessage": "Dölj meddelande",
+		"searchQuizzes": "Sök quiz",
+		"searchTracks": "Sök låtar",
+		"userMenu": "Användarmeny",
+		"unreadMessages": "{count} olästa meddelanden"
+	},
+	"nav": {
+		"dashboard": "Kontrollpanel",
+		"songs": "Låtar",
+		"quizzes": "Quiz",
+		"explore": "Utforska",
+		"contact": "Kontakt",
+		"settings": "Inställningar",
+		"signIn": "Logga in",
+		"getStarted": "Kom igång",
+		"logOut": "Logga ut",
+		"toggleTheme": "Byt tema",
+		"toggleMenu": "Växla meny",
+		"mainNavigation": "Huvudnavigation",
+		"theme": {
+			"light": "Ljust",
+			"dark": "Mörkt",
+			"system": "System"
+		},
+		"credits": {
+			"label": "krediter",
+			"tooltip": "Dina krediter för generering"
+		}
+	},
+	"language": {
+		"label": "Språk",
+		"en": "English",
+		"sv": "Svenska"
+	},
+	"landing": {
+		"pageTitle": "Gratis Musikquiz från Spotify | Quizlas",
+		"hero": {
+			"titleStart": "Skapa gratis musikquiz från",
+			"titleHighlight": "dina Spotify-spellistor",
+			"description": "Importera dina Spotify-spellistor och låt AI generera engagerande frågor. Helt gratis att komma igång — perfekt för fester, pubquiz eller att testa din musikkunskap.",
+			"ctaDashboard": "Gå till kontrollpanelen",
+			"ctaGetStarted": "Kom igång gratis",
+			"exploreAll": "Utforska alla quiz"
+		},
+		"features": {
+			"spotify": {
+				"title": "Spotify-integration",
+				"description": "Anslut ditt Spotify-konto och importera valfri spellista direkt."
+			},
+			"ai": {
+				"title": "AI-genererade frågor",
+				"description": "Vår AI skapar kreativa frågor om artister, album och låttexter."
+			},
+		"sharing": {
+			"title": "Enkel delning",
+			"description": "Dela quiz med en enkel länk. Inget konto krävs för att spela."
+		}
+	},
+	"howItWorks": {
+		"title": "Så fungerar det",
+		"description": "Kom igång med ditt första quiz på bara några minuter",
+		"steps": {
+			"signup": {
+				"title": "Skapa ett gratis konto",
+				"description": "Registrera dig och få 1 gratis kredit för quizgenerering direkt. Inget kreditkort krävs."
+			},
+			"import": {
+				"title": "Importera en Spotify-spellista",
+				"description": "Anslut ditt Spotify-konto och välj dina favoritlåtar att bygga ett quiz från."
+			},
+			"generate": {
+				"title": "AI genererar ditt quiz",
+				"description": "Vår AI skapar engagerande frågor på bara några minuter. Dela ditt quiz med vem som helst — inget konto krävs för att spela."
+			}
+		},
+		"cta": "Kom igång — Det är gratis"
+	},
+	"publicQuizzes": {
+			"title": "Utvalda quiz",
+			"description": "Prova ett av våra publika quiz - inget konto krävs!",
+			"searchPlaceholder": "Sök quiz...",
+			"sections": "{count, plural, one {# sektion} other {# sektioner}}",
+			"questions": "{count, plural, one {# fråga} other {# frågor}}",
+			"by": "av {creator}",
+			"playNow": "Spela nu",
+			"loadMore": "Ladda fler",
+			"loading": "Laddar quiz...",
+			"empty": "Inga publika quiz tillgängliga ännu",
+			"noResults": "Inga quiz matchar din sökning",
+			"loadError": "Kunde inte ladda quiz"
+		},
+		"cta": {
+			"title": "Redo att hålla din quizkväll?",
+			"description": "Skapa ditt första quiz på några minuter. Det är gratis att komma igång.",
+			"button": "Skapa gratis konto"
+		},
+		"faq": {
+			"title": "Vanliga frågor om Quizlas",
+			"items": [
+				{
+					"question": "Vad är Quizlas?",
+					"answer": "Quizlas är en gratis tjänst för att skapa musikquiz från dina Spotify-spellistor. AI genererar automatiskt frågor om artister, album och låttexter — perfekt för quizkvällar och fester."
+				},
+				{
+					"question": "Är det gratis att använda Quizlas?",
+					"answer": "Ja, det är helt gratis att komma igång! Du får en gratis kredit när du registrerar dig som du kan använda för att generera musikquiz från dina Spotify-spellistor."
+				},
+				{
+					"question": "Behöver jag Spotify Premium?",
+					"answer": "Nej, du behöver inte Spotify Premium för att skapa och spela musikquiz. Premium krävs bara om du vill strömma låtar direkt i webbläsaren under quizet."
+				},
+				{
+					"question": "Hur fungerar musikquizet?",
+					"answer": "Du ansluter ditt Spotify-konto, väljer en spellista, och vår AI skapar automatiskt frågor om låtarna. Sedan kan du spela själv eller vara värd för en quizkväll med vänner."
+				},
+				{
+					"question": "Kan jag spela utan att skapa konto?",
+					"answer": "Ja! Du kan spela alla publika musikquiz helt gratis utan att skapa ett konto. Utforska våra quiz och börja spela direkt."
+				},
+				{
+					"question": "Kan jag dela mitt quiz med andra?",
+					"answer": "Absolut! Du kan dela ditt musikquiz med en enkel länk. Dina vänner behöver inget konto för att spela — perfekt för quizkvällar och fester."
+				}
+			]
+		},
+		"footer": "Skapad av Niklas Blomqvist"
+	},
+	"auth": {
+		"login": {
+			"pageTitle": "Logga in - Quizlas",
+			"title": "Välkommen tillbaka",
+			"description": "Logga in",
+			"email": "E-post",
+			"emailPlaceholder": "du@exempel.se",
+			"password": "Lösenord",
+			"passwordPlaceholder": "Ange ditt lösenord",
+			"submit": "Logga in",
+			"submitting": "Loggar in...",
+			"noAccount": "Har du inget konto?",
+			"signUp": "Registrera dig",
+			"forgotPassword": "Glömt ditt lösenord?",
+			"emailNotVerified": "Vänligen verifiera din e-postadress innan du loggar in. Kolla din inkorg efter verifieringslänken.",
+			"resendVerification": "Skicka verifieringsmail igen"
+		},
+		"forgotPassword": {
+			"pageTitle": "Glömt lösenord - Quizlas",
+			"title": "Glömt ditt lösenord?",
+			"description": "Ange din e-post så skickar vi en återställningslänk",
+			"email": "E-post",
+			"emailPlaceholder": "du@exempel.se",
+			"submit": "Skicka återställningslänk",
+			"submitting": "Skickar...",
+			"success": "Om ett konto med den e-postadressen finns har vi skickat en återställningslänk. Kolla din inkorg.",
+			"backToLogin": "Tillbaka till inloggning"
+		},
+		"resetPassword": {
+			"pageTitle": "Återställ lösenord - Quizlas",
+			"title": "Ange ett nytt lösenord",
+			"description": "Ange ditt nya lösenord nedan",
+			"newPassword": "Nytt lösenord",
+			"newPasswordPlaceholder": "Minst 8 tecken",
+			"confirmPassword": "Bekräfta nytt lösenord",
+			"confirmPasswordPlaceholder": "Upprepa ditt nya lösenord",
+			"submit": "Återställ lösenord",
+			"submitting": "Återställer...",
+			"success": "Ditt lösenord har återställts.",
+			"loginLink": "Gå till inloggning",
+			"invalidToken": "Denna återställningslänk är ogiltig eller har gått ut.",
+			"requestNewLink": "Begär en ny återställningslänk",
+			"errors": {
+				"passwordMismatch": "Lösenorden matchar inte",
+				"passwordLength": "Lösenordet måste vara minst 8 tecken",
+				"missingToken": "Ingen återställningstoken hittades. Använd länken från ditt e-postmeddelande."
+			}
+		},
+		"register": {
+			"pageTitle": "Registrera - Quizlas",
+			"title": "Skapa ett konto",
+			"description": "Kom igång",
+			"firstName": "Förnamn",
+			"firstNamePlaceholder": "Anna",
+			"lastName": "Efternamn",
+			"lastNamePlaceholder": "Andersson",
+			"email": "E-post",
+			"emailPlaceholder": "du@exempel.se",
+			"password": "Lösenord",
+			"passwordPlaceholder": "Minst 8 tecken",
+			"confirmPassword": "Bekräfta lösenord",
+			"confirmPasswordPlaceholder": "Upprepa ditt lösenord",
+			"submit": "Skapa konto",
+			"submitting": "Skapar konto...",
+			"hasAccount": "Har du redan ett konto?",
+			"signIn": "Logga in",
+			"errors": {
+				"passwordMismatch": "Lösenorden matchar inte",
+				"passwordLength": "Lösenordet måste vara minst 8 tecken"
+			}
+		},
+		"checkEmail": {
+			"pageTitle": "Kolla din e-post - Quizlas",
+			"title": "Kolla din e-post",
+			"description": "Vi har skickat ett verifieringsmail för att bekräfta ditt konto.",
+			"sentTo": "Vi har skickat ett verifieringsmail till ",
+			"resend": "Skicka verifieringsmail igen",
+			"resending": "Skickar...",
+			"resendSuccess": "Verifieringsmail skickat! Kolla din inkorg.",
+			"resendCooldown": "Skicka igen om {seconds}s",
+			"backToLogin": "Tillbaka till inloggning"
+		},
+		"verifyEmail": {
+			"pageTitle": "Verifiera e-post - Quizlas",
+			"title": "E-postverifiering",
+			"description": "Verifierar din e-postadress",
+			"verifying": "Verifierar din e-postadress...",
+			"success": "Din e-post har verifierats! Du kan nu logga in.",
+			"loginLink": "Gå till inloggning",
+			"invalidToken": "Denna verifieringslänk är ogiltig. Begär en ny.",
+			"expiredToken": "Denna verifieringslänk har gått ut. Begär en ny.",
+			"requestNewLink": "Begär en ny verifieringslänk",
+			"alreadyVerified": "Din e-post har redan verifierats. Du kan logga in."
+		}
+	},
+	"dashboard": {
+		"pageTitle": "Kontrollpanel - Quizlas",
+		"greeting": "Välkommen tillbaka, {firstName}!",
+		"description": "Skapa fantastiska musikquiz med AI-genererade frågor.",
+		"credits": {
+			"title": "Dina krediter",
+			"available": "{count, plural, one {# kredit} other {# krediter}} tillgängliga",
+			"noCredits": "Inga krediter tillgängliga",
+			"expiresAt": "Går ut {date}",
+			"grantedAt": "{date}",
+			"source": {
+				"registration_bonus": "Välkomstbonus",
+				"purchase": "Köpt",
+				"admin_grant": "Tilldelad",
+				"refund": "Återbetald"
+			},
+			"rateLimit": "Nästa generering tillgänglig om {minutes} minuter",
+			"buyMore": "Skaffa fler krediter"
+		},
+		"cards": {
+			"createQuiz": {
+				"title": "Skapa quiz",
+				"description": "Importera en Spotify-spellista och generera AI-drivna quizfrågor."
+			},
+			"browseSongs": {
+				"title": "Bläddra bland låtar",
+				"description": "Visa och hantera dina importerade låtar och deras frågor."
+			},
+			"myQuizzes": {
+				"title": "Mina quiz",
+				"description": "Visa, redigera och dela dina skapade quiz."
+			}
+		},
+		"gettingStarted": {
+			"title": "Kom igång",
+			"description": "Följ dessa steg för att skapa ditt första quiz",
+			"steps": {
+				"connect": {
+					"title": "Anslut ditt Spotify-konto",
+					"description": "Länka din Spotify för att bläddra och importera spellistor."
+				},
+				"select": {
+					"title": "Välj en spellista",
+					"description": "Välj en spellista med låtar du vill ha quiz om."
+				},
+				"generate": {
+					"title": "Generera frågor",
+					"description": "Vår AI skapar engagerande frågor om varje låt."
+				},
+				"share": {
+					"title": "Dela och spela",
+					"description": "Få en delbar länk och låt dina vänner testa sin musikkunskap!"
+				}
+			},
+			"button": "Skapa ditt första quiz"
+		},
+		"deleteAccount": {
+			"title": "Riskzon",
+			"subtitle": "Radera konto",
+			"description": "Radera permanent ditt konto och all tillhörande data.",
+			"warning": "Denna åtgärd kan inte ångras. All din data kommer att raderas permanent.",
+			"button": "Radera konto",
+			"dialog": {
+				"title": "Radera ditt konto?",
+				"description": "Detta kommer permanent radera ditt konto och all tillhörande data, inklusive:",
+				"item1": "Din profil och kontoinformation",
+				"item2": "Alla quiz du har skapat",
+				"item3": "Eventuella kvarvarande krediter",
+				"item4": "Din Spotify-anslutningsdata",
+				"confirm": "Ja, radera mitt konto"
+			},
+			"toast": {
+				"success": "Ditt konto har raderats",
+				"error": "Kunde inte radera kontot. Försök igen."
+			}
+		}
+	},
+	"quizzes": {
+		"pageTitle": "Quiz - Quizlas",
+		"title": "Quiz",
+		"description": "Skapa och hantera dina musikquiz.",
+		"createButton": "Skapa quiz",
+		"searchPlaceholder": "Sök quiz...",
+		"empty": {
+			"title": "Inga quiz ännu",
+			"description": "Skapa ditt första quiz genom att importera en Spotify-spellista och låta AI generera frågor.",
+			"button": "Skapa ditt första quiz"
+		},
+		"noResults": {
+			"title": "Inga resultat hittades",
+			"description": "Försök med en annan sökterm."
+		},
+		"pending": {
+			"title": "Genererar",
+			"queued": "Startar...",
+			"processingSongs": "Bearbetar låtar...",
+			"generatingQuiz": "Genererar quiz...",
+			"description": "Ditt quiz skapas med AI-genererade frågor.",
+			"startedAt": "Startade {time}"
+		},
+		"count": "{current} av {total} quiz",
+		"section": "{count, plural, one {# sektion} other {# sektioner}}",
+		"question": "{count, plural, one {# fråga} other {# frågor}}",
+		"deleteDialog": {
+			"title": "Radera quiz",
+			"description": "Är du säker på att du vill radera \"{title}\"? Denna åtgärd kan inte ångras."
+		},
+		"shareDialog": {
+			"title": "Dela quiz",
+			"description": "Dela denna länk med vem som helst för att låta dem spela quizet. Inget konto krävs!"
+		},
+		"toast": {
+			"loadError": "Kunde inte ladda quiz",
+			"deleted": "Quiz raderat",
+			"deleteError": "Kunde inte radera quiz",
+			"linkCopied": "Länk kopierad till urklipp"
+		},
+		"card": {
+			"play": "Spela"
+		}
+	},
+	"quizCreate": {
+		"pageTitle": "Skapa quiz - Quizlas",
+		"title": "Skapa nytt quiz",
+		"description": "Importera låtar från Spotify och generera AI-drivna frågor.",
+		"credits": {
+			"required": "1 kredit krävs",
+			"available": "{count} kredit(er) tillgängliga",
+			"noCredits": "Inga krediter tillgängliga",
+			"noCreditsDescription": "Du behöver minst 1 kredit för att generera ett quiz.",
+			"rateLimit": "Hastighetsbegränsad",
+			"rateLimitDescription": "Vänta {minutes} minuter innan du genererar ett nytt quiz.",
+			"buyCredits": "Skaffa krediter"
+		},
+		"steps": {
+			"connect": "Anslut Spotify",
+			"select": "Välj låtar",
+			"generate": "Generera quiz"
+		},
+		"connectCard": {
+			"title": "Anslut ditt Spotify-konto",
+			"description": "Anslut till Spotify för att bläddra bland dina spellistor och importera låtar till ditt quiz.",
+			"button": "Anslut med Spotify"
+		},
+		"playlists": {
+			"title": "Dina spellistor",
+			"description": "Välj en spellista att importera",
+			"disconnect": "Koppla från Spotify",
+			"tracks": "{count} låtar"
+		},
+		"tracks": {
+			"titleDefault": "Välj en spellista",
+			"selected": "{selected} av {total} låtar valda",
+			"selectPlaylist": "Välj en spellista till vänster för att se dess låtar",
+			"random25": "Slumpa 25",
+			"selectAll": "Välj alla",
+			"deselectAll": "Avmarkera alla",
+			"searchPlaceholder": "Sök låtar...",
+			"emptyState": "Välj en spellista för att visa och välja låtar",
+			"randomMode": {
+				"title": "{count} slumpade låtar valda",
+				"description": "Låtarna är dolda för ett överraskningsquiz!",
+				"reRandomize": "Slumpa igen",
+				"reveal": "Visa låtar",
+				"pickManually": "Välj manuellt"
+			}
+		},
+		"generate": {
+			"button": "Generera quiz ({count} låtar)",
+			"loadingTitle": "Genererar ditt quiz",
+			"doneTitle": "Generering startad",
+			"goToQuizzes": "Gå till quiz",
+			"minSongsError": "Välj minst 3 låtar",
+			"maxSongsError": "Maximalt 25 låtar tillåtna",
+			"maxSongsWarning": "Du har valt {count} låtar. Maximum är 25."
+		},
+		"progress": {
+			"generating": "Genererar quiz med AI...",
+			"done": "Generering startad!"
+		},
+		"toast": {
+			"started": "Generering startad",
+			"startedDescription": "Ditt quiz genereras. Detta kan ta några minuter.",
+			"generateError": "Kunde inte generera quiz",
+			"error": "Ett fel uppstod vid generering"
+		}
+	},
+	"quizDetail": {
+		"pageTitle": "{title} - Quizlas",
+		"pageTitleDefault": "Quiz - Quizlas",
+		"notFound": "Quiz hittades inte",
+		"backButton": "Tillbaka till quiz",
+		"decisiveQuestion": {
+			"title": "Avgörande fråga",
+			"description": "Utslagsfrågan för detta quiz"
+		},
+		"answer": "Svar:",
+		"sections": {
+			"title": "Sektioner",
+			"empty": "Inga sektioner i detta quiz ännu.",
+			"tab": "Sektion {number}: {title}",
+			"noQuestions": "Inga frågor i denna sektion."
+		},
+		"visibility": {
+			"label": "Synlighet",
+			"public": "Publikt",
+			"private": "Privat",
+			"publicDescription": "Vem som helst kan hitta och spela detta quiz",
+			"privateDescription": "Endast du och personer med länken har åtkomst",
+			"makePublic": "Gör publikt",
+			"makePrivate": "Gör privat",
+			"updating": "Uppdaterar...",
+			"updated": "Quizets synlighet uppdaterad",
+			"updateError": "Kunde inte uppdatera synlighet"
+		},
+		"publicationStatus": {
+			"label": "Status",
+			"draft": "Utkast",
+			"pendingApproval": "Väntar på godkännande",
+			"approved": "Publicerat",
+			"rejected": "Avvisat",
+			"draftDescription": "Detta quiz är privat",
+			"pendingDescription": "Väntar på admin-granskning",
+			"approvedDescription": "Synligt för alla",
+			"rejectedDescription": "Kan inte publiceras"
+		},
+		"actions": {
+			"submitForApproval": "Skicka för godkännande",
+			"withdrawSubmission": "Dra tillbaka inskickning",
+			"submitting": "Skickar...",
+			"withdrawing": "Drar tillbaka...",
+			"submitted": "Quiz skickat för godkännande",
+			"withdrawn": "Inskickning tillbakadragen",
+			"submitError": "Kunde inte skicka quiz",
+			"withdrawError": "Kunde inte dra tillbaka inskickning"
+		},
+		"rejectionReason": {
+			"title": "Anledning till avvisning",
+			"description": "Detta quiz avvisades av en administratör:"
+		},
+		"idNotFound": "Quiz-ID hittades inte",
+		"edit": {
+			"quiz": {
+				"title": "Redigera quiz",
+				"description": "Uppdatera quizets detaljer"
+			},
+			"section": {
+				"title": "Redigera sektion",
+				"description": "Uppdatera sektionens detaljer"
+			},
+			"question": {
+				"title": "Redigera fråga",
+				"description": "Uppdatera frågan och svaret"
+			},
+			"form": {
+				"title": "Titel",
+				"titlePlaceholder": "Ange titel",
+				"description": "Beskrivning",
+				"descriptionPlaceholder": "Ange beskrivning",
+				"decisiveQuestion": "Avgörande fråga",
+				"decisiveQuestionPlaceholder": "Ange skiljedomsfrågan",
+				"decisiveAnswer": "Avgörande svar",
+				"decisiveAnswerPlaceholder": "Ange svaret",
+				"question": "Fråga",
+				"questionPlaceholder": "Ange frågan",
+				"answer": "Svar",
+				"answerPlaceholder": "Ange svaret"
+			},
+			"save": "Spara ändringar",
+			"saving": "Sparar...",
+			"disabled": "Redigering är inaktiverad medan quizet väntar på godkännande eller är publicerat"
+		},
+		"toast": {
+			"quizUpdated": "Quiz uppdaterat",
+			"sectionUpdated": "Sektion uppdaterad",
+			"questionUpdated": "Fråga uppdaterad",
+			"updateError": "Kunde inte uppdatera"
+		}
+	},
+	"songs": {
+		"pageTitle": "Låtar - Quizlas",
+		"title": "Låtar",
+		"description": "Hantera dina importerade låtar och deras frågor.",
+		"searchPlaceholder": "Sök låtar...",
+		"empty": {
+			"title": "Inga låtar ännu",
+			"description": "Importera låtar från Spotify för att komma igång. Skapa ett quiz för att automatiskt importera låtar från en spellista.",
+			"button": "Skapa ett quiz"
+		},
+		"noResults": {
+			"title": "Inga resultat hittades",
+			"description": "Försök med en annan sökterm."
+		},
+		"table": {
+			"title": "Titel",
+			"artist": "Artist",
+			"album": "Album",
+			"year": "År"
+		},
+		"openInSpotify": "Öppna i Spotify",
+		"count": "{current} av {total} låtar",
+		"deleteDialog": {
+			"title": "Radera låt",
+			"description": "Är du säker på att du vill radera \"{title}\" av {artist}? Detta raderar även alla tillhörande frågor."
+		},
+		"toast": {
+			"loadError": "Kunde inte ladda låtar",
+			"deleted": "Låt raderad",
+			"deleteError": "Kunde inte radera låt"
+		}
+	},
+	"quiz": {
+		"pageTitle": "{title} - Quizlas",
+		"pageTitleLoading": "Laddar quiz - Quizlas",
+		"notFound": {
+			"title": "Quiz hittades inte"
+		},
+		"modeSelection": {
+			"title": "Hur vill du spela?",
+			"playSolo": {
+				"title": "Spela ensam",
+				"description": "Svara på frågor själv och testa din musikkunskap"
+			},
+			"hostGroup": {
+				"title": "Var värd för grupp",
+				"description": "Styr quizet för deltagare i rummet"
+			}
+		}
+	},
+	"play": {
+		"pageTitle": "{title} - Quizlas",
+		"pageTitleLoading": "Laddar quiz - Quizlas",
+		"notFound": {
+			"title": "Quiz hittades inte"
+		},
+		"intro": {
+			"spotify": {
+				"label": "Lyssna på Spotify",
+				"connected": "Ansluten - hör låtarna medan du spelar!",
+				"notConnected": "Anslut för att höra låtar under quizet (Premium krävs)",
+				"connectButton": "Anslut",
+				"connectedBadge": "Ansluten"
+			},
+			"sections": "Sektioner",
+			"startButton": "Starta quiz"
+		},
+		"game": {
+			"questionOf": "Fråga {current} av {total}",
+			"complete": "{percent}% klart",
+			"section": "Sektion {number}: {title}",
+			"answerPlaceholder": "Skriv ditt svar...",
+			"artistLabel": "Vem är artisten / bandet?",
+			"artistPlaceholder": "Artist eller bandnamn...",
+			"submitAnswer": "Skicka svar",
+			"correct": "Rätt!",
+			"incorrect": "Inte riktigt!",
+			"yourAnswer": "Ditt svar:",
+			"correctAnswer": "Rätt svar:",
+			"yourArtist": "Din artist:",
+			"correctArtist": "Rätt artist:",
+			"seeResults": "Se resultat",
+			"nextQuestion": "Nästa fråga"
+		},
+		"decisive": {
+			"title": "Sista frågan",
+			"subtitle": "Avgörande fråga",
+			"submitAnswer": "Skicka svar",
+			"seeResults": "Se resultat",
+			"yourAnswer": "Ditt svar:",
+			"correctAnswer": "Rätt svar:"
+		},
+		"idNotFound": "Quiz-ID hittades inte"
+	},
+	"results": {
+		"pageTitle": "Resultat - {title} - Quizlas",
+		"pageTitleDefault": "Resultat - Quiz - Quizlas",
+		"grades": {
+			"outstanding": "Enastående!",
+			"great": "Bra jobbat!",
+			"good": "Bra insats!",
+			"practice": "Fortsätt öva!"
+		},
+		"score": "{percent}% rätt",
+		"scoreBreakdown": "{answers}/{total} svar, {artists}/{total} artister",
+		"playAgain": "Spela igen",
+		"review": {
+			"title": "Granska svar",
+			"description": "Se hur det gick på varje fråga",
+			"section": "Sektion {number}",
+			"yourAnswer": "Ditt svar:",
+			"noAnswer": "(inget svar)",
+			"correctAnswer": "Rätt svar:",
+			"yourArtist": "Din artist:",
+			"correctArtist": "Rätt artist:"
+		},
+		"cta": {
+			"title": "Vill du skapa ditt eget quiz?",
+			"description": "Importera dina Spotify-spellistor och generera AI-drivna frågor."
+		},
+		"decisive": {
+			"title": "Utslagsfråga",
+			"yourAnswer": "Ditt svar:",
+			"correctAnswer": "Rätt svar:",
+			"noAnswer": "(inget svar)"
+		},
+		"shareText": "Jag fick {points}/{maxPoints} ({percent}%) på \"{title}\"! Kan du slå mitt resultat?",
+		"toast": {
+			"linkCopied": "Länk kopierad till urklipp!"
+		}
+	},
+	"host": {
+		"pageTitle": "Värd: {title}",
+		"pageTitleLoading": "Laddar quiz - Quizlas",
+		"notFound": {
+			"title": "Quiz hittades inte"
+		},
+		"intro": {
+			"title": "Var värd för quiz",
+			"description": "Styr quizet för din grupp. Deltagarna skriver svar på papper.",
+			"playbackOption": "Hur vill du spela låtar?",
+			"spotifyPremium": {
+				"title": "Använd Spotify Premium",
+				"description": "Strömma låtar direkt i webbläsaren med Web Playback"
+			},
+			"spotifyLinks": {
+				"title": "Använd Spotify-länkar",
+				"description": "Öppna låtar i Spotify-appen på din enhet"
+			},
+			"sections": "Sektioner",
+			"startButton": "Starta som värd",
+			"spotify": {
+				"label": "Spotify-anslutning",
+				"connected": "Ansluten - redo att strömma!",
+				"notConnected": "Anslut för att strömma låtar (Premium krävs)",
+				"connectButton": "Anslut Spotify",
+				"connectedBadge": "Ansluten"
+			}
+		},
+		"game": {
+			"questionOf": "Fråga {current} av {total}",
+			"section": "Sektion {number}: {title}",
+			"revealAnswer": "Visa svar",
+			"nextQuestion": "Nästa fråga",
+			"finishQuiz": "Avsluta quiz",
+			"playInSpotify": "Spela i Spotify",
+			"openInSpotify": "Öppna i Spotify",
+			"nowPlaying": "Spelar nu",
+			"playMusic": "Spela musik",
+			"artistLabel": "Artist",
+			"artistQuestion": "Vem framför denna låt?",
+			"questionLabel": "Fråga",
+			"answer": {
+				"title": "Svar",
+				"correct": "Rätt svar",
+				"artist": "Artist"
+			},
+			"song": {
+				"title": "Låt",
+				"album": "Album",
+				"year": "År"
+			}
+		},
+		"decisive": {
+			"title": "Sista frågan",
+			"subtitle": "Avgörande fråga",
+			"revealAnswer": "Visa svar",
+			"finishQuiz": "Avsluta quiz",
+			"answer": "Svar:"
+		},
+		"summary": {
+			"pageTitle": "Sammanfattning - {title}",
+			"pageTitleDefault": "Sammanfattning - Quizlas",
+			"title": "Quiz klart!",
+			"description": "Här är alla frågor och svar från quizet",
+			"totalQuestions": "{count} frågor",
+			"question": "Fråga {number}",
+			"answer": "Svar",
+			"artist": "Artist",
+			"song": "Låt",
+			"play": "Spela",
+			"hostAgain": "Var värd igen",
+			"backToQuiz": "Tillbaka till quiz",
+			"shareQuiz": "Dela quiz",
+			"export": "Exportera svar",
+			"decisive": {
+				"title": "Utslagsfråga",
+				"answer": "Svar:"
+			}
+		}
+	},
+	"spotify": {
+		"callback": {
+			"pageTitle": "Ansluter till Spotify - Quizlas",
+			"connecting": {
+				"title": "Ansluter till Spotify",
+				"description": "Vänta medan vi slutför auktoriseringen..."
+			},
+			"success": {
+				"title": "Ansluten!",
+				"description": "Spotify ansluten. Omdirigerar..."
+			},
+			"error": {
+				"title": "Anslutningen misslyckades",
+				"accessDenied": "Du nekade åtkomst till Spotify. Försök igen.",
+				"generic": "Spotify-auktorisering misslyckades: {error}",
+				"noCode": "Ingen auktoriseringskod mottagen från Spotify.",
+				"failed": "Kunde inte slutföra Spotify-auktorisering. Försök igen."
+			}
+		},
+		"player": {
+			"connect": "Anslut Spotify",
+			"connecting": "Ansluter...",
+			"enablePlayer": "Aktivera spelare",
+			"pause": "Pausa",
+			"playSong": "Spela låt",
+			"mute": "Stäng av ljud",
+			"unmute": "Slå på ljud",
+			"status": {
+				"connected": "Ansluten",
+				"connecting": "Ansluter",
+				"disconnected": "Frånkopplad",
+				"notConnected": "Inte ansluten"
+			},
+			"noTrack": "Ingen låt vald",
+			"devices": {
+				"label": "Spelar på",
+				"select": "Välj enhet",
+				"thisDevice": "Den här webbläsaren",
+				"noDevices": "Inga andra enheter hittades",
+				"refresh": "Uppdatera",
+				"loading": "Laddar enheter...",
+				"active": "Aktiv",
+				"restricted": "Inte tillgänglig"
+			}
+		},
+		"errors": {
+			"sdkLoad": "Kunde inte ladda Spotify SDK",
+			"noToken": "Ingen Spotify-token tillgänglig. Anslut ditt Spotify-konto.",
+			"playerName": "Quizlas Player",
+			"initialization": "Initieringsfel: {message}",
+			"authentication": "Autentiseringsfel: {message}. Återanslut ditt Spotify-konto.",
+			"account": "Kontofel: {message}. Spotify Premium krävs.",
+			"playback": "Uppspelningsfel: {message}",
+			"connect": "Kunde inte ansluta till Spotify",
+			"initPlayer": "Kunde inte initiera Spotify-spelaren",
+			"notReady": "Spelaren är inte redo. Anslut ditt Spotify-konto.",
+			"playTrack": "Kunde inte spela låt"
+		}
+	},
+	"credits": {
+		"buy": {
+			"pageTitle": "Köp krediter - Quizlas",
+			"title": "Köp krediter",
+			"subtitle": "Köp krediter för att generera fler quiz",
+			"backToDashboard": "Tillbaka till kontrollpanelen",
+			"currentBalance": "{count, plural, one {# kredit} other {# krediter}} tillgängliga",
+			"bestValue": "Mest lönsam",
+			"savePercent": "Spara {percent}%",
+			"buyNow": "Köp nu",
+			"processing": "Bearbetar...",
+			"securePayment": "Säker betalning via Stripe",
+			"feature": {
+				"credits": "{count, plural, one {# kredit} other {# krediter}}",
+				"validity": "Giltiga i 2 år",
+				"noSubscription": "Inget abonnemang krävs"
+			},
+			"error": {
+				"loadFailed": "Kunde inte ladda kreditpaket",
+				"checkoutFailed": "Kunde inte starta kassan. Försök igen."
+			}
+		},
+		"success": {
+			"pageTitle": "Betalning lyckades - Quizlas",
+			"title": "Betalningen lyckades!",
+			"description": "Dina krediter har lagts till på ditt konto.",
+			"newBalance": "Ditt nya saldo",
+			"createQuiz": "Skapa ett quiz",
+			"backToDashboard": "Tillbaka till kontrollpanelen"
+		},
+		"cancel": {
+			"pageTitle": "Betalning avbruten - Quizlas",
+			"title": "Betalning avbruten",
+			"description": "Din betalning avbröts. Inga debiteringar gjordes.",
+			"noCharge": "Om du upplevde problem, försök igen eller kontakta support.",
+			"tryAgain": "Försök igen",
+			"backToDashboard": "Tillbaka till kontrollpanelen"
+		}
+	},
+	"settings": {
+		"pageTitle": "Inställningar - Quizlas",
+		"title": "Inställningar",
+		"description": "Hantera dina kontoinställningar.",
+		"language": {
+			"title": "E-postspråk",
+			"description": "Välj vilket språk du vill få e-post på (t.ex. verifiering, lösenordsåterställning).",
+			"label": "Språk",
+			"options": {
+				"sv": "Svenska",
+				"en": "Engelska"
+			},
+			"toast": {
+				"success": "E-postspråk uppdaterat",
+				"error": "Kunde inte uppdatera e-postspråk"
+			}
+		},
+		"changePassword": {
+			"title": "Byt lösenord",
+			"description": "Uppdatera ditt kontolösenord. Du förblir inloggad efter att du bytt lösenord.",
+			"currentPassword": "Nuvarande lösenord",
+			"currentPasswordPlaceholder": "Ange ditt nuvarande lösenord",
+			"newPassword": "Nytt lösenord",
+			"newPasswordPlaceholder": "Minst 8 tecken",
+			"confirmPassword": "Bekräfta nytt lösenord",
+			"confirmPasswordPlaceholder": "Upprepa ditt nya lösenord",
+			"submit": "Byt lösenord",
+			"submitting": "Byter...",
+			"errors": {
+				"passwordMismatch": "Nya lösenorden matchar inte",
+				"passwordLength": "Nya lösenordet måste vara minst 8 tecken",
+				"samePassword": "Nya lösenordet måste skilja sig från det nuvarande"
+			},
+			"toast": {
+				"success": "Lösenordet har ändrats",
+				"error": "Kunde inte byta lösenord. Kontrollera ditt nuvarande lösenord och försök igen."
+			}
+		}
+	},
+	"api": {
+		"errors": {
+			"sessionExpired": "Sessionen har gått ut. Logga in igen.",
+			"requestFailed": "Begäran misslyckades med status {status}",
+			"networkError": "Nätverksfel uppstod"
+		}
+	},
+	"contact": {
+		"pageTitle": "Kontakta oss - Quizlas",
+		"title": "Hör av dig",
+		"description": "Har du en fråga, feedback eller behöver hjälp? Skicka ett meddelande så återkommer vi.",
+		"email": "Din e-post",
+		"emailPlaceholder": "du@exempel.se",
+		"message": "Meddelande",
+		"messagePlaceholder": "Hur kan vi hjälpa dig?",
+		"submit": "Skicka meddelande",
+		"submitting": "Skickar...",
+		"success": "Meddelande skickat!",
+		"successDescription": "Tack för att du hörde av dig. Vi återkommer så snart vi kan.",
+		"error": "Kunde inte skicka meddelandet. Försök igen."
+	},
+	"admin": {
+		"nav": {
+			"title": "Admin",
+			"dashboard": "Kontrollpanel",
+			"users": "Användare",
+			"messages": "Meddelanden",
+			"approvals": "Godkännanden",
+			"pendingQuizzes": "Pågående quiz",
+			"backToApp": "Tillbaka till appen"
+		},
+		"dashboard": {
+			"pageTitle": "Admin-kontrollpanel - Quizlas",
+			"title": "Admin-kontrollpanel",
+			"description": "Hantera användare, quiz och systemoperationer.",
+			"stats": {
+				"totalUsers": "Totalt antal användare",
+				"pendingJobs": "Pågående jobb",
+				"pendingApprovals": "Väntar på godkännande",
+				"publicQuizzes": "Publika quiz",
+				"unreadMessages": "Olästa meddelanden"
+			},
+			"needsAttention": "!",
+			"new": "Ny",
+			"quickLinks": "Snabblänkar",
+			"links": {
+				"users": {
+					"title": "Användarhantering",
+					"description": "Hantera användare, roller och krediter"
+				},
+				"quizzes": {
+					"title": "Quizhantering",
+					"description": "Alla quiz, godkännanden och moderering"
+				},
+				"songs": {
+					"title": "Låthantering",
+					"description": "Hantera låtar från Spotify"
+				},
+				"questions": {
+					"title": "Frågehantering",
+					"description": "Hantera quizfrågor"
+				},
+				"sections": {
+					"title": "Sektionshantering",
+					"description": "Hantera quizsektioner"
+				},
+				"messages": {
+					"title": "Kontaktmeddelanden",
+					"description": "Visa kontaktformulär"
+				}
+			}
+		},
+		"users": {
+			"pageTitle": "Användare - Admin - Quizlas",
+			"title": "Användare",
+			"description": "Hantera användarkonton och krediter.",
+			"searchPlaceholder": "Sök användare...",
+			"table": {
+				"name": "Namn",
+				"email": "E-post",
+				"role": "Roll",
+				"credits": "Krediter",
+				"actions": "Åtgärder"
+			},
+			"roles": {
+				"user": "Användare",
+				"admin": "Admin"
+			},
+			"manageCredits": "Krediter",
+			"grantCredit": "Ge kredit",
+			"grantingCredit": "Ger...",
+			"empty": "Inga användare hittades",
+			"noResults": "Inga användare matchar din sökning",
+			"creditsModal": {
+				"title": "Hantera krediter",
+				"description": "Justera krediter för {name}",
+				"mode": "Justeringsläge",
+				"setTo": "Sätt till värde",
+				"adjustBy": "Justera med antal",
+				"newValue": "Nytt kreditvärde",
+				"adjustment": "Antal att lägga till/ta bort",
+				"adjustHint": "Använd positiva tal för att lägga till, negativa för att ta bort",
+				"current": "Nuvarande",
+				"new": "Ny"
+			},
+			"deleteModal": {
+				"title": "Radera användare",
+				"description": "Är du säker på att du vill radera {name} ({email})? Denna åtgärd kan inte ångras.",
+				"warning": "Detta kommer permanent radera användarkontot och all associerad data.",
+				"confirm": "Radera användare"
+			},
+			"roleModal": {
+				"title": "Ändra användarroll",
+				"description": "Ändra roll för {name}",
+				"currentRole": "Nuvarande roll",
+				"selectRole": "Välj ny roll",
+				"adminWarning": "Varning: Att befordra denna användare till Admin ger dem full tillgång till adminpanelen, inklusive möjligheten att hantera andra användare.",
+				"confirm": "Ändra roll"
+			},
+			"clickToChangeRole": "Klicka för att ändra roll",
+			"cannotChangeOwnRole": "Du kan inte ändra din egen roll",
+			"createUser": "Skapa användare",
+			"createModal": {
+				"title": "Skapa användare",
+				"description": "Skapa ett nytt användarkonto.",
+				"emailLabel": "E-post",
+				"emailPlaceholder": "anvandare@exempel.se",
+				"firstNameLabel": "Förnamn",
+				"firstNamePlaceholder": "Anna",
+				"lastNameLabel": "Efternamn",
+				"lastNamePlaceholder": "Andersson",
+				"passwordLabel": "Lösenord",
+				"passwordPlaceholder": "Ange ett lösenord",
+				"submit": "Skapa användare"
+			},
+			"editModal": {
+				"title": "Redigera användare",
+				"description": "Redigera profil för {email}",
+				"firstNameLabel": "Förnamn",
+				"lastNameLabel": "Efternamn"
+			},
+			"toast": {
+				"loadError": "Kunde inte ladda användare",
+				"creditGranted": "Kredit given till {name}",
+				"creditError": "Kunde inte justera krediter",
+				"creditsAdjusted": "{name} har nu {credits} krediter",
+				"userDeleted": "{name} har raderats",
+				"deleteError": "Kunde inte radera användare",
+				"roleChanged": "{name} är nu {role}",
+				"roleChangeError": "Kunde inte ändra roll",
+				"cannotChangeOwnRole": "Du kan inte ändra din egen roll",
+				"userCreated": "{name} har skapats",
+				"createError": "Kunde inte skapa användare",
+				"userUpdated": "{name} har uppdaterats",
+				"updateError": "Kunde inte uppdatera användare"
+			}
+		},
+		"songs": {
+			"pageTitle": "Låtar - Admin - Quizlas",
+			"title": "Låtar",
+			"description": "Hantera låtar importerade från Spotify.",
+			"searchPlaceholder": "Sök låtar...",
+			"addSong": "Lägg till låt",
+			"count": "{count, plural, one {# låt} other {# låtar}}",
+			"empty": "Inga låtar ännu",
+			"noResults": "Inga låtar matchar din sökning",
+			"table": {
+				"title": "Titel",
+				"artist": "Artist",
+				"album": "Album",
+				"year": "År",
+				"spotifyId": "Spotify-ID",
+				"actions": "Åtgärder"
+			},
+			"addModal": {
+				"title": "Lägg till låt",
+				"description": "Lägg till en låt från Spotify med dess spår-ID.",
+				"spotifyIdLabel": "Spotify spår-ID",
+				"spotifyIdPlaceholder": "t.ex. 4cOdK2wGLETKBW3PvgPWqT",
+				"spotifyIdHint": "Du hittar detta i Spotify-spårets URL efter /track/",
+				"submit": "Lägg till låt"
+			},
+			"editModal": {
+				"title": "Redigera låt",
+				"description": "Redigerar låt med Spotify-ID: {spotifyId}",
+				"titleLabel": "Titel",
+				"artistLabel": "Artist",
+				"albumLabel": "Album",
+				"yearLabel": "År"
+			},
+			"deleteModal": {
+				"title": "Radera låt",
+				"description": "Är du säker på att du vill radera \"{title}\" av {artist}?",
+				"warning": "Detta påverkar även frågor kopplade till denna låt.",
+				"confirm": "Radera låt"
+			},
+			"toast": {
+				"loadError": "Kunde inte ladda låtar",
+				"added": "\"{title}\" har lagts till",
+				"addError": "Kunde inte lägga till låt",
+				"updated": "\"{title}\" har uppdaterats",
+				"updateError": "Kunde inte uppdatera låt",
+				"deleted": "\"{title}\" har raderats",
+				"deleteError": "Kunde inte radera låt"
+			}
+		},
+		"questions": {
+			"pageTitle": "Frågor - Admin - Quizlas",
+			"title": "Frågor",
+			"description": "Hantera quizfrågor.",
+			"searchPlaceholder": "Sök frågor...",
+			"addQuestion": "Lägg till fråga",
+			"count": "{count, plural, one {# fråga} other {# frågor}}",
+			"empty": "Inga frågor ännu",
+			"noResults": "Inga frågor matchar din sökning",
+			"table": {
+				"question": "Fråga",
+				"answer": "Svar",
+				"song": "Låt",
+				"actions": "Åtgärder"
+			},
+			"createModal": {
+				"title": "Skapa fråga",
+				"description": "Skapa en ny fråga kopplad till en låt.",
+				"songLabel": "Låt",
+				"songSearchPlaceholder": "Sök efter en låt...",
+				"questionLabel": "Fråga",
+				"questionPlaceholder": "Ange frågetexten...",
+				"answerLabel": "Svar",
+				"answerPlaceholder": "Ange det korrekta svaret...",
+				"submit": "Skapa fråga"
+			},
+			"editModal": {
+				"title": "Redigera fråga",
+				"description": "Redigerar fråga för {song}",
+				"questionLabel": "Fråga",
+				"answerLabel": "Svar"
+			},
+			"deleteModal": {
+				"title": "Radera fråga",
+				"description": "Är du säker på att du vill radera denna fråga: \"{question}\"?",
+				"warning": "Denna åtgärd kan inte ångras.",
+				"confirm": "Radera fråga"
+			},
+			"toast": {
+				"loadError": "Kunde inte ladda frågor",
+				"created": "Fråga har skapats",
+				"createError": "Kunde inte skapa fråga",
+				"updated": "Fråga har uppdaterats",
+				"updateError": "Kunde inte uppdatera fråga",
+				"deleted": "Fråga har raderats",
+				"deleteError": "Kunde inte radera fråga"
+			}
+		},
+		"sections": {
+			"pageTitle": "Sektioner - Admin - Quizlas",
+			"title": "Sektioner",
+			"description": "Hantera quizsektioner.",
+			"searchPlaceholder": "Sök sektioner...",
+			"addSection": "Lägg till sektion",
+			"count": "{count, plural, one {# sektion} other {# sektioner}}",
+			"empty": "Inga sektioner ännu",
+			"noResults": "Inga sektioner matchar din sökning",
+			"table": {
+				"title": "Titel",
+				"description": "Beskrivning",
+				"questions": "Frågor",
+				"actions": "Åtgärder"
+			},
+			"createModal": {
+				"title": "Skapa sektion",
+				"description": "Skapa en ny quizsektion.",
+				"titleLabel": "Titel",
+				"titlePlaceholder": "t.ex. Rockklassiker",
+				"descriptionLabel": "Beskrivning",
+				"descriptionPlaceholder": "Beskriv sektionens tema...",
+				"submit": "Skapa sektion"
+			},
+			"editModal": {
+				"title": "Redigera sektion",
+				"description": "Uppdatera sektionens detaljer.",
+				"titleLabel": "Titel",
+				"descriptionLabel": "Beskrivning"
+			},
+			"deleteModal": {
+				"title": "Radera sektion",
+				"description": "Är du säker på att du vill radera \"{title}\"? Den innehåller {questions, plural, one {# fråga} other {# frågor}}.",
+				"warning": "Denna åtgärd kan inte ångras.",
+				"confirm": "Radera sektion"
+			},
+			"toast": {
+				"loadError": "Kunde inte ladda sektioner",
+				"created": "\"{title}\" har skapats",
+				"createError": "Kunde inte skapa sektion",
+				"updated": "\"{title}\" har uppdaterats",
+				"updateError": "Kunde inte uppdatera sektion",
+				"deleted": "\"{title}\" har raderats",
+				"deleteError": "Kunde inte radera sektion"
+			}
+		},
+		"quizzes": {
+			"pageTitle": "Quiz - Admin - Quizlas",
+			"title": "Quiz",
+			"description": "Hantera alla quiz från alla användare och statusar.",
+			"searchPlaceholder": "Sök quiz efter titel, beskrivning eller ägare...",
+			"empty": "Inga quiz hittades",
+			"noResults": "Inga quiz matchar dina filter",
+			"showing": "Visar {from}-{to} av {total} quiz",
+			"filter": {
+				"all": "Alla",
+				"draft": "Utkast",
+				"pendingApproval": "Väntande",
+				"approved": "Godkända",
+				"rejected": "Avvisade"
+			},
+			"status": {
+				"Draft": "Utkast",
+				"PendingApproval": "Väntar på godkännande",
+				"Approved": "Godkänt",
+				"Rejected": "Avvisat"
+			},
+			"table": {
+				"title": "Quiz",
+				"owner": "Ägare",
+				"status": "Status",
+				"sections": "Sektioner",
+				"questions": "Frågor",
+				"created": "Skapad",
+				"actions": "Åtgärder"
+			},
+			"actions": {
+				"preview": "Förhandsgranska quiz",
+				"approve": "Godkänn quiz",
+				"reject": "Avvisa quiz",
+				"unpublish": "Avpublicera quiz",
+				"edit": "Redigera quiz",
+				"delete": "Radera quiz"
+			},
+			"editModal": {
+				"title": "Redigera quiz",
+				"description": "Uppdatera quizdetaljer.",
+				"titleLabel": "Titel",
+				"descriptionLabel": "Beskrivning",
+				"decisiveQuestionLabel": "Avgörande fråga",
+				"decisiveAnswerLabel": "Avgörande svar",
+				"coverImage": "Omslagsbild",
+				"noCoverImage": "Ingen bild",
+				"regenerateCoverImage": "Generera om"
+			},
+			"rejectModal": {
+				"title": "Avvisa quiz",
+				"description": "Avvisa \"{title}\" och ange en anledning.",
+				"reasonLabel": "Anledning till avvisning",
+				"reasonPlaceholder": "Förklara varför detta quiz avvisas...",
+				"confirm": "Avvisa quiz"
+			},
+			"deleteModal": {
+				"title": "Radera quiz",
+				"description": "Är du säker på att du vill radera \"{title}\"?",
+				"warning": "Detta kommer permanent radera quizet och alla dess sektioner och frågor.",
+				"confirm": "Radera quiz"
+			},
+			"pagination": "Sida {current} av {total} ({count} totalt)",
+			"toast": {
+				"loadError": "Kunde inte ladda quiz",
+				"approved": "\"{title}\" har godkänts",
+				"approveError": "Kunde inte godkänna quiz",
+				"rejected": "\"{title}\" har avvisats",
+				"rejectError": "Kunde inte avvisa quiz",
+				"unpublished": "\"{title}\" har avpublicerats",
+				"unpublishError": "Kunde inte avpublicera quiz",
+				"updated": "\"{title}\" har uppdaterats",
+				"updateError": "Kunde inte uppdatera quiz",
+				"deleted": "\"{title}\" har raderats",
+				"deleteError": "Kunde inte radera quiz",
+				"coverImageRegenerated": "Omslagsbild har genererats om",
+				"coverImageRegenerateError": "Kunde inte generera om omslagsbild"
+			}
+		},
+		"messages": {
+			"pageTitle": "Kontaktmeddelanden - Admin - Quizlas",
+			"title": "Kontaktmeddelanden",
+			"description": "Visa och hantera kontaktformulär.",
+			"table": {
+				"email": "E-post",
+				"message": "Meddelande",
+				"status": "Status",
+				"receivedAt": "Mottaget",
+				"actions": "Åtgärder"
+			},
+			"status": {
+				"read": "Läst",
+				"unread": "Oläst"
+			},
+			"empty": "Inga kontaktmeddelanden",
+			"noResults": "Inga meddelanden matchar din sökning",
+			"markRead": "Markera som läst",
+			"markingRead": "Markerar...",
+			"deleteDialog": {
+				"title": "Radera meddelande",
+				"description": "Är du säker på att du vill radera detta meddelande från {email}? Denna åtgärd kan inte ångras."
+			},
+			"toast": {
+				"loadError": "Kunde inte ladda meddelanden",
+				"markedRead": "Meddelande markerat som läst",
+				"markReadError": "Kunde inte markera meddelande som läst",
+				"deleted": "Meddelande raderat",
+				"deleteError": "Kunde inte radera meddelande"
+			},
+			"pagination": {
+				"previous": "Föregående",
+				"next": "Nästa",
+				"page": "Sida {current} av {total}",
+				"showing": "Visar {start}-{end} av {total}"
+			}
+		}
+	},
+	"cookies": {
+		"banner": {
+			"title": "Vi använder cookies",
+			"description": "Vi använder cookies och Google Analytics för att förstå hur du använder vår webbplats och förbättra din upplevelse. Du kan välja att acceptera eller avvisa analyticscookies.",
+			"accept": "Acceptera",
+			"decline": "Avvisa",
+			"learnMore": "Läs mer"
+		}
+	},
+	"seo": {
+		"landing": {
+			"description": "Skapa gratis musikquiz från dina Spotify-spellistor. AI genererar frågor automatiskt — perfekt för fester, pubquiz eller att testa din musikkunskap med vänner."
+		},
+		"login": {
+			"description": "Logga in på Quizlas för att skapa och hantera dina musikquiz."
+		},
+		"register": {
+			"description": "Skapa ett gratis Quizlas-konto. Förvandla dina spellistor till engagerande quizkvällar på några minuter."
+		},
+		"contact": {
+			"description": "Kontakta Quizlas-teamet. Frågor, feedback eller support - vi finns här för att hjälpa."
+		},
+		"quiz": {
+			"defaultDescription": "Spela detta musikquiz och testa dina kunskaper. Inget konto krävs!"
+		},
+		"explore": {
+			"description": "Bläddra och spela publika musikquiz. Inget konto krävs - välj ett quiz och börja spela!"
+		},
+		"privacy": {
+			"description": "Läs om hur Quizlas hanterar din personliga data och skyddar din integritet."
+		},
+		"terms": {
+			"description": "Läs villkoren för att använda Quizlas."
+		},
+		"forgotPassword": {
+			"description": "Återställ ditt Quizlas-lösenord. Ange din e-post för att få en återställningslänk."
+		},
+		"resetPassword": {
+			"description": "Ange ett nytt lösenord för ditt Quizlas-konto."
+		},
+		"checkEmail": {
+			"description": "Kolla din e-post för att verifiera ditt Quizlas-konto."
+		},
+		"verifyEmail": {
+			"description": "Verifiera din e-postadress för ditt Quizlas-konto."
+		}
+	},
+	"explore": {
+		"pageTitle": "Utforska Quiz - Quizlas",
+		"title": "Utforska Quiz",
+		"description": "Bläddra bland alla publika quiz och hitta din nästa utmaning",
+		"searchPlaceholder": "Sök quiz...",
+		"sections": "{count, plural, one {# sektion} other {# sektioner}}",
+		"questions": "{count, plural, one {# fråga} other {# frågor}}",
+		"by": "av {creator}",
+		"playNow": "Spela nu",
+		"loadMore": "Ladda fler",
+		"loading": "Laddar quiz...",
+		"empty": "Inga publika quiz tillgängliga ännu",
+		"noResults": "Inga quiz matchar din sökning",
+		"loadError": "Kunde inte ladda quiz",
+		"quizzesAvailable": "{count, plural, one {# quiz} other {# quiz}} tillgängliga",
+		"quizzesFound": "{count, plural, one {# quiz} other {# quiz}} hittade"
+	},
+	"footer": {
+		"copyright": "© {year} Quizlas. Alla rättigheter förbehållna.",
+		"createdBy": "Skapad av Niklas Blomqvist",
+		"navigation": "Navigation",
+		"legal": "Juridiskt",
+		"links": {
+			"explore": "Utforska",
+			"contact": "Kontakt",
+			"login": "Logga in",
+			"register": "Registrera",
+			"privacy": "Integritetspolicy",
+			"terms": "Användarvillkor"
+		}
+	},
+	"privacy": {
+		"pageTitle": "Integritetspolicy - Quizlas",
+		"title": "Integritetspolicy",
+		"lastUpdated": "Senast uppdaterad: {date}",
+		"toc": {
+			"title": "Innehåll",
+			"intro": "1. Introduktion",
+			"controller": "2. Personuppgiftsansvarig",
+			"collected": "3. Data vi samlar in",
+			"use": "4. Hur vi använder dina uppgifter",
+			"legal": "5. Rättslig grund för behandling",
+			"spotify": "6. Spotify-integration",
+			"payments": "7. Betalningshantering",
+			"cookies": "8. Cookies",
+			"sharing": "9. Datadelning",
+			"storage": "10. Datalagring och säkerhet",
+			"retention": "11. Datalagring",
+			"rights": "12. Dina rättigheter",
+			"children": "13. Barns integritet",
+			"transfers": "14. Internationella dataöverföringar",
+			"changes": "15. Ändringar i denna policy",
+			"contact": "16. Kontakta oss"
+		},
+		"labels": {
+			"accountData": "Kontodata:",
+			"deletion": "Radering:",
+			"exceptions": "Undantag:"
+		},
+		"intro": {
+			"title": "1. Introduktion",
+			"p1": "Välkommen till Quizlas. Vi är engagerade i att skydda din integritet och säkerställa att du förstår hur dina personuppgifter samlas in, används och skyddas.",
+			"p2": "Denna integritetspolicy förklarar vilken information vi samlar in, hur vi använder den och dina rättigheter gällande dina personuppgifter. Genom att använda Quizlas godkänner du insamling och användning av information i enlighet med denna policy."
+		},
+		"controller": {
+			"title": "2. Personuppgiftsansvarig",
+			"p1": "Quizlas är personuppgiftsansvarig för dina personuppgifter. Om du har frågor om denna integritetspolicy eller vår datahantering, vänligen kontakta oss via vår kontaktsida.",
+			"location": "Quizlas drivs från Sverige och omfattas av den allmänna dataskyddsförordningen (GDPR) och svenska dataskyddslagar."
+		},
+		"dataCollected": {
+			"title": "3. Data vi samlar in",
+			"intro": "Vi samlar in och behandlar följande typer av personuppgifter:",
+			"account": {
+				"title": "Kontoinformation",
+				"items": "När du skapar ett konto samlar vi in ditt förnamn, efternamn, e-postadress och lösenord. Ditt lösenord hashas säkert och lagras aldrig i klartext."
+			},
+			"spotify": {
+				"title": "Spotify-data",
+				"items": "När du ansluter ditt Spotify-konto får vi tillgång till dina spellistor, låtinformation (låttitlar, artister, album) och uppspelningskontroller. Vi får endast tillgång till data som är nödvändig för att tillhandahålla vår tjänst och lagrar inte din Spotify-lyssningshistorik."
+			},
+			"payment": {
+				"title": "Betalningsinformation",
+				"items": "Betalningshantering sköts av Stripe. Vi lagrar inte dina kreditkortsuppgifter. Stripe kan samla in betalkortsnummer, faktureringsadresser och transaktionshistorik. Se Stripes integritetspolicy för mer information."
+			},
+			"cookies": {
+				"title": "Cookies",
+				"items": "Vi använder nödvändiga cookies för sessionshantering (håller dig inloggad) och för att lagra dina preferenser (språk, tema). Med ditt samtycke använder vi även Google Analytics-cookies för att samla in anonym användningsdata. Vi använder inte reklamcookies."
+			}
+		},
+		"howWeUse": {
+			"title": "4. Hur vi använder dina uppgifter",
+			"intro": "Vi använder dina personuppgifter för följande ändamål:",
+			"item1": "För att skapa och hantera ditt konto",
+			"item2": "För att tillhandahålla våra tjänster för att skapa och vara värd för quiz",
+			"item3": "För att behandla betalningar för kreditköp",
+			"item4": "För att kommunicera med dig om ditt konto eller våra tjänster",
+			"item5": "För att svara på dina förfrågningar och supportärenden",
+			"item6": "För att förbättra och optimera våra tjänster",
+			"item7": "För att uppfylla rättsliga skyldigheter"
+		},
+		"legalBasis": {
+			"title": "5. Rättslig grund för behandling",
+			"intro": "Enligt GDPR behandlar vi dina personuppgifter baserat på följande rättsliga grunder:",
+			"contract": {
+				"title": "Avtal",
+				"description": "Behandling som är nödvändig för att tillhandahålla våra tjänster till dig, inklusive kontohantering och quizfunktionalitet."
+			},
+			"consent": {
+				"title": "Samtycke",
+				"description": "När du ansluter ditt Spotify-konto samtycker du till att vi får tillgång till dina Spotify-data. Du kan återkalla detta samtycke när som helst genom att koppla bort ditt Spotify-konto."
+			},
+			"legitimate": {
+				"title": "Berättigat intresse",
+				"description": "Behandling som är nödvändig för våra berättigade intressen, såsom att förbättra våra tjänster och säkerställa säkerhet, där dessa intressen inte åsidosätts av dina rättigheter."
+			},
+			"legal": {
+				"title": "Rättslig förpliktelse",
+				"description": "Behandling som är nödvändig för att uppfylla tillämpliga lagar och förordningar."
+			}
+		},
+		"spotifyData": {
+			"title": "6. Spotify-integration",
+			"p1": "När du ansluter ditt Spotify-konto till Quizlas får vi tillgång till viss data via Spotify API:",
+			"item1": "Ditt Spotify-användar-ID och visningsnamn",
+			"item2": "Dina spellistor och deras innehåll (låtnamn, artister, album)",
+			"item3": "Uppspelningskontroller (för att spela låtförhandsvisningar under quiz)",
+			"p2": "Vi använder denna data enbart för att göra det möjligt för dig att skapa quiz från dina spellistor och spela musik under quizsessioner. Vi säljer eller delar inte dina Spotify-data med tredje part.",
+			"p3": "Du kan koppla bort ditt Spotify-konto när som helst via tjänstens inställningar. När det är bortkopplat har vi inte längre tillgång till dina Spotify-data."
+		},
+		"payments": {
+			"title": "7. Betalningshantering",
+			"p1": "Vi använder Stripe som vår betalningsleverantör. När du köper krediter samlar Stripe in och behandlar din betalningsinformation direkt. Quizlas har inte tillgång till ditt fullständiga kreditkortsnummer.",
+			"p2": "Stripe kan lagra betalningsuppgifter för framtida transaktioner om du väljer det. Stripes användning av dina personuppgifter regleras av deras integritetspolicy, tillgänglig på stripe.com/privacy.",
+			"p3": "Vi får från Stripe endast den information som är nödvändig för att bekräfta ditt köp och tillhandahålla dina krediter, såsom transaktionsbekräftelse och de fyra sista siffrorna på ditt kort."
+		},
+		"cookies": {
+			"title": "8. Cookies",
+			"intro": "Vi använder följande typer av cookies:",
+			"session": {
+				"title": "Sessionscookies",
+				"description": "Dessa cookies håller dig inloggad och upprätthåller din session medan du använder Quizlas. De upphör när du stänger din webbläsare eller loggar ut."
+			},
+			"preferences": {
+				"title": "Preferenscookies",
+				"description": "Dessa cookies kommer ihåg dina preferenser, såsom ditt språkval och tema (ljust/mörkt läge)."
+			},
+			"analytics": {
+				"title": "Analyticscookies",
+				"description": "Med ditt samtycke använder vi Google Analytics för att samla in anonym användningsdata såsom besökta sidor och interaktioner. Detta hjälper oss att förstå hur vår tjänst används och förbättra den. Dessa cookies sätts först efter att du uttryckligen accepterar dem via vår cookiebanner."
+			},
+			"noTracking": "Vi använder inte reklamcookies eller några tredjepartscookies utöver Google Analytics. Analyticscookies laddas först efter att du ger uttryckligt samtycke.",
+			"manage": "Du kan hantera cookies via dina webbläsarinställningar eller genom att använda cookiebannern. Du kan återkalla ditt analyticssamtycke när som helst genom att rensa webbläsarens lokala lagring. Att inaktivera nödvändiga cookies kan dock hindra dig från att använda vissa funktioner i Quizlas."
+		},
+		"sharing": {
+			"title": "9. Datadelning",
+			"intro": "Vi delar dina personuppgifter endast med följande tredje parter, och endast i den utsträckning som är nödvändig för att tillhandahålla våra tjänster:",
+			"spotify": {
+				"title": "Spotify",
+				"description": "När du ansluter ditt Spotify-konto flödar data mellan Quizlas och Spotify för att möjliggöra import av spellistor och musikuppspelning."
+			},
+			"stripe": {
+				"title": "Stripe",
+				"description": "Vår betalningsleverantör som hanterar alla betalningstransaktioner säkert."
+			},
+			"hosting": {
+				"title": "Hostingleverantörer",
+				"description": "Våra infrastrukturleverantörer som är värd för våra servrar och databaser inom EU."
+			},
+			"google": {
+				"title": "Google Analytics",
+				"description": "Med ditt samtycke använder vi Google Analytics för att samla in anonym användningsstatistik för att förbättra vår tjänst."
+			},
+			"noSale": "Vi säljer inte dina personuppgifter till tredje part. Vi delar inte dina uppgifter med annonsörer eller marknadsföringsföretag."
+		},
+		"storage": {
+			"title": "10. Datalagring och säkerhet",
+			"location": "Dina personuppgifter lagras primärt på servrar inom Europeiska unionen. Viss data kan behandlas i USA av vår betalningsleverantör (Stripe) och analysleverantör (Google), som upprätthåller lämpliga skyddsåtgärder för internationella dataöverföringar.",
+			"security": "Vi implementerar lämpliga tekniska och organisatoriska åtgärder för att skydda dina personuppgifter, inklusive:",
+			"item1": "Kryptering av data under överföring (HTTPS/TLS)",
+			"item2": "Säker lösenordshashning",
+			"item3": "Regelbundna säkerhetsuppdateringar och övervakning",
+			"item4": "Åtkomstkontroller som begränsar vem som kan komma åt personuppgifter",
+			"breach": "I händelse av ett dataintrång som utgör en risk för dina rättigheter och friheter kommer vi att meddela dig och relevant tillsynsmyndighet enligt GDPR:s krav."
+		},
+		"retention": {
+			"title": "11. Datalagring",
+			"p1": "Vi behåller dina personuppgifter endast så länge som det är nödvändigt för att tillhandahålla våra tjänster och uppfylla de ändamål som beskrivs i denna policy.",
+			"account": "Dina kontouppgifter behålls så länge ditt konto är aktivt.",
+			"deletion": "När du raderar ditt konto raderar vi omedelbart alla dina personuppgifter från våra aktiva system. Detta inkluderar din profilinformation, quiz du har skapat och all associerad data.",
+			"exceptions": "Vi kan behålla viss data under en begränsad period om det krävs enligt lag (såsom finansiella uppgifter för skatteändamål) eller för att lösa tvister."
+		},
+		"rights": {
+			"title": "12. Dina rättigheter",
+			"intro": "Enligt GDPR har du följande rättigheter gällande dina personuppgifter:",
+			"access": {
+				"title": "Rätt till tillgång",
+				"description": "Du kan begära en kopia av de personuppgifter vi har om dig."
+			},
+			"rectification": {
+				"title": "Rätt till rättelse",
+				"description": "Du kan begära att vi korrigerar felaktiga eller ofullständiga personuppgifter."
+			},
+			"erasure": {
+				"title": "Rätt till radering",
+				"description": "Du kan begära att vi raderar dina personuppgifter. Vi kommer att uppfylla detta om vi inte har en rättslig skyldighet att behålla dem."
+			},
+			"restriction": {
+				"title": "Rätt till begränsning",
+				"description": "Du kan begära att vi begränsar behandlingen av dina personuppgifter under vissa omständigheter."
+			},
+			"portability": {
+				"title": "Rätt till dataportabilitet",
+				"description": "Du kan begära att få dina personuppgifter i ett strukturerat, allmänt använt, maskinläsbart format."
+			},
+			"objection": {
+				"title": "Rätt att göra invändningar",
+				"description": "Du kan invända mot behandling baserad på berättigade intressen eller för direktmarknadsföringsändamål."
+			},
+			"withdraw": {
+				"title": "Rätt att återkalla samtycke",
+				"description": "Där behandlingen baseras på samtycke kan du återkalla ditt samtycke när som helst."
+			},
+			"exercise": "För att utöva någon av dessa rättigheter, vänligen kontakta oss via vår kontaktsida. Vi kommer att svara på din förfrågan inom 30 dagar.",
+			"complaint": "Du har också rätt att lämna in ett klagomål till en tillsynsmyndighet, särskilt i den EU-medlemsstat där du bor. I Sverige är detta Integritetsskyddsmyndigheten (IMY)."
+		},
+		"children": {
+			"title": "13. Barns integritet",
+			"p1": "Quizlas är inte avsett för barn under 13 år. Vi samlar inte medvetet in personuppgifter från barn under 13.",
+			"p2": "Om du är förälder eller vårdnadshavare och tror att ditt barn har gett oss personuppgifter, vänligen kontakta oss. Om vi blir medvetna om att vi har samlat in personuppgifter från ett barn under 13 kommer vi att vidta åtgärder för att radera den informationen."
+		},
+		"transfers": {
+			"title": "14. Internationella dataöverföringar",
+			"p1": "Dina personuppgifter behandlas primärt inom Europeiska ekonomiska samarbetsområdet (EES). Vissa av våra tjänsteleverantörer (såsom Stripe och Google) kan dock behandla data i USA.",
+			"p2": "När data överförs utanför EES säkerställer vi att lämpliga skyddsåtgärder finns på plats, såsom standardavtalsklausuler godkända av Europeiska kommissionen, för att skydda dina personuppgifter."
+		},
+		"changes": {
+			"title": "15. Ändringar i denna policy",
+			"p1": "Vi kan uppdatera denna integritetspolicy från tid till annan för att återspegla ändringar i våra rutiner eller tillämpliga lagar. Vi kommer att meddela dig om väsentliga ändringar genom att publicera den uppdaterade policyn på vår webbplats och uppdatera datumet \"Senast uppdaterad\".",
+			"p2": "Vi uppmuntrar dig att regelbundet granska denna integritetspolicy för att hålla dig informerad om hur vi skyddar dina uppgifter."
+		},
+		"contact": {
+			"title": "16. Kontakta oss",
+			"p1": "Om du har frågor om denna integritetspolicy, vår datahantering eller vill utöva dina rättigheter, vänligen kontakta oss via vår kontaktsida.",
+			"linkText": "Kontakta oss"
+		}
+	},
+	"error": {
+		"pageTitle": "Sidan hittades inte - Quizlas",
+		"heading": "Det här spåret finns inte",
+		"description": "Den här sidan verkar ha missat en takt. Sidan du letar efter kan ha flyttats, raderats eller aldrig funnits.",
+		"goHome": "Gå till startsidan",
+		"explore": "Utforska quiz",
+		"generic": {
+			"pageTitle": "Fel - Quizlas",
+			"heading": "Något gick fel",
+			"description": "Ett oväntat fel uppstod. Försök igen senare."
+		}
+	},
+	"apiErrors": {
+		"User.NotFound": "Användare med det angivna id:t finns inte.",
+		"User.AlreadyExists": "En användare med denna e-postadress finns redan.",
+		"User.InvalidCredentials": "Felaktig e-postadress eller lösenord.",
+		"User.TokenExpired": "Uppdateringstoken har gått ut.",
+		"User.InvalidCurrentPassword": "Det nuvarande lösenordet är felaktigt.",
+		"User.Unauthorized": "Du måste vara inloggad för att utföra denna åtgärd.",
+		"User.NotAuthorized": "Du har inte behörighet att utföra denna åtgärd.",
+		"User.RegistrationRateLimited": "För många registreringsförsök. Försök igen senare.",
+		"User.InvalidResetToken": "Återställningstoken är ogiltig eller har gått ut.",
+		"User.ResetTokenExpired": "Återställningstoken har gått ut. Begär en ny.",
+		"User.PasswordResetRateLimited": "För många lösenordsåterställningsförsök. Försök igen senare.",
+		"User.EmailNotVerified": "Vänligen verifiera din e-postadress innan du loggar in.",
+		"User.AlreadyVerified": "Denna e-postadress har redan verifierats.",
+		"User.InvalidVerificationToken": "Verifieringslänken är ogiltig eller har gått ut.",
+		"User.VerificationRateLimited": "För många verifieringsförfrågningar. Försök igen senare.",
+		"Quiz.NotFound": "Quiz med det angivna id:t finns inte.",
+		"Quiz.GenerationFailed": "Kunde inte generera quizet.",
+		"Quiz.InsufficientSongs": "Minst 2 låtar krävs för att generera ett quiz.",
+		"Quiz.TooManySongs": "Maximalt 25 låtar tillåtna per quiz.",
+		"Quiz.NotAuthorized": "Du har inte behörighet att ändra detta quiz.",
+		"Quiz.AlreadyPending": "Detta quiz väntar redan på godkännande.",
+		"Quiz.AlreadyApproved": "Detta quiz är redan godkänt.",
+		"Quiz.AlreadyRejected": "Detta quiz har avvisats och kan inte skickas in igen.",
+		"Quiz.NotPending": "Detta quiz väntar inte på godkännande.",
+		"Quiz.CannotWithdraw": "Endast väntande quiz kan dras tillbaka.",
+		"Quiz.CannotSubmit": "Detta quiz kan inte skickas in för godkännande.",
+		"Question.NotFound": "Fråga med det angivna id:t finns inte.",
+		"Question.NotAuthorized": "Du har inte behörighet att ändra denna fråga.",
+		"Section.NotFound": "Sektion med det angivna id:t finns inte.",
+		"Section.NotAuthorized": "Du har inte behörighet att ändra denna sektion.",
+		"Song.NotFound": "Låt med det angivna id:t finns inte.",
+		"Song.AlreadyExists": "En låt med denna identifierare finns redan.",
+		"Song.InvalidIdentifier": "Den angivna Spotify-spåridentifieraren är ogiltig.",
+		"Song.NoInformation": "Kunde inte hämta information om låten.",
+		"Song.InUse": "Kan inte radera låt som refereras av frågor.",
+		"Contact.EmailSendFailed": "Kunde inte skicka meddelandet. Försök igen senare.",
+		"Contact.InvalidEmail": "Ange en giltig e-postadress.",
+		"Contact.MessageTooLong": "Meddelandet överskrider maximal tillåten längd.",
+		"Contact.MessageEmpty": "Ange ett meddelande.",
+		"Contact.MessageNotFound": "Kontaktmeddelande hittades inte.",
+		"Credit.InsufficientCredits": "Du har inte tillräckligt med krediter för att generera ett quiz.",
+		"Credit.RateLimitExceeded": "Vänta 30 minuter mellan quizgenereringar.",
+		"Credit.NotFound": "Kredit hittades inte.",
+		"Credit.AlreadyUsed": "Denna kredit har redan använts.",
+		"Credit.Expired": "Denna kredit har gått ut.",
+		"Credit.RefundFailed": "Kunde inte återbetala krediten.",
+		"Payment.InvalidPackage": "Det valda kreditpaketet är ogiltigt.",
+		"Payment.CheckoutFailed": "Kunde inte skapa kassasession. Försök igen.",
+		"Validation.Failed": "Valideringsfel. Kontrollera dina uppgifter.",
+		"Auth.Expired": "Sessionen har gått ut. Logga in igen.",
+		"Network": "Ett nätverksfel uppstod. Kontrollera din anslutning.",
+		"Unknown": "Ett oväntat fel uppstod. Försök igen."
+	},
+	"terms": {
+		"pageTitle": "Användarvillkor - Quizlas",
+		"title": "Användarvillkor",
+		"lastUpdated": "Senast uppdaterad: {date}",
+		"toc": {
+			"title": "Innehåll",
+			"intro": "1. Introduktion och godkännande",
+			"definitions": "2. Definitioner",
+			"eligibility": "3. Kontoregistrering",
+			"service": "4. Tjänstebeskrivning",
+			"spotify": "5. Spotify-integration",
+			"credits": "6. Krediter och betalningar",
+			"content": "7. Användarinnehåll",
+			"ip": "8. Immateriella rättigheter",
+			"use": "9. Acceptabel användning",
+			"liability": "10. Ansvarsbegränsning",
+			"termination": "11. Uppsägning",
+			"changes": "12. Ändringar av villkoren",
+			"governing": "13. Tillämplig lag",
+			"contact": "14. Kontaktinformation"
+		},
+		"labels": {
+			"service": "Tjänst:",
+			"user": "Användare:",
+			"content": "Innehåll:",
+			"quiz": "Quiz:",
+			"credits": "Krediter:",
+			"ageRequirement": "Ålderskrav:",
+			"accountSecurity": "Kontosäkerhet:",
+			"accurateInfo": "Korrekt information:",
+			"responsibility": "Ansvar:",
+			"pricing": "Prissättning:",
+			"validity": "Giltighet:",
+			"refunds": "Återbetalning:",
+			"noTransfer": "Ingen överföring:",
+			"ownership": "Äganderätt:",
+			"prohibitedContent": "Förbjudet innehåll:",
+			"moderation": "Moderering:",
+			"quizlasIP": "Quizlas immateriella rättigheter:",
+			"yourIP": "Dina rättigheter:",
+			"thirdPartyContent": "Tredjepartsinnehåll:",
+			"byYou": "Av dig:",
+			"byUs": "Av oss:",
+			"effect": "Effekt:"
+		},
+		"intro": {
+			"title": "1. Introduktion och godkännande",
+			"p1": "Välkommen till Quizlas. Dessa användarvillkor (\"Villkor\") reglerar din tillgång till och användning av Quizlas webbplats och tjänster (sammantaget \"Tjänsten\"). Genom att använda Tjänsten godkänner du att vara bunden av dessa Villkor.",
+			"p2": "Om du inte godkänner dessa Villkor får du inte använda Tjänsten. Vi rekommenderar att du läser dessa Villkor noggrant innan du använder Tjänsten."
+		},
+		"definitions": {
+			"title": "2. Definitioner",
+			"service": "\"Tjänsten\" avser Quizlas webbplats, applikationer och alla relaterade tjänster.",
+			"user": "\"Användare\" eller \"du\" avser varje individ som använder Tjänsten.",
+			"content": "\"Innehåll\" avser quiz, frågor, text, bilder eller annat material som skapas, laddas upp eller delas via Tjänsten.",
+			"quiz": "\"Quiz\" avser musikfrågesporter som skapas med hjälp av Tjänsten.",
+			"credits": "\"Krediter\" avser den virtuella valutan som används för att generera quiz i Tjänsten."
+		},
+		"eligibility": {
+			"title": "3. Kontoregistrering och behörighet",
+			"age": "Du måste vara minst 13 år för att använda Tjänsten. Genom att använda Tjänsten intygar du att du uppfyller detta ålderskrav.",
+			"account": "För att få tillgång till vissa funktioner i Tjänsten måste du skapa ett konto. Du ansvarar för att hålla dina kontouppgifter konfidentiella och för all aktivitet som sker under ditt konto.",
+			"accuracy": "Du samtycker till att tillhandahålla korrekt, aktuell och fullständig information under registreringsprocessen och att uppdatera sådan information för att hålla den korrekt, aktuell och fullständig.",
+			"responsibility": "Du är ensam ansvarig för all aktivitet som sker på ditt konto. Du bör omedelbart meddela oss om obehörig användning av ditt konto."
+		},
+		"serviceDescription": {
+			"title": "4. Tjänstebeskrivning",
+			"p1": "Quizlas är en plattform som låter användare skapa musikquiz genom att importera spellistor från Spotify och generera AI-drivna frågor. Tjänsten gör det möjligt för användare att:",
+			"feature1": "Ansluta sitt Spotify-konto för att importera spellistor",
+			"feature2": "Generera quizfrågor med hjälp av artificiell intelligens",
+			"feature3": "Skapa, redigera och hantera quiz",
+			"feature4": "Dela quiz offentligt eller privat",
+			"feature5": "Vara värd för quizsessioner för grupper",
+			"feature6": "Spela quiz skapade av andra användare"
+		},
+		"spotify": {
+			"title": "5. Spotify-integration",
+			"p1": "Tjänsten integrerar med Spotify för att tillhandahålla spelliste- och musikdata. Genom att ansluta ditt Spotify-konto bekräftar och godkänner du att:",
+			"item1": "Din användning av Spotify-data också omfattas av Spotifys användarvillkor och integritetspolicy.",
+			"item2": "Quizlas är inte anslutet till, godkänt av eller sponsrat av Spotify.",
+			"item3": "Vi endast får tillgång till den Spotify-data som är nödvändig för att tillhandahålla Tjänsten, inklusive spellisteinformation, låtmetadata och uppspelningskontroller.",
+			"item4": "Du kan när som helst koppla bort ditt Spotify-konto via Tjänstens inställningar.",
+			"item5": "Spotify Premium kan krävas för vissa uppspelningsfunktioner."
+		},
+		"credits": {
+			"title": "6. Krediter och betalningar",
+			"p1": "Quizgenerering kräver Krediter, som kan erhållas genom:",
+			"method1": "Välkomstbonus vid registrering",
+			"method2": "Köp via vårt betalningssystem",
+			"method3": "Kampanjkrediter",
+			"pricing": "Kreditpriser visas i svenska kronor (SEK) och inkluderar tillämpliga skatter. Priser kan ändras när som helst, men ändringar påverkar inte redan köpta Krediter.",
+			"validity": "Köpta Krediter är giltiga i två (2) år från inköpsdatumet. Oanvända Krediter förfaller efter denna period.",
+			"refunds": "Krediter återbetalas inte efter köp, förutom där tillämplig lag kräver det. Om du upplever tekniska problem som hindrar dig från att använda köpta Krediter, vänligen kontakta oss.",
+			"noTransfer": "Krediter kan inte överföras mellan konton eller bytas mot kontanter."
+		},
+		"userContent": {
+			"title": "7. Användarinnehåll",
+			"ownership": "Du behåller äganderätten till de quiz och det innehåll du skapar via Tjänsten. Genom att skapa och dela innehåll på Tjänsten ger du dock Quizlas en världsomspännande, icke-exklusiv, royaltyfri licens att använda, reproducera, modifiera och visa ditt innehåll i syfte att driva och förbättra Tjänsten.",
+			"responsibility": "Du är ensam ansvarig för det innehåll du skapar och delar. Du intygar och garanterar att du har alla nödvändiga rättigheter till innehållet och att det inte kränker någon tredje parts rättigheter.",
+			"prohibited": "Du samtycker till att inte skapa eller dela innehåll som:",
+			"prohibited1": "Är olagligt, skadligt, hotfullt, kränkande eller trakasserande",
+			"prohibited2": "Gör intrång i immateriella rättigheter",
+			"prohibited3": "Innehåller skadlig kod eller malware",
+			"prohibited4": "Är spam eller obehörig reklam",
+			"prohibited5": "Utger sig för att vara andra eller felaktigt anger din tillhörighet",
+			"moderation": "Vi förbehåller oss rätten att granska, ta bort eller inaktivera tillgång till innehåll som bryter mot dessa Villkor eller som vi finner stötande, utan föregående meddelande."
+		},
+		"intellectualProperty": {
+			"title": "8. Immateriella rättigheter",
+			"quizlasIP": "Tjänsten, inklusive dess design, funktioner, kod och varumärke, ägs av Quizlas och skyddas av immaterialrättsliga lagar. Du får inte kopiera, modifiera, distribuera eller skapa härledda verk baserade på Tjänsten utan vårt uttryckliga skriftliga tillstånd.",
+			"userIP": "Du behåller alla rättigheter till ditt ursprungliga innehåll. De AI-genererade frågorna blir en del av ditt quizinnehåll när de genereras.",
+			"thirdParty": "Musikmetadata, artistinformation och albumomslag som visas i Tjänsten tillhör sina respektive ägare och används under licens från Spotify."
+		},
+		"acceptableUse": {
+			"title": "9. Acceptabel användning",
+			"intro": "Du samtycker till att endast använda Tjänsten för lagliga ändamål och i enlighet med dessa Villkor. Du samtycker till att inte:",
+			"item1": "Använda Tjänsten på något sätt som bryter mot tillämpliga lagar eller förordningar",
+			"item2": "Försöka få obehörig tillgång till Tjänsten eller dess relaterade system",
+			"item3": "Störa eller avbryta Tjänsten eller servrarna",
+			"item4": "Använda automatiserade medel för att få tillgång till Tjänsten utan vårt tillstånd",
+			"item5": "Samla in eller skörda användardata utan samtycke",
+			"item6": "Använda Tjänsten för att distribuera skadlig kod eller bedriva nätfiske",
+			"item7": "Kringgå åtkomstbegränsningar eller säkerhetsåtgärder"
+		},
+		"liability": {
+			"title": "10. Ansvarsbegränsning",
+			"asIs": "TJÄNSTEN TILLHANDAHÅLLS \"I BEFINTLIGT SKICK\" OCH \"SOM TILLGÄNGLIG\" UTAN GARANTIER AV NÅGOT SLAG, VARKEN UTTRYCKLIGA ELLER UNDERFÖRSTÅDDA, INKLUSIVE MEN INTE BEGRÄNSAT TILL UNDERFÖRSTÅDDA GARANTIER OM SÄLJBARHET, LÄMPLIGHET FÖR ETT VISST ÄNDAMÅL OCH ICKE-INTRÅNG.",
+			"noGuarantee": "Vi garanterar inte att Tjänsten kommer att vara oavbruten, säker eller felfri. Vi ansvarar inte för innehåll som genereras av AI eller skapas av användare.",
+			"limitation": "I DEN UTSTRÄCKNING SOM TILLÅTS ENLIGT LAG SKA QUIZLAS INTE VARA ANSVARIGT FÖR INDIREKTA, TILLFÄLLIGA, SÄRSKILDA, FÖLJD- ELLER STRAFFSKADOR, ELLER FÖRLUST AV VINSTER ELLER INTÄKTER, VARE SIG DE UPPSTÅR DIREKT ELLER INDIREKT, ELLER FÖRLUST AV DATA, ANVÄNDNING, GOODWILL ELLER ANDRA IMMATERIELLA FÖRLUSTER.",
+			"cap": "Vårt totala ansvar för anspråk som härrör från eller är relaterade till Tjänsten ska inte överstiga det belopp du betalat till oss under de tolv (12) månader som föregår anspråket."
+		},
+		"termination": {
+			"title": "11. Uppsägning",
+			"byUser": "Du kan när som helst avsluta ditt konto genom att kontakta oss. Vid uppsägning upphör din rätt att använda Tjänsten omedelbart.",
+			"byUs": "Vi kan stänga av eller avsluta ditt konto och tillgång till Tjänsten när som helst, med eller utan orsak, och med eller utan förvarning. Skäl för uppsägning kan inkludera brott mot dessa Villkor, bedräglig aktivitet eller längre perioder av inaktivitet.",
+			"effect": "Vid uppsägning upphör alla licenser som beviljats dig och du måste sluta använda Tjänsten. Eventuella oanvända Krediter förverkas om inte uppsägningen berodde på vårt brott mot dessa Villkor."
+		},
+		"changes": {
+			"title": "12. Ändringar av villkoren",
+			"p1": "Vi förbehåller oss rätten att ändra dessa Villkor när som helst. Vi meddelar användare om väsentliga ändringar genom att publicera de uppdaterade Villkoren på Tjänsten och uppdatera datumet \"Senast uppdaterad\".",
+			"p2": "Din fortsatta användning av Tjänsten efter eventuella ändringar utgör ditt godkännande av de nya Villkoren. Om du inte godkänner de ändrade Villkoren bör du sluta använda Tjänsten."
+		},
+		"governing": {
+			"title": "13. Tillämplig lag",
+			"p1": "Dessa Villkor ska styras av och tolkas i enlighet med svensk lag, utan hänsyn till dess lagvalsregler.",
+			"p2": "Eventuella tvister som uppstår från eller är relaterade till dessa Villkor eller Tjänsten ska lösas uteslutande i svenska domstolar."
+		},
+		"contact": {
+			"title": "14. Kontaktinformation",
+			"p1": "Om du har frågor om dessa Villkor eller Tjänsten, vänligen kontakta oss via vår kontaktsida.",
+			"linkText": "Kontakta oss"
+		}
+	}
+}

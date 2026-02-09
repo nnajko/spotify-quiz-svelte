@@ -1,0 +1,1806 @@
+{
+	"common": {
+		"brand": "Quizlas",
+		"loading": "Loading...",
+		"cancel": "Cancel",
+		"delete": "Delete",
+		"deleting": "Deleting...",
+		"save": "Save",
+		"close": "Close",
+		"back": "Back",
+		"next": "Next",
+		"view": "View",
+		"preview": "Preview",
+		"share": "Share",
+		"search": "Search",
+		"goHome": "Go Home",
+		"goBack": "Go Back",
+		"tryAgain": "Try Again",
+		"getStarted": "Get Started",
+		"learnMore": "Learn More",
+		"photoBy": "Photo by ",
+		"onUnsplash": " on Unsplash",
+		"skipToContent": "Skip to main content",
+		"shareButton": "Share",
+		"deleteButton": "Delete",
+		"copyUrl": "Copy URL",
+		"expandMessage": "Expand message",
+		"collapseMessage": "Collapse message",
+		"searchQuizzes": "Search quizzes",
+		"searchTracks": "Search tracks",
+		"userMenu": "User menu",
+		"unreadMessages": "{count} unread messages"
+	},
+	"nav": {
+		"dashboard": "Dashboard",
+		"songs": "Songs",
+		"quizzes": "Quizzes",
+		"explore": "Explore",
+		"contact": "Contact",
+		"settings": "Settings",
+		"signIn": "Sign in",
+		"getStarted": "Get Started",
+		"logOut": "Log out",
+		"toggleTheme": "Toggle theme",
+		"toggleMenu": "Toggle menu",
+		"mainNavigation": "Main navigation",
+		"theme": {
+			"light": "Light",
+			"dark": "Dark",
+			"system": "System"
+		},
+		"credits": {
+			"label": "credits",
+			"tooltip": "Your quiz generation credits"
+		}
+	},
+	"language": {
+		"label": "Language",
+		"en": "English",
+		"sv": "Svenska"
+	},
+	"landing": {
+		"pageTitle": "Quizlas - Create Music Trivia Games",
+		"hero": {
+			"titleStart": "Turn your playlists into",
+			"titleHighlight": "epic quiz nights",
+			"description": "Import your Spotify playlists and let AI generate engaging trivia questions. Perfect for parties, pub quizzes, or testing your music knowledge.",
+			"ctaDashboard": "Go to Dashboard",
+			"ctaGetStarted": "Get Started Free",
+			"exploreAll": "Explore all quizzes"
+		},
+		"features": {
+			"spotify": {
+				"title": "Spotify Integration",
+				"description": "Connect your Spotify account and import any playlist instantly."
+			},
+			"ai": {
+				"title": "AI-Powered Questions",
+				"description": "Our AI generates creative trivia questions about artists, albums, and lyrics."
+			},
+		"sharing": {
+			"title": "Easy Sharing",
+			"description": "Share quizzes with a simple link. No account needed to play."
+		}
+	},
+	"howItWorks": {
+		"title": "How It Works",
+		"description": "Get your first quiz up and running in just a few minutes",
+		"steps": {
+			"signup": {
+				"title": "Create a free account",
+				"description": "Sign up and get 1 free quiz generation credit instantly. No credit card required."
+			},
+			"import": {
+				"title": "Import a Spotify playlist",
+				"description": "Connect your Spotify account and choose your favorite tracks to build a quiz from."
+			},
+			"generate": {
+				"title": "AI generates your quiz",
+				"description": "Our AI creates engaging trivia questions in minutes. Share your quiz with anyone — no account needed to play."
+			}
+		},
+		"cta": "Get Started — It's Free"
+	},
+	"publicQuizzes": {
+			"title": "Featured Quizzes",
+			"description": "Try one of our public quizzes - no account required!",
+			"searchPlaceholder": "Search quizzes...",
+			"sections": "{count, plural, one {# section} other {# sections}}",
+			"questions": "{count, plural, one {# question} other {# questions}}",
+			"by": "by {creator}",
+			"playNow": "Play Now",
+			"loadMore": "Load More",
+			"loading": "Loading quizzes...",
+			"empty": "No public quizzes available yet",
+			"noResults": "No quizzes match your search",
+			"loadError": "Failed to load quizzes"
+		},
+		"cta": {
+			"title": "Ready to host your quiz night?",
+			"description": "Create your first quiz in minutes. It's free to get started.",
+			"button": "Create Free Account"
+		},
+		"faq": {
+			"title": "Frequently Asked Questions",
+			"items": [
+				{
+					"question": "What is Quizlas?",
+					"answer": "Quizlas is a free service for creating music quizzes from your Spotify playlists. AI automatically generates questions about artists, albums, and lyrics — perfect for quiz nights and parties."
+				},
+				{
+					"question": "Is Quizlas free to use?",
+					"answer": "Yes, it's completely free to get started! You receive credits when you sign up that you can use to generate music quizzes from your Spotify playlists."
+				},
+				{
+					"question": "Do I need Spotify Premium?",
+					"answer": "No, you don't need Spotify Premium to create and play music quizzes. Premium is only required if you want to stream songs directly in the browser during the quiz."
+				},
+				{
+					"question": "How does the music quiz work?",
+					"answer": "You connect your Spotify account, choose a playlist, and our AI automatically creates questions about the songs. Then you can play solo or host a quiz night with friends."
+				},
+				{
+					"question": "Can I play without creating an account?",
+					"answer": "Yes! You can play all public music quizzes completely free without creating an account. Explore our quizzes and start playing right away."
+				},
+				{
+					"question": "Can I share my quiz with others?",
+					"answer": "Absolutely! You can share your music quiz with a simple link. Your friends don't need an account to play — perfect for quiz nights and parties."
+				}
+			]
+		},
+		"footer": "Created by Niklas Blomqvist"
+	},
+	"auth": {
+		"login": {
+			"pageTitle": "Login - Quizlas",
+			"title": "Welcome back",
+			"description": "Sign in to your Quizlas account",
+			"email": "Email",
+			"emailPlaceholder": "you@example.com",
+			"password": "Password",
+			"passwordPlaceholder": "Enter your password",
+			"submit": "Sign in",
+			"submitting": "Signing in...",
+			"noAccount": "Don't have an account?",
+			"signUp": "Sign up",
+			"forgotPassword": "Forgot your password?",
+			"emailNotVerified": "Please verify your email address before logging in. Check your inbox for the verification link.",
+			"resendVerification": "Resend verification email"
+		},
+		"forgotPassword": {
+			"pageTitle": "Forgot Password - Quizlas",
+			"title": "Forgot your password?",
+			"description": "Enter your email and we'll send you a reset link",
+			"email": "Email",
+			"emailPlaceholder": "you@example.com",
+			"submit": "Send reset link",
+			"submitting": "Sending...",
+			"success": "If an account with that email exists, we've sent you a password reset link. Check your inbox.",
+			"backToLogin": "Back to login"
+		},
+		"resetPassword": {
+			"pageTitle": "Reset Password - Quizlas",
+			"title": "Set a new password",
+			"description": "Enter your new password below",
+			"newPassword": "New password",
+			"newPasswordPlaceholder": "At least 8 characters",
+			"confirmPassword": "Confirm new password",
+			"confirmPasswordPlaceholder": "Repeat your new password",
+			"submit": "Reset password",
+			"submitting": "Resetting...",
+			"success": "Your password has been reset successfully.",
+			"loginLink": "Go to login",
+			"invalidToken": "This reset link is invalid or has expired.",
+			"requestNewLink": "Request a new reset link",
+			"errors": {
+				"passwordMismatch": "Passwords do not match",
+				"passwordLength": "Password must be at least 8 characters",
+				"missingToken": "No reset token found. Please use the link from your email."
+			}
+		},
+		"register": {
+			"pageTitle": "Register - Quizlas",
+			"title": "Create an account",
+			"description": "Get started with Quizlas",
+			"firstName": "First name",
+			"firstNamePlaceholder": "John",
+			"lastName": "Last name",
+			"lastNamePlaceholder": "Doe",
+			"email": "Email",
+			"emailPlaceholder": "you@example.com",
+			"password": "Password",
+			"passwordPlaceholder": "At least 8 characters",
+			"confirmPassword": "Confirm password",
+			"confirmPasswordPlaceholder": "Repeat your password",
+			"submit": "Create account",
+			"submitting": "Creating account...",
+			"hasAccount": "Already have an account?",
+			"signIn": "Sign in",
+			"errors": {
+				"passwordMismatch": "Passwords do not match",
+				"passwordLength": "Password must be at least 8 characters"
+			}
+		},
+		"checkEmail": {
+			"pageTitle": "Check Your Email - Quizlas",
+			"title": "Check your email",
+			"description": "We've sent you a verification email to confirm your account.",
+			"sentTo": "We've sent a verification email to ",
+			"resend": "Resend verification email",
+			"resending": "Sending...",
+			"resendSuccess": "Verification email sent! Check your inbox.",
+			"resendCooldown": "Resend in {seconds}s",
+			"backToLogin": "Back to login"
+		},
+		"verifyEmail": {
+			"pageTitle": "Verify Email - Quizlas",
+			"title": "Email Verification",
+			"description": "Verifying your email address",
+			"verifying": "Verifying your email address...",
+			"success": "Your email has been verified successfully! You can now log in.",
+			"loginLink": "Go to login",
+			"invalidToken": "This verification link is invalid. Please request a new one.",
+			"expiredToken": "This verification link has expired. Please request a new one.",
+			"requestNewLink": "Request a new verification link",
+			"alreadyVerified": "Your email has already been verified. You can log in."
+		}
+	},
+	"dashboard": {
+		"pageTitle": "Dashboard - Quizlas",
+		"greeting": "Welcome back, {firstName}!",
+		"description": "Create amazing music quizzes with AI-powered questions.",
+		"credits": {
+			"title": "Your Credits",
+			"available": "{count, plural, one {# credit} other {# credits}} available",
+			"noCredits": "No credits available",
+			"expiresAt": "Expires {date}",
+			"grantedAt": "{date}",
+			"source": {
+				"registration_bonus": "Welcome bonus",
+				"purchase": "Purchased",
+				"admin_grant": "Granted",
+				"refund": "Refunded"
+			},
+			"rateLimit": "Next generation available in {minutes} minutes",
+			"buyMore": "Get More Credits"
+		},
+		"cards": {
+			"createQuiz": {
+				"title": "Create Quiz",
+				"description": "Import a Spotify playlist and generate AI-powered quiz questions."
+			},
+			"browseSongs": {
+				"title": "Browse Songs",
+				"description": "View and manage your imported songs and their questions."
+			},
+			"myQuizzes": {
+				"title": "My Quizzes",
+				"description": "View, edit, and share your created quizzes."
+			}
+		},
+		"gettingStarted": {
+			"title": "Getting Started",
+			"description": "Follow these steps to create your first quiz",
+			"steps": {
+				"connect": {
+					"title": "Connect your Spotify account",
+					"description": "Link your Spotify to browse and import playlists."
+				},
+				"select": {
+					"title": "Select a playlist",
+					"description": "Choose a playlist with songs you want to quiz on."
+				},
+				"generate": {
+					"title": "Generate questions",
+					"description": "Our AI will create engaging trivia questions about each song."
+				},
+				"share": {
+					"title": "Share and play",
+					"description": "Get a shareable link and let your friends test their music knowledge!"
+				}
+			},
+			"button": "Create Your First Quiz"
+		},
+		"deleteAccount": {
+			"title": "Danger Zone",
+			"subtitle": "Delete Account",
+			"description": "Permanently delete your account and all associated data.",
+			"warning": "This action cannot be undone. All your data will be permanently deleted.",
+			"button": "Delete Account",
+			"dialog": {
+				"title": "Delete Your Account?",
+				"description": "This will permanently delete your account and all associated data, including:",
+				"item1": "Your profile and account information",
+				"item2": "All quizzes you have created",
+				"item3": "Any remaining credits",
+				"item4": "Your Spotify connection data",
+				"confirm": "Yes, Delete My Account"
+			},
+			"toast": {
+				"success": "Your account has been deleted",
+				"error": "Failed to delete account. Please try again."
+			}
+		}
+	},
+	"quizzes": {
+		"pageTitle": "Quizzes - Quizlas",
+		"title": "Quizzes",
+		"description": "Create and manage your music trivia quizzes.",
+		"createButton": "Create Quiz",
+		"searchPlaceholder": "Search quizzes...",
+		"empty": {
+			"title": "No quizzes yet",
+			"description": "Create your first quiz by importing a Spotify playlist and letting AI generate questions.",
+			"button": "Create Your First Quiz"
+		},
+		"noResults": {
+			"title": "No results found",
+			"description": "Try a different search term."
+		},
+		"pending": {
+			"title": "Generating",
+			"queued": "Starting...",
+			"processingSongs": "Processing songs...",
+			"generatingQuiz": "Generating quiz...",
+			"description": "Your quiz is being created with AI-powered questions.",
+			"startedAt": "Started at {time}"
+		},
+		"count": "{current} of {total} quizzes",
+		"section": "{count, plural, one {# section} other {# sections}}",
+		"question": "{count, plural, one {# question} other {# questions}}",
+		"deleteDialog": {
+			"title": "Delete Quiz",
+			"description": "Are you sure you want to delete \"{title}\"? This action cannot be undone."
+		},
+		"shareDialog": {
+			"title": "Share Quiz",
+			"description": "Share this link with anyone to let them play the quiz. No account required!"
+		},
+		"toast": {
+			"loadError": "Failed to load quizzes",
+			"deleted": "Quiz deleted",
+			"deleteError": "Failed to delete quiz",
+			"linkCopied": "Link copied to clipboard"
+		},
+		"card": {
+			"play": "Play"
+		}
+	},
+	"quizCreate": {
+		"pageTitle": "Create Quiz - Quizlas",
+		"title": "Create New Quiz",
+		"description": "Import songs from Spotify and generate AI-powered trivia questions.",
+		"credits": {
+			"required": "1 credit required",
+			"available": "{count} credit(s) available",
+			"noCredits": "No credits available",
+			"noCreditsDescription": "You need at least 1 credit to generate a quiz.",
+			"rateLimit": "Rate limited",
+			"rateLimitDescription": "Please wait {minutes} minutes before generating another quiz.",
+			"buyCredits": "Get Credits"
+		},
+		"steps": {
+			"connect": "Connect Spotify",
+			"select": "Select Songs",
+			"generate": "Generate Quiz"
+		},
+		"connectCard": {
+			"title": "Connect Your Spotify Account",
+			"description": "Connect to Spotify to browse your playlists and import songs for your quiz.",
+			"button": "Connect with Spotify"
+		},
+		"playlists": {
+			"title": "Your Playlists",
+			"description": "Select a playlist to import",
+			"disconnect": "Disconnect Spotify",
+			"tracks": "{count} tracks"
+		},
+		"tracks": {
+			"titleDefault": "Select a Playlist",
+			"selected": "{selected} of {total} songs selected",
+			"selectPlaylist": "Choose a playlist from the left to see its tracks",
+			"random25": "Random 25",
+			"selectAll": "Select All",
+			"deselectAll": "Deselect All",
+			"searchPlaceholder": "Search tracks...",
+			"emptyState": "Select a playlist to view and choose tracks",
+			"randomMode": {
+				"title": "{count} random songs selected",
+				"description": "The songs are hidden for a surprise quiz!",
+				"reRandomize": "Re-randomize",
+				"reveal": "Reveal songs",
+				"pickManually": "Pick manually"
+			}
+		},
+		"generate": {
+			"button": "Generate Quiz ({count} songs)",
+			"loadingTitle": "Generating Your Quiz",
+			"doneTitle": "Quiz Generation Started",
+			"goToQuizzes": "Go to Quizzes",
+			"minSongsError": "Please select at least 3 songs",
+			"maxSongsError": "Maximum 25 songs allowed",
+			"maxSongsWarning": "You have selected {count} songs. Maximum is 25."
+		},
+		"progress": {
+			"generating": "Generating quiz with AI...",
+			"done": "Quiz generation started!"
+		},
+		"toast": {
+			"started": "Quiz generation started",
+			"startedDescription": "Your quiz is being generated. This may take a few minutes.",
+			"generateError": "Failed to generate quiz",
+			"error": "An error occurred during quiz generation"
+		}
+	},
+	"quizDetail": {
+		"pageTitle": "{title} - Quizlas",
+		"pageTitleDefault": "Quiz - Quizlas",
+		"notFound": "Quiz Not Found",
+		"backButton": "Back to Quizzes",
+		"decisiveQuestion": {
+			"title": "Decisive Question",
+			"description": "The tiebreaker question for this quiz"
+		},
+		"answer": "Answer:",
+		"sections": {
+			"title": "Sections",
+			"empty": "No sections in this quiz yet.",
+			"tab": "Section {number}: {title}",
+			"noQuestions": "No questions in this section."
+		},
+		"visibility": {
+			"label": "Visibility",
+			"public": "Public",
+			"private": "Private",
+			"publicDescription": "Anyone can find and play this quiz",
+			"privateDescription": "Only you and people with the link can access",
+			"makePublic": "Make Public",
+			"makePrivate": "Make Private",
+			"updating": "Updating...",
+			"updated": "Quiz visibility updated",
+			"updateError": "Failed to update visibility"
+		},
+		"publicationStatus": {
+			"label": "Status",
+			"draft": "Draft",
+			"pendingApproval": "Pending Approval",
+			"approved": "Published",
+			"rejected": "Rejected",
+			"draftDescription": "This quiz is private",
+			"pendingDescription": "Waiting for admin review",
+			"approvedDescription": "Visible to everyone",
+			"rejectedDescription": "Cannot be published"
+		},
+		"actions": {
+			"submitForApproval": "Submit for Approval",
+			"withdrawSubmission": "Withdraw Submission",
+			"submitting": "Submitting...",
+			"withdrawing": "Withdrawing...",
+			"submitted": "Quiz submitted for approval",
+			"withdrawn": "Submission withdrawn",
+			"submitError": "Failed to submit quiz",
+			"withdrawError": "Failed to withdraw submission"
+		},
+		"rejectionReason": {
+			"title": "Rejection Reason",
+			"description": "This quiz was rejected by an administrator:"
+		},
+		"idNotFound": "Quiz ID not found",
+		"edit": {
+			"quiz": {
+				"title": "Edit Quiz",
+				"description": "Update the quiz details"
+			},
+			"section": {
+				"title": "Edit Section",
+				"description": "Update the section details"
+			},
+			"question": {
+				"title": "Edit Question",
+				"description": "Update the question and answer"
+			},
+			"form": {
+				"title": "Title",
+				"titlePlaceholder": "Enter title",
+				"description": "Description",
+				"descriptionPlaceholder": "Enter description",
+				"decisiveQuestion": "Decisive Question",
+				"decisiveQuestionPlaceholder": "Enter the tiebreaker question",
+				"decisiveAnswer": "Decisive Answer",
+				"decisiveAnswerPlaceholder": "Enter the answer",
+				"question": "Question",
+				"questionPlaceholder": "Enter the question",
+				"answer": "Answer",
+				"answerPlaceholder": "Enter the answer"
+			},
+			"save": "Save Changes",
+			"saving": "Saving...",
+			"disabled": "Editing is disabled while the quiz is pending approval or published"
+		},
+		"toast": {
+			"quizUpdated": "Quiz updated successfully",
+			"sectionUpdated": "Section updated successfully",
+			"questionUpdated": "Question updated successfully",
+			"updateError": "Failed to update"
+		}
+	},
+	"songs": {
+		"pageTitle": "Songs - Quizlas",
+		"title": "Songs",
+		"description": "Manage your imported songs and their trivia questions.",
+		"searchPlaceholder": "Search songs...",
+		"empty": {
+			"title": "No songs yet",
+			"description": "Import songs from Spotify to get started. Create a quiz to automatically import songs from a playlist.",
+			"button": "Create a Quiz"
+		},
+		"noResults": {
+			"title": "No results found",
+			"description": "Try a different search term."
+		},
+		"table": {
+			"title": "Title",
+			"artist": "Artist",
+			"album": "Album",
+			"year": "Year"
+		},
+		"openInSpotify": "Open in Spotify",
+		"count": "{current} of {total} songs",
+		"deleteDialog": {
+			"title": "Delete Song",
+			"description": "Are you sure you want to delete \"{title}\" by {artist}? This will also delete all associated questions."
+		},
+		"toast": {
+			"loadError": "Failed to load songs",
+			"deleted": "Song deleted",
+			"deleteError": "Failed to delete song"
+		}
+	},
+	"quiz": {
+		"pageTitle": "{title} - Quizlas",
+		"pageTitleLoading": "Loading Quiz - Quizlas",
+		"notFound": {
+			"title": "Quiz Not Found"
+		},
+		"modeSelection": {
+			"title": "How do you want to play?",
+			"playSolo": {
+				"title": "Play Solo",
+				"description": "Answer questions yourself and test your music knowledge"
+			},
+			"hostGroup": {
+				"title": "Host for Group",
+				"description": "Control the quiz for participants in the room"
+			}
+		}
+	},
+	"play": {
+		"pageTitle": "{title} - Quizlas",
+		"pageTitleLoading": "Loading Quiz - Quizlas",
+		"notFound": {
+			"title": "Quiz Not Found"
+		},
+		"intro": {
+			"spotify": {
+				"label": "Listen on Spotify",
+				"connected": "Connected - hear songs as you play!",
+				"notConnected": "Connect to hear songs during the quiz (Premium required)",
+				"connectButton": "Connect",
+				"connectedBadge": "Connected"
+			},
+			"sections": "Sections",
+			"startButton": "Start Quiz"
+		},
+		"game": {
+			"questionOf": "Question {current} of {total}",
+			"complete": "{percent}% Complete",
+			"section": "Section {number}: {title}",
+			"answerPlaceholder": "Type your answer...",
+			"artistLabel": "Who is the artist / band?",
+			"artistPlaceholder": "Artist or band name...",
+			"submitAnswer": "Submit Answer",
+			"correct": "Correct!",
+			"incorrect": "Not quite!",
+			"yourAnswer": "Your answer:",
+			"correctAnswer": "Correct answer:",
+			"yourArtist": "Your artist:",
+			"correctArtist": "Correct artist:",
+			"seeResults": "See Results",
+			"nextQuestion": "Next Question"
+		},
+		"decisive": {
+			"title": "Final Question",
+			"subtitle": "Tiebreaker",
+			"submitAnswer": "Submit Answer",
+			"seeResults": "See Results",
+			"yourAnswer": "Your answer:",
+			"correctAnswer": "Correct answer:"
+		},
+		"idNotFound": "Quiz ID not found"
+	},
+	"results": {
+		"pageTitle": "Results - {title} - Quizlas",
+		"pageTitleDefault": "Results - Quiz - Quizlas",
+		"grades": {
+			"outstanding": "Outstanding!",
+			"great": "Great job!",
+			"good": "Good effort!",
+			"practice": "Keep practicing!"
+		},
+		"score": "{percent}% Correct",
+		"scoreBreakdown": "{answers}/{total} answers, {artists}/{total} artists",
+		"playAgain": "Play Again",
+		"review": {
+			"title": "Review Answers",
+			"description": "See how you did on each question",
+			"section": "Section {number}",
+			"yourAnswer": "Your answer:",
+			"noAnswer": "(no answer)",
+			"correctAnswer": "Correct answer:",
+			"yourArtist": "Your artist:",
+			"correctArtist": "Correct artist:"
+		},
+		"cta": {
+			"title": "Want to create your own quiz?",
+			"description": "Import your Spotify playlists and generate AI-powered trivia questions."
+		},
+		"decisive": {
+			"title": "Tiebreaker Question",
+			"yourAnswer": "Your answer:",
+			"correctAnswer": "Correct answer:",
+			"noAnswer": "(no answer)"
+		},
+		"shareText": "I scored {points}/{maxPoints} ({percent}%) on \"{title}\"! Can you beat my score?",
+		"toast": {
+			"linkCopied": "Link copied to clipboard!"
+		}
+	},
+	"host": {
+		"pageTitle": "Hosting: {title}",
+		"pageTitleLoading": "Loading Quiz - Quizlas",
+		"notFound": {
+			"title": "Quiz Not Found"
+		},
+		"intro": {
+			"title": "Host Quiz",
+			"description": "Control the quiz for your group. Participants write answers on paper.",
+			"playbackOption": "How do you want to play songs?",
+			"spotifyPremium": {
+				"title": "Use Spotify Premium",
+				"description": "Stream songs directly in the browser with Web Playback"
+			},
+			"spotifyLinks": {
+				"title": "Use Spotify Links",
+				"description": "Open songs in the Spotify app on your device"
+			},
+			"sections": "Sections",
+			"startButton": "Start Hosting",
+			"spotify": {
+				"label": "Spotify Connection",
+				"connected": "Connected - ready to stream!",
+				"notConnected": "Connect to stream songs (Premium required)",
+				"connectButton": "Connect Spotify",
+				"connectedBadge": "Connected"
+			}
+		},
+		"game": {
+			"questionOf": "Question {current} of {total}",
+			"section": "Section {number}: {title}",
+			"revealAnswer": "Reveal Answer",
+			"nextQuestion": "Next Question",
+			"finishQuiz": "Finish Quiz",
+			"playInSpotify": "Play in Spotify",
+			"openInSpotify": "Open in Spotify",
+			"nowPlaying": "Now Playing",
+			"playMusic": "Play Music",
+			"artistLabel": "Artist",
+			"artistQuestion": "Who is performing this song?",
+			"questionLabel": "Question",
+			"answer": {
+				"title": "Answer",
+				"correct": "Correct Answer",
+				"artist": "Artist"
+			},
+			"song": {
+				"title": "Song",
+				"album": "Album",
+				"year": "Year"
+			}
+		},
+		"decisive": {
+			"title": "Final Question",
+			"subtitle": "Tiebreaker",
+			"revealAnswer": "Reveal Answer",
+			"finishQuiz": "Finish Quiz",
+			"answer": "Answer:"
+		},
+		"summary": {
+			"pageTitle": "Quiz Summary - {title}",
+			"pageTitleDefault": "Quiz Summary - Quizlas",
+			"title": "Quiz Complete!",
+			"description": "Here are all the questions and answers from the quiz",
+			"totalQuestions": "{count} questions",
+			"question": "Question {number}",
+			"answer": "Answer",
+			"artist": "Artist",
+			"song": "Song",
+			"play": "Play",
+			"hostAgain": "Host Again",
+			"backToQuiz": "Back to Quiz",
+			"shareQuiz": "Share Quiz",
+			"export": "Export Answers",
+			"decisive": {
+				"title": "Tiebreaker Question",
+				"answer": "Answer:"
+			}
+		}
+	},
+	"spotify": {
+		"callback": {
+			"pageTitle": "Connecting to Spotify - Quizlas",
+			"connecting": {
+				"title": "Connecting to Spotify",
+				"description": "Please wait while we complete the authorization..."
+			},
+			"success": {
+				"title": "Connected!",
+				"description": "Spotify connected successfully. Redirecting..."
+			},
+			"error": {
+				"title": "Connection Failed",
+				"accessDenied": "You denied access to Spotify. Please try again.",
+				"generic": "Spotify authorization failed: {error}",
+				"noCode": "No authorization code received from Spotify.",
+				"failed": "Failed to complete Spotify authorization. Please try again."
+			}
+		},
+		"player": {
+			"connect": "Connect Spotify",
+			"connecting": "Connecting...",
+			"enablePlayer": "Enable Player",
+			"pause": "Pause",
+			"playSong": "Play Song",
+			"mute": "Mute",
+			"unmute": "Unmute",
+			"status": {
+				"connected": "Connected",
+				"connecting": "Connecting",
+				"disconnected": "Disconnected",
+				"notConnected": "Not connected"
+			},
+			"noTrack": "No track selected",
+			"devices": {
+				"label": "Playing on",
+				"select": "Select device",
+				"thisDevice": "This browser",
+				"noDevices": "No other devices found",
+				"refresh": "Refresh",
+				"loading": "Loading devices...",
+				"active": "Active",
+				"restricted": "Not available"
+			}
+		},
+		"errors": {
+			"sdkLoad": "Failed to load Spotify SDK",
+			"noToken": "No Spotify token available. Please connect your Spotify account.",
+			"playerName": "Quizlas Player",
+			"initialization": "Initialization error: {message}",
+			"authentication": "Authentication error: {message}. Please reconnect your Spotify account.",
+			"account": "Account error: {message}. Spotify Premium is required.",
+			"playback": "Playback error: {message}",
+			"connect": "Failed to connect to Spotify",
+			"initPlayer": "Failed to initialize Spotify player",
+			"notReady": "Player not ready. Please connect your Spotify account.",
+			"playTrack": "Failed to play track"
+		}
+	},
+	"credits": {
+		"buy": {
+			"pageTitle": "Buy Credits - Quizlas",
+			"title": "Buy Credits",
+			"subtitle": "Purchase credits to generate more quizzes",
+			"backToDashboard": "Back to Dashboard",
+			"currentBalance": "{count, plural, one {# credit} other {# credits}} available",
+			"bestValue": "Best Value",
+			"savePercent": "Save {percent}%",
+			"buyNow": "Buy Now",
+			"processing": "Processing...",
+			"securePayment": "Secure payment powered by Stripe",
+			"feature": {
+				"credits": "{count, plural, one {# quiz generation credit} other {# quiz generation credits}}",
+				"validity": "Valid for 2 years",
+				"noSubscription": "No subscription required"
+			},
+			"error": {
+				"loadFailed": "Failed to load credit packages",
+				"checkoutFailed": "Failed to start checkout. Please try again."
+			}
+		},
+		"success": {
+			"pageTitle": "Payment Successful - Quizlas",
+			"title": "Payment Successful!",
+			"description": "Your credits have been added to your account.",
+			"newBalance": "Your new balance",
+			"createQuiz": "Create a Quiz",
+			"backToDashboard": "Back to Dashboard"
+		},
+		"cancel": {
+			"pageTitle": "Payment Cancelled - Quizlas",
+			"title": "Payment Cancelled",
+			"description": "Your payment was cancelled. No charges were made.",
+			"noCharge": "If you experienced any issues, please try again or contact support.",
+			"tryAgain": "Try Again",
+			"backToDashboard": "Back to Dashboard"
+		}
+	},
+	"settings": {
+		"pageTitle": "Settings - Quizlas",
+		"title": "Settings",
+		"description": "Manage your account settings.",
+		"language": {
+			"title": "Email Language",
+			"description": "Choose which language you want to receive emails in (e.g. verification, password reset).",
+			"label": "Language",
+			"options": {
+				"sv": "Swedish",
+				"en": "English"
+			},
+			"toast": {
+				"success": "Email language updated",
+				"error": "Failed to update email language"
+			}
+		},
+		"changePassword": {
+			"title": "Change Password",
+			"description": "Update your account password. You will stay logged in after changing your password.",
+			"currentPassword": "Current Password",
+			"currentPasswordPlaceholder": "Enter your current password",
+			"newPassword": "New Password",
+			"newPasswordPlaceholder": "At least 8 characters",
+			"confirmPassword": "Confirm New Password",
+			"confirmPasswordPlaceholder": "Repeat your new password",
+			"submit": "Change Password",
+			"submitting": "Changing...",
+			"errors": {
+				"passwordMismatch": "New passwords do not match",
+				"passwordLength": "New password must be at least 8 characters",
+				"samePassword": "New password must be different from current password"
+			},
+			"toast": {
+				"success": "Password changed successfully",
+				"error": "Failed to change password. Please check your current password and try again."
+			}
+		}
+	},
+	"api": {
+		"errors": {
+			"sessionExpired": "Session expired. Please log in again.",
+			"requestFailed": "Request failed with status {status}",
+			"networkError": "Network error occurred"
+		}
+	},
+	"contact": {
+		"pageTitle": "Contact Us - Quizlas",
+		"title": "Get in Touch",
+		"description": "Have a question, feedback, or need help? Send us a message and we'll get back to you.",
+		"email": "Your Email",
+		"emailPlaceholder": "you@example.com",
+		"message": "Message",
+		"messagePlaceholder": "How can we help you?",
+		"submit": "Send Message",
+		"submitting": "Sending...",
+		"success": "Message sent!",
+		"successDescription": "Thank you for reaching out. We'll get back to you soon.",
+		"error": "Failed to send message. Please try again."
+	},
+	"admin": {
+		"nav": {
+			"title": "Admin",
+			"dashboard": "Dashboard",
+			"users": "Users",
+			"messages": "Messages",
+			"approvals": "Approvals",
+			"pendingQuizzes": "Pending Quizzes",
+			"backToApp": "Back to App"
+		},
+		"dashboard": {
+			"pageTitle": "Admin Dashboard - Quizlas",
+			"title": "Admin Dashboard",
+			"description": "Manage users, quizzes, and system operations.",
+			"stats": {
+				"totalUsers": "Total Users",
+				"pendingJobs": "Pending Jobs",
+				"pendingApprovals": "Pending Approvals",
+				"publicQuizzes": "Public Quizzes",
+				"unreadMessages": "Unread Messages"
+			},
+			"needsAttention": "!",
+			"new": "New",
+			"quickLinks": "Quick Links",
+			"links": {
+				"users": {
+					"title": "User Management",
+					"description": "Manage users, roles, and credits"
+				},
+				"quizzes": {
+					"title": "Quiz Management",
+					"description": "All quizzes, approvals, and moderation"
+				},
+				"songs": {
+					"title": "Song Management",
+					"description": "Manage songs from Spotify"
+				},
+				"questions": {
+					"title": "Question Management",
+					"description": "Manage quiz questions"
+				},
+				"sections": {
+					"title": "Section Management",
+					"description": "Manage quiz sections"
+				},
+				"messages": {
+					"title": "Contact Messages",
+					"description": "View contact form submissions"
+				}
+			}
+		},
+		"users": {
+			"pageTitle": "Users - Admin - Quizlas",
+			"title": "Users",
+			"description": "Manage user accounts and credits.",
+			"searchPlaceholder": "Search users...",
+			"table": {
+				"name": "Name",
+				"email": "Email",
+				"role": "Role",
+				"credits": "Credits",
+				"actions": "Actions"
+			},
+			"roles": {
+				"user": "User",
+				"admin": "Admin"
+			},
+			"manageCredits": "Credits",
+			"grantCredit": "Grant Credit",
+			"grantingCredit": "Granting...",
+			"empty": "No users found",
+			"noResults": "No users match your search",
+			"creditsModal": {
+				"title": "Manage Credits",
+				"description": "Adjust credits for {name}",
+				"mode": "Adjustment Mode",
+				"setTo": "Set to value",
+				"adjustBy": "Adjust by amount",
+				"newValue": "New credit value",
+				"adjustment": "Amount to add/remove",
+				"adjustHint": "Use positive numbers to add, negative to remove",
+				"current": "Current",
+				"new": "New"
+			},
+			"deleteModal": {
+				"title": "Delete User",
+				"description": "Are you sure you want to delete {name} ({email})? This action cannot be undone.",
+				"warning": "This will permanently delete the user account and all associated data.",
+				"confirm": "Delete User"
+			},
+			"roleModal": {
+				"title": "Change User Role",
+				"description": "Change the role for {name}",
+				"currentRole": "Current role",
+				"selectRole": "Select new role",
+				"adminWarning": "Warning: Promoting this user to Admin will give them full access to the admin panel, including the ability to manage other users.",
+				"confirm": "Change Role"
+			},
+			"clickToChangeRole": "Click to change role",
+			"cannotChangeOwnRole": "You cannot change your own role",
+			"createUser": "Create User",
+			"createModal": {
+				"title": "Create User",
+				"description": "Create a new user account.",
+				"emailLabel": "Email",
+				"emailPlaceholder": "user@example.com",
+				"firstNameLabel": "First Name",
+				"firstNamePlaceholder": "John",
+				"lastNameLabel": "Last Name",
+				"lastNamePlaceholder": "Doe",
+				"passwordLabel": "Password",
+				"passwordPlaceholder": "Enter a password",
+				"submit": "Create User"
+			},
+			"editModal": {
+				"title": "Edit User",
+				"description": "Edit profile for {email}",
+				"firstNameLabel": "First Name",
+				"lastNameLabel": "Last Name"
+			},
+			"toast": {
+				"loadError": "Failed to load users",
+				"creditGranted": "Credit granted to {name}",
+				"creditError": "Failed to adjust credits",
+				"creditsAdjusted": "{name} now has {credits} credits",
+				"userDeleted": "{name} has been deleted",
+				"deleteError": "Failed to delete user",
+				"roleChanged": "{name} is now {role}",
+				"roleChangeError": "Failed to change role",
+				"cannotChangeOwnRole": "You cannot change your own role",
+				"userCreated": "{name} has been created",
+				"createError": "Failed to create user",
+				"userUpdated": "{name} has been updated",
+				"updateError": "Failed to update user"
+			}
+		},
+		"songs": {
+			"pageTitle": "Songs - Admin - Quizlas",
+			"title": "Songs",
+			"description": "Manage songs imported from Spotify.",
+			"searchPlaceholder": "Search songs...",
+			"addSong": "Add Song",
+			"count": "{count, plural, one {# song} other {# songs}}",
+			"empty": "No songs yet",
+			"noResults": "No songs match your search",
+			"table": {
+				"title": "Title",
+				"artist": "Artist",
+				"album": "Album",
+				"year": "Year",
+				"spotifyId": "Spotify ID",
+				"actions": "Actions"
+			},
+			"addModal": {
+				"title": "Add Song",
+				"description": "Add a song from Spotify by its track ID.",
+				"spotifyIdLabel": "Spotify Track ID",
+				"spotifyIdPlaceholder": "e.g. 4cOdK2wGLETKBW3PvgPWqT",
+				"spotifyIdHint": "You can find this in the Spotify track URL after /track/",
+				"submit": "Add Song"
+			},
+			"editModal": {
+				"title": "Edit Song",
+				"description": "Editing song with Spotify ID: {spotifyId}",
+				"titleLabel": "Title",
+				"artistLabel": "Artist",
+				"albumLabel": "Album",
+				"yearLabel": "Year"
+			},
+			"deleteModal": {
+				"title": "Delete Song",
+				"description": "Are you sure you want to delete \"{title}\" by {artist}?",
+				"warning": "This will also affect any questions linked to this song.",
+				"confirm": "Delete Song"
+			},
+			"toast": {
+				"loadError": "Failed to load songs",
+				"added": "\"{title}\" has been added",
+				"addError": "Failed to add song",
+				"updated": "\"{title}\" has been updated",
+				"updateError": "Failed to update song",
+				"deleted": "\"{title}\" has been deleted",
+				"deleteError": "Failed to delete song"
+			}
+		},
+		"questions": {
+			"pageTitle": "Questions - Admin - Quizlas",
+			"title": "Questions",
+			"description": "Manage quiz questions.",
+			"searchPlaceholder": "Search questions...",
+			"addQuestion": "Add Question",
+			"count": "{count, plural, one {# question} other {# questions}}",
+			"empty": "No questions yet",
+			"noResults": "No questions match your search",
+			"table": {
+				"question": "Question",
+				"answer": "Answer",
+				"song": "Song",
+				"actions": "Actions"
+			},
+			"createModal": {
+				"title": "Create Question",
+				"description": "Create a new question linked to a song.",
+				"songLabel": "Song",
+				"songSearchPlaceholder": "Search for a song...",
+				"questionLabel": "Question",
+				"questionPlaceholder": "Enter the question text...",
+				"answerLabel": "Answer",
+				"answerPlaceholder": "Enter the correct answer...",
+				"submit": "Create Question"
+			},
+			"editModal": {
+				"title": "Edit Question",
+				"description": "Editing question for {song}",
+				"questionLabel": "Question",
+				"answerLabel": "Answer"
+			},
+			"deleteModal": {
+				"title": "Delete Question",
+				"description": "Are you sure you want to delete this question: \"{question}\"?",
+				"warning": "This action cannot be undone.",
+				"confirm": "Delete Question"
+			},
+			"toast": {
+				"loadError": "Failed to load questions",
+				"created": "Question has been created",
+				"createError": "Failed to create question",
+				"updated": "Question has been updated",
+				"updateError": "Failed to update question",
+				"deleted": "Question has been deleted",
+				"deleteError": "Failed to delete question"
+			}
+		},
+		"sections": {
+			"pageTitle": "Sections - Admin - Quizlas",
+			"title": "Sections",
+			"description": "Manage quiz sections.",
+			"searchPlaceholder": "Search sections...",
+			"addSection": "Add Section",
+			"count": "{count, plural, one {# section} other {# sections}}",
+			"empty": "No sections yet",
+			"noResults": "No sections match your search",
+			"table": {
+				"title": "Title",
+				"description": "Description",
+				"questions": "Questions",
+				"actions": "Actions"
+			},
+			"createModal": {
+				"title": "Create Section",
+				"description": "Create a new quiz section.",
+				"titleLabel": "Title",
+				"titlePlaceholder": "e.g. Rock Classics",
+				"descriptionLabel": "Description",
+				"descriptionPlaceholder": "Describe the section theme...",
+				"submit": "Create Section"
+			},
+			"editModal": {
+				"title": "Edit Section",
+				"description": "Update section details.",
+				"titleLabel": "Title",
+				"descriptionLabel": "Description"
+			},
+			"deleteModal": {
+				"title": "Delete Section",
+				"description": "Are you sure you want to delete \"{title}\"? It contains {questions, plural, one {# question} other {# questions}}.",
+				"warning": "This action cannot be undone.",
+				"confirm": "Delete Section"
+			},
+			"toast": {
+				"loadError": "Failed to load sections",
+				"created": "\"{title}\" has been created",
+				"createError": "Failed to create section",
+				"updated": "\"{title}\" has been updated",
+				"updateError": "Failed to update section",
+				"deleted": "\"{title}\" has been deleted",
+				"deleteError": "Failed to delete section"
+			}
+		},
+		"quizzes": {
+			"pageTitle": "Quizzes - Admin - Quizlas",
+			"title": "Quizzes",
+			"description": "Manage all quizzes across all users and statuses.",
+			"searchPlaceholder": "Search quizzes by title, description, or owner...",
+			"empty": "No quizzes found",
+			"noResults": "No quizzes match your filters",
+			"showing": "Showing {from}-{to} of {total} quizzes",
+			"filter": {
+				"all": "All",
+				"draft": "Draft",
+				"pendingApproval": "Pending",
+				"approved": "Approved",
+				"rejected": "Rejected"
+			},
+			"status": {
+				"Draft": "Draft",
+				"PendingApproval": "Pending Approval",
+				"Approved": "Approved",
+				"Rejected": "Rejected"
+			},
+			"table": {
+				"title": "Quiz",
+				"owner": "Owner",
+				"status": "Status",
+				"sections": "Sections",
+				"questions": "Questions",
+				"created": "Created",
+				"actions": "Actions"
+			},
+			"actions": {
+				"preview": "Preview quiz",
+				"approve": "Approve quiz",
+				"reject": "Reject quiz",
+				"unpublish": "Unpublish quiz",
+				"edit": "Edit quiz",
+				"delete": "Delete quiz"
+			},
+			"editModal": {
+				"title": "Edit Quiz",
+				"description": "Update quiz details.",
+				"titleLabel": "Title",
+				"descriptionLabel": "Description",
+				"decisiveQuestionLabel": "Decisive Question",
+				"decisiveAnswerLabel": "Decisive Answer",
+				"coverImage": "Cover Image",
+				"noCoverImage": "No image",
+				"regenerateCoverImage": "Regenerate"
+			},
+			"rejectModal": {
+				"title": "Reject Quiz",
+				"description": "Reject \"{title}\" and provide a reason.",
+				"reasonLabel": "Rejection Reason",
+				"reasonPlaceholder": "Explain why this quiz is being rejected...",
+				"confirm": "Reject Quiz"
+			},
+			"deleteModal": {
+				"title": "Delete Quiz",
+				"description": "Are you sure you want to delete \"{title}\"?",
+				"warning": "This will permanently delete the quiz and all its sections and questions.",
+				"confirm": "Delete Quiz"
+			},
+			"pagination": "Page {current} of {total} ({count} total)",
+			"toast": {
+				"loadError": "Failed to load quizzes",
+				"approved": "\"{title}\" has been approved",
+				"approveError": "Failed to approve quiz",
+				"rejected": "\"{title}\" has been rejected",
+				"rejectError": "Failed to reject quiz",
+				"unpublished": "\"{title}\" has been unpublished",
+				"unpublishError": "Failed to unpublish quiz",
+				"updated": "\"{title}\" has been updated",
+				"updateError": "Failed to update quiz",
+				"deleted": "\"{title}\" has been deleted",
+				"deleteError": "Failed to delete quiz",
+				"coverImageRegenerated": "Cover image regenerated",
+				"coverImageRegenerateError": "Failed to regenerate cover image"
+			}
+		},
+		"messages": {
+			"pageTitle": "Contact Messages - Admin - Quizlas",
+			"title": "Contact Messages",
+			"description": "View and manage contact form submissions.",
+			"table": {
+				"email": "Email",
+				"message": "Message",
+				"status": "Status",
+				"receivedAt": "Received",
+				"actions": "Actions"
+			},
+			"status": {
+				"read": "Read",
+				"unread": "Unread"
+			},
+			"empty": "No contact messages",
+			"noResults": "No messages match your search",
+			"markRead": "Mark as read",
+			"markingRead": "Marking...",
+			"deleteDialog": {
+				"title": "Delete Message",
+				"description": "Are you sure you want to delete this message from {email}? This action cannot be undone."
+			},
+			"toast": {
+				"loadError": "Failed to load messages",
+				"markedRead": "Message marked as read",
+				"markReadError": "Failed to mark message as read",
+				"deleted": "Message deleted",
+				"deleteError": "Failed to delete message"
+			},
+			"pagination": {
+				"previous": "Previous",
+				"next": "Next",
+				"page": "Page {current} of {total}",
+				"showing": "Showing {start}-{end} of {total}"
+			}
+		}
+	},
+	"cookies": {
+		"banner": {
+			"title": "We use cookies",
+			"description": "We use cookies and Google Analytics to understand how you use our site and improve your experience. You can accept or decline analytics cookies.",
+			"accept": "Accept",
+			"decline": "Decline",
+			"learnMore": "Learn more"
+		}
+	},
+	"seo": {
+		"landing": {
+			"description": "Create music trivia quizzes from your Spotify playlists. AI-powered questions perfect for parties, pub quizzes, and testing your music knowledge."
+		},
+		"login": {
+			"description": "Sign in to Quizlas to create and manage your music trivia games."
+		},
+		"register": {
+			"description": "Create a free Quizlas account. Turn your playlists into engaging trivia nights in minutes."
+		},
+		"contact": {
+			"description": "Get in touch with the Quizlas team. Questions, feedback, or support - we're here to help."
+		},
+		"quiz": {
+			"defaultDescription": "Play this music trivia quiz and test your knowledge. No account required!"
+		},
+		"explore": {
+			"description": "Browse and play public music trivia quizzes. No account required - just pick a quiz and start playing!"
+		},
+		"privacy": {
+			"description": "Learn how Quizlas handles your personal data and protects your privacy."
+		},
+		"terms": {
+			"description": "Read the terms and conditions for using Quizlas."
+		},
+		"forgotPassword": {
+			"description": "Reset your Quizlas password. Enter your email to receive a password reset link."
+		},
+		"resetPassword": {
+			"description": "Set a new password for your Quizlas account."
+		},
+		"checkEmail": {
+			"description": "Check your email to verify your Quizlas account."
+		},
+		"verifyEmail": {
+			"description": "Verify your email address for your Quizlas account."
+		}
+	},
+	"explore": {
+		"pageTitle": "Explore Quizzes - Quizlas",
+		"title": "Explore Quizzes",
+		"description": "Browse all public quizzes and find your next challenge",
+		"searchPlaceholder": "Search quizzes...",
+		"sections": "{count, plural, one {# section} other {# sections}}",
+		"questions": "{count, plural, one {# question} other {# questions}}",
+		"by": "by {creator}",
+		"playNow": "Play Now",
+		"loadMore": "Load More",
+		"loading": "Loading quizzes...",
+		"empty": "No public quizzes available yet",
+		"noResults": "No quizzes match your search",
+		"loadError": "Failed to load quizzes",
+		"quizzesAvailable": "{count, plural, one {# quiz} other {# quizzes}} available",
+		"quizzesFound": "{count, plural, one {# quiz} other {# quizzes}} found"
+	},
+	"footer": {
+		"copyright": "© {year} Quizlas. All rights reserved.",
+		"createdBy": "Created by Niklas Blomqvist",
+		"navigation": "Navigation",
+		"legal": "Legal",
+		"links": {
+			"explore": "Explore",
+			"contact": "Contact",
+			"login": "Login",
+			"register": "Register",
+			"privacy": "Privacy Policy",
+			"terms": "Terms of Service"
+		}
+	},
+	"privacy": {
+		"pageTitle": "Privacy Policy - Quizlas",
+		"title": "Privacy Policy",
+		"lastUpdated": "Last updated: {date}",
+		"toc": {
+			"title": "Contents",
+			"intro": "1. Introduction",
+			"controller": "2. Data Controller",
+			"collected": "3. Data We Collect",
+			"use": "4. How We Use Your Data",
+			"legal": "5. Legal Basis for Processing",
+			"spotify": "6. Spotify Integration",
+			"payments": "7. Payment Processing",
+			"cookies": "8. Cookies",
+			"sharing": "9. Data Sharing",
+			"storage": "10. Data Storage & Security",
+			"retention": "11. Data Retention",
+			"rights": "12. Your Rights",
+			"children": "13. Children's Privacy",
+			"transfers": "14. International Transfers",
+			"changes": "15. Changes to Policy",
+			"contact": "16. Contact Us"
+		},
+		"labels": {
+			"accountData": "Account Data:",
+			"deletion": "Deletion:",
+			"exceptions": "Exceptions:"
+		},
+		"intro": {
+			"title": "1. Introduction",
+			"p1": "Welcome to Quizlas. We are committed to protecting your privacy and ensuring you understand how your personal data is collected, used, and protected.",
+			"p2": "This Privacy Policy explains what information we collect, how we use it, and your rights regarding your personal data. By using Quizlas, you agree to the collection and use of information in accordance with this policy."
+		},
+		"controller": {
+			"title": "2. Data Controller",
+			"p1": "Quizlas is the data controller responsible for your personal data. If you have any questions about this Privacy Policy or our data practices, please contact us through our contact page.",
+			"location": "Quizlas is operated from Sweden and is subject to the General Data Protection Regulation (GDPR) and Swedish data protection laws."
+		},
+		"dataCollected": {
+			"title": "3. Data We Collect",
+			"intro": "We collect and process the following types of personal data:",
+			"account": {
+				"title": "Account Information",
+				"items": "When you create an account, we collect your first name, last name, email address, and password. Your password is securely hashed and never stored in plain text."
+			},
+			"spotify": {
+				"title": "Spotify Data",
+				"items": "When you connect your Spotify account, we access your playlists, track information (song titles, artists, albums), and playback controls. We only access data necessary to provide our service and do not store your Spotify listening history."
+			},
+			"payment": {
+				"title": "Payment Information",
+				"items": "Payment processing is handled by Stripe. We do not store your credit card details. Stripe may collect payment card numbers, billing addresses, and transaction history. Please refer to Stripe's Privacy Policy for more information."
+			},
+			"cookies": {
+				"title": "Cookies",
+				"items": "We use essential cookies for session management (keeping you logged in) and storing your preferences (language, theme). With your consent, we also use Google Analytics cookies to collect anonymous usage data. We do not use advertising cookies."
+			}
+		},
+		"howWeUse": {
+			"title": "4. How We Use Your Data",
+			"intro": "We use your personal data for the following purposes:",
+			"item1": "To create and manage your account",
+			"item2": "To provide our quiz creation and hosting services",
+			"item3": "To process payments for credit purchases",
+			"item4": "To communicate with you about your account or our services",
+			"item5": "To respond to your inquiries and support requests",
+			"item6": "To improve and optimize our services",
+			"item7": "To comply with legal obligations"
+		},
+		"legalBasis": {
+			"title": "5. Legal Basis for Processing",
+			"intro": "Under GDPR, we process your personal data based on the following legal grounds:",
+			"contract": {
+				"title": "Contract",
+				"description": "Processing necessary to provide our services to you, including account management and quiz functionality."
+			},
+			"consent": {
+				"title": "Consent",
+				"description": "When you connect your Spotify account, you consent to us accessing your Spotify data. You can withdraw this consent at any time by disconnecting your Spotify account."
+			},
+			"legitimate": {
+				"title": "Legitimate Interest",
+				"description": "Processing necessary for our legitimate interests, such as improving our services and ensuring security, where these interests are not overridden by your rights."
+			},
+			"legal": {
+				"title": "Legal Obligation",
+				"description": "Processing necessary to comply with applicable laws and regulations."
+			}
+		},
+		"spotifyData": {
+			"title": "6. Spotify Integration",
+			"p1": "When you connect your Spotify account to Quizlas, we access certain data through the Spotify API:",
+			"item1": "Your Spotify user ID and display name",
+			"item2": "Your playlists and their contents (track names, artists, albums)",
+			"item3": "Playback controls (to play song previews during quizzes)",
+			"p2": "We use this data solely to enable you to create quizzes from your playlists and to play music during quiz sessions. We do not sell or share your Spotify data with third parties.",
+			"p3": "You can disconnect your Spotify account at any time through the service settings. When disconnected, we no longer have access to your Spotify data."
+		},
+		"payments": {
+			"title": "7. Payment Processing",
+			"p1": "We use Stripe as our payment processor. When you purchase credits, Stripe collects and processes your payment information directly. Quizlas does not have access to your full credit card number.",
+			"p2": "Stripe may store payment details for future transactions if you choose. Stripe's use of your personal data is governed by their Privacy Policy, available at stripe.com/privacy.",
+			"p3": "We receive from Stripe only the information necessary to confirm your purchase and provide your credits, such as transaction confirmation and the last four digits of your card."
+		},
+		"cookies": {
+			"title": "8. Cookies",
+			"intro": "We use the following types of cookies:",
+			"session": {
+				"title": "Session Cookies",
+				"description": "These cookies keep you logged in and maintain your session while using Quizlas. They expire when you close your browser or log out."
+			},
+			"preferences": {
+				"title": "Preference Cookies",
+				"description": "These cookies remember your preferences, such as your language selection and theme (light/dark mode)."
+			},
+			"analytics": {
+				"title": "Analytics Cookies",
+				"description": "With your consent, we use Google Analytics to collect anonymous usage data such as pages visited and interactions. This helps us understand how our service is used and improve it. These cookies are only set after you explicitly accept them via our cookie consent banner."
+			},
+			"noTracking": "We do not use advertising cookies or any third-party tracking cookies beyond Google Analytics. Analytics cookies are only loaded after you give explicit consent.",
+			"manage": "You can manage cookies through your browser settings or by using the cookie consent banner. You can withdraw your analytics consent at any time by clearing your browser's local storage. Disabling essential cookies may prevent you from using certain features of Quizlas."
+		},
+		"sharing": {
+			"title": "9. Data Sharing",
+			"intro": "We share your personal data only with the following third parties, and only as necessary to provide our services:",
+			"spotify": {
+				"title": "Spotify",
+				"description": "When you connect your Spotify account, data flows between Quizlas and Spotify to enable playlist import and music playback."
+			},
+			"stripe": {
+				"title": "Stripe",
+				"description": "Our payment processor, who handles all payment transactions securely."
+			},
+			"hosting": {
+				"title": "Hosting Providers",
+				"description": "Our infrastructure providers who host our servers and databases within the EU."
+			},
+			"google": {
+				"title": "Google Analytics",
+				"description": "With your consent, we use Google Analytics to collect anonymous usage statistics to help improve our service."
+			},
+			"noSale": "We do not sell your personal data to third parties. We do not share your data with advertisers or marketing companies."
+		},
+		"storage": {
+			"title": "10. Data Storage and Security",
+			"location": "Your personal data is primarily stored on servers located within the European Union. Some data may be processed in the United States by our payment processor (Stripe) and analytics provider (Google), which maintain appropriate safeguards for international data transfers.",
+			"security": "We implement appropriate technical and organizational measures to protect your personal data, including:",
+			"item1": "Encryption of data in transit (HTTPS/TLS)",
+			"item2": "Secure password hashing",
+			"item3": "Regular security updates and monitoring",
+			"item4": "Access controls limiting who can access personal data",
+			"breach": "In the event of a data breach that poses a risk to your rights and freedoms, we will notify you and the relevant supervisory authority as required by GDPR."
+		},
+		"retention": {
+			"title": "11. Data Retention",
+			"p1": "We retain your personal data only for as long as necessary to provide our services and fulfill the purposes described in this policy.",
+			"account": "Your account data is retained for as long as your account is active.",
+			"deletion": "When you delete your account, we immediately delete all your personal data from our active systems. This includes your profile information, quizzes you've created, and any associated data.",
+			"exceptions": "We may retain certain data for a limited period if required by law (such as financial records for tax purposes) or to resolve disputes."
+		},
+		"rights": {
+			"title": "12. Your Rights",
+			"intro": "Under GDPR, you have the following rights regarding your personal data:",
+			"access": {
+				"title": "Right to Access",
+				"description": "You can request a copy of the personal data we hold about you."
+			},
+			"rectification": {
+				"title": "Right to Rectification",
+				"description": "You can request that we correct any inaccurate or incomplete personal data."
+			},
+			"erasure": {
+				"title": "Right to Erasure",
+				"description": "You can request that we delete your personal data. We will comply unless we have a legal obligation to retain it."
+			},
+			"restriction": {
+				"title": "Right to Restriction",
+				"description": "You can request that we restrict the processing of your personal data in certain circumstances."
+			},
+			"portability": {
+				"title": "Right to Data Portability",
+				"description": "You can request to receive your personal data in a structured, commonly used, machine-readable format."
+			},
+			"objection": {
+				"title": "Right to Object",
+				"description": "You can object to processing based on legitimate interests or for direct marketing purposes."
+			},
+			"withdraw": {
+				"title": "Right to Withdraw Consent",
+				"description": "Where processing is based on consent, you can withdraw your consent at any time."
+			},
+			"exercise": "To exercise any of these rights, please contact us through our contact page. We will respond to your request within 30 days.",
+			"complaint": "You also have the right to lodge a complaint with a supervisory authority, particularly in the EU member state of your residence. In Sweden, this is Integritetsskyddsmyndigheten (IMY)."
+		},
+		"children": {
+			"title": "13. Children's Privacy",
+			"p1": "Quizlas is not intended for children under 13 years of age. We do not knowingly collect personal data from children under 13.",
+			"p2": "If you are a parent or guardian and believe your child has provided us with personal data, please contact us. If we become aware that we have collected personal data from a child under 13, we will take steps to delete that information."
+		},
+		"transfers": {
+			"title": "14. International Data Transfers",
+			"p1": "Your personal data is primarily processed within the European Economic Area (EEA). However, some of our service providers (such as Stripe and Google) may process data in the United States.",
+			"p2": "When data is transferred outside the EEA, we ensure appropriate safeguards are in place, such as Standard Contractual Clauses approved by the European Commission, to protect your personal data."
+		},
+		"changes": {
+			"title": "15. Changes to This Policy",
+			"p1": "We may update this Privacy Policy from time to time to reflect changes in our practices or applicable laws. We will notify you of any material changes by posting the updated policy on our website and updating the \"Last Updated\" date.",
+			"p2": "We encourage you to review this Privacy Policy periodically to stay informed about how we protect your data."
+		},
+		"contact": {
+			"title": "16. Contact Us",
+			"p1": "If you have any questions about this Privacy Policy, our data practices, or wish to exercise your rights, please contact us through our contact page.",
+			"linkText": "Contact Us"
+		}
+	},
+	"error": {
+		"pageTitle": "Page Not Found - Quizlas",
+		"heading": "This track doesn't exist",
+		"description": "Looks like this page skipped a beat. The page you're looking for may have been moved, deleted, or never existed.",
+		"goHome": "Go to Homepage",
+		"explore": "Explore Quizzes",
+		"generic": {
+			"pageTitle": "Error - Quizlas",
+			"heading": "Something went wrong",
+			"description": "An unexpected error occurred. Please try again later."
+		}
+	},
+	"apiErrors": {
+		"User.NotFound": "User with the given id does not exist.",
+		"User.AlreadyExists": "A user with this email already exists.",
+		"User.InvalidCredentials": "The provided email or password is incorrect.",
+		"User.TokenExpired": "The refresh token has expired.",
+		"User.InvalidCurrentPassword": "The current password is incorrect.",
+		"User.Unauthorized": "You must be logged in to perform this action.",
+		"User.NotAuthorized": "You are not authorized to perform this action on this user.",
+		"User.RegistrationRateLimited": "Too many registration attempts. Please try again later.",
+		"User.InvalidResetToken": "The password reset token is invalid or has expired.",
+		"User.ResetTokenExpired": "The password reset token has expired. Please request a new one.",
+		"User.PasswordResetRateLimited": "Too many password reset attempts. Please try again later.",
+		"User.EmailNotVerified": "Please verify your email address before logging in.",
+		"User.AlreadyVerified": "This email address has already been verified.",
+		"User.InvalidVerificationToken": "The verification link is invalid or has expired.",
+		"User.VerificationRateLimited": "Too many verification email requests. Please try again later.",
+		"Quiz.NotFound": "Quiz with the given id does not exist.",
+		"Quiz.GenerationFailed": "Failed to generate the quiz.",
+		"Quiz.InsufficientSongs": "At least 2 songs are required to generate a quiz.",
+		"Quiz.TooManySongs": "Maximum 25 songs are allowed per quiz.",
+		"Quiz.NotAuthorized": "You are not authorized to modify this quiz.",
+		"Quiz.AlreadyPending": "This quiz is already pending approval.",
+		"Quiz.AlreadyApproved": "This quiz is already approved.",
+		"Quiz.AlreadyRejected": "This quiz has been rejected and cannot be resubmitted.",
+		"Quiz.NotPending": "This quiz is not pending approval.",
+		"Quiz.CannotWithdraw": "Only pending quizzes can be withdrawn.",
+		"Quiz.CannotSubmit": "This quiz cannot be submitted for approval.",
+		"Question.NotFound": "Question with the given id does not exist.",
+		"Question.NotAuthorized": "You are not authorized to modify this question.",
+		"Section.NotFound": "Section with the given id does not exist.",
+		"Section.NotAuthorized": "You are not authorized to modify this section.",
+		"Song.NotFound": "Song with the given id does not exist.",
+		"Song.AlreadyExists": "A song with this identifier already exists.",
+		"Song.InvalidIdentifier": "The provided Spotify track identifier is invalid.",
+		"Song.NoInformation": "Could not get information about the song.",
+		"Song.InUse": "Cannot delete song that is referenced by questions.",
+		"Contact.EmailSendFailed": "Failed to send the contact message. Please try again later.",
+		"Contact.InvalidEmail": "Please provide a valid email address.",
+		"Contact.MessageTooLong": "The message exceeds the maximum allowed length.",
+		"Contact.MessageEmpty": "Please provide a message.",
+		"Contact.MessageNotFound": "Contact message not found.",
+		"Credit.InsufficientCredits": "You don't have enough credits to generate a quiz.",
+		"Credit.RateLimitExceeded": "Please wait 30 minutes between quiz generations.",
+		"Credit.NotFound": "Credit not found.",
+		"Credit.AlreadyUsed": "This credit has already been used.",
+		"Credit.Expired": "This credit has expired.",
+		"Credit.RefundFailed": "Failed to refund the credit.",
+		"Payment.InvalidPackage": "The selected credit package is not valid.",
+		"Payment.CheckoutFailed": "Failed to create checkout session. Please try again.",
+		"Validation.Failed": "Validation failed. Please check your input.",
+		"Auth.Expired": "Session expired. Please log in again.",
+		"Network": "A network error occurred. Please check your connection.",
+		"Unknown": "An unexpected error occurred. Please try again."
+	},
+	"terms": {
+		"pageTitle": "Terms of Service - Quizlas",
+		"title": "Terms of Service",
+		"lastUpdated": "Last updated: {date}",
+		"toc": {
+			"title": "Contents",
+			"intro": "1. Introduction and Acceptance",
+			"definitions": "2. Definitions",
+			"eligibility": "3. Account Registration",
+			"service": "4. Service Description",
+			"spotify": "5. Spotify Integration",
+			"credits": "6. Credits and Payments",
+			"content": "7. User Content",
+			"ip": "8. Intellectual Property",
+			"use": "9. Acceptable Use",
+			"liability": "10. Limitation of Liability",
+			"termination": "11. Termination",
+			"changes": "12. Changes to Terms",
+			"governing": "13. Governing Law",
+			"contact": "14. Contact Information"
+		},
+		"labels": {
+			"service": "Service:",
+			"user": "User:",
+			"content": "Content:",
+			"quiz": "Quiz:",
+			"credits": "Credits:",
+			"ageRequirement": "Age Requirement:",
+			"accountSecurity": "Account Security:",
+			"accurateInfo": "Accurate Information:",
+			"responsibility": "Responsibility:",
+			"pricing": "Pricing:",
+			"validity": "Validity:",
+			"refunds": "Refunds:",
+			"noTransfer": "No Transfer:",
+			"ownership": "Ownership:",
+			"prohibitedContent": "Prohibited Content:",
+			"moderation": "Moderation:",
+			"quizlasIP": "Quizlas IP:",
+			"yourIP": "Your IP:",
+			"thirdPartyContent": "Third-Party Content:",
+			"byYou": "By You:",
+			"byUs": "By Us:",
+			"effect": "Effect:"
+		},
+		"intro": {
+			"title": "1. Introduction and Acceptance",
+			"p1": "Welcome to Quizlas. These Terms of Service (\"Terms\") govern your access to and use of the Quizlas website and services (collectively, the \"Service\"). By accessing or using the Service, you agree to be bound by these Terms.",
+			"p2": "If you do not agree to these Terms, you may not access or use the Service. We recommend that you read these Terms carefully before using the Service."
+		},
+		"definitions": {
+			"title": "2. Definitions",
+			"service": "\"Service\" refers to the Quizlas website, applications, and all related services.",
+			"user": "\"User\" or \"you\" refers to any individual who accesses or uses the Service.",
+			"content": "\"Content\" refers to any quizzes, questions, text, images, or other materials created, uploaded, or shared through the Service.",
+			"quiz": "\"Quiz\" refers to music trivia games created using the Service.",
+			"credits": "\"Credits\" refers to the virtual currency used to generate quizzes on the Service."
+		},
+		"eligibility": {
+			"title": "3. Account Registration and Eligibility",
+			"age": "You must be at least 13 years of age to use the Service. By using the Service, you represent and warrant that you meet this age requirement.",
+			"account": "To access certain features of the Service, you must create an account. You are responsible for maintaining the confidentiality of your account credentials and for all activities that occur under your account.",
+			"accuracy": "You agree to provide accurate, current, and complete information during the registration process and to update such information to keep it accurate, current, and complete.",
+			"responsibility": "You are solely responsible for any activity that occurs on your account. You should notify us immediately of any unauthorized use of your account."
+		},
+		"serviceDescription": {
+			"title": "4. Service Description",
+			"p1": "Quizlas is a platform that allows users to create music trivia quizzes by importing playlists from Spotify and generating AI-powered questions. The Service enables users to:",
+			"feature1": "Connect their Spotify account to import playlists",
+			"feature2": "Generate trivia questions using artificial intelligence",
+			"feature3": "Create, edit, and manage quizzes",
+			"feature4": "Share quizzes publicly or privately",
+			"feature5": "Host quiz sessions for groups",
+			"feature6": "Play quizzes created by other users"
+		},
+		"spotify": {
+			"title": "5. Spotify Integration",
+			"p1": "The Service integrates with Spotify to provide playlist and music data. By connecting your Spotify account, you acknowledge and agree that:",
+			"item1": "Your use of Spotify data is also subject to Spotify's Terms of Service and Privacy Policy.",
+			"item2": "Quizlas is not affiliated with, endorsed by, or sponsored by Spotify.",
+			"item3": "We access only the Spotify data necessary to provide the Service, including playlist information, track metadata, and playback controls.",
+			"item4": "You can disconnect your Spotify account at any time through the Service settings.",
+			"item5": "Spotify Premium may be required for certain playback features."
+		},
+		"credits": {
+			"title": "6. Credits and Payments",
+			"p1": "Quiz generation requires Credits, which can be obtained through:",
+			"method1": "Welcome bonus upon registration",
+			"method2": "Purchase through our payment system",
+			"method3": "Promotional grants",
+			"pricing": "Credit prices are displayed in Swedish Krona (SEK) and include applicable taxes. Prices may change at any time, but changes will not affect Credits already purchased.",
+			"validity": "Purchased Credits are valid for two (2) years from the date of purchase. Unused Credits will expire after this period.",
+			"refunds": "Credits are non-refundable once purchased, except as required by applicable law. If you experience technical issues preventing you from using purchased Credits, please contact us.",
+			"noTransfer": "Credits cannot be transferred between accounts or exchanged for cash."
+		},
+		"userContent": {
+			"title": "7. User Content",
+			"ownership": "You retain ownership of the quizzes and content you create through the Service. However, by creating and sharing content on the Service, you grant Quizlas a worldwide, non-exclusive, royalty-free license to use, reproduce, modify, and display your content for the purpose of operating and improving the Service.",
+			"responsibility": "You are solely responsible for the content you create and share. You represent and warrant that you have all necessary rights to the content and that it does not violate any third party's rights.",
+			"prohibited": "You agree not to create or share content that:",
+			"prohibited1": "Is illegal, harmful, threatening, abusive, or harassing",
+			"prohibited2": "Infringes on intellectual property rights",
+			"prohibited3": "Contains malware or harmful code",
+			"prohibited4": "Is spam or unauthorized advertising",
+			"prohibited5": "Impersonates others or misrepresents your affiliation",
+			"moderation": "We reserve the right to review, remove, or disable access to any content that violates these Terms or that we find objectionable, without prior notice."
+		},
+		"intellectualProperty": {
+			"title": "8. Intellectual Property",
+			"quizlasIP": "The Service, including its design, features, code, and branding, is owned by Quizlas and protected by intellectual property laws. You may not copy, modify, distribute, or create derivative works based on the Service without our express written permission.",
+			"userIP": "You retain all rights to your original content. The AI-generated questions become part of your quiz content once generated.",
+			"thirdParty": "Music metadata, artist information, and album artwork displayed in the Service are the property of their respective owners and are used under license from Spotify."
+		},
+		"acceptableUse": {
+			"title": "9. Acceptable Use",
+			"intro": "You agree to use the Service only for lawful purposes and in accordance with these Terms. You agree not to:",
+			"item1": "Use the Service in any way that violates applicable laws or regulations",
+			"item2": "Attempt to gain unauthorized access to the Service or its related systems",
+			"item3": "Interfere with or disrupt the Service or servers",
+			"item4": "Use automated means to access the Service without our permission",
+			"item5": "Collect or harvest user data without consent",
+			"item6": "Use the Service to distribute malware or engage in phishing",
+			"item7": "Circumvent any access restrictions or security measures"
+		},
+		"liability": {
+			"title": "10. Limitation of Liability",
+			"asIs": "THE SERVICE IS PROVIDED \"AS IS\" AND \"AS AVAILABLE\" WITHOUT WARRANTIES OF ANY KIND, EITHER EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.",
+			"noGuarantee": "We do not guarantee that the Service will be uninterrupted, secure, or error-free. We are not responsible for any content generated by AI or created by users.",
+			"limitation": "TO THE MAXIMUM EXTENT PERMITTED BY LAW, QUIZLAS SHALL NOT BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, OR ANY LOSS OF PROFITS OR REVENUES, WHETHER INCURRED DIRECTLY OR INDIRECTLY, OR ANY LOSS OF DATA, USE, GOODWILL, OR OTHER INTANGIBLE LOSSES.",
+			"cap": "Our total liability for any claims arising from or related to the Service shall not exceed the amount you paid to us in the twelve (12) months preceding the claim."
+		},
+		"termination": {
+			"title": "11. Termination",
+			"byUser": "You may terminate your account at any time by contacting us. Upon termination, your right to use the Service will immediately cease.",
+			"byUs": "We may suspend or terminate your account and access to the Service at any time, with or without cause, and with or without notice. Reasons for termination may include violation of these Terms, fraudulent activity, or extended periods of inactivity.",
+			"effect": "Upon termination, all licenses granted to you will terminate, and you must cease all use of the Service. Any unused Credits will be forfeited unless termination was due to our breach of these Terms."
+		},
+		"changes": {
+			"title": "12. Changes to Terms",
+			"p1": "We reserve the right to modify these Terms at any time. We will notify users of material changes by posting the updated Terms on the Service and updating the \"Last Updated\" date.",
+			"p2": "Your continued use of the Service after any changes constitutes your acceptance of the new Terms. If you do not agree to the modified Terms, you should discontinue use of the Service."
+		},
+		"governing": {
+			"title": "13. Governing Law",
+			"p1": "These Terms shall be governed by and construed in accordance with the laws of Sweden, without regard to its conflict of law provisions.",
+			"p2": "Any disputes arising from or relating to these Terms or the Service shall be resolved exclusively in the courts of Sweden."
+		},
+		"contact": {
+			"title": "14. Contact Information",
+			"p1": "If you have any questions about these Terms or the Service, please contact us through our contact page.",
+			"linkText": "Contact Us"
+		}
+	}
+}

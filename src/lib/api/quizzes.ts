@@ -1,0 +1,76 @@
+import { api } from './client';
+import type {
+	Quiz,
+	UpdateQuizRequest,
+	GenerateQuizRequest,
+	GenerateQuizResponse,
+	PendingQuiz,
+	PublicQuizzesResponse,
+	GetPublicQuizzesParams,
+	QuizVisibility,
+	UpdateQuizVisibilityRequest,
+	QuizSubmission,
+	Result
+} from '$lib/types/api';
+
+export async function getQuizzes(): Promise<Result<Quiz[]>> {
+	return api.get<Quiz[]>('/api/quizzes');
+}
+
+export async function getPendingQuizzes(): Promise<Result<PendingQuiz[]>> {
+	return api.get<PendingQuiz[]>('/api/quizzes/pending');
+}
+
+export async function getQuiz(id: string): Promise<Result<Quiz>> {
+	return api.get<Quiz>(`/api/quizzes/${id}`);
+}
+
+// Public endpoint - doesn't require auth
+export async function getPublicQuiz(id: string): Promise<Result<Quiz>> {
+	return api.get<Quiz>(`/api/quizzes/${id}/public`, { requiresAuth: false });
+}
+
+// Get paginated list of public quizzes - doesn't require auth
+export async function getPublicQuizzes(
+	params?: GetPublicQuizzesParams
+): Promise<Result<PublicQuizzesResponse>> {
+	const searchParams = new URLSearchParams();
+	if (params?.page) searchParams.set('page', params.page.toString());
+	if (params?.pageSize) searchParams.set('pageSize', params.pageSize.toString());
+	if (params?.search) searchParams.set('search', params.search);
+
+	const queryString = searchParams.toString();
+	const url = `/api/quizzes/public${queryString ? `?${queryString}` : ''}`;
+
+	return api.get<PublicQuizzesResponse>(url, { requiresAuth: false });
+}
+
+// Update quiz visibility (public/private) - Admin only
+export async function updateQuizVisibility(
+	id: string,
+	data: UpdateQuizVisibilityRequest
+): Promise<Result<QuizVisibility>> {
+	return api.put<QuizVisibility>(`/api/quizzes/${id}/visibility`, data);
+}
+
+// Submit quiz for admin approval
+export async function submitQuizForApproval(id: string): Promise<Result<QuizSubmission>> {
+	return api.post<QuizSubmission>(`/api/quizzes/${id}/submit`, {});
+}
+
+// Withdraw pending quiz submission
+export async function withdrawQuizSubmission(id: string): Promise<Result<QuizSubmission>> {
+	return api.post<QuizSubmission>(`/api/quizzes/${id}/withdraw`, {});
+}
+
+export async function generateQuiz(data: GenerateQuizRequest): Promise<Result<GenerateQuizResponse>> {
+	return api.post<GenerateQuizResponse>('/api/quizzes/generate', data);
+}
+
+export async function updateQuiz(id: string, data: UpdateQuizRequest): Promise<Result<Quiz>> {
+	return api.put<Quiz>(`/api/quizzes/${id}`, data);
+}
+
+export async function deleteQuiz(id: string): Promise<Result<void>> {
+	return api.delete<void>(`/api/quizzes/${id}`);
+}

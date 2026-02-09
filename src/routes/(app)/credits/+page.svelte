@@ -1,0 +1,202 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { t, locale } from '$lib/i18n';
+	import { credits } from '$lib/stores/credits.svelte';
+	import { getCreditPackages, createCheckoutSession } from '$lib/api/payments';
+	import { trackBeginCheckout } from '$lib/analytics';
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
+	import { Badge } from '$lib/components/ui/badge';
+	import { Skeleton } from '$lib/components/ui/skeleton';
+	import { Coins, Sparkles, Check, ArrowLeft } from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
+	import type { CreditPackage } from '$lib/types/api';
+
+	let packages = $state<CreditPackage[]>([]);
+	let isLoading = $state(true);
+	let purchasingPackageId = $state<string | null>(null);
+
+	onMount(async () => {
+		await loadPackages();
+		credits.fetch();
+	});
+
+	async function loadPackages() {
+		isLoading = true;
+		const result = await getCreditPackages();
+		if (result.success) {
+			packages = result.data.packages;
+		} else {
+			toast.error($t('credits.buy.error.loadFailed'));
+		}
+		isLoading = false;
+	}
+
+	async function handlePurchase(packageId: string) {
+		purchasingPackageId = packageId;
+
+		const pkg = packages.find((p) => p.id === packageId);
+		if (pkg) {
+			trackBeginCheckout(pkg.priceInCents / 100, pkg.currency.toUpperCase(), pkg.name);
+		}
+
+		const result = await createCheckoutSession(packageId);
+		if (result.success) {
+			// Redirect to Stripe checkout
+			window.location.href = result.data.url;
+		} else {
+			toast.error($t('credits.buy.error.checkoutFailed'));
+			purchasingPackageId = null;
+		}
+	}
+
+	function formatPrice(priceInCents: number, currency: string): string {
+		return new Intl.NumberFormat($locale ?? 'en', {
+			style: 'currency',
+			currency: currency.toUpperCase(),
+			minimumFractionDigits: 0,
+			maximumFractionDigits: 0
+		}).format(priceInCents / 100);
+	}
+
+	function calculateDiscount(pkg: CreditPackage): number | null {
+		// Base price is 10 SEK per credit (1000 cents)
+		const basePrice = pkg.credits * 1000;
+		if (pkg.priceInCents >= basePrice) return null;
+		const discount = Math.round((1 - pkg.priceInCents / basePrice) * 100);
+		return discount;
+	}
+</script>
+
+<svelte:head>
+	<title>{$t('credits.buy.pageTitle')}</title>
+</svelte:head>
+
+<div class="container py-8">
+	<!-- Back Link -->
+	<div class="mb-6">
+		<Button variant="ghost" href="/dashboard" class="gap-2">
+			<ArrowLeft class="h-4 w-4" />
+			{$t('credits.buy.backToDashboard')}
+		</Button>
+	</div>
+
+	<!-- Header -->
+	<div class="mb-8 text-center">
+		<div
+			class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-amber-500/10"
+		>
+			<Coins class="h-8 w-8 text-amber-500" />
+		</div>
+		<h1 class="text-3xl font-bold tracking-tight">{$t('credits.buy.title')}</h1>
+		<p class="mt-2 text-muted-foreground">
+			{$t('credits.buy.subtitle')}
+		</p>
+	</div>
+
+	<!-- Current Balance -->
+	<div class="mb-8 flex justify-center">
+		<div
+			class="inline-flex items-center gap-2 rounded-full border bg-muted/50 px-4 py-2 text-sm font-medium"
+		>
+			<Coins class="h-4 w-4 text-amber-500" />
+			{$t('credits.buy.currentBalance', { values: { count: credits.available } })}
+		</div>
+	</div>
+
+	<!-- Packages Grid -->
+	{#if isLoading}
+		<div class="grid gap-6 md:grid-cols-3">
+			{#each Array(3) as _}
+				<Card.Root>
+					<Card.Header>
+						<Skeleton class="h-6 w-32" />
+						<Skeleton class="mt-2 h-4 w-48" />
+					</Card.Header>
+					<Card.Content>
+						<Skeleton class="h-10 w-24" />
+					</Card.Content>
+					<Card.Footer>
+						<Skeleton class="h-10 w-full" />
+					</Card.Footer>
+				</Card.Root>
+			{/each}
+		</div>
+	{:else}
+		<div class="grid gap-6 md:grid-cols-3">
+			{#each packages as pkg (pkg.id)}
+				{@const discount = calculateDiscount(pkg)}
+				<Card.Root
+					class={pkg.isBestValue ? 'border-primary ring-2 ring-primary/20 relative' : 'relative'}
+				>
+					{#if pkg.isBestValue}
+						<div
+							class="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground"
+						>
+							{$t('credits.buy.bestValue')}
+						</div>
+					{/if}
+
+					<Card.Header class="text-center">
+						<Card.Title class="flex items-center justify-center gap-2">
+							<Sparkles class="h-5 w-5 text-primary" />
+							{pkg.name}
+						</Card.Title>
+						{#if pkg.description}
+							<Card.Description>
+								{pkg.description}
+							</Card.Description>
+						{/if}
+					</Card.Header>
+
+					<Card.Content class="text-center h-full">
+						<div class="mb-2">
+							<span class="text-4xl font-bold">{formatPrice(pkg.priceInCents, pkg.currency)}</span>
+						</div>
+
+						{#if discount}
+							<Badge variant="secondary" class="mb-4">
+								{$t('credits.buy.savePercent', { values: { percent: discount } })}
+							</Badge>
+						{/if}
+
+						<div class="mt-4 space-y-2">
+							<div class="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+								<Check class="h-4 w-4 text-green-500" />
+								{$t('credits.buy.feature.credits', { values: { count: pkg.credits } })}
+							</div>
+							<div class="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+								<Check class="h-4 w-4 text-green-500" />
+								{$t('credits.buy.feature.validity')}
+							</div>
+							<div class="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+								<Check class="h-4 w-4 text-green-500" />
+								{$t('credits.buy.feature.noSubscription')}
+							</div>
+						</div>
+					</Card.Content>
+
+					<Card.Footer>
+						<Button
+							class="w-full"
+							variant={pkg.isBestValue ? 'default' : 'outline'}
+							disabled={purchasingPackageId !== null}
+							onclick={() => handlePurchase(pkg.id)}
+						>
+							{#if purchasingPackageId === pkg.id}
+								{$t('credits.buy.processing')}
+							{:else}
+								{$t('credits.buy.buyNow')}
+							{/if}
+						</Button>
+					</Card.Footer>
+				</Card.Root>
+			{/each}
+		</div>
+	{/if}
+
+	<!-- Info Section -->
+	<div class="mt-12 text-center text-sm text-muted-foreground">
+		<p>{$t('credits.buy.securePayment')}</p>
+	</div>
+</div>

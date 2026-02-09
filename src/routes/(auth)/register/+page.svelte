@@ -1,0 +1,171 @@
+<script lang="ts">
+	import { goto } from '$app/navigation';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { t } from '$lib/i18n';
+	import { trackSignUp } from '$lib/analytics';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import * as Card from '$lib/components/ui/card';
+	import { Music } from '@lucide/svelte';
+	import { SEO } from '$lib/components/seo';
+	import Navbar from '$lib/components/app/Navbar.svelte';
+	import Footer from '$lib/components/app/Footer.svelte';
+
+	let email = $state('');
+	let firstName = $state('');
+	let lastName = $state('');
+	let password = $state('');
+	let confirmPassword = $state('');
+	let honeypot = $state(''); // Hidden field for bot detection
+	let isSubmitting = $state(false);
+	let localError = $state<string | null>(null);
+
+	async function handleSubmit(e: Event) {
+		e.preventDefault();
+		localError = null;
+		auth.clearError();
+
+		if (password !== confirmPassword) {
+			localError = $t('auth.register.errors.passwordMismatch');
+			return;
+		}
+
+		if (password.length < 8) {
+			localError = $t('auth.register.errors.passwordLength');
+			return;
+		}
+
+		isSubmitting = true;
+
+		const success = await auth.register({ email, firstName, lastName, password, website: honeypot });
+
+		if (success) {
+			trackSignUp();
+			goto(`/check-email?email=${encodeURIComponent(email)}`);
+		}
+
+		isSubmitting = false;
+	}
+
+	const displayError = $derived(localError || auth.error);
+</script>
+
+<SEO
+	title={$t('auth.register.pageTitle')}
+	description={$t('seo.register.description')}
+	url="/register"
+/>
+
+<div class="flex min-h-screen flex-col">
+	<Navbar />
+	<main class="flex flex-1 items-center justify-center px-4 py-8">
+		<Card.Root class="w-full max-w-md">
+			<Card.Header class="space-y-1 text-center">
+				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
+					<Music class="h-6 w-6 text-primary-foreground" />
+				</div>
+				<Card.Title class="text-2xl font-bold">{$t('auth.register.title')}</Card.Title>
+				<Card.Description>{$t('auth.register.description')}</Card.Description>
+			</Card.Header>
+			<Card.Content>
+				<form onsubmit={handleSubmit} class="space-y-4">
+				{#if displayError}
+					<div role="alert" class="rounded-md bg-destructive/15 p-3 text-sm text-destructive">
+						{displayError}
+					</div>
+				{/if}
+
+					<div class="grid grid-cols-2 gap-4">
+						<div class="space-y-2">
+							<Label for="firstName">{$t('auth.register.firstName')}</Label>
+							<Input
+								id="firstName"
+								type="text"
+								placeholder={$t('auth.register.firstNamePlaceholder')}
+								bind:value={firstName}
+								required
+								disabled={isSubmitting}
+							/>
+						</div>
+						<div class="space-y-2">
+							<Label for="lastName">{$t('auth.register.lastName')}</Label>
+							<Input
+								id="lastName"
+								type="text"
+								placeholder={$t('auth.register.lastNamePlaceholder')}
+								bind:value={lastName}
+								required
+								disabled={isSubmitting}
+							/>
+						</div>
+					</div>
+
+					<div class="space-y-2">
+						<Label for="email">{$t('auth.register.email')}</Label>
+						<Input
+							id="email"
+							type="email"
+							placeholder={$t('auth.register.emailPlaceholder')}
+							bind:value={email}
+							required
+							disabled={isSubmitting}
+						/>
+					</div>
+
+					<div class="space-y-2">
+						<Label for="password">{$t('auth.register.password')}</Label>
+						<Input
+							id="password"
+							type="password"
+							placeholder={$t('auth.register.passwordPlaceholder')}
+							bind:value={password}
+							required
+							disabled={isSubmitting}
+						/>
+					</div>
+
+					<div class="space-y-2">
+						<Label for="confirmPassword">{$t('auth.register.confirmPassword')}</Label>
+						<Input
+							id="confirmPassword"
+							type="password"
+							placeholder={$t('auth.register.confirmPasswordPlaceholder')}
+							bind:value={confirmPassword}
+							required
+							disabled={isSubmitting}
+						/>
+					</div>
+
+					<!-- Honeypot field - hidden from users, bots will fill it -->
+					<div class="absolute -left-[9999px]" aria-hidden="true">
+						<Label for="website">Website</Label>
+						<Input
+							id="website"
+							type="text"
+							name="website"
+							tabindex={-1}
+							autocomplete="off"
+							bind:value={honeypot}
+						/>
+					</div>
+
+					<Button type="submit" class="w-full" disabled={isSubmitting}>
+						{#if isSubmitting}
+							{$t('auth.register.submitting')}
+						{:else}
+							{$t('auth.register.submit')}
+						{/if}
+					</Button>
+				</form>
+			</Card.Content>
+			<Card.Footer class="flex justify-center">
+				<p class="text-sm text-muted-foreground">
+					{$t('auth.register.hasAccount')}
+					<a href="/login" class="font-medium text-primary hover:underline">{$t('auth.register.signIn')}</a>
+				</p>
+			</Card.Footer>
+		</Card.Root>
+	</main>
+	<Footer />
+</div>

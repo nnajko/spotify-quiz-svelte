@@ -1,0 +1,227 @@
+<script lang="ts">
+	import { t, locale } from '$lib/i18n';
+	import { trackSearch } from '$lib/analytics';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import * as Card from '$lib/components/ui/card';
+	import { Badge } from '$lib/components/ui/badge';
+	import Navbar from '$lib/components/app/Navbar.svelte';
+	import Footer from '$lib/components/app/Footer.svelte';
+	import { Search, Play, Loader2, Calendar, Music } from '@lucide/svelte';
+	import { translateError } from '$lib/utils/translate-error';
+	import { getPublicQuizzes } from '$lib/api/quizzes';
+	import type { PublicQuizSummary } from '$lib/types/api';
+	import { onMount } from 'svelte';
+	import { formatRelativeTime } from '$lib/utils/relative-time';
+	import { SEO } from '$lib/components/seo';
+
+	let quizzes = $state<PublicQuizSummary[]>([]);
+	let isLoading = $state(true);
+	let loadError = $state<string | null>(null);
+	let searchQuery = $state('');
+	let currentPage = $state(1);
+	let hasMore = $state(false);
+	let totalCount = $state(0);
+	let isLoadingMore = $state(false);
+
+	const PAGE_SIZE = 12;
+
+	async function loadQuizzes(page = 1, append = false) {
+		if (page === 1) {
+			isLoading = true;
+		} else {
+			isLoadingMore = true;
+		}
+		loadError = null;
+
+		const result = await getPublicQuizzes({
+			page,
+			pageSize: PAGE_SIZE,
+			search: searchQuery || undefined
+		});
+
+		if (result.success) {
+			if (append) {
+				quizzes = [...quizzes, ...result.data.items];
+			} else {
+				quizzes = result.data.items;
+			}
+			currentPage = result.data.page;
+			hasMore = result.data.hasNextPage;
+			totalCount = result.data.totalCount;
+		} else {
+			loadError = translateError(result.error);
+		}
+
+		isLoading = false;
+		isLoadingMore = false;
+	}
+
+	function handleSearch() {
+		currentPage = 1;
+		loadQuizzes(1, false);
+		if (searchQuery.trim()) {
+			trackSearch(searchQuery.trim());
+		}
+	}
+
+	function loadMore() {
+		loadQuizzes(currentPage + 1, true);
+	}
+
+	// Debounced search
+	let searchTimeout: ReturnType<typeof setTimeout>;
+	function onSearchInput() {
+		clearTimeout(searchTimeout);
+		searchTimeout = setTimeout(handleSearch, 300);
+	}
+
+	onMount(() => {
+		loadQuizzes();
+	});
+</script>
+
+<SEO
+	title={$t('explore.pageTitle')}
+	description={$t('seo.explore.description')}
+	url="/explore"
+/>
+
+<div class="flex min-h-screen flex-col">
+	<Navbar />
+
+	<main class="flex-1">
+		<div class="container py-8 md:py-12">
+			<!-- Header -->
+			<div class="mb-8 text-center">
+				<h1 class="text-3xl font-bold tracking-tight md:text-4xl">
+					{$t('explore.title')}
+				</h1>
+				<p class="mt-2 text-lg text-muted-foreground">
+					{$t('explore.description')}
+				</p>
+			</div>
+
+			<!-- Search -->
+			<div class="mb-8 flex justify-center">
+				<div class="relative w-full max-w-lg">
+				<Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+				<Input
+					type="text"
+					placeholder={$t('explore.searchPlaceholder')}
+					class="pl-10"
+					bind:value={searchQuery}
+					oninput={onSearchInput}
+					aria-label={$t('common.searchQuizzes')}
+				/>
+			</div>
+			</div>
+
+			<!-- Results count -->
+			{#if !isLoading && !loadError && quizzes.length > 0}
+				<p class="mb-6 text-center text-sm text-muted-foreground">
+					{searchQuery
+						? $t('explore.quizzesFound', { values: { count: totalCount } })
+						: $t('explore.quizzesAvailable', { values: { count: totalCount } })}
+				</p>
+			{/if}
+
+			{#if isLoading}
+				<div class="flex items-center justify-center py-16">
+					<Loader2 class="h-8 w-8 animate-spin text-muted-foreground" />
+					<span class="ml-2 text-muted-foreground">{$t('explore.loading')}</span>
+				</div>
+			{:else if loadError}
+				<div class="py-16 text-center">
+					<p class="text-destructive">{$t('explore.loadError')}</p>
+					<Button variant="outline" class="mt-4" onclick={() => loadQuizzes()}>
+						{$t('common.tryAgain')}
+					</Button>
+				</div>
+			{:else if quizzes.length === 0}
+				<div class="py-16 text-center">
+					<p class="text-muted-foreground">
+						{searchQuery ? $t('explore.noResults') : $t('explore.empty')}
+					</p>
+				</div>
+			{:else}
+				<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+					{#each quizzes as quiz (quiz.id)}
+						<Card.Root class="flex flex-col transition-shadow hover:shadow-lg overflow-hidden">
+							<!-- Cover Image -->
+							<div class="relative aspect-[16/9] w-full overflow-hidden bg-muted">
+								{#if quiz.coverImageThumbUrl}
+									<img
+										src={quiz.coverImageThumbUrl}
+										alt={quiz.title}
+										class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+										loading="lazy"
+									/>
+									{#if quiz.coverImageAuthor && quiz.coverImageAuthorUrl}
+										<div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent px-3 py-1.5">
+											<p class="text-[10px] text-white/80">
+												{$t('common.photoBy')}
+												<a
+													href="{quiz.coverImageAuthorUrl}?utm_source=quizlas&utm_medium=referral"
+													target="_blank"
+													rel="noopener noreferrer"
+													class="underline hover:text-white"
+												>
+													{quiz.coverImageAuthor}
+												</a>
+												{$t('common.onUnsplash')}
+											</p>
+										</div>
+									{/if}
+								{:else}
+									<div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+										<Music class="h-10 w-10 text-muted-foreground/50" />
+									</div>
+								{/if}
+							</div>
+							<Card.Header>
+								<Card.Title class="line-clamp-1">{quiz.title}</Card.Title>
+								<Card.Description class="line-clamp-2">{quiz.description}</Card.Description>
+							</Card.Header>
+							<Card.Content class="flex-1">
+								<div class="flex flex-wrap gap-2 text-sm text-muted-foreground">
+									<span>{$t('explore.sections', { values: { count: quiz.sectionCount } })}</span>
+									<span>-</span>
+									<span>{$t('explore.questions', { values: { count: quiz.questionCount } })}</span>
+								</div>
+								<div class="flex items-center justify-between mt-3">
+									<p class="text-xs text-muted-foreground">
+										{$t('explore.by', { values: { creator: quiz.creatorName } })}
+									</p>
+									<Badge variant="outline" class="text-xs gap-1">
+										<Calendar class="h-3 w-3" />
+										{formatRelativeTime(quiz.createdAt, $locale ?? 'en')}
+									</Badge>
+								</div>
+							</Card.Content>
+							<Card.Footer>
+								<Button href="/quiz/{quiz.id}" class="w-full">
+									<Play class="mr-2 h-4 w-4" />
+									{$t('explore.playNow')}
+								</Button>
+							</Card.Footer>
+						</Card.Root>
+					{/each}
+				</div>
+
+				{#if hasMore}
+					<div class="mt-10 flex justify-center">
+						<Button variant="outline" size="lg" onclick={loadMore} disabled={isLoadingMore}>
+							{#if isLoadingMore}
+								<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+							{/if}
+							{$t('explore.loadMore')}
+						</Button>
+					</div>
+				{/if}
+			{/if}
+		</div>
+	</main>
+
+	<Footer />
+</div>

@@ -1,0 +1,213 @@
+import { env } from '$env/dynamic/public';
+
+// Consent state stored in localStorage
+const CONSENT_KEY = 'cookie_consent';
+
+type ConsentStatus = 'accepted' | 'declined' | null;
+
+// Extend window with gtag types
+declare global {
+	interface Window {
+		dataLayer: Array<unknown>;
+		gtag: (...args: unknown[]) => void;
+	}
+}
+
+let initialized = false;
+
+/**
+ * Get the current cookie consent status from localStorage.
+ */
+export function getConsentStatus(): ConsentStatus {
+	if (typeof window === 'undefined') return null;
+	const value = localStorage.getItem(CONSENT_KEY);
+	if (value === 'accepted' || value === 'declined') return value;
+	return null;
+}
+
+/**
+ * Set the cookie consent status in localStorage.
+ */
+export function setConsentStatus(status: 'accepted' | 'declined'): void {
+	if (typeof window === 'undefined') return;
+	localStorage.setItem(CONSENT_KEY, status);
+}
+
+/**
+ * Check if analytics consent has been given.
+ */
+export function hasConsent(): boolean {
+	return getConsentStatus() === 'accepted';
+}
+
+/**
+ * Get the GA4 Measurement ID from environment variables.
+ */
+function getMeasurementId(): string | undefined {
+	return env.PUBLIC_GA_MEASUREMENT_ID;
+}
+
+/**
+ * Dynamically load the gtag.js script and initialize GA4.
+ * Only call this after the user has given consent.
+ */
+export function initGA(): void {
+	if (typeof window === 'undefined') return;
+	if (initialized) return;
+	if (!hasConsent()) return;
+
+	const measurementId = getMeasurementId();
+	if (!measurementId) return;
+
+	// Initialize dataLayer
+	window.dataLayer = window.dataLayer || [];
+	window.gtag = function gtag() {
+		// eslint-disable-next-line prefer-rest-params
+		window.dataLayer.push(arguments);
+	};
+
+	// Set default consent to granted (user already accepted)
+	window.gtag('consent', 'default', {
+		analytics_storage: 'granted'
+	});
+
+	window.gtag('js', new Date());
+	window.gtag('config', measurementId, {
+		send_page_view: false // We'll send page views manually via SvelteKit navigation
+	});
+
+	// Load the gtag.js script
+	const script = document.createElement('script');
+	script.async = true;
+	script.src = `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
+	document.head.appendChild(script);
+
+	initialized = true;
+}
+
+/**
+ * Send a page_view event to GA4.
+ * Called on each SvelteKit client-side navigation.
+ */
+export function trackPageView(url: string): void {
+	if (!initialized || !hasConsent()) return;
+
+	const measurementId = getMeasurementId();
+	if (!measurementId) return;
+
+	window.gtag('config', measurementId, {
+		page_path: url
+	});
+}
+
+/**
+ * Send a custom event to GA4.
+ */
+export function trackEvent(
+	eventName: string,
+	params?: Record<string, string | number | boolean>
+): void {
+	if (!initialized || !hasConsent()) return;
+
+	window.gtag('event', eventName, params);
+}
+
+// ──────────────────────────────────────────────
+// Standard GA4 event helpers
+// ──────────────────────────────────────────────
+
+/**
+ * Track a successful login.
+ */
+export function trackLogin(method = 'email'): void {
+	trackEvent('login', { method });
+}
+
+/**
+ * Track a successful sign-up / registration.
+ */
+export function trackSignUp(method = 'email'): void {
+	trackEvent('sign_up', { method });
+}
+
+/**
+ * Track a search query.
+ */
+export function trackSearch(searchTerm: string): void {
+	trackEvent('search', { search_term: searchTerm });
+}
+
+/**
+ * Track the beginning of a checkout flow.
+ */
+export function trackBeginCheckout(
+	value?: number,
+	currency = 'SEK',
+	itemName?: string
+): void {
+	trackEvent('begin_checkout', {
+		currency,
+		...(value != null && { value }),
+		...(itemName && { item_name: itemName })
+	});
+}
+
+/**
+ * Track a completed purchase.
+ */
+export function trackPurchase(
+	value?: number,
+	currency = 'SEK'
+): void {
+	trackEvent('purchase', {
+		currency,
+		...(value != null && { value })
+	});
+}
+
+// ──────────────────────────────────────────────
+// Custom Quizlas event helpers
+// ──────────────────────────────────────────────
+
+/**
+ * Track when a user starts playing or hosting a quiz.
+ */
+export function trackQuizStart(quizId: string, mode: 'solo' | 'host'): void {
+	trackEvent('quiz_start', { quiz_id: quizId, mode });
+}
+
+/**
+ * Track when a user completes a quiz.
+ */
+export function trackQuizComplete(
+	quizId: string,
+	mode: 'solo' | 'host',
+	score?: number
+): void {
+	trackEvent('quiz_complete', {
+		quiz_id: quizId,
+		mode,
+		...(score != null && { score })
+	});
+}
+
+/**
+ * Track when a user creates/generates a new quiz.
+ */
+export function trackQuizCreate(songCount: number): void {
+	trackEvent('quiz_create', { song_count: songCount });
+}
+
+/**
+ * Track when a user connects their Spotify account.
+ */
+export function trackSpotifyConnect(): void {
+	trackEvent('spotify_connect');
+}
+
+/**
+ * Track when a user submits the contact form.
+ */
+export function trackContactFormSubmit(): void {
+	trackEvent('contact_form_submit');
+}

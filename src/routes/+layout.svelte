@@ -1,0 +1,65 @@
+<script lang="ts">
+	import './layout.css';
+	import '$lib/i18n';
+	import favicon from '$lib/assets/favicon.svg';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { Toaster } from '$lib/components/ui/sonner';
+	import { ModeWatcher } from 'mode-watcher';
+	import { onMount } from 'svelte';
+	import { isLoading, locale } from 'svelte-i18n';
+	import { enableLanguageSwitcher } from '$lib/i18n';
+	import { JsonLd } from '$lib/components/seo';
+	import { afterNavigate } from '$app/navigation';
+	import { trackPageView } from '$lib/analytics';
+	import CookieConsent from '$lib/components/app/CookieConsent.svelte';
+	import { browser } from '$app/environment';
+
+	// Only gate on i18n loading when language switcher is enabled.
+	// Swedish is loaded synchronously, so $isLoading is false immediately
+	// in production (Swedish-only mode), allowing SSR to render real content.
+	const showLoading = $derived(enableLanguageSwitcher && $isLoading);
+
+	let { children } = $props();
+
+	// Organization structured data for SEO
+	const organizationSchema = {
+		'@type': 'Organization',
+		name: 'Quizlas',
+		url: 'https://www.quizlas.se',
+		logo: 'https://www.quizlas.se/logo.png',
+		sameAs: []
+	};
+
+	onMount(() => {
+		auth.initialize();
+	});
+
+	// Keep the html lang attribute in sync with the active locale
+	$effect(() => {
+		if (browser && $locale) {
+			document.documentElement.lang = $locale;
+		}
+	});
+
+	// Track page views on client-side navigation
+	afterNavigate(({ to }) => {
+		if (to?.url) {
+			trackPageView(to.url.pathname);
+		}
+	});
+</script>
+
+<svelte:head><link rel="icon" href={favicon} /></svelte:head>
+
+<JsonLd schema={organizationSchema} />
+
+{#if showLoading}
+	<div class="flex min-h-screen items-center justify-center">
+		<div class="animate-pulse text-muted-foreground">Loading...</div>
+	</div>
+{:else}
+	<ModeWatcher />
+	<Toaster />
+	{@render children()}
+	<CookieConsent />
+{/if}

@@ -1,0 +1,349 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import { getPublicQuiz } from '$lib/api/quizzes';
+	import { isSpotifyConnected } from '$lib/api/spotify';
+	import { spotifyPlayer } from '$lib/stores/spotify-player.svelte';
+	import { t } from '$lib/i18n';
+	import { trackQuizComplete } from '$lib/analytics';
+	import { isExactMatch, isArtistMatch } from '$lib/utils/fuzzy-match';
+	import type { Quiz, Question } from '$lib/types/api';
+
+	// Answer type matching play page
+	type QuestionAnswer = {
+		answer: string;
+		artist: string;
+	};
+	import { Button } from '$lib/components/ui/button';
+	import * as Card from '$lib/components/ui/card';
+	import { Skeleton } from '$lib/components/ui/skeleton';
+	import { Badge } from '$lib/components/ui/badge';
+	import { Separator } from '$lib/components/ui/separator';
+	import SpotifyPlayer from '$lib/components/app/SpotifyPlayer.svelte';
+	import {
+		Trophy,
+		CheckCircle,
+		XCircle,
+		AlertCircle,
+		RotateCcw,
+		Share2,
+		Home,
+		Disc3,
+		Star,
+		Music
+	} from '@lucide/svelte';
+	import { toast } from 'svelte-sonner';
+
+	// State
+	let quiz = $state<Quiz | null>(null);
+	let answers = $state<Record<string, QuestionAnswer>>({});
+	let decisiveAnswer = $state<string | null>(null);
+	let isLoading = $state(true);
+	let hasSpotifyToken = $state(false);
+
+	const quizId = $derived(page.params.quizId);
+
+	// Calculate results
+	const allQuestions = $derived(
+		quiz?.sections.flatMap((s) => s.questions) ?? []
+	);
+	
+	// Separate counts for answers and artists
+	const correctAnswers = $derived(
+		allQuestions.filter((q) => isExactMatch(answers[q.id]?.answer, q.answer)).length
+	);
+	const correctArtists = $derived(
+		allQuestions.filter((q) => isArtistMatch(answers[q.id]?.artist, q.song?.artist)).length
+	);
+	const totalQuestions = $derived(allQuestions.length);
+	
+	// Combined scoring: each question worth 2 points (1 for answer, 1 for artist)
+	const totalPoints = $derived(correctAnswers + correctArtists);
+	const maxPoints = $derived(totalQuestions * 2);
+	const percentage = $derived(
+		maxPoints > 0 ? Math.round((totalPoints / maxPoints) * 100) : 0
+	);
+
+	onMount(async () => {
+		hasSpotifyToken = isSpotifyConnected();
+		
+		const id = page.params.quizId;
+		if (!id) {
+			isLoading = false;
+			return;
+		}
+
+		// Load answers from sessionStorage
+		const storedAnswers = sessionStorage.getItem(`quiz_answers_${id}`);
+		if (storedAnswers) {
+			answers = JSON.parse(storedAnswers);
+		}
+		
+		// Load decisive answer from sessionStorage
+		const storedDecisiveAnswer = sessionStorage.getItem(`quiz_decisive_${id}`);
+		if (storedDecisiveAnswer) {
+			decisiveAnswer = storedDecisiveAnswer;
+		}
+
+		// Load quiz
+		const result = await getPublicQuiz(id);
+		if (result.success) {
+			quiz = result.data;
+			trackQuizComplete(id, 'solo', percentage);
+		}
+		isLoading = false;
+	});
+
+	function getGrade(): { emoji: string; messageKey: string; color: string } {
+		if (percentage >= 90) return { emoji: '🏆', messageKey: 'results.grades.outstanding', color: 'text-yellow-500' };
+		if (percentage >= 70) return { emoji: '🎉', messageKey: 'results.grades.great', color: 'text-green-500' };
+		if (percentage >= 50) return { emoji: '👍', messageKey: 'results.grades.good', color: 'text-blue-500' };
+		return { emoji: '💪', messageKey: 'results.grades.practice', color: 'text-orange-500' };
+	}
+
+	async function shareResults() {
+		const text = $t('results.shareText', { values: { points: totalPoints, maxPoints: maxPoints, percent: percentage, title: quiz?.title } });
+		const url = `${window.location.origin}/quiz/${quizId}`;
+
+		if (navigator.share) {
+			try {
+				await navigator.share({ title: quiz?.title, text, url });
+			} catch {
+				// User cancelled or error
+			}
+		} else {
+			await navigator.clipboard.writeText(`${text}\n${url}`);
+			toast.success($t('results.toast.linkCopied'));
+		}
+	}
+
+	function playAgain() {
+		sessionStorage.removeItem(`quiz_answers_${quizId}`);
+		window.location.href = `/quiz/${quizId}`;
+	}
+
+	const grade = $derived(getGrade());
+</script>
+
+<svelte:head>
+	<title>{quiz?.title ? $t('results.pageTitle', { values: { title: quiz.title } }) : $t('results.pageTitleDefault')}</title>
+</svelte:head>
+
+<div class="min-h-screen bg-background">
+	<!-- Header -->
+	<header class="border-b">
+		<div class="container flex h-14 items-center">
+			<a href="/" class="flex items-center gap-2">
+				<div class="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
+					<Music class="h-4 w-4 text-primary-foreground" />
+				</div>
+				<span class="font-bold">{$t('common.brand')}</span>
+			</a>
+		</div>
+	</header>
+
+	<main class="container py-8">
+		{#if isLoading}
+			<Card.Root class="max-w-2xl mx-auto">
+				<Card.Header class="text-center">
+					<Skeleton class="h-16 w-16 rounded-full mx-auto mb-4" />
+					<Skeleton class="h-8 w-48 mx-auto mb-2" />
+					<Skeleton class="h-6 w-32 mx-auto" />
+				</Card.Header>
+			</Card.Root>
+		{:else if quiz}
+			<div class="max-w-2xl mx-auto space-y-6">
+				<!-- Score Card -->
+				<Card.Root>
+					<Card.Header class="text-center pb-2">
+						<div class="text-6xl mb-4">{grade.emoji}</div>
+						<Card.Title class="text-3xl {grade.color}">{$t(grade.messageKey)}</Card.Title>
+						<Card.Description class="text-lg">{quiz.title}</Card.Description>
+					</Card.Header>
+					<Card.Content class="text-center">
+						<div class="text-5xl font-bold mb-2">
+							{totalPoints}/{maxPoints}
+						</div>
+						<p class="text-lg text-muted-foreground mb-2">{$t('results.score', { values: { percent: percentage } })}</p>
+						<p class="text-sm text-muted-foreground mb-6">
+							{$t('results.scoreBreakdown', { values: { answers: correctAnswers, artists: correctArtists, total: totalQuestions } })}
+						</p>
+
+					<!-- Score Bar -->
+					<div class="h-4 rounded-full bg-muted overflow-hidden max-w-xs mx-auto mb-6" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} aria-label={$t('results.score', { values: { percent: percentage } })}>
+						<div
+							class="h-full bg-gradient-to-r from-green-500 to-emerald-500 transition-all duration-500"
+							style="width: {percentage}%"
+						></div>
+					</div>
+
+						<div class="flex justify-center gap-4">
+							<Button variant="outline" onclick={playAgain}>
+								<RotateCcw class="mr-2 h-4 w-4" />
+								{$t('results.playAgain')}
+							</Button>
+							<Button onclick={shareResults}>
+								<Share2 class="mr-2 h-4 w-4" />
+								{$t('common.share')}
+							</Button>
+						</div>
+					</Card.Content>
+				</Card.Root>
+
+				<!-- Answers Review -->
+				<Card.Root>
+					<Card.Header>
+						<Card.Title>{$t('results.review.title')}</Card.Title>
+						<Card.Description>{$t('results.review.description')}</Card.Description>
+					</Card.Header>
+					<Card.Content>
+						{#each quiz.sections as section, sectionIndex}
+							<div class="mb-6 last:mb-0">
+								<h3 class="font-semibold mb-3 flex items-center gap-2">
+									<Badge variant="outline">{$t('results.review.section', { values: { number: sectionIndex + 1 } })}</Badge>
+									{section.title}
+								</h3>
+								<div class="space-y-3">
+								{#each section.questions as question, questionIndex}
+									{@const userAnswerData = answers[question.id]}
+									{@const answerCorrect = isExactMatch(userAnswerData?.answer, question.answer)}
+									{@const artistCorrect = isArtistMatch(userAnswerData?.artist, question.song?.artist)}
+									{@const song = question.song}
+									{@const bothCorrect = answerCorrect && artistCorrect}
+									{@const bothWrong = !answerCorrect && !artistCorrect}
+									<div
+										class="p-4 rounded-lg border {bothCorrect
+											? 'bg-green-500/5 border-green-500/20'
+											: bothWrong
+												? 'bg-red-500/5 border-red-500/20'
+												: 'bg-yellow-500/5 border-yellow-500/20'}"
+									>
+										<div class="flex items-start gap-3">
+											{#if bothCorrect}
+												<CheckCircle class="h-5 w-5 text-green-500 mt-0.5 shrink-0" />
+											{:else if bothWrong}
+												<XCircle class="h-5 w-5 text-red-500 mt-0.5 shrink-0" />
+											{:else}
+												<AlertCircle class="h-5 w-5 text-yellow-500 mt-0.5 shrink-0" />
+											{/if}
+											<div class="flex-1 min-w-0">
+												<p class="font-medium mb-2">{question.question}</p>
+												
+												<!-- Answer result -->
+												<div class="text-sm mb-1">
+													<span class="text-muted-foreground">{$t('results.review.yourAnswer')}</span>
+													<span class={answerCorrect ? 'text-green-600' : 'text-red-600'}>
+														{userAnswerData?.answer || $t('results.review.noAnswer')}
+													</span>
+													{#if answerCorrect}
+														<CheckCircle class="inline-block h-3.5 w-3.5 text-green-500 ml-1" />
+													{:else}
+														<XCircle class="inline-block h-3.5 w-3.5 text-red-500 ml-1" />
+													{/if}
+												</div>
+												{#if !answerCorrect}
+													<p class="text-sm text-muted-foreground mb-2">
+														{$t('results.review.correctAnswer')} <span class="font-medium">{question.answer}</span>
+													</p>
+												{/if}
+												
+												<!-- Artist result -->
+												<div class="text-sm mb-1">
+													<span class="text-muted-foreground">{$t('results.review.yourArtist')}</span>
+													<span class={artistCorrect ? 'text-green-600' : 'text-red-600'}>
+														{userAnswerData?.artist || $t('results.review.noAnswer')}
+													</span>
+													{#if artistCorrect}
+														<CheckCircle class="inline-block h-3.5 w-3.5 text-green-500 ml-1" />
+													{:else}
+														<XCircle class="inline-block h-3.5 w-3.5 text-red-500 ml-1" />
+													{/if}
+												</div>
+												{#if !artistCorrect && song}
+													<p class="text-sm text-muted-foreground mb-2">
+														{$t('results.review.correctArtist')} <span class="font-medium">{song.artist}</span>
+													</p>
+												{/if}
+												
+												<!-- Song info -->
+												{#if song}
+													<div class="mt-3 p-3 rounded-md bg-background/50 flex items-center gap-3">
+														<div class="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10 shrink-0">
+															<Disc3 class="h-5 w-5 text-primary" />
+														</div>
+														<div class="flex-1 min-w-0">
+															<p class="text-sm font-medium truncate">{song.title}</p>
+															<p class="text-xs text-muted-foreground truncate">
+																{song.artist} - {song.album} ({song.year})
+															</p>
+														</div>
+														{#if hasSpotifyToken && song.identifier}
+															<SpotifyPlayer 
+																spotifyTrackId={song.identifier}
+																songTitle={song.title}
+																songArtist={song.artist}
+																compact={true}
+																showConnectButton={false}
+															/>
+														{/if}
+													</div>
+												{/if}
+											</div>
+										</div>
+									</div>
+								{/each}
+								</div>
+							</div>
+							{#if sectionIndex < quiz.sections.length - 1}
+								<Separator class="my-6" />
+							{/if}
+						{/each}
+					</Card.Content>
+				</Card.Root>
+
+				<!-- Decisive Question (Tiebreaker) -->
+				{#if quiz.decisiveQuestion && quiz.decisiveQuestion.trim()}
+					<Card.Root>
+						<Card.Header>
+							<div class="flex items-center gap-3">
+								<div class="flex h-10 w-10 items-center justify-center rounded-full bg-amber-500/20">
+									<Star class="h-5 w-5 text-amber-500" />
+								</div>
+								<div>
+									<Card.Title class="text-lg">{$t('results.decisive.title')}</Card.Title>
+								</div>
+							</div>
+						</Card.Header>
+						<Card.Content>
+							<p class="font-medium mb-4">{quiz.decisiveQuestion}</p>
+							<div class="space-y-3">
+								<div class="p-3 rounded-lg bg-muted/50 border">
+									<p class="text-sm text-muted-foreground">{$t('results.decisive.yourAnswer')}</p>
+									<p class="font-medium">{decisiveAnswer || $t('results.decisive.noAnswer')}</p>
+								</div>
+								<div class="p-3 rounded-lg bg-green-500/10 border border-green-500/30">
+									<p class="text-sm text-muted-foreground">{$t('results.decisive.correctAnswer')}</p>
+									<p class="font-medium text-green-700 dark:text-green-400">{quiz.decisiveAnswer}</p>
+								</div>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				{/if}
+
+				<!-- CTA -->
+				<Card.Root class="bg-muted/50">
+					<Card.Content class="flex flex-col items-center py-8">
+						<h3 class="font-semibold text-lg mb-2">{$t('results.cta.title')}</h3>
+						<p class="text-muted-foreground text-center mb-4">
+							{$t('results.cta.description')}
+						</p>
+						<Button href="/">
+							<Home class="mr-2 h-4 w-4" />
+							{$t('common.getStarted')}
+						</Button>
+					</Card.Content>
+				</Card.Root>
+			</div>
+		{/if}
+	</main>
+</div>
