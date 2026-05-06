@@ -13,7 +13,7 @@
 	import { toast } from 'svelte-sonner';
 	import { translateError } from '$lib/utils/translate-error';
 	import {
-		HelpCircle,
+		Trophy,
 		Search,
 		Plus,
 		Trash2,
@@ -235,7 +235,7 @@
 		<Card.Root>
 			<Card.Content class="flex flex-col items-center justify-center py-16">
 				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
-					<HelpCircle class="h-8 w-8 text-muted-foreground" />
+					<Trophy class="h-8 w-8 text-muted-foreground" />
 				</div>
 				<h3 class="text-lg font-semibold">{$t('quizzes.empty.title')}</h3>
 				<p class="text-muted-foreground text-center max-w-sm mt-1">

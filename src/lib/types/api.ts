@@ -68,6 +68,17 @@ export interface UpdateLanguagePreferenceRequest {
 	language: string;
 }
 
+export interface PlaylistPreviewTrack {
+	identifier: string;
+	title: string;
+	artist: string;
+}
+
+export interface PlaylistPreview {
+	trackCount: number;
+	tracks: PlaylistPreviewTrack[];
+}
+
 export interface BackfillSongPreviewsResponse {
 	processed: number;
 	updated: number;

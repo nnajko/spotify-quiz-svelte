@@ -4,6 +4,7 @@
 	import { t } from '$lib/i18n';
 	import { trackQuizCreate } from '$lib/analytics';
 	import { generateQuiz } from '$lib/api/quizzes';
+	import { getPlaylistPreview } from '$lib/api/playlists';
 	import { credits } from '$lib/stores/credits.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -13,35 +14,135 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { toast } from 'svelte-sonner';
 	import { translateError } from '$lib/utils/translate-error';
+	import type { PlaylistPreview } from '$lib/types/api';
 	import {
 		Sparkles,
 		ListMusic,
 		Loader2,
 		Coins,
 		AlertTriangle,
-		Clock
+		Clock,
+		Lightbulb,
+		ChevronLeft,
+		ChevronDown,
+		ChevronUp,
+		Music,
+		Shuffle
 	} from '@lucide/svelte';
 
+	const MAX_SONGS = 25;
+	const MIN_SONGS = 2;
+
 	let playlistUrl = $state('');
+	let preview = $state<PlaylistPreview | null>(null);
+	let isLoadingPreview = $state(false);
 	let isGenerating = $state(false);
-	let step = $state<'select' | 'generate'>('select');
+	let step = $state<'input' | 'confirm' | 'generate'>('input');
 	let generationProgress = $state('');
+
+	// Customize selection
+	let customizing = $state(false);
+	let selectedIds = $state<Set<string>>(new Set());
+	let trackSearch = $state('');
 
 	const PLAYLIST_PATTERN = /(?:https?:\/\/(?:open|play)\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)?([a-zA-Z0-9]{22})/i;
 	const isValidUrl = $derived(PLAYLIST_PATTERN.test(playlistUrl.trim()));
-	const canGenerate = $derived(isValidUrl && credits.canGenerate);
 	const isRateLimited = $derived(!credits.canGenerate && credits.hasCredits);
+
+	const tooFewSongs = $derived(preview !== null && preview.trackCount < MIN_SONGS);
+	const willSampleRandomly = $derived(preview !== null && preview.trackCount > MAX_SONGS);
+	const hasFewSongs = $derived(preview !== null && preview.trackCount < MAX_SONGS && !tooFewSongs);
+
+	const songsInQuiz = $derived(
+		customizing
+			? selectedIds.size
+			: preview
+			? Math.min(preview.trackCount, MAX_SONGS)
+			: 0
+	);
+
+	const filteredTracks = $derived(() => {
+		if (!preview) return [];
+		const q = trackSearch.trim().toLowerCase();
+		if (!q) return preview.tracks;
+		return preview.tracks.filter(
+			(t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q)
+		);
+	});
+
+	const customSelectionInvalid = $derived(
+		customizing && (selectedIds.size < MIN_SONGS || selectedIds.size > MAX_SONGS)
+	);
 
 	onMount(() => {
 		credits.fetch();
 	});
 
-	async function startGeneration() {
+	async function loadPreview() {
 		if (!isValidUrl) {
 			toast.error($t('quizCreate.generate.invalidUrl'));
 			return;
 		}
 
+		isLoadingPreview = true;
+		const result = await getPlaylistPreview(playlistUrl.trim());
+		isLoadingPreview = false;
+
+		if (!result.success) {
+			toast.error($t('quizCreate.preview.error'), {
+				description: translateError(result.error)
+			});
+			return;
+		}
+
+		preview = result.data;
+		step = 'confirm';
+	}
+
+	function backToInput() {
+		preview = null;
+		step = 'input';
+		customizing = false;
+		selectedIds = new Set();
+		trackSearch = '';
+	}
+
+	function toggleCustomize() {
+		customizing = !customizing;
+		if (customizing && preview && selectedIds.size === 0) {
+			// Seed selection to match the default-flow behavior: random sample of up to 25.
+			// (For playlists with <=25 songs the random pick is just all of them.)
+			shuffle25();
+		}
+	}
+
+	function toggleTrack(id: string) {
+		const next = new Set(selectedIds);
+		if (next.has(id)) next.delete(id);
+		else next.add(id);
+		selectedIds = next;
+	}
+
+	function selectAll() {
+		if (!preview) return;
+		selectedIds = new Set(preview.tracks.slice(0, MAX_SONGS).map((t) => t.identifier));
+	}
+
+	function deselectAll() {
+		selectedIds = new Set();
+	}
+
+	function shuffle25() {
+		if (!preview) return;
+		const all = [...preview.tracks];
+		for (let i = all.length - 1; i > 0; i--) {
+			const j = Math.floor(Math.random() * (i + 1));
+			[all[i], all[j]] = [all[j], all[i]];
+		}
+		selectedIds = new Set(all.slice(0, Math.min(MAX_SONGS, all.length)).map((t) => t.identifier));
+	}
+
+	async function startGeneration() {
 		await credits.fetch();
 		if (!credits.canGenerate) {
 			if (!credits.hasCredits) {
@@ -61,10 +162,13 @@
 		generationProgress = $t('quizCreate.progress.generating');
 
 		try {
-			const generateResult = await generateQuiz({ playlistUrl: playlistUrl.trim() });
+			const request = customizing
+				? { spotifyTrackIds: Array.from(selectedIds) }
+				: { playlistUrl: playlistUrl.trim() };
+			const generateResult = await generateQuiz(request);
 
 			if (generateResult.success) {
-				trackQuizCreate(0);
+				trackQuizCreate(songsInQuiz);
 				toast.success($t('quizCreate.toast.started'), {
 					description: $t('quizCreate.toast.startedDescription')
 				});
@@ -76,11 +180,11 @@
 				toast.error($t('quizCreate.toast.generateError'), {
 					description: translateError(generateResult.error)
 				});
-				step = 'select';
+				step = 'confirm';
 			}
 		} catch {
 			toast.error($t('quizCreate.toast.error'));
-			step = 'select';
+			step = 'confirm';
 		}
 
 		isGenerating = false;
@@ -97,8 +201,8 @@
 		<p class="text-muted-foreground">{$t('quizCreate.description')}</p>
 	</div>
 
-	{#if step === 'select'}
-		<Card.Root class="max-w-2xl">
+	{#if step === 'input'}
+		<Card.Root>
 			<Card.Header>
 				<Card.Title>{$t('quizCreate.playlistInput.title')}</Card.Title>
 				<Card.Description>{$t('quizCreate.playlistInput.description')}</Card.Description>
@@ -121,6 +225,14 @@
 						{$t('quizCreate.playlistInput.hint')}
 					</p>
 				</div>
+
+				<Alert.Root>
+					<Lightbulb class="h-4 w-4" />
+					<Alert.Title>{$t('quizCreate.playlistInput.publicTipTitle')}</Alert.Title>
+					<Alert.Description>
+						{$t('quizCreate.playlistInput.publicTipBody')}
+					</Alert.Description>
+				</Alert.Root>
 
 				<div class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-4 py-3">
 					<div class="flex items-center gap-2">
@@ -149,9 +261,179 @@
 				{/if}
 			</Card.Content>
 			<Card.Footer class="justify-end">
-				<Button onclick={startGeneration} disabled={!canGenerate}>
+				<Button onclick={loadPreview} disabled={!isValidUrl || isLoadingPreview}>
+					{#if isLoadingPreview}
+						<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+						{$t('quizCreate.preview.loading')}
+					{:else}
+						{$t('quizCreate.preview.continue')}
+					{/if}
+				</Button>
+			</Card.Footer>
+		</Card.Root>
+	{:else if step === 'confirm' && preview}
+		<Card.Root>
+			<Card.Header>
+				<Card.Title>{$t('quizCreate.confirm.title')}</Card.Title>
+				<Card.Description>
+					{$t('quizCreate.confirm.description', { values: { count: preview.trackCount } })}
+				</Card.Description>
+			</Card.Header>
+			<Card.Content class="space-y-4">
+				{#if tooFewSongs}
+					<Alert.Root variant="destructive">
+						<AlertTriangle class="h-4 w-4" />
+						<Alert.Title>{$t('quizCreate.confirm.tooFew.title')}</Alert.Title>
+						<Alert.Description>
+							{$t('quizCreate.confirm.tooFew.description', { values: { count: preview.trackCount, min: MIN_SONGS } })}
+						</Alert.Description>
+					</Alert.Root>
+				{:else if hasFewSongs}
+					<Alert.Root>
+						<AlertTriangle class="h-4 w-4" />
+						<Alert.Title>{$t('quizCreate.confirm.few.title')}</Alert.Title>
+						<Alert.Description>
+							{$t('quizCreate.confirm.few.description', { values: { count: preview.trackCount } })}
+						</Alert.Description>
+					</Alert.Root>
+				{:else if willSampleRandomly}
+					<Alert.Root>
+						<Lightbulb class="h-4 w-4" />
+						<Alert.Title>{$t('quizCreate.confirm.sampling.title', { values: { sample: MAX_SONGS } })}</Alert.Title>
+						<Alert.Description>
+							{$t('quizCreate.confirm.sampling.description', { values: { total: preview.trackCount, sample: MAX_SONGS } })}
+						</Alert.Description>
+					</Alert.Root>
+				{/if}
+
+				{#if preview.tracks.length > 0 && !customizing}
+					<ul class="space-y-1 rounded-lg border bg-muted/30 p-3">
+						{#each preview.tracks.slice(0, 5) as track}
+							<li class="flex items-start gap-2 text-sm">
+								<Music class="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+								<span class="truncate">
+									<span class="font-medium">{track.title}</span>
+									<span class="text-muted-foreground"> — {track.artist}</span>
+								</span>
+							</li>
+						{/each}
+						{#if preview.trackCount > 5}
+							<li class="pl-5 text-xs text-muted-foreground">
+								{$t('quizCreate.confirm.andMore', {
+									values: { count: preview.trackCount - 5 }
+								})}
+							</li>
+						{/if}
+					</ul>
+				{/if}
+
+				<!-- Customize selection (collapsed by default) -->
+				{#if !tooFewSongs}
+					<div class="space-y-2">
+						<button
+							type="button"
+							onclick={toggleCustomize}
+							aria-expanded={customizing}
+							class="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+						>
+							{customizing ? $t('quizCreate.customize.hide') : $t('quizCreate.customize.show')}
+							{#if customizing}
+								<ChevronUp class="h-4 w-4" />
+							{:else}
+								<ChevronDown class="h-4 w-4" />
+							{/if}
+						</button>
+
+						{#if customizing}
+							<div class="space-y-3 rounded-lg border p-3">
+								<div class="flex flex-wrap items-center justify-between gap-2">
+									<span class="text-sm font-medium">
+										{$t('quizCreate.customize.selectedCount', {
+											values: { selected: selectedIds.size, max: MAX_SONGS }
+										})}
+									</span>
+									<div class="flex flex-wrap gap-1">
+										<Button variant="outline" size="sm" onclick={shuffle25}>
+											<Shuffle class="mr-1 h-3 w-3" />
+											{$t('quizCreate.customize.random')}
+										</Button>
+										<Button variant="outline" size="sm" onclick={selectAll}>
+											{$t('quizCreate.customize.selectAll')}
+										</Button>
+										<Button variant="outline" size="sm" onclick={deselectAll}>
+											{$t('quizCreate.customize.deselectAll')}
+										</Button>
+									</div>
+								</div>
+
+								<Input
+									type="search"
+									placeholder={$t('quizCreate.customize.searchPlaceholder')}
+									bind:value={trackSearch}
+								/>
+
+								<div class="max-h-72 space-y-1 overflow-y-auto rounded-md border bg-muted/20 p-2">
+									{#each filteredTracks() as track (track.identifier)}
+										<label class="flex cursor-pointer items-center gap-3 rounded-md p-2 hover:bg-muted/50">
+											<input
+												type="checkbox"
+												checked={selectedIds.has(track.identifier)}
+												onchange={() => toggleTrack(track.identifier)}
+												class="h-4 w-4 rounded border-input"
+											/>
+											<span class="min-w-0 flex-1 truncate text-sm">
+												<span class="font-medium">{track.title}</span>
+												<span class="text-muted-foreground"> — {track.artist}</span>
+											</span>
+										</label>
+									{/each}
+									{#if filteredTracks().length === 0}
+										<p class="py-3 text-center text-xs text-muted-foreground">
+											{$t('quizCreate.customize.noResults')}
+										</p>
+									{/if}
+								</div>
+
+								{#if selectedIds.size > MAX_SONGS}
+									<Alert.Root variant="destructive">
+										<AlertTriangle class="h-4 w-4" />
+										<Alert.Description>
+											{$t('quizCreate.customize.tooMany', {
+												values: { selected: selectedIds.size, max: MAX_SONGS }
+											})}
+										</Alert.Description>
+									</Alert.Root>
+								{:else if selectedIds.size < MIN_SONGS}
+									<p class="text-xs text-muted-foreground">
+										{$t('quizCreate.customize.minimum', { values: { min: MIN_SONGS } })}
+									</p>
+								{/if}
+							</div>
+						{/if}
+					</div>
+				{/if}
+
+				<div class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-4 py-3">
+					<div class="flex items-center gap-2">
+						<Coins class="h-4 w-4 shrink-0 text-amber-500" />
+						<span class="text-sm">{$t('quizCreate.credits.required')}</span>
+					</div>
+					<Badge variant={credits.hasCredits ? 'default' : 'destructive'}>
+						{$t('quizCreate.credits.available', { values: { count: credits.available } })}
+					</Badge>
+				</div>
+			</Card.Content>
+			<Card.Footer class="flex justify-between">
+				<Button variant="ghost" onclick={backToInput}>
+					<ChevronLeft class="mr-2 h-4 w-4" />
+					{$t('quizCreate.confirm.back')}
+				</Button>
+				<Button
+					onclick={startGeneration}
+					disabled={tooFewSongs || !credits.canGenerate || customSelectionInvalid}
+				>
 					<Sparkles class="mr-2 h-4 w-4" />
-					{$t('quizCreate.generate.buttonSimple')}
+					{$t('quizCreate.confirm.generate', { values: { count: songsInQuiz } })}
 				</Button>
 			</Card.Footer>
 		</Card.Root>

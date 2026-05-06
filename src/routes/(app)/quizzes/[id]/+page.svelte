@@ -26,7 +26,7 @@
 		Trash2,
 		Copy,
 		Eye,
-		HelpCircle,
+		Trophy,
 		Music,
 		AlertCircle,
 		Globe,
@@ -448,7 +448,7 @@
 			{#if quiz.sections.length === 0}
 				<Card.Root>
 					<Card.Content class="flex flex-col items-center py-12">
-						<HelpCircle class="h-12 w-12 text-muted-foreground mb-4" />
+						<Trophy class="h-12 w-12 text-muted-foreground mb-4" />
 						<p class="text-muted-foreground">{$t('quizDetail.sections.empty')}</p>
 					</Card.Content>
 				</Card.Root>

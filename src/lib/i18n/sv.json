@@ -391,7 +391,48 @@
 			"description": "Klistra in en länk till en publik Spotify-spellista. Vi hämtar låtarna och genererar ett quiz från dem.",
 			"label": "Spotify-spellistans URL",
 			"placeholder": "https://open.spotify.com/playlist/...",
-			"hint": "Upp till 25 slumpmässiga låtar från spellistan används för quizet."
+			"hint": "Upp till 25 slumpmässiga låtar från spellistan används för quizet.",
+			"publicTipTitle": "Tips: spellistan måste vara publik",
+			"publicTipBody": "Om din spellista är privat kan du tillfälligt göra den publik i Spotify (högerklicka → Dela → Gör offentlig), generera quizet och sedan ändra tillbaka."
+		},
+		"preview": {
+			"continue": "Fortsätt",
+			"loading": "Läser spellistan...",
+			"error": "Kunde inte läsa spellistan"
+		},
+		"customize": {
+			"show": "Anpassa urvalet",
+			"hide": "Dölj urvalet",
+			"selectedCount": "{selected} av {max} valda",
+			"random": "Slumpa",
+			"selectAll": "Välj första 25",
+			"deselectAll": "Rensa",
+			"searchPlaceholder": "Sök på titel eller artist...",
+			"noResults": "Inga matchande låtar",
+			"tooMany": "{selected} valda — välj högst {max} låtar",
+			"minimum": "Välj minst {min} låtar"
+		},
+		"confirm": {
+			"title": "Ser det bra ut?",
+			"description": "Vi hittade {count, plural, one {# låt} other {# låtar}} i den här spellistan.",
+			"sampleHeading": "Förhandsgranskning",
+			"showSample": "Visa första låtarna",
+			"hideSample": "Dölj första låtarna",
+			"andMore": "...och {count} till",
+			"back": "Tillbaka",
+			"generate": "Generera quiz ({count} låtar)",
+			"few": {
+				"title": "Kort spellista",
+				"description": "Bara {count, plural, one {# låt hittades} other {# låtar hittades}}. Ditt quiz blir kort — det funkar fortfarande, men en större spellista ger ett längre spel."
+			},
+			"tooFew": {
+				"title": "För få låtar",
+				"description": "Bara {count, plural, one {# låt hittades} other {# låtar hittades}}. Vi behöver minst {min} låtar för att generera ett quiz. Välj en annan spellista eller lägg till fler låtar."
+			},
+			"sampling": {
+				"title": "Vi väljer {sample} slumpmässiga låtar",
+				"description": "Den här spellistan har {total} låtar. För att hålla quizet en lagom längd väljer vi slumpmässigt {sample} av dem."
+			}
 		},
 		"generate": {
 			"buttonSimple": "Generera quiz",

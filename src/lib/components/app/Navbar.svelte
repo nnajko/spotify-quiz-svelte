@@ -10,12 +10,12 @@
 	import { Separator } from '$lib/components/ui/separator';
 	import { Badge } from '$lib/components/ui/badge';
 	import LanguageSwitcher from './LanguageSwitcher.svelte';
-	import { Music, LayoutDashboard, HelpCircle, LogOut, User, Menu, Sun, Moon, Monitor, Coins, Shield, Mail, Compass, Settings } from '@lucide/svelte';
+	import { Music, LayoutDashboard, Trophy, LogOut, User, Menu, Sun, Moon, Monitor, Coins, Shield, Mail, Compass, Settings } from '@lucide/svelte';
 	import { setMode, mode } from 'mode-watcher';
 
 	const navItems = [
 		{ href: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard },
-		{ href: '/quizzes', labelKey: 'nav.quizzes', icon: HelpCircle },
+		{ href: '/quizzes', labelKey: 'nav.quizzes', icon: Trophy },
 		{ href: '/explore', labelKey: 'nav.explore', icon: Compass }
 	];
 

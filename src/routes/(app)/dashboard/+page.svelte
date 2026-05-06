@@ -9,7 +9,7 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { HelpCircle, Plus, Sparkles, Coins, Clock, Gift, CreditCard, ShieldCheck, ShoppingCart } from '@lucide/svelte';
+	import { HelpCircle, Plus, Sparkles, Coins, Clock, Gift, CreditCard, ShieldCheck, ShoppingCart, Trophy } from '@lucide/svelte';
 
 	onMount(() => {
 		credits.fetch();
@@ -153,7 +153,7 @@
 			<a href="/quizzes" class="block">
 				<Card.Header class="flex flex-row items-center justify-between space-y-0 pb-2">
 					<Card.Title class="text-sm font-medium">{$t('dashboard.cards.myQuizzes.title')}</Card.Title>
-					<HelpCircle class="h-4 w-4 text-muted-foreground" />
+					<Trophy class="h-4 w-4 text-muted-foreground" />
 				</Card.Header>
 				<Card.Content>
 					<p class="text-xs text-muted-foreground">

@@ -391,7 +391,48 @@
 			"description": "Paste a link to any public Spotify playlist. We'll fetch the songs and generate a quiz from them.",
 			"label": "Spotify playlist URL",
 			"placeholder": "https://open.spotify.com/playlist/...",
-			"hint": "Up to 25 random songs from the playlist will be used for the quiz."
+			"hint": "Up to 25 random songs from the playlist will be used for the quiz.",
+			"publicTipTitle": "Tip: the playlist must be public",
+			"publicTipBody": "If your playlist is private, you can temporarily make it public in Spotify (right-click → Share → Make public), generate the quiz, then switch it back."
+		},
+		"preview": {
+			"continue": "Continue",
+			"loading": "Reading playlist...",
+			"error": "Couldn't read that playlist"
+		},
+		"customize": {
+			"show": "Customize selection",
+			"hide": "Hide selection",
+			"selectedCount": "{selected} of {max} selected",
+			"random": "Shuffle",
+			"selectAll": "Select first 25",
+			"deselectAll": "Clear",
+			"searchPlaceholder": "Search by title or artist...",
+			"noResults": "No matching songs",
+			"tooMany": "{selected} selected — please pick at most {max} songs",
+			"minimum": "Pick at least {min} songs"
+		},
+		"confirm": {
+			"title": "Looks good?",
+			"description": "We found {count, plural, one {# song} other {# songs}} in this playlist.",
+			"sampleHeading": "Preview",
+			"showSample": "Show first songs",
+			"hideSample": "Hide first songs",
+			"andMore": "...and {count} more",
+			"back": "Back",
+			"generate": "Generate quiz ({count} songs)",
+			"few": {
+				"title": "Short playlist",
+				"description": "Only {count, plural, one {# song was} other {# songs were}} found. Your quiz will be on the short side — that's still fine, but you may want a fuller playlist for a longer game."
+			},
+			"tooFew": {
+				"title": "Not enough songs",
+				"description": "Only {count, plural, one {# song was} other {# songs were}} found. We need at least {min} songs to generate a quiz. Pick a different playlist or add more tracks."
+			},
+			"sampling": {
+				"title": "We'll pick {sample} random songs",
+				"description": "This playlist has {total} songs. To keep the quiz a comfortable length, we'll randomly pick {sample} of them."
+			}
 		},
 		"generate": {
 			"buttonSimple": "Generate quiz",
