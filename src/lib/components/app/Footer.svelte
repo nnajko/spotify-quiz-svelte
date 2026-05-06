@@ -27,6 +27,11 @@
 						</a>
 					</li>
 					<li>
+						<a href="/guide" class="text-muted-foreground hover:text-primary transition-colors">
+							{$t('footer.links.guide')}
+						</a>
+					</li>
+					<li>
 						<a href="/contact" class="text-muted-foreground hover:text-primary transition-colors">
 							{$t('footer.links.contact')}
 						</a>

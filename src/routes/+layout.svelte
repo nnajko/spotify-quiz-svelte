@@ -12,6 +12,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { trackPageView } from '$lib/analytics';
 	import CookieConsent from '$lib/components/app/CookieConsent.svelte';
+	import SiteBanner from '$lib/components/app/SiteBanner.svelte';
 	import { browser } from '$app/environment';
 
 	// Only gate on i18n loading when language switcher is enabled.
@@ -60,6 +61,7 @@
 {:else}
 	<ModeWatcher />
 	<Toaster />
+	<SiteBanner />
 	{@render children()}
 	<CookieConsent />
 {/if}

@@ -1,4 +1,8 @@
 {
+	"banner": {
+		"dismiss": "Stäng banner",
+		"defaultLinkLabel": "Läs mer"
+	},
 	"common": {
 		"brand": "Quizlas",
 		"loading": "Laddar...",
@@ -285,12 +289,12 @@
 			"description": "Följ dessa steg för att skapa ditt första quiz",
 			"steps": {
 				"connect": {
-					"title": "Anslut ditt Spotify-konto",
-					"description": "Länka din Spotify för att bläddra och importera spellistor."
+					"title": "Hitta en Spotify-spellista",
+					"description": "Välj valfri publik Spotify-spellista med låtar du vill skapa ett quiz på."
 				},
 				"select": {
-					"title": "Välj en spellista",
-					"description": "Välj en spellista med låtar du vill ha quiz om."
+					"title": "Klistra in spellistans länk",
+					"description": "Öppna Spotify, kopiera delningslänken till spellistan, och klistra in den på sidan för nytt quiz."
 				},
 				"generate": {
 					"title": "Generera frågor",
@@ -301,7 +305,8 @@
 					"description": "Få en delbar länk och låt dina vänner testa sin musikkunskap!"
 				}
 			},
-			"button": "Skapa ditt första quiz"
+			"button": "Skapa ditt första quiz",
+			"guideButton": "Läs hela guiden"
 		},
 		"deleteAccount": {
 			"title": "Riskzon",
@@ -908,7 +913,50 @@
 				"messages": {
 					"title": "Kontaktmeddelanden",
 					"description": "Visa kontaktformulär"
+				},
+				"banners": {
+					"title": "Banners",
+					"description": "Hantera webbplatsbanners"
 				}
+			}
+		},
+		"banners": {
+			"pageTitle": "Banners - Admin - Quizlas",
+			"title": "Banners",
+			"description": "Marknads- och meddelandebanners som visas ovanför sidans navigering. Endast en kan vara aktiv åt gången.",
+			"create": "Ny banner",
+			"empty": "Inga banners ännu — skapa en för att visa ett meddelande på hela sajten.",
+			"active": "Aktiv",
+			"activate": "Aktivera den här bannern",
+			"deactivate": "Avaktivera (dölj från sajten)",
+			"field": {
+				"text": "Bannertext",
+				"linkUrl": "Länk-URL (valfritt)",
+				"linkUrlPlaceholder": "https://example.com eller /guide",
+				"linkLabel": "Länktext (valfritt)",
+				"linkLabelPlaceholder": "Läs mer",
+				"activate": "Aktivera direkt (avaktiverar nuvarande)"
+			},
+			"createDialog": {
+				"title": "Skapa banner",
+				"description": "Vanlig text som visas ovanför navigeringen. Synlig för alla, kan stängas per användare."
+			},
+			"editDialog": {
+				"title": "Redigera banner"
+			},
+			"deleteDialog": {
+				"title": "Ta bort banner?",
+				"description": "Detta tar bort bannern permanent. Om den är aktiv försvinner den från sajten."
+			},
+			"toast": {
+				"created": "Banner skapad",
+				"createError": "Kunde inte skapa banner",
+				"updated": "Banner uppdaterad",
+				"updateError": "Kunde inte uppdatera banner",
+				"deleted": "Banner borttagen",
+				"deleteError": "Kunde inte ta bort banner",
+				"activated": "Banner aktiverad",
+				"deactivated": "Banner avaktiverad"
 			}
 		},
 		"users": {
@@ -1336,11 +1384,65 @@
 		"legal": "Juridiskt",
 		"links": {
 			"explore": "Utforska",
+			"guide": "Så fungerar det",
 			"contact": "Kontakt",
 			"login": "Logga in",
 			"register": "Registrera",
 			"privacy": "Integritetspolicy",
 			"terms": "Användarvillkor"
+		}
+	},
+	"guide": {
+		"pageTitle": "Så fungerar Quizlas - Quizlas",
+		"metaDescription": "En genomgång av Quizlas: från att välja en Spotify-spellista till att generera ett AI-quiz, spela själv eller vara värd för vänner, och hur 30-sekunders låtsmakproven fungerar.",
+		"title": "Så fungerar Quizlas",
+		"subtitle": "Allt du behöver veta för att skapa och spela musikquiz — från start till slut.",
+		"toc": "På den här sidan",
+		"sections": {
+			"overview": {
+				"title": "Vad Quizlas är",
+				"body": "Quizlas omvandlar valfri publik Spotify-spellista till ett AI-genererat musikquiz. Klistra in en spellistlänk, så skriver en AI frågor om artisterna, albumen och låttexterna.\n\nDu behöver aldrig logga in på Spotify. Quizlas spelar ett 30-sekunders smakprov av varje låt under quizet, med en 'Öppna i Spotify'-länk om du vill höra hela låten.\n\nDu kan spela själv och få automatisk poäng, eller vara värd för ett quiz live för en grupp. Vem som helst med länken kan spela — inget konto krävs för att vara med."
+			},
+			"account": {
+				"title": "Skapa ett konto",
+				"body": "Registrera dig med e-post och lösenord. Du får 1 gratis kredit för att skapa ditt första quiz.\n\nVi skickar ett bekräftelsemail — klicka på länken för att aktivera ditt konto.\n\nDu behöver inget konto för att spela ett quiz som någon delat med dig."
+			},
+			"credits": {
+				"title": "Krediter",
+				"body": "Varje quiz du skapar kostar 1 kredit. Nya användare får 1 kredit vid registrering.\n\nDu kan köpa fler kreditpaket på kreditsidan. Krediter är giltiga i två år.\n\nDet finns en kort paus mellan genereringar så att AI:n inte överbelastas."
+			},
+			"create": {
+				"title": "Skapa ett quiz från en Spotify-spellista",
+				"body": "Öppna Spotify och hitta en publik spellista med låtar du vill skapa quiz på. Klicka på spellistans '⋯'-meny och välj 'Dela → Kopiera länk till spellista'.\n\nGå till 'Nytt quiz' på Quizlas och klistra in länken. Det är allt — Quizlas väljer upp till 25 låtar från spellistan och börjar bygga ditt quiz.\n\nIngen Spotify-inloggning behövs. Se bara till att spellistan är publik så att vi kan läsa den."
+			},
+			"generation": {
+				"title": "Hur AI:n skapar frågorna",
+				"body": "När låtarna är valda ber Quizlas AI:n att skriva en fråga per låt — om artisten, albumet, låttexten eller hur låten släpptes.\n\nDu behöver inte vänta kvar på sidan. Det nya quizet dyker upp på din dashboard när det är klart, vanligtvis inom någon minut.\n\nNya quiz skapas som privata utkast. Du kan spela dem direkt eller publicera dem senare."
+			},
+			"playSolo": {
+				"title": "Spela själv",
+				"body": "På valfri quizsida, klicka 'Spela själv'. Du går igenom en fråga i taget. För varje fråga skriver du två svar: vem artisten är och svaret på AI:ns fråga.\n\nMedan du tänker kan du spela 30-sekunders klippet av låten. Det finns också en 'Öppna i Spotify'-länk om du vill höra hela låten.\n\nI slutet ser du din poäng och de rätta svaren."
+			},
+			"host": {
+				"title": "Spela live som värd",
+				"body": "Klicka 'Spela live' på ett quiz för att köra det för en grupp. Du styr tempot själv — visa svaret när du är redo, gå sedan vidare till nästa fråga.\n\nOm quizet har flera avsnitt visas en intro-skärm 'Avsnitt X av Y' mellan dem så alla ser när en ny runda börjar.\n\nDin skärm spelar 30-sekunders klippet för varje låt. Spelarna skriver svar på papper eller på sina mobiler, och du poängsätter informellt.\n\nNär quizet är slut visar en sammanfattningsskärm varje fråga, det rätta svaret och en knapp för att spela upp valfritt klipp om ni vill diskutera det."
+			},
+			"previews": {
+				"title": "Smakprover",
+				"body": "Quizlas spelar ett 30-sekunders klipp av varje låt under quizet. Du behöver inte Spotify eller något annat konto — klippet spelas direkt i din webbläsare.\n\nNågra få låtar har inget smakprov tillgängligt (äldre inspelningar, regionsbegränsade låtar eller vissa udda fall). När det händer ser du 'Inget smakprov tillgängligt' och kan använda 'Öppna i Spotify'-länken istället."
+			},
+			"openSpotify": {
+				"title": "Öppna låtar i Spotify",
+				"body": "Varje låt har en 'Öppna i Spotify'-länk. På desktop öppnas Spotify i webbläsaren; på mobil öppnas Spotify-appen. Du behöver inte Spotify Premium för att använda Quizlas — Premium spelar bara roll om du vill lyssna på hela låten efter att ha klickat på länken."
+			},
+			"share": {
+				"title": "Dela & publicera",
+				"body": "Dina quiz börjar som privata utkast som bara du kan se. Varje quiz har en delbar länk — vem som helst med länken kan spela, inget konto krävs.\n\nFör att få ett quiz att synas på den publika Utforska-sidan, skicka in det för granskning. När det granskats blir det sökbart för alla.\n\nDu kan dra tillbaka en inskickning eller avpublicera ett quiz när som helst från din dashboard."
+			}
+		},
+		"cta": {
+			"text": "Redo att testa?",
+			"button": "Skapa ditt första quiz"
 		}
 	},
 	"privacy": {

@@ -20,6 +20,7 @@ interface PublicQuizzesResponse {
 const staticPages = [
 	{ path: '/', priority: '1.0', changefreq: 'weekly' },
 	{ path: '/explore', priority: '0.8', changefreq: 'weekly' },
+	{ path: '/guide', priority: '0.7', changefreq: 'monthly' },
 	{ path: '/login', priority: '0.6', changefreq: 'monthly' },
 	{ path: '/register', priority: '0.6', changefreq: 'monthly' },
 	{ path: '/contact', priority: '0.5', changefreq: 'monthly' },

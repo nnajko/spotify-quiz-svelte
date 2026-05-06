@@ -75,6 +75,28 @@ export interface BackfillSongPreviewsResponse {
 	remaining: number;
 }
 
+export interface Banner {
+	id: string;
+	text: string;
+	isActive: boolean;
+	created: string;
+	linkUrl?: string | null;
+	linkLabel?: string | null;
+}
+
+export interface CreateBannerRequest {
+	text: string;
+	activate: boolean;
+	linkUrl?: string | null;
+	linkLabel?: string | null;
+}
+
+export interface UpdateBannerRequest {
+	text: string;
+	linkUrl?: string | null;
+	linkLabel?: string | null;
+}
+
 // Song
 export interface Song {
 	id: string;

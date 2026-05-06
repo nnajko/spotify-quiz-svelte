@@ -7,7 +7,7 @@
 	import { getSections } from '$lib/api/sections';
 	import { Card, CardDescription, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
-	import { Users, Music, HelpCircle, Layers, FileText, Mail, ChevronRight } from '@lucide/svelte';
+	import { Users, Music, HelpCircle, Layers, FileText, Mail, ChevronRight, Megaphone } from '@lucide/svelte';
 
 	let stats = $state({
 		totalUsers: 0,
@@ -174,6 +174,26 @@
 								<Badge variant="secondary">{stats.totalSections}</Badge>
 								<ChevronRight class="h-5 w-5 text-muted-foreground" />
 							</div>
+						</div>
+					</CardHeader>
+				</Card>
+			</a>
+
+			<!-- Banners -->
+			<a href="/admin/banners" class="block">
+				<Card class="transition-colors hover:bg-muted/50">
+					<CardHeader>
+						<div class="flex items-center justify-between">
+							<div class="flex items-center gap-3">
+								<div class="flex h-10 w-10 items-center justify-center rounded-md bg-pink-500/10">
+									<Megaphone class="h-5 w-5 text-pink-600" />
+								</div>
+								<div>
+									<CardTitle class="text-base">{$t('admin.dashboard.links.banners.title')}</CardTitle>
+									<CardDescription>{$t('admin.dashboard.links.banners.description')}</CardDescription>
+								</div>
+							</div>
+							<ChevronRight class="h-5 w-5 text-muted-foreground" />
 						</div>
 					</CardHeader>
 				</Card>

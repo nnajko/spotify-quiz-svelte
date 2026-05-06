@@ -198,10 +198,14 @@
 				</li>
 			</ol>
 		</Card.Content>
-		<Card.Footer>
+		<Card.Footer class="flex flex-wrap gap-2">
 			<Button href="/quizzes/new">
 				<Plus class="mr-2 h-4 w-4" />
 				{$t('dashboard.gettingStarted.button')}
+			</Button>
+			<Button variant="outline" href="/guide">
+				<HelpCircle class="mr-2 h-4 w-4" />
+				{$t('dashboard.gettingStarted.guideButton')}
 			</Button>
 		</Card.Footer>
 	</Card.Root>

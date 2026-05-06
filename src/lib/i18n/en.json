@@ -1,4 +1,8 @@
 {
+	"banner": {
+		"dismiss": "Dismiss banner",
+		"defaultLinkLabel": "Learn more"
+	},
 	"common": {
 		"brand": "Quizlas",
 		"loading": "Loading...",
@@ -285,12 +289,12 @@
 			"description": "Follow these steps to create your first quiz",
 			"steps": {
 				"connect": {
-					"title": "Connect your Spotify account",
-					"description": "Link your Spotify to browse and import playlists."
+					"title": "Find a Spotify playlist",
+					"description": "Pick any public Spotify playlist whose songs you want to quiz on."
 				},
 				"select": {
-					"title": "Select a playlist",
-					"description": "Choose a playlist with songs you want to quiz on."
+					"title": "Paste the playlist URL",
+					"description": "Open Spotify, copy the playlist's share link, and paste it on the new-quiz page."
 				},
 				"generate": {
 					"title": "Generate questions",
@@ -301,7 +305,8 @@
 					"description": "Get a shareable link and let your friends test their music knowledge!"
 				}
 			},
-			"button": "Create Your First Quiz"
+			"button": "Create Your First Quiz",
+			"guideButton": "Read the full guide"
 		},
 		"deleteAccount": {
 			"title": "Danger Zone",
@@ -908,7 +913,50 @@
 				"messages": {
 					"title": "Contact Messages",
 					"description": "View contact form submissions"
+				},
+				"banners": {
+					"title": "Banners",
+					"description": "Manage site-wide announcement banners"
 				}
+			}
+		},
+		"banners": {
+			"pageTitle": "Banners - Admin - Quizlas",
+			"title": "Banners",
+			"description": "Marketing and announcement banners shown above the site navbar. Only one can be active at a time.",
+			"create": "New banner",
+			"empty": "No banners yet — create one to display a site-wide announcement.",
+			"active": "Active",
+			"activate": "Activate this banner",
+			"deactivate": "Deactivate (hide from site)",
+			"field": {
+				"text": "Banner text",
+				"linkUrl": "Link URL (optional)",
+				"linkUrlPlaceholder": "https://example.com or /guide",
+				"linkLabel": "Link label (optional)",
+				"linkLabelPlaceholder": "Learn more",
+				"activate": "Activate immediately (deactivates the current one)"
+			},
+			"createDialog": {
+				"title": "Create banner",
+				"description": "Plain text shown above the site navbar. Visible to everyone, dismissible per user."
+			},
+			"editDialog": {
+				"title": "Edit banner"
+			},
+			"deleteDialog": {
+				"title": "Delete banner?",
+				"description": "This permanently deletes the banner. If it's currently active, it will disappear from the site."
+			},
+			"toast": {
+				"created": "Banner created",
+				"createError": "Couldn't create banner",
+				"updated": "Banner updated",
+				"updateError": "Couldn't update banner",
+				"deleted": "Banner deleted",
+				"deleteError": "Couldn't delete banner",
+				"activated": "Banner activated",
+				"deactivated": "Banner deactivated"
 			}
 		},
 		"users": {
@@ -1336,11 +1384,65 @@
 		"legal": "Legal",
 		"links": {
 			"explore": "Explore",
+			"guide": "How it works",
 			"contact": "Contact",
 			"login": "Login",
 			"register": "Register",
 			"privacy": "Privacy Policy",
 			"terms": "Terms of Service"
+		}
+	},
+	"guide": {
+		"pageTitle": "How Quizlas works - Quizlas",
+		"metaDescription": "A walkthrough of Quizlas: from picking a Spotify playlist to generating an AI quiz, playing solo or hosting for friends, and how the 30-second song previews work.",
+		"title": "How Quizlas works",
+		"subtitle": "Everything you need to know to create and play music quizzes — start to finish.",
+		"toc": "On this page",
+		"sections": {
+			"overview": {
+				"title": "What Quizlas is",
+				"body": "Quizlas turns any public Spotify playlist into an AI-generated music trivia quiz. Paste a playlist link, and an AI writes questions about the artists, albums, and lyrics.\n\nYou never have to log into Spotify. Quizlas plays a 30-second clip of each song during the quiz, with an 'Open in Spotify' link if you want to hear the full track.\n\nYou can play solo and get scored automatically, or host a quiz live for a group. Anyone with the link can play — no account needed to join."
+			},
+			"account": {
+				"title": "Create an account",
+				"body": "Register with an email and password. You'll get 1 free credit to generate your first quiz.\n\nWe'll send a confirmation email — click the link to activate your account.\n\nPlaying a quiz that someone shared with you doesn't require an account."
+			},
+			"credits": {
+				"title": "Credits",
+				"body": "Each quiz you create costs 1 credit. New users get 1 credit on signup.\n\nYou can buy more credit packages on the Credits page. Credits are valid for two years.\n\nThere's a short cooldown between generations so the AI doesn't get overwhelmed."
+			},
+			"create": {
+				"title": "Create a quiz from a Spotify playlist",
+				"body": "Open Spotify and find any public playlist with songs you want to quiz on. Click the playlist's '⋯' menu and choose 'Share → Copy link to playlist'.\n\nGo to 'New quiz' on Quizlas and paste the URL. That's it — Quizlas picks up to 25 songs from the playlist and starts building your quiz.\n\nNo Spotify login is needed. Just make sure the playlist is public so we can read it."
+			},
+			"generation": {
+				"title": "How the AI generates questions",
+				"body": "Once your songs are picked, Quizlas asks the AI to write one question per song — about the artist, album, lyrics, or how the song was released.\n\nYou don't have to wait on the page. The new quiz shows up on your dashboard once it's ready, usually within a minute or two.\n\nNew quizzes start as private drafts. You can play them right away or publish them later."
+			},
+			"playSolo": {
+				"title": "Playing solo",
+				"body": "On any quiz page, click 'Play solo'. You'll go through one question at a time. For each one, you type two answers: who the artist is, and the answer to the question the AI wrote.\n\nWhile you're thinking, you can play the 30-second clip of the song. There's also an 'Open in Spotify' link if you want to hear the full track.\n\nAt the end, you'll see your score and the correct answers."
+			},
+			"host": {
+				"title": "Hosting for a group",
+				"body": "Click 'Host' on a quiz to run it live for a room. You control the pace yourself — reveal the answer when you're ready, then move on to the next question.\n\nIf the quiz has multiple sections, you'll see a 'Section X of Y' intro screen between them so everyone can see when a new round starts.\n\nYour screen plays the 30-second clip for each song. Players write answers on paper or on their phones, and you score informally.\n\nWhen the quiz ends, a summary screen shows every question, the correct answer, and a button to replay any clip you want to discuss."
+			},
+			"previews": {
+				"title": "Song previews",
+				"body": "Quizlas plays a 30-second clip of each song during the quiz. You don't need Spotify or any other account — the clip plays right in your browser.\n\nA few songs don't have a preview available (older recordings, region-restricted tracks, or some corner cases). When that happens, you'll see 'No preview available' and you can use the 'Open in Spotify' link instead."
+			},
+			"openSpotify": {
+				"title": "Opening tracks in Spotify",
+				"body": "Every song has an 'Open in Spotify' link. On desktop it opens Spotify in your browser; on mobile it opens the Spotify app. You don't need Spotify Premium to use Quizlas — Premium only matters if you want to listen to the full song after clicking the link."
+			},
+			"share": {
+				"title": "Share & publish",
+				"body": "Your quizzes start as private drafts only you can see. Each quiz has a shareable link — anyone with the link can play, no account required.\n\nTo make a quiz appear on the public Explore page, submit it for approval. Once it's reviewed, it'll be searchable for everyone.\n\nYou can withdraw a submission or take a published quiz down anytime from your dashboard."
+			}
+		},
+		"cta": {
+			"text": "Ready to try it?",
+			"button": "Create your first quiz"
 		}
 	},
 	"privacy": {
