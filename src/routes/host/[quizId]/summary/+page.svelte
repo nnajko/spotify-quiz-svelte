@@ -2,8 +2,6 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { getPublicQuiz } from '$lib/api/quizzes';
-	import { isSpotifyConnected } from '$lib/api/spotify';
-	import { spotifyPlayer } from '$lib/stores/spotify-player.svelte';
 	import { t } from '$lib/i18n';
 	import { trackQuizComplete } from '$lib/analytics';
 	import type { Quiz, Question } from '$lib/types/api';
@@ -12,7 +10,7 @@
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
-	import SpotifyPlayer from '$lib/components/app/SpotifyPlayer.svelte';
+	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import {
 		CheckCircle,
 		RotateCcw,
@@ -27,14 +25,9 @@
 	} from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
-	// Playback mode type
-	type PlaybackMode = 'premium' | 'links';
-
 	// State
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
-	let hasSpotifyToken = $state(false);
-	let playbackMode = $state<PlaybackMode>('links');
 
 	const quizId = $derived(page.params.quizId);
 
@@ -58,14 +51,6 @@
 	const totalQuestions = $derived(allQuestionsWithSections().length);
 
 	onMount(async () => {
-		hasSpotifyToken = isSpotifyConnected();
-
-		// Retrieve playback mode from session storage
-		const storedMode = sessionStorage.getItem(`host_playback_mode_${page.params.quizId}`);
-		if (storedMode === 'premium' || storedMode === 'links') {
-			playbackMode = storedMode;
-		}
-
 		const id = page.params.quizId;
 		if (!id) {
 			isLoading = false;
@@ -83,10 +68,6 @@
 
 	function hostAgain() {
 		window.location.href = `/host/${quizId}`;
-	}
-
-	function openInSpotify(trackId: string) {
-		window.open(`spotify:track:${trackId}`, '_blank');
 	}
 
 	async function shareQuiz() {
@@ -238,24 +219,14 @@
 														</p>
 													</div>
 													<!-- Playback controls -->
-													{#if playbackMode === 'premium' && hasSpotifyToken && song.identifier}
-														<SpotifyPlayer
+													{#if song.previewUrl || song.identifier}
+														<PreviewPlayer
+															previewUrl={song.previewUrl}
 															spotifyTrackId={song.identifier}
 															songTitle={song.title}
 															songArtist={song.artist}
 															compact={true}
-															showConnectButton={false}
 														/>
-													{:else if song.identifier}
-														<Button
-															variant="outline"
-															size="sm"
-															onclick={() => openInSpotify(song.identifier)}
-															class="gap-2"
-														>
-															<Play class="h-4 w-4" />
-															{$t('host.summary.play')}
-														</Button>
 													{/if}
 												</div>
 											{/if}

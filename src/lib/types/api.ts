@@ -76,6 +76,7 @@ export interface Song {
 	artist: string;
 	album: string;
 	year: number;
+	previewUrl?: string | null;
 }
 
 export interface UpdateSongRequest {
@@ -242,6 +243,7 @@ export interface PendingApprovalQuizzesResponse {
 export interface GenerateQuizRequest {
 	songIds?: string[];
 	spotifyTrackIds?: string[];
+	playlistUrl?: string;
 }
 
 export interface GenerateQuizResponse {

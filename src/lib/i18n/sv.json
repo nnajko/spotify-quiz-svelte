@@ -71,8 +71,8 @@
 		},
 		"features": {
 			"spotify": {
-				"title": "Spotify-integration",
-				"description": "Anslut ditt Spotify-konto och importera valfri spellista direkt."
+				"title": "Vilken publik spellista som helst",
+				"description": "Klistra in en länk till en publik Spotify-spellista så bygger vi ett quiz från den. Inget Spotify-konto behövs."
 			},
 			"ai": {
 				"title": "AI-genererade frågor",
@@ -371,7 +371,7 @@
 	"quizCreate": {
 		"pageTitle": "Skapa quiz - Quizlas",
 		"title": "Skapa nytt quiz",
-		"description": "Importera låtar från Spotify och generera AI-drivna frågor.",
+		"description": "Klistra in en länk till en publik Spotify-spellista så genererar AI:n quizfrågor om låtarna.",
 		"credits": {
 			"required": "1 kredit krävs",
 			"available": "{count} kredit(er) tillgängliga",
@@ -381,47 +381,19 @@
 			"rateLimitDescription": "Vänta {minutes} minuter innan du genererar ett nytt quiz.",
 			"buyCredits": "Skaffa krediter"
 		},
-		"steps": {
-			"connect": "Anslut Spotify",
-			"select": "Välj låtar",
-			"generate": "Generera quiz"
-		},
-		"connectCard": {
-			"title": "Anslut ditt Spotify-konto",
-			"description": "Anslut till Spotify för att bläddra bland dina spellistor och importera låtar till ditt quiz.",
-			"button": "Anslut med Spotify"
-		},
-		"playlists": {
-			"title": "Dina spellistor",
-			"description": "Välj en spellista att importera",
-			"disconnect": "Koppla från Spotify",
-			"tracks": "{count} låtar"
-		},
-		"tracks": {
-			"titleDefault": "Välj en spellista",
-			"selected": "{selected} av {total} låtar valda",
-			"selectPlaylist": "Välj en spellista till vänster för att se dess låtar",
-			"random25": "Slumpa 25",
-			"selectAll": "Välj alla",
-			"deselectAll": "Avmarkera alla",
-			"searchPlaceholder": "Sök låtar...",
-			"emptyState": "Välj en spellista för att visa och välja låtar",
-			"randomMode": {
-				"title": "{count} slumpade låtar valda",
-				"description": "Låtarna är dolda för ett överraskningsquiz!",
-				"reRandomize": "Slumpa igen",
-				"reveal": "Visa låtar",
-				"pickManually": "Välj manuellt"
-			}
+		"playlistInput": {
+			"title": "Välj en Spotify-spellista",
+			"description": "Klistra in en länk till en publik Spotify-spellista. Vi hämtar låtarna och genererar ett quiz från dem.",
+			"label": "Spotify-spellistans URL",
+			"placeholder": "https://open.spotify.com/playlist/...",
+			"hint": "Upp till 25 slumpmässiga låtar från spellistan används för quizet."
 		},
 		"generate": {
-			"button": "Generera quiz ({count} låtar)",
+			"buttonSimple": "Generera quiz",
 			"loadingTitle": "Genererar ditt quiz",
 			"doneTitle": "Generering startad",
 			"goToQuizzes": "Gå till quiz",
-			"minSongsError": "Välj minst 3 låtar",
-			"maxSongsError": "Maximalt 25 låtar tillåtna",
-			"maxSongsWarning": "Du har valt {count} låtar. Maximum är 25."
+			"invalidUrl": "Det ser inte ut som en giltig Spotify-spellistlänk."
 		},
 		"progress": {
 			"generating": "Genererar quiz med AI...",
@@ -757,30 +729,13 @@
 			}
 		},
 		"player": {
-			"connect": "Anslut Spotify",
-			"connecting": "Ansluter...",
-			"enablePlayer": "Aktivera spelare",
 			"pause": "Pausa",
-			"playSong": "Spela låt",
+			"playSong": "Spela smakprov",
 			"mute": "Stäng av ljud",
 			"unmute": "Slå på ljud",
-			"status": {
-				"connected": "Ansluten",
-				"connecting": "Ansluter",
-				"disconnected": "Frånkopplad",
-				"notConnected": "Inte ansluten"
-			},
-			"noTrack": "Ingen låt vald",
-			"devices": {
-				"label": "Spelar på",
-				"select": "Välj enhet",
-				"thisDevice": "Den här webbläsaren",
-				"noDevices": "Inga andra enheter hittades",
-				"refresh": "Uppdatera",
-				"loading": "Laddar enheter...",
-				"active": "Aktiv",
-				"restricted": "Inte tillgänglig"
-			}
+			"openInSpotify": "Öppna i Spotify",
+			"noPreview": "Inget smakprov tillgängligt",
+			"noTrack": "Ingen låt vald"
 		},
 		"errors": {
 			"sdkLoad": "Kunde inte ladda Spotify SDK",
@@ -1416,7 +1371,7 @@
 			},
 			"spotify": {
 				"title": "Spotify-data",
-				"items": "När du ansluter ditt Spotify-konto får vi tillgång till dina spellistor, låtinformation (låttitlar, artister, album) och uppspelningskontroller. Vi får endast tillgång till data som är nödvändig för att tillhandahålla vår tjänst och lagrar inte din Spotify-lyssningshistorik."
+				"items": "När du skickar in en länk till en publik Spotify-spellista använder vi Spotifys API på serversidan för att hämta låtmetadata (titlar, artister, album, ISRC-koder) för låtarna i spellistan. Vi får ingen tillgång till användarspecifik Spotify-data — Quizlas loggar aldrig in på ditt Spotify-konto."
 			},
 			"payment": {
 				"title": "Betalningsinformation",
@@ -1447,7 +1402,7 @@
 			},
 			"consent": {
 				"title": "Samtycke",
-				"description": "När du ansluter ditt Spotify-konto samtycker du till att vi får tillgång till dina Spotify-data. Du kan återkalla detta samtycke när som helst genom att koppla bort ditt Spotify-konto."
+				"description": "Där det är tillämpligt (t.ex. analyscookies) förlitar vi oss på ditt uttryckliga samtycke och du kan återkalla det när som helst."
 			},
 			"legitimate": {
 				"title": "Berättigat intresse",
@@ -1460,12 +1415,12 @@
 		},
 		"spotifyData": {
 			"title": "6. Spotify-integration",
-			"p1": "När du ansluter ditt Spotify-konto till Quizlas får vi tillgång till viss data via Spotify API:",
-			"item1": "Ditt Spotify-användar-ID och visningsnamn",
-			"item2": "Dina spellistor och deras innehåll (låtnamn, artister, album)",
-			"item3": "Uppspelningskontroller (för att spela låtförhandsvisningar under quiz)",
-			"p2": "Vi använder denna data enbart för att göra det möjligt för dig att skapa quiz från dina spellistor och spela musik under quizsessioner. Vi säljer eller delar inte dina Spotify-data med tredje part.",
-			"p3": "Du kan koppla bort ditt Spotify-konto när som helst via tjänstens inställningar. När det är bortkopplat har vi inte längre tillgång till dina Spotify-data."
+			"p1": "Quizlas använder Spotifys Web API på serversidan (Client Credentials-flödet) för att hämta metadata om låtar och publika spellistor du skickar in. Vi får aldrig tillgång till användarspecifik Spotify-data:",
+			"item1": "Vi hämtar låtmetadata (titel, artist, album, releaseår, ISRC) för spår du ber oss lägga till",
+			"item2": "Vi hämtar innehållet i publika spellistor du klistrar in en länk till",
+			"item3": "Vi loggar inte in på något användarkonto, begär inga OAuth-scopes och har ingen tillgång till lyssningshistorik",
+			"p2": "Vi använder dessa data enbart för att driva quizskapandet. Vi säljer eller delar inte Spotify-härledd metadata med tredje part.",
+			"p3": "30-sekunders låtsmakprover under quizspelet kommer från Apples iTunes Search API, inte från Spotify."
 		},
 		"payments": {
 			"title": "7. Betalningshantering",
@@ -1727,12 +1682,12 @@
 		},
 		"spotify": {
 			"title": "5. Spotify-integration",
-			"p1": "Tjänsten integrerar med Spotify för att tillhandahålla spelliste- och musikdata. Genom att ansluta ditt Spotify-konto bekräftar och godkänner du att:",
-			"item1": "Din användning av Spotify-data också omfattas av Spotifys användarvillkor och integritetspolicy.",
+			"p1": "Tjänsten använder Spotifys Web API på serversidan för att hämta metadata om låtar och publika spellistor. Genom att använda Tjänsten bekräftar och godkänner du att:",
+			"item1": "Låtmetadata (titlar, artister, album) och publika spellistors innehåll kommer från Spotify och fortsätter omfattas av Spotifys användarvillkor.",
 			"item2": "Quizlas är inte anslutet till, godkänt av eller sponsrat av Spotify.",
-			"item3": "Vi endast får tillgång till den Spotify-data som är nödvändig för att tillhandahålla Tjänsten, inklusive spellisteinformation, låtmetadata och uppspelningskontroller.",
-			"item4": "Du kan när som helst koppla bort ditt Spotify-konto via Tjänstens inställningar.",
-			"item5": "Spotify Premium kan krävas för vissa uppspelningsfunktioner."
+			"item3": "Quizlas kräver inte att du loggar in på Spotify och har ingen tillgång till användarspecifik Spotify-data.",
+			"item4": "30-sekunders låtsmakprover under quizet kommer från Apples iTunes Search API, oberoende av Spotify.",
+			"item5": "Om du skickar in en länk till en privat eller otillgänglig spellista kommer vi inte att kunna hämta dess innehåll."
 		},
 		"credits": {
 			"title": "6. Krediter och betalningar",

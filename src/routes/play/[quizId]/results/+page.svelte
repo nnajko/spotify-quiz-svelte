@@ -2,8 +2,6 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { getPublicQuiz } from '$lib/api/quizzes';
-	import { isSpotifyConnected } from '$lib/api/spotify';
-	import { spotifyPlayer } from '$lib/stores/spotify-player.svelte';
 	import { t } from '$lib/i18n';
 	import { trackQuizComplete } from '$lib/analytics';
 	import { isExactMatch, isArtistMatch } from '$lib/utils/fuzzy-match';
@@ -19,7 +17,7 @@
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
-	import SpotifyPlayer from '$lib/components/app/SpotifyPlayer.svelte';
+	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import {
 		Trophy,
 		CheckCircle,
@@ -39,7 +37,6 @@
 	let answers = $state<Record<string, QuestionAnswer>>({});
 	let decisiveAnswer = $state<string | null>(null);
 	let isLoading = $state(true);
-	let hasSpotifyToken = $state(false);
 
 	const quizId = $derived(page.params.quizId);
 
@@ -65,8 +62,6 @@
 	);
 
 	onMount(async () => {
-		hasSpotifyToken = isSpotifyConnected();
-		
 		const id = page.params.quizId;
 		if (!id) {
 			isLoading = false;
@@ -277,13 +272,13 @@
 																{song.artist} - {song.album} ({song.year})
 															</p>
 														</div>
-														{#if hasSpotifyToken && song.identifier}
-															<SpotifyPlayer 
+														{#if song.previewUrl || song.identifier}
+															<PreviewPlayer
+																previewUrl={song.previewUrl}
 																spotifyTrackId={song.identifier}
 																songTitle={song.title}
 																songArtist={song.artist}
 																compact={true}
-																showConnectButton={false}
 															/>
 														{/if}
 													</div>

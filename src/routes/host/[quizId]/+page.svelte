@@ -3,8 +3,6 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getPublicQuiz } from '$lib/api/quizzes';
-	import { isSpotifyConnected, initiateSpotifyAuth } from '$lib/api/spotify';
-	import { spotifyPlayer } from '$lib/stores/spotify-player.svelte';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
 	import { trackQuizStart } from '$lib/analytics';
@@ -14,22 +12,17 @@
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
-	import SpotifyPlayer from '$lib/components/app/SpotifyPlayer.svelte';
+	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import {
 		Play,
 		ChevronRight,
 		Eye,
 		AlertCircle,
 		Disc3,
-		Monitor,
-		Link,
 		ExternalLink,
 		Star,
 		Music
 	} from '@lucide/svelte';
-
-	// Playback mode type
-	type PlaybackMode = 'premium' | 'links';
 
 	// State
 	let quiz = $state<Quiz | null>(null);
@@ -39,8 +32,6 @@
 	let currentSectionIndex = $state(0);
 	let currentQuestionIndex = $state(0);
 	let showAnswer = $state(false);
-	let hasSpotifyToken = $state(false);
-	let playbackMode = $state<PlaybackMode>('links');
 	
 	// Decisive question state
 	let showDecisiveAnswer = $state(false);
@@ -55,7 +46,7 @@
 	// Get current song info
 	const currentSong = $derived(currentQuestion?.song ?? null);
 	const spotifyTrackId = $derived(currentSong?.identifier ?? null);
-	const spotifyUri = $derived(spotifyTrackId ? `spotify:track:${spotifyTrackId}` : null);
+	const previewUrl = $derived(currentSong?.previewUrl ?? null);
 
 	// Calculate current question number overall
 	const currentQuestionNumber = $derived(() => {
@@ -80,19 +71,11 @@
 	});
 
 	onMount(async () => {
-		hasSpotifyToken = isSpotifyConnected();
-		// Default to premium mode if user has Spotify connected
-		if (hasSpotifyToken) {
-			playbackMode = 'premium';
-		}
 		await loadQuiz();
 	});
 
-	// Pause music when navigating away from the page
 	onDestroy(() => {
-		if (spotifyPlayer.isPlaying) {
-			spotifyPlayer.pause();
-		}
+		// PreviewPlayer pauses its own audio on unmount.
 	});
 
 	async function loadQuiz() {
@@ -134,56 +117,24 @@
 
 		showAnswer = false;
 
-		// Pause any currently playing music
-		if (spotifyPlayer.isPlaying) {
-			spotifyPlayer.pause();
-		}
-
-		// Move to next question or section
 		if (currentQuestionIndex < currentSection.questions.length - 1) {
 			currentQuestionIndex++;
 		} else if (currentSectionIndex < quiz.sections.length - 1) {
 			currentSectionIndex++;
 			currentQuestionIndex = 0;
+		} else if (quiz.decisiveQuestion && quiz.decisiveQuestion.trim()) {
+			gameState = 'decisive';
 		} else {
-			// All regular questions done - check for decisive question
-			if (quiz.decisiveQuestion && quiz.decisiveQuestion.trim()) {
-				// Stop music for decisive question
-				if (spotifyPlayer.isPlaying) {
-					spotifyPlayer.pause();
-				}
-				gameState = 'decisive';
-			} else {
-				finishQuiz();
-			}
+			finishQuiz();
 		}
 	}
-	
+
 	function revealDecisiveAnswer() {
 		showDecisiveAnswer = true;
 	}
 
 	function finishQuiz() {
-		// Stop any playing music
-		if (spotifyPlayer.isPlaying) {
-			spotifyPlayer.pause();
-		}
-
-		// Store playback mode for summary page
-		sessionStorage.setItem(`host_playback_mode_${quizId}`, playbackMode);
-
 		goto(`/host/${quizId}/summary`);
-	}
-
-	async function connectSpotify() {
-		sessionStorage.setItem('spotify_return_url', window.location.href);
-		await initiateSpotifyAuth();
-	}
-
-	function openInSpotify() {
-		if (spotifyUri) {
-			window.open(spotifyUri, '_blank');
-		}
 	}
 </script>
 
@@ -257,72 +208,6 @@
 
 					<Separator class="my-6" />
 
-					<!-- Playback Mode Selection -->
-					<div class="mb-6">
-					<h4 class="font-medium mb-4" id="playback-mode-label">{$t('host.intro.playbackOption')}</h4>
-					<div class="grid gap-4" role="radiogroup" aria-labelledby="playback-mode-label">
-						<!-- Spotify Premium Option -->
-						<button
-							type="button"
-							role="radio"
-							aria-checked={playbackMode === 'premium'}
-							onclick={() => playbackMode = 'premium'}
-							class="flex items-start gap-4 rounded-lg border-2 p-4 text-left transition-colors cursor-pointer {playbackMode === 'premium' ? 'border-primary bg-primary/5' : 'border-muted bg-popover hover:bg-accent hover:text-accent-foreground'}"
-						>
-								<div class="flex h-10 w-10 items-center justify-center rounded-full bg-green-500/20 shrink-0">
-									<Disc3 class="h-5 w-5 text-green-500" />
-								</div>
-								<div class="flex-1">
-									<p class="font-medium">{$t('host.intro.spotifyPremium.title')}</p>
-									<p class="text-sm text-muted-foreground">{$t('host.intro.spotifyPremium.description')}</p>
-								</div>
-							</button>
-
-						<!-- Spotify Links Option -->
-						<button
-							type="button"
-							role="radio"
-							aria-checked={playbackMode === 'links'}
-							onclick={() => playbackMode = 'links'}
-							class="flex items-start gap-4 rounded-lg border-2 p-4 text-left transition-colors cursor-pointer {playbackMode === 'links' ? 'border-primary bg-primary/5' : 'border-muted bg-popover hover:bg-accent hover:text-accent-foreground'}"
-						>
-								<div class="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/20 shrink-0">
-									<Link class="h-5 w-5 text-blue-500" />
-								</div>
-								<div class="flex-1">
-									<p class="font-medium">{$t('host.intro.spotifyLinks.title')}</p>
-									<p class="text-sm text-muted-foreground">{$t('host.intro.spotifyLinks.description')}</p>
-								</div>
-							</button>
-						</div>
-					</div>
-
-					<!-- Spotify Connection (only for Premium mode) -->
-					{#if playbackMode === 'premium'}
-						<div class="p-4 rounded-lg bg-muted/50 mb-6">
-							<div class="flex items-center justify-between">
-								<div class="flex items-center gap-3">
-									<Disc3 class="h-5 w-5 text-green-500" />
-									<div>
-										<p class="font-medium text-sm">{$t('host.intro.spotify.label')}</p>
-										<p class="text-xs text-muted-foreground">
-											{hasSpotifyToken ? $t('host.intro.spotify.connected') : $t('host.intro.spotify.notConnected')}
-										</p>
-									</div>
-								</div>
-								{#if !hasSpotifyToken}
-									<Button variant="outline" size="sm" onclick={connectSpotify}>
-										{$t('host.intro.spotify.connectButton')}
-									</Button>
-								{:else}
-									<Badge variant="default" class="bg-green-500">{$t('host.intro.spotify.connectedBadge')}</Badge>
-								{/if}
-							</div>
-						</div>
-					{/if}
-
-					<Separator class="my-6" />
-
 					<!-- Sections Preview -->
 					<div class="space-y-4">
 						<h4 class="font-semibold">{$t('host.intro.sections')}</h4>
@@ -345,7 +230,6 @@
 					<Button
 						size="lg"
 						onclick={startHosting}
-						disabled={playbackMode === 'premium' && !hasSpotifyToken}
 					>
 						<Play class="mr-2 h-5 w-5" />
 						{$t('host.intro.startButton')}
@@ -383,30 +267,16 @@
 						<div class="flex items-center gap-3">
 							<Disc3 class="h-5 w-5 text-green-500" />
 							<span class="text-sm font-medium text-green-600 dark:text-green-400 uppercase tracking-wider">
-								{spotifyPlayer.isPlaying ? $t('host.game.nowPlaying') : $t('host.game.playMusic')}
+								{$t('host.game.playMusic')}
 							</span>
 						</div>
-						
+
 						<div class="flex items-center gap-2">
-							{#if playbackMode === 'premium' && hasSpotifyToken && spotifyTrackId}
-								<!-- Web Playback SDK controls -->
-								<SpotifyPlayer
-									spotifyTrackId={spotifyTrackId}
-									hostMode={true}
-									showConnectButton={false}
-								/>
-							{:else if spotifyUri}
-								<!-- Spotify Link Button -->
-								<Button 
-									variant="outline" 
-									onclick={openInSpotify} 
-									class="gap-2 h-10 border-green-500/50 hover:bg-green-500/10 hover:border-green-500"
-								>
-									<Play class="h-4 w-4 text-green-500" />
-									{$t('host.game.playInSpotify')}
-									<ExternalLink class="h-4 w-4" />
-								</Button>
-							{/if}
+							<PreviewPlayer
+								previewUrl={previewUrl}
+								spotifyTrackId={spotifyTrackId ?? undefined}
+								hostMode={true}
+							/>
 						</div>
 					</div>
 
@@ -519,20 +389,13 @@
 												{currentSong.artist} • {currentSong.album} ({currentSong.year})
 											</p>
 										</div>
-										{#if playbackMode === 'premium' && hasSpotifyToken && spotifyTrackId}
-											<SpotifyPlayer
-												spotifyTrackId={spotifyTrackId}
-												songTitle={currentSong.title}
-												songArtist={currentSong.artist}
-												compact={true}
-												showConnectButton={false}
-											/>
-										{:else if spotifyUri}
-											<Button variant="outline" size="sm" onclick={openInSpotify} class="gap-2">
-												<ExternalLink class="h-4 w-4" />
-												{$t('host.game.openInSpotify')}
-											</Button>
-										{/if}
+										<PreviewPlayer
+											previewUrl={previewUrl}
+											spotifyTrackId={spotifyTrackId ?? undefined}
+											songTitle={currentSong.title}
+											songArtist={currentSong.artist}
+											compact={true}
+										/>
 									</div>
 								</div>
 							{/if}

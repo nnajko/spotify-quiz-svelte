@@ -71,8 +71,8 @@
 		},
 		"features": {
 			"spotify": {
-				"title": "Spotify Integration",
-				"description": "Connect your Spotify account and import any playlist instantly."
+				"title": "Any public playlist",
+				"description": "Paste a public Spotify playlist link and we'll build a quiz from it. No Spotify login needed."
 			},
 			"ai": {
 				"title": "AI-Powered Questions",
@@ -371,7 +371,7 @@
 	"quizCreate": {
 		"pageTitle": "Create Quiz - Quizlas",
 		"title": "Create New Quiz",
-		"description": "Import songs from Spotify and generate AI-powered trivia questions.",
+		"description": "Paste a public Spotify playlist link and let AI generate trivia questions about the songs.",
 		"credits": {
 			"required": "1 credit required",
 			"available": "{count} credit(s) available",
@@ -381,47 +381,19 @@
 			"rateLimitDescription": "Please wait {minutes} minutes before generating another quiz.",
 			"buyCredits": "Get Credits"
 		},
-		"steps": {
-			"connect": "Connect Spotify",
-			"select": "Select Songs",
-			"generate": "Generate Quiz"
-		},
-		"connectCard": {
-			"title": "Connect Your Spotify Account",
-			"description": "Connect to Spotify to browse your playlists and import songs for your quiz.",
-			"button": "Connect with Spotify"
-		},
-		"playlists": {
-			"title": "Your Playlists",
-			"description": "Select a playlist to import",
-			"disconnect": "Disconnect Spotify",
-			"tracks": "{count} tracks"
-		},
-		"tracks": {
-			"titleDefault": "Select a Playlist",
-			"selected": "{selected} of {total} songs selected",
-			"selectPlaylist": "Choose a playlist from the left to see its tracks",
-			"random25": "Random 25",
-			"selectAll": "Select All",
-			"deselectAll": "Deselect All",
-			"searchPlaceholder": "Search tracks...",
-			"emptyState": "Select a playlist to view and choose tracks",
-			"randomMode": {
-				"title": "{count} random songs selected",
-				"description": "The songs are hidden for a surprise quiz!",
-				"reRandomize": "Re-randomize",
-				"reveal": "Reveal songs",
-				"pickManually": "Pick manually"
-			}
+		"playlistInput": {
+			"title": "Pick a Spotify playlist",
+			"description": "Paste a link to any public Spotify playlist. We'll fetch the songs and generate a quiz from them.",
+			"label": "Spotify playlist URL",
+			"placeholder": "https://open.spotify.com/playlist/...",
+			"hint": "Up to 25 random songs from the playlist will be used for the quiz."
 		},
 		"generate": {
-			"button": "Generate Quiz ({count} songs)",
+			"buttonSimple": "Generate quiz",
 			"loadingTitle": "Generating Your Quiz",
 			"doneTitle": "Quiz Generation Started",
 			"goToQuizzes": "Go to Quizzes",
-			"minSongsError": "Please select at least 3 songs",
-			"maxSongsError": "Maximum 25 songs allowed",
-			"maxSongsWarning": "You have selected {count} songs. Maximum is 25."
+			"invalidUrl": "That doesn't look like a valid Spotify playlist URL."
 		},
 		"progress": {
 			"generating": "Generating quiz with AI...",
@@ -757,30 +729,13 @@
 			}
 		},
 		"player": {
-			"connect": "Connect Spotify",
-			"connecting": "Connecting...",
-			"enablePlayer": "Enable Player",
 			"pause": "Pause",
-			"playSong": "Play Song",
+			"playSong": "Play preview",
 			"mute": "Mute",
 			"unmute": "Unmute",
-			"status": {
-				"connected": "Connected",
-				"connecting": "Connecting",
-				"disconnected": "Disconnected",
-				"notConnected": "Not connected"
-			},
-			"noTrack": "No track selected",
-			"devices": {
-				"label": "Playing on",
-				"select": "Select device",
-				"thisDevice": "This browser",
-				"noDevices": "No other devices found",
-				"refresh": "Refresh",
-				"loading": "Loading devices...",
-				"active": "Active",
-				"restricted": "Not available"
-			}
+			"openInSpotify": "Open in Spotify",
+			"noPreview": "No preview available",
+			"noTrack": "No track selected"
 		},
 		"errors": {
 			"sdkLoad": "Failed to load Spotify SDK",
@@ -1416,7 +1371,7 @@
 			},
 			"spotify": {
 				"title": "Spotify Data",
-				"items": "When you connect your Spotify account, we access your playlists, track information (song titles, artists, albums), and playback controls. We only access data necessary to provide our service and do not store your Spotify listening history."
+				"items": "When you submit a public Spotify playlist link, we use Spotify's API server-side to fetch the track metadata (titles, artists, albums, ISRC codes) for the songs in that playlist. We do not access any user-specific Spotify data — Quizlas never logs into your Spotify account."
 			},
 			"payment": {
 				"title": "Payment Information",
@@ -1447,7 +1402,7 @@
 			},
 			"consent": {
 				"title": "Consent",
-				"description": "When you connect your Spotify account, you consent to us accessing your Spotify data. You can withdraw this consent at any time by disconnecting your Spotify account."
+				"description": "Where applicable (e.g., analytics cookies), we rely on your explicit consent and you can withdraw it at any time."
 			},
 			"legitimate": {
 				"title": "Legitimate Interest",
@@ -1460,12 +1415,12 @@
 		},
 		"spotifyData": {
 			"title": "6. Spotify Integration",
-			"p1": "When you connect your Spotify account to Quizlas, we access certain data through the Spotify API:",
-			"item1": "Your Spotify user ID and display name",
-			"item2": "Your playlists and their contents (track names, artists, albums)",
-			"item3": "Playback controls (to play song previews during quizzes)",
-			"p2": "We use this data solely to enable you to create quizzes from your playlists and to play music during quiz sessions. We do not sell or share your Spotify data with third parties.",
-			"p3": "You can disconnect your Spotify account at any time through the service settings. When disconnected, we no longer have access to your Spotify data."
+			"p1": "Quizlas uses the Spotify Web API server-side (Client Credentials flow) to fetch metadata about songs and public playlists you submit. We never access any user-specific Spotify data:",
+			"item1": "We fetch song metadata (title, artist, album, release year, ISRC) for tracks you ask us to add",
+			"item2": "We fetch the contents of public playlists you paste a link to",
+			"item3": "We do not log into any user's Spotify account, request OAuth scopes, or access listening history",
+			"p2": "We use this data solely to power quiz creation. We do not sell or share Spotify-derived metadata with third parties.",
+			"p3": "30-second song previews shown during quiz playback are sourced from Apple's iTunes Search API, not from Spotify."
 		},
 		"payments": {
 			"title": "7. Payment Processing",
@@ -1727,12 +1682,12 @@
 		},
 		"spotify": {
 			"title": "5. Spotify Integration",
-			"p1": "The Service integrates with Spotify to provide playlist and music data. By connecting your Spotify account, you acknowledge and agree that:",
-			"item1": "Your use of Spotify data is also subject to Spotify's Terms of Service and Privacy Policy.",
+			"p1": "The Service uses the Spotify Web API server-side to fetch metadata about songs and public playlists. By using the Service, you acknowledge and agree that:",
+			"item1": "Track metadata (titles, artists, albums) and public playlist contents are sourced from Spotify and remain subject to Spotify's Terms of Service.",
 			"item2": "Quizlas is not affiliated with, endorsed by, or sponsored by Spotify.",
-			"item3": "We access only the Spotify data necessary to provide the Service, including playlist information, track metadata, and playback controls.",
-			"item4": "You can disconnect your Spotify account at any time through the Service settings.",
-			"item5": "Spotify Premium may be required for certain playback features."
+			"item3": "Quizlas does not require you to log into Spotify and does not access any user-specific Spotify data.",
+			"item4": "30-second song previews used during quiz playback are provided by Apple's iTunes Search API, independently of Spotify.",
+			"item5": "If you submit a link to a private or unavailable playlist, we will be unable to fetch its contents."
 		},
 		"credits": {
 			"title": "6. Credits and Payments",

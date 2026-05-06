@@ -10,7 +10,7 @@
 <h3 align="center">Quizlas Frontend</h3>
 
   <p align="center">
-    A SvelteKit application for creating and playing music trivia quizzes powered by Spotify playlists and AI-generated questions.
+    A SvelteKit application for creating and playing music trivia quizzes built from public Spotify playlists with AI-generated questions and iTunes 30-second song previews. No Spotify login required for end users.
     <br />
     <a href="https://www.quizlas.se">View Live Site</a>
   </p>
@@ -49,7 +49,7 @@
 <!-- ABOUT THE PROJECT -->
 ## About The Project
 
-Quizlas is a music trivia platform where users can connect their Spotify account, import playlists, and generate AI-powered quizzes. Quizzes can be played solo with automatic scoring or hosted for groups with manual pacing. The platform includes a credit-based system for quiz generation, an admin panel for content moderation, and SEO-optimized public quiz browsing.
+Quizlas is a music trivia platform where users paste a public Spotify playlist URL and the backend generates an AI-powered quiz from its tracks. Quizzes can be played solo with automatic scoring or hosted for groups with manual pacing. Songs are previewed via 30-second iTunes clips with an "Open in Spotify" deep link for the full track. The platform includes a credit-based system for quiz generation, an admin panel for content moderation, and SEO-optimized public quiz browsing. End users never authenticate with Spotify.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -75,7 +75,6 @@ To get a local copy up and running follow these steps.
 - Node.js 22+
 - pnpm (recommended)
 - Backend API running (see [backend README](https://github.com/nnajko/spotify-quiz))
-- Spotify Developer account for OAuth
 
 ### Installation
 
@@ -90,15 +89,10 @@ To get a local copy up and running follow these steps.
 3. Create a `.env` file based on the example
    ```env
    PUBLIC_API_URL=http://localhost:8080
-   PUBLIC_SPOTIFY_CLIENT_ID=your_spotify_client_id_here
    PUBLIC_GA_MEASUREMENT_ID=your_ga4_measurement_id (optional)
    ```
-4. Set up Spotify App
-   - Go to [Spotify Developer Dashboard](https://developer.spotify.com/dashboard)
-   - Create a new application
-   - Add redirect URI: `https://localhost:5173/spotify/callback`
-   - Copy the Client ID to your `.env` file
-5. Run the development server
+   Note: no Spotify client ID is needed in the frontend — Spotify access is server-side only and lives in the backend's `appsettings.json`.
+4. Run the development server
    ```sh
    pnpm dev
    ```
@@ -109,13 +103,13 @@ To get a local copy up and running follow these steps.
 <!-- FEATURES -->
 ## Features
 
-- **Spotify Integration** - Connect your Spotify account to browse and import playlists
+- **Public Playlist Import** - Paste any public Spotify playlist link; the backend resolves it via Client Credentials and builds a quiz
 - **AI-Powered Quiz Generation** - Automatically generate trivia questions using Google Gemini AI
 - **Quiz Cover Images** - Each quiz gets a cover image from Unsplash, displayed across the app
 - **Credit System** - Purchase credits via Stripe to generate quizzes (1 free credit on registration)
 - **Public Quiz Sharing** - Share quizzes with anyone via a simple link (no account required to play)
 - **Play Modes** - Solo mode with automatic scoring or Host mode for groups
-- **Spotify Web Playback** - Stream songs directly in the browser (Premium required) or use Spotify app links
+- **Track Previews** - 30-second clips from iTunes Search API plus an "Open in Spotify" link for the full track — no Spotify Premium required
 - **Internationalization** - Full support for English and Swedish
 - **Artist Guessing** - Each question includes guessing the song's artist with fuzzy matching
 - **Admin Panel** - Full CRUD management for users, quizzes, songs, questions, sections, and contact messages
@@ -145,20 +139,18 @@ src/
 │   │   ├── quizzes.ts              # Quizzes CRUD + generation + publication
 │   │   ├── questions.ts            # Questions CRUD operations
 │   │   ├── sections.ts             # Sections CRUD operations
-│   │   ├── spotify.ts              # Spotify OAuth + token refresh + API
 │   │   ├── admin.ts                # Admin panel API (users, credits, approvals, messages)
 │   │   ├── contact.ts              # Contact form submission
 │   │   ├── payments.ts             # Stripe payment packages + checkout
 │   │   └── credits.ts              # User credits retrieval
 │   ├── stores/
 │   │   ├── auth.svelte.ts          # Authentication state (Svelte 5 runes)
-│   │   ├── spotify-player.svelte.ts # Web Playback SDK state
 │   │   └── credits.svelte.ts       # Credits reactive store
 │   ├── components/
 │   │   ├── ui/                     # shadcn-svelte components (17 component sets)
 │   │   ├── app/                    # Application-specific components
 │   │   │   ├── Navbar.svelte
-│   │   │   ├── SpotifyPlayer.svelte
+│   │   │   ├── PreviewPlayer.svelte # iTunes 30s preview + Open in Spotify deep link
 │   │   │   ├── LanguageSwitcher.svelte
 │   │   │   ├── Footer.svelte       # Footer with navigation + legal links
 │   │   │   └── CookieConsent.svelte # GDPR cookie consent banner
@@ -255,7 +247,6 @@ src/
 | `/credits` | Manage and purchase credits |
 | `/credits/success` | Stripe payment success |
 | `/credits/cancel` | Stripe payment cancellation |
-| `/spotify/callback` | Spotify OAuth callback |
 
 ### Admin Routes (requires admin role)
 
@@ -286,9 +277,7 @@ src/
 
 - Control the quiz for a group of participants
 - Participants write answers on paper
-- Choose playback method:
-  - **Spotify Premium**: Stream directly in browser via Web Playback SDK
-  - **Spotify Links**: Open songs in Spotify app
+- Playback: 30-second iTunes preview clip + "Open in Spotify" deep link for full track
 - Manual pacing: "Reveal Answer" -> "Next Question"
 - Summary page shows all questions with correct answers and replay
 
@@ -297,29 +286,13 @@ src/
 <!-- SPOTIFY INTEGRATION -->
 ## Spotify Integration
 
-### Token Management
+The frontend does not authenticate with Spotify. The user pastes a link to a public Spotify playlist; the backend (Client Credentials flow) resolves the playlist and persists the resulting song metadata.
 
-Spotify tokens are stored in `localStorage` with automatic refresh:
+### Track Previews
 
-- Access token expires after 1 hour
-- Refresh token is used to get new access tokens automatically
-- Tokens persist across browser sessions
-- If refresh fails, user is prompted to reconnect
+During quiz playback the `PreviewPlayer` component plays a 30-second MP3 clip sourced from Apple's iTunes Search API (the URL is fetched server-side at quiz creation time and stored on the `Song` row). Each track also renders an "Open in Spotify" deep link (`https://open.spotify.com/track/{id}`) for users who want to hear the full track in Spotify.
 
-### Web Playback SDK
-
-For Spotify Premium users, songs can be streamed directly in the browser:
-
-- Player initializes on demand
-- Handles token refresh during playback
-- Pauses automatically when navigating away from quiz pages
-
-### Spotify Links
-
-For non-Premium users or as a fallback:
-
-- Opens songs in Spotify app via `spotify:track:ID` URI
-- Works on desktop (requires Spotify app) and mobile
+If iTunes has no preview for a track, the player falls back to just the deep-link button.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -346,7 +319,6 @@ The app supports English and Swedish. Language is:
 | Variable | Description | Required |
 |----------|-------------|----------|
 | `PUBLIC_API_URL` | Backend API base URL | Yes |
-| `PUBLIC_SPOTIFY_CLIENT_ID` | Spotify app client ID | Yes |
 | `PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 Measurement ID | No |
 
 ## Available Scripts

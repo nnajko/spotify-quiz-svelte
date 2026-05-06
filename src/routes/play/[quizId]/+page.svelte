@@ -3,8 +3,6 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getPublicQuiz } from '$lib/api/quizzes';
-	import { isSpotifyConnected, initiateSpotifyAuth } from '$lib/api/spotify';
-	import { spotifyPlayer } from '$lib/stores/spotify-player.svelte';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
 	import { trackQuizStart } from '$lib/analytics';
@@ -15,7 +13,7 @@
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
-	import SpotifyPlayer from '$lib/components/app/SpotifyPlayer.svelte';
+	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import {
 		Music,
 		Play,
@@ -45,8 +43,7 @@
 	let currentAnswer = $state('');
 	let currentArtistAnswer = $state('');
 	let showAnswer = $state(false);
-	let hasSpotifyToken = $state(false);
-	
+
 	// Decisive question state
 	let decisiveAnswer = $state('');
 	let showDecisiveAnswer = $state(false);
@@ -60,9 +57,10 @@
 	const answeredCount = $derived(answers.size);
 	const progress = $derived(totalQuestions > 0 ? (answeredCount / totalQuestions) * 100 : 0);
 
-	// Get current song info for Spotify player
+	// Get current song info
 	const currentSong = $derived(currentQuestion?.song ?? null);
 	const spotifyTrackId = $derived(currentSong?.identifier ?? null);
+	const previewUrl = $derived(currentSong?.previewUrl ?? null);
 
 	// Calculate which question number we're on overall
 	const currentQuestionNumber = $derived(() => {
@@ -75,15 +73,11 @@
 	});
 
 	onMount(async () => {
-		hasSpotifyToken = isSpotifyConnected();
 		await loadQuiz();
 	});
 
-	// Pause music when navigating away from the page
 	onDestroy(() => {
-		if (spotifyPlayer.isPlaying) {
-			spotifyPlayer.pause();
-		}
+		// PreviewPlayer manages its own audio lifecycle.
 	});
 
 	async function loadQuiz() {
@@ -127,11 +121,6 @@
 		});
 		answers = new Map(answers); // Trigger reactivity
 		showAnswer = true;
-		
-		// Pause any playing track when showing the answer
-		if (spotifyPlayer.isPlaying) {
-			spotifyPlayer.pause();
-		}
 	}
 
 	function nextQuestion() {
@@ -159,34 +148,17 @@
 	
 	function submitDecisiveAnswer() {
 		showDecisiveAnswer = true;
-		
-		// Pause any playing track
-		if (spotifyPlayer.isPlaying) {
-			spotifyPlayer.pause();
-		}
 	}
 
 	function finishQuiz() {
-		// Stop any playing music
-		if (spotifyPlayer.isPlaying) {
-			spotifyPlayer.pause();
-		}
-		
-		// Store answers in sessionStorage for results page
 		const answersObj = Object.fromEntries(answers);
 		sessionStorage.setItem(`quiz_answers_${quizId}`, JSON.stringify(answersObj));
-		
-		// Store decisive answer if provided
+
 		if (decisiveAnswer.trim()) {
 			sessionStorage.setItem(`quiz_decisive_${quizId}`, decisiveAnswer.trim());
 		}
-		
-		goto(`/play/${quizId}/results`);
-	}
 
-	async function connectSpotify() {
-		sessionStorage.setItem('spotify_return_url', window.location.href);
-		await initiateSpotifyAuth();
+		goto(`/play/${quizId}/results`);
 	}
 </script>
 
@@ -246,28 +218,6 @@
 						</Badge>
 					</div>
 
-					<!-- Spotify Connection (Optional) -->
-					<div class="p-4 rounded-lg bg-muted/50 mb-6">
-						<div class="flex items-center justify-between">
-							<div class="flex items-center gap-3">
-								<Disc3 class="h-5 w-5 text-green-500" />
-								<div>
-									<p class="font-medium text-sm">{$t('play.intro.spotify.label')}</p>
-									<p class="text-xs text-muted-foreground">
-										{hasSpotifyToken ? $t('play.intro.spotify.connected') : $t('play.intro.spotify.notConnected')}
-									</p>
-								</div>
-							</div>
-							{#if !hasSpotifyToken}
-								<Button variant="outline" size="sm" onclick={connectSpotify}>
-									{$t('play.intro.spotify.connectButton')}
-								</Button>
-							{:else}
-								<Badge variant="default" class="bg-green-500">{$t('play.intro.spotify.connectedBadge')}</Badge>
-							{/if}
-						</div>
-					</div>
-
 					<Separator class="my-6" />
 
 					<div class="space-y-4">
@@ -321,13 +271,13 @@
 				<Card.Root>
 					<Card.Content class="pt-6">
 						{#if !showAnswer}
-							<!-- Spotify Player at top -->
-							{#if hasSpotifyToken && spotifyTrackId}
+							<!-- Preview Player at top -->
+							{#if previewUrl || spotifyTrackId}
 								<div class="mb-6">
-									<SpotifyPlayer 
-										spotifyTrackId={spotifyTrackId}
+									<PreviewPlayer
+										previewUrl={previewUrl}
+										spotifyTrackId={spotifyTrackId ?? undefined}
 										compact={true}
-										showConnectButton={false}
 									/>
 								</div>
 							{/if}
@@ -444,13 +394,13 @@
 													{currentSong.artist} - {currentSong.album} ({currentSong.year})
 												</p>
 											</div>
-											{#if hasSpotifyToken && spotifyTrackId}
-												<SpotifyPlayer 
-													spotifyTrackId={spotifyTrackId}
+											{#if previewUrl || spotifyTrackId}
+												<PreviewPlayer
+													previewUrl={previewUrl}
+													spotifyTrackId={spotifyTrackId ?? undefined}
 													songTitle={currentSong.title}
 													songArtist={currentSong.artist}
 													compact={true}
-													showConnectButton={false}
 												/>
 											{/if}
 										</div>

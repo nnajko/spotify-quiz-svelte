@@ -17,15 +17,16 @@
 		name: 'Quizlas',
 		applicationCategory: 'GameApplication',
 		operatingSystem: 'Web',
-		description: 'Skapa gratis musikquiz från dina Spotify-spellistor med AI-genererade frågor',
+		description: 'Skapa gratis musikquiz från publika Spotify-spellistor med AI-genererade frågor',
 		offers: {
 			'@type': 'Offer',
 			price: '0',
 			priceCurrency: 'SEK'
 		},
 		featureList: [
-			'Spotify-integration för spellistor',
+			'Skapa quiz från valfri publik Spotify-spellista',
 			'AI-genererade quizfrågor',
+			'30-sekunders låtsmakprover under spel',
 			'Multiplayer quizvärdskap',
 			'Dela quiz med vänner',
 			'Gratis musikquiz'
@@ -42,7 +43,7 @@
 				name: 'Vad är Quizlas?',
 				acceptedAnswer: {
 					'@type': 'Answer',
-					text: 'Quizlas är en gratis tjänst för att skapa musikquiz från dina Spotify-spellistor. AI genererar automatiskt frågor om artister, album och låttexter — perfekt för quizkvällar och fester.'
+					text: 'Quizlas är en gratis tjänst för att skapa musikquiz från publika Spotify-spellistor. AI genererar automatiskt frågor om artister, album och låttexter — perfekt för quizkvällar och fester.'
 				}
 			},
 			{
@@ -50,7 +51,7 @@
 				name: 'Är det gratis att använda Quizlas?',
 				acceptedAnswer: {
 					'@type': 'Answer',
-					text: 'Ja, det är helt gratis att komma igång! Du får krediter när du registrerar dig som du kan använda för att generera musikquiz från dina Spotify-spellistor.'
+					text: 'Ja, det är helt gratis att komma igång! Du får krediter när du registrerar dig som du kan använda för att generera musikquiz från valfri publik Spotify-spellista.'
 				}
 			},
 			{
@@ -58,7 +59,7 @@
 				name: 'Behöver jag Spotify Premium?',
 				acceptedAnswer: {
 					'@type': 'Answer',
-					text: 'Nej, du behöver inte Spotify Premium för att skapa och spela musikquiz. Premium krävs bara om du vill strömma låtar direkt i webbläsaren under quizet.'
+					text: 'Nej, du behöver inget Spotify-konto alls för att använda Quizlas. Quizlas spelar 30-sekunders låtsmakprover direkt på sajten, och varje låt har en länk så att du kan öppna den i Spotify om du vill lyssna på hela.'
 				}
 			},
 			{
@@ -66,7 +67,7 @@
 				name: 'Hur fungerar musikquizet?',
 				acceptedAnswer: {
 					'@type': 'Answer',
-					text: 'Du ansluter ditt Spotify-konto, väljer en spellista, och vår AI skapar automatiskt frågor om låtarna. Sedan kan du spela själv eller vara värd för en quizkväll med vänner.'
+					text: 'Du klistrar in en länk till en publik Spotify-spellista, och vår AI skapar automatiskt frågor om låtarna. Sedan kan du spela själv eller vara värd för en quizkväll med vänner.'
 				}
 			},
 			{
