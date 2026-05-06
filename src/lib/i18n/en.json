@@ -126,19 +126,19 @@
 			"items": [
 				{
 					"question": "What is Quizlas?",
-					"answer": "Quizlas is a free service for creating music quizzes from your Spotify playlists. AI automatically generates questions about artists, albums, and lyrics — perfect for quiz nights and parties."
+					"answer": "Quizlas is a free service for creating music quizzes from public Spotify playlists. AI automatically generates questions about artists, albums, and lyrics — perfect for quiz nights and parties."
 				},
 				{
 					"question": "Is Quizlas free to use?",
-					"answer": "Yes, it's completely free to get started! You receive credits when you sign up that you can use to generate music quizzes from your Spotify playlists."
+					"answer": "Yes, it's completely free to get started! You receive credits when you sign up that you can use to generate music quizzes from public Spotify playlists."
 				},
 				{
-					"question": "Do I need Spotify Premium?",
-					"answer": "No, you don't need Spotify Premium to create and play music quizzes. Premium is only required if you want to stream songs directly in the browser during the quiz."
+					"question": "Do I need a Spotify account?",
+					"answer": "No. Quizlas reads public Spotify playlists server-side and plays 30-second previews from iTunes during quizzes — you never log in to Spotify. Each track also has an 'Open in Spotify' link if you want to hear the full song there."
 				},
 				{
 					"question": "How does the music quiz work?",
-					"answer": "You connect your Spotify account, choose a playlist, and our AI automatically creates questions about the songs. Then you can play solo or host a quiz night with friends."
+					"answer": "You paste a public Spotify playlist URL and our AI automatically creates questions about the songs. Then you can play solo or host a quiz night with friends."
 				},
 				{
 					"question": "Can I play without creating an account?",
@@ -565,6 +565,11 @@
 			"sections": "Sections",
 			"startButton": "Start Quiz"
 		},
+		"sectionIntro": {
+			"title": "Section {number} of {total}",
+			"questionCount": "{count, plural, one {# question} other {# questions}} in this section",
+			"startButton": "Start section"
+		},
 		"game": {
 			"questionOf": "Question {current} of {total}",
 			"complete": "{percent}% Complete",
@@ -656,6 +661,11 @@
 				"connectButton": "Connect Spotify",
 				"connectedBadge": "Connected"
 			}
+		},
+		"sectionIntro": {
+			"title": "Section {number} of {total}",
+			"questionCount": "{count, plural, one {# question} other {# questions}} in this section",
+			"startButton": "Start section"
 		},
 		"game": {
 			"questionOf": "Question {current} of {total}",
@@ -992,6 +1002,11 @@
 			"description": "Manage songs imported from Spotify.",
 			"searchPlaceholder": "Search songs...",
 			"addSong": "Add Song",
+			"backfillButton": "Backfill previews",
+			"backfillStarting": "Starting backfill...",
+			"backfillProgress": "Backfilling... {updated} updated, {remaining} left",
+			"backfillDone": "Backfill complete: {updated} updated, {noMatch} with no match",
+			"backfillError": "Backfill failed",
 			"count": "{count, plural, one {# song} other {# songs}}",
 			"empty": "No songs yet",
 			"noResults": "No songs match your search",
@@ -1000,9 +1015,13 @@
 				"artist": "Artist",
 				"album": "Album",
 				"year": "Year",
+				"preview": "Preview",
+				"previewYes": "Has preview",
+				"previewNo": "Missing preview",
 				"spotifyId": "Spotify ID",
 				"actions": "Actions"
 			},
+			"missingPreviewFilter": "{count, plural, =0 {All songs have previews} one {# missing preview} other {# missing previews}}",
 			"addModal": {
 				"title": "Add Song",
 				"description": "Add a song from Spotify by its track ID.",

@@ -126,19 +126,19 @@
 			"items": [
 				{
 					"question": "Vad är Quizlas?",
-					"answer": "Quizlas är en gratis tjänst för att skapa musikquiz från dina Spotify-spellistor. AI genererar automatiskt frågor om artister, album och låttexter — perfekt för quizkvällar och fester."
+					"answer": "Quizlas är en gratis tjänst för att skapa musikquiz från publika Spotify-spellistor. AI genererar automatiskt frågor om artister, album och låttexter — perfekt för quizkvällar och fester."
 				},
 				{
 					"question": "Är det gratis att använda Quizlas?",
-					"answer": "Ja, det är helt gratis att komma igång! Du får en gratis kredit när du registrerar dig som du kan använda för att generera musikquiz från dina Spotify-spellistor."
+					"answer": "Ja, det är helt gratis att komma igång! Du får en gratis kredit när du registrerar dig som du kan använda för att generera musikquiz från publika Spotify-spellistor."
 				},
 				{
-					"question": "Behöver jag Spotify Premium?",
-					"answer": "Nej, du behöver inte Spotify Premium för att skapa och spela musikquiz. Premium krävs bara om du vill strömma låtar direkt i webbläsaren under quizet."
+					"question": "Behöver jag ett Spotify-konto?",
+					"answer": "Nej. Quizlas läser publika Spotify-spellistor på serversidan och spelar 30-sekunders smakprover från iTunes under quizet — du loggar aldrig in på Spotify. Varje låt har också en 'Öppna i Spotify'-länk om du vill lyssna på hela låten där."
 				},
 				{
 					"question": "Hur fungerar musikquizet?",
-					"answer": "Du ansluter ditt Spotify-konto, väljer en spellista, och vår AI skapar automatiskt frågor om låtarna. Sedan kan du spela själv eller vara värd för en quizkväll med vänner."
+					"answer": "Du klistrar in en länk till en publik Spotify-spellista och vår AI skapar automatiskt frågor om låtarna. Sedan kan du spela själv eller vara värd för en quizkväll med vänner."
 				},
 				{
 					"question": "Kan jag spela utan att skapa konto?",
@@ -565,6 +565,11 @@
 			"sections": "Sektioner",
 			"startButton": "Starta quiz"
 		},
+		"sectionIntro": {
+			"title": "Avsnitt {number} av {total}",
+			"questionCount": "{count, plural, one {# fråga} other {# frågor}} i det här avsnittet",
+			"startButton": "Starta avsnitt"
+		},
 		"game": {
 			"questionOf": "Fråga {current} av {total}",
 			"complete": "{percent}% klart",
@@ -656,6 +661,11 @@
 				"connectButton": "Anslut Spotify",
 				"connectedBadge": "Ansluten"
 			}
+		},
+		"sectionIntro": {
+			"title": "Avsnitt {number} av {total}",
+			"questionCount": "{count, plural, one {# fråga} other {# frågor}} i det här avsnittet",
+			"startButton": "Starta avsnitt"
 		},
 		"game": {
 			"questionOf": "Fråga {current} av {total}",
@@ -992,6 +1002,11 @@
 			"description": "Hantera låtar importerade från Spotify.",
 			"searchPlaceholder": "Sök låtar...",
 			"addSong": "Lägg till låt",
+			"backfillButton": "Hämta smakprover",
+			"backfillStarting": "Startar hämtning...",
+			"backfillProgress": "Hämtar... {updated} uppdaterade, {remaining} kvar",
+			"backfillDone": "Hämtning klar: {updated} uppdaterade, {noMatch} utan matchning",
+			"backfillError": "Hämtningen misslyckades",
 			"count": "{count, plural, one {# låt} other {# låtar}}",
 			"empty": "Inga låtar ännu",
 			"noResults": "Inga låtar matchar din sökning",
@@ -1000,9 +1015,13 @@
 				"artist": "Artist",
 				"album": "Album",
 				"year": "År",
+				"preview": "Smakprov",
+				"previewYes": "Har smakprov",
+				"previewNo": "Saknar smakprov",
 				"spotifyId": "Spotify-ID",
 				"actions": "Åtgärder"
 			},
+			"missingPreviewFilter": "{count, plural, =0 {Alla låtar har smakprov} one {# saknar smakprov} other {# saknar smakprov}}",
 			"addModal": {
 				"title": "Lägg till låt",
 				"description": "Lägg till en låt från Spotify med dess spår-ID.",

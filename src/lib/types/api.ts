@@ -68,6 +68,13 @@ export interface UpdateLanguagePreferenceRequest {
 	language: string;
 }
 
+export interface BackfillSongPreviewsResponse {
+	processed: number;
+	updated: number;
+	noMatch: number;
+	remaining: number;
+}
+
 // Song
 export interface Song {
 	id: string;

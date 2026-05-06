@@ -56,7 +56,7 @@
 			},
 			{
 				'@type': 'Question',
-				name: 'Behöver jag Spotify Premium?',
+				name: 'Behöver jag ett Spotify-konto?',
 				acceptedAnswer: {
 					'@type': 'Answer',
 					text: 'Nej, du behöver inget Spotify-konto alls för att använda Quizlas. Quizlas spelar 30-sekunders låtsmakprover direkt på sajten, och varje låt har en länk så att du kan öppna den i Spotify om du vill lyssna på hela.'

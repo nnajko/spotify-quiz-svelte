@@ -5,5 +5,4 @@ export * from './songs';
 export * from './quizzes';
 export * from './questions';
 export * from './sections';
-export * from './spotify';
 export * from './admin';

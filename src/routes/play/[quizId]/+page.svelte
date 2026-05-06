@@ -36,7 +36,7 @@
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);
-	let gameState = $state<'intro' | 'playing' | 'decisive'>('intro');
+	let gameState = $state<'intro' | 'section-intro' | 'playing' | 'decisive'>('intro');
 	let currentSectionIndex = $state(0);
 	let currentQuestionIndex = $state(0);
 	let answers = $state<Map<string, QuestionAnswer>>(new Map());
@@ -102,7 +102,6 @@
 }
 
 	function startQuiz() {
-		gameState = 'playing';
 		currentSectionIndex = 0;
 		currentQuestionIndex = 0;
 		answers.clear();
@@ -110,6 +109,14 @@
 		currentArtistAnswer = '';
 		showAnswer = false;
 		if (quizId) trackQuizStart(quizId, 'solo');
+		gameState = (quiz && quiz.sections.length > 1) ? 'section-intro' : 'playing';
+	}
+
+	function startSection() {
+		currentAnswer = '';
+		currentArtistAnswer = '';
+		showAnswer = false;
+		gameState = 'playing';
 	}
 
 	function submitAnswer() {
@@ -136,6 +143,7 @@
 		} else if (currentSectionIndex < quiz.sections.length - 1) {
 			currentSectionIndex++;
 			currentQuestionIndex = 0;
+			gameState = 'section-intro';
 		} else {
 			// All regular questions done - check for decisive question
 			if (quiz.decisiveQuestion && quiz.decisiveQuestion.trim()) {
@@ -243,6 +251,23 @@
 						{$t('play.intro.startButton')}
 					</Button>
 				</Card.Footer>
+			</Card.Root>
+		{:else if quiz && gameState === 'section-intro' && currentSection}
+			<!-- Section Intro Screen -->
+			<Card.Root class="max-w-2xl mx-auto">
+				<Card.Content class="flex flex-col items-center text-center py-12 gap-6">
+					<Badge variant="outline" class="text-sm py-1 px-3">
+						{$t('play.sectionIntro.title', { values: { number: currentSectionIndex + 1, total: quiz.sections.length } })}
+					</Badge>
+					<h2 class="text-3xl md:text-4xl font-bold tracking-tight">{currentSection.title}</h2>
+					<p class="text-muted-foreground">
+						{$t('play.sectionIntro.questionCount', { values: { count: currentSection.questions.length } })}
+					</p>
+					<Button size="lg" onclick={startSection} class="h-12 px-8 gap-2">
+						<Play class="h-5 w-5" />
+						{$t('play.sectionIntro.startButton')}
+					</Button>
+				</Card.Content>
 			</Card.Root>
 		{:else if quiz && gameState === 'playing' && currentSection && currentQuestion}
 			<div class="max-w-2xl mx-auto">

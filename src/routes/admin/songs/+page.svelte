@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { getSongs, addSong, updateSong, deleteSong } from '$lib/api/songs';
+	import { backfillSongPreviews } from '$lib/api/admin';
 	import type { Song, UpdateSongRequest } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -19,11 +20,12 @@
 	} from '$lib/components/ui/table';
 	import { toast } from 'svelte-sonner';
 	import { translateError } from '$lib/utils/translate-error';
-	import { Search, Plus, Pencil, Trash2, Loader2, Music } from '@lucide/svelte';
+	import { Search, Plus, Pencil, Trash2, Loader2, Music, Download, AlertCircle, Check } from '@lucide/svelte';
 
 	let songs = $state<Song[]>([]);
 	let isLoading = $state(true);
 	let searchQuery = $state('');
+	let showOnlyMissingPreview = $state(false);
 
 	// Add song modal state
 	let addModalOpen = $state(false);
@@ -44,10 +46,51 @@
 	let songToDelete = $state<Song | null>(null);
 	let isDeleting = $state(false);
 
+	// Backfill state
+	let isBackfilling = $state(false);
+	let backfillProgress = $state<{ updated: number; noMatch: number; remaining: number } | null>(null);
+
+	async function handleBackfillPreviews() {
+		isBackfilling = true;
+		let totalUpdated = 0;
+		let totalNoMatch = 0;
+		try {
+			while (true) {
+				const result = await backfillSongPreviews(25);
+				if (!result.success) {
+					toast.error($t('admin.songs.backfillError'), { description: translateError(result.error) });
+					break;
+				}
+				totalUpdated += result.data.updated;
+				totalNoMatch += result.data.noMatch;
+				backfillProgress = {
+					updated: totalUpdated,
+					noMatch: totalNoMatch,
+					remaining: result.data.remaining
+				};
+				if (result.data.processed === 0 || result.data.remaining === 0) {
+					toast.success($t('admin.songs.backfillDone', {
+						values: { updated: totalUpdated, noMatch: totalNoMatch }
+					}));
+					await loadSongs();
+					break;
+				}
+			}
+		} finally {
+			isBackfilling = false;
+		}
+	}
+
+	const missingPreviewCount = $derived(songs.filter((s) => !s.previewUrl).length);
+
 	const filteredSongs = $derived(() => {
-		if (!searchQuery.trim()) return songs;
+		let result = songs;
+		if (showOnlyMissingPreview) {
+			result = result.filter((s) => !s.previewUrl);
+		}
+		if (!searchQuery.trim()) return result;
 		const query = searchQuery.toLowerCase();
-		return songs.filter(
+		return result.filter(
 			(s) =>
 				s.title.toLowerCase().includes(query) ||
 				s.artist.toLowerCase().includes(query) ||
@@ -159,15 +202,35 @@
 			<h1 class="text-3xl font-bold tracking-tight">{$t('admin.songs.title')}</h1>
 			<p class="text-muted-foreground">{$t('admin.songs.description')}</p>
 		</div>
-		<Button onclick={openAddModal}>
-			<Plus class="mr-2 h-4 w-4" />
-			{$t('admin.songs.addSong')}
-		</Button>
+		<div class="flex gap-2">
+			<Button variant="outline" onclick={handleBackfillPreviews} disabled={isBackfilling}>
+				{#if isBackfilling}
+					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+					{#if backfillProgress}
+						{$t('admin.songs.backfillProgress', {
+							values: {
+								updated: backfillProgress.updated,
+								remaining: backfillProgress.remaining
+							}
+						})}
+					{:else}
+						{$t('admin.songs.backfillStarting')}
+					{/if}
+				{:else}
+					<Download class="mr-2 h-4 w-4" />
+					{$t('admin.songs.backfillButton')}
+				{/if}
+			</Button>
+			<Button onclick={openAddModal}>
+				<Plus class="mr-2 h-4 w-4" />
+				{$t('admin.songs.addSong')}
+			</Button>
+		</div>
 	</div>
 
-	<!-- Search -->
-	<div class="mb-6">
-		<div class="relative max-w-sm">
+	<!-- Search + filter -->
+	<div class="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+		<div class="relative w-full max-w-sm">
 			<Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 			<Input
 				type="text"
@@ -176,6 +239,15 @@
 				bind:value={searchQuery}
 			/>
 		</div>
+		<Button
+			variant={showOnlyMissingPreview ? 'default' : 'outline'}
+			size="sm"
+			onclick={() => (showOnlyMissingPreview = !showOnlyMissingPreview)}
+			class="gap-2"
+		>
+			<AlertCircle class="h-4 w-4" />
+			{$t('admin.songs.missingPreviewFilter', { values: { count: missingPreviewCount } })}
+		</Button>
 	</div>
 
 	<!-- Songs Table -->
@@ -206,6 +278,7 @@
 						<TableHead>{$t('admin.songs.table.artist')}</TableHead>
 						<TableHead>{$t('admin.songs.table.album')}</TableHead>
 						<TableHead class="text-center">{$t('admin.songs.table.year')}</TableHead>
+						<TableHead class="text-center">{$t('admin.songs.table.preview')}</TableHead>
 						<TableHead>{$t('admin.songs.table.spotifyId')}</TableHead>
 						<TableHead class="text-right">{$t('admin.songs.table.actions')}</TableHead>
 					</TableRow>
@@ -218,6 +291,13 @@
 							<TableCell class="max-w-[200px] truncate">{song.album}</TableCell>
 							<TableCell class="text-center">
 								<Badge variant="secondary">{song.year}</Badge>
+							</TableCell>
+							<TableCell class="text-center">
+								{#if song.previewUrl}
+									<Check class="mx-auto h-4 w-4 text-green-600" aria-label={$t('admin.songs.table.previewYes')} />
+								{:else}
+									<AlertCircle class="mx-auto h-4 w-4 text-amber-500" aria-label={$t('admin.songs.table.previewNo')} />
+								{/if}
 							</TableCell>
 							<TableCell>
 								<code class="text-xs text-muted-foreground">{song.identifier}</code>
