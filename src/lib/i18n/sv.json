@@ -82,31 +82,31 @@
 				"title": "AI-genererade frågor",
 				"description": "Vår AI skapar kreativa frågor om artister, album och låttexter."
 			},
-		"sharing": {
-			"title": "Enkel delning",
-			"description": "Dela quiz med en enkel länk. Inget konto krävs för att spela."
-		}
-	},
-	"howItWorks": {
-		"title": "Så fungerar det",
-		"description": "Kom igång med ditt första quiz på bara några minuter",
-		"steps": {
-			"signup": {
-				"title": "Skapa ett gratis konto",
-				"description": "Registrera dig och få 1 gratis kredit för quizgenerering direkt. Inget kreditkort krävs."
-			},
-			"import": {
-				"title": "Importera en Spotify-spellista",
-				"description": "Anslut ditt Spotify-konto och välj dina favoritlåtar att bygga ett quiz från."
-			},
-			"generate": {
-				"title": "AI genererar ditt quiz",
-				"description": "Vår AI skapar engagerande frågor på bara några minuter. Dela ditt quiz med vem som helst — inget konto krävs för att spela."
+			"sharing": {
+				"title": "Enkel delning",
+				"description": "Dela quiz med en enkel länk. Inget konto krävs för att spela."
 			}
 		},
-		"cta": "Kom igång — Det är gratis"
-	},
-	"publicQuizzes": {
+		"howItWorks": {
+			"title": "Så fungerar det",
+			"description": "Kom igång med ditt första quiz på bara några minuter",
+			"steps": {
+				"signup": {
+					"title": "Skapa ett gratis konto",
+					"description": "Registrera dig och få 1 gratis kredit för quizgenerering direkt. Inget kreditkort krävs."
+				},
+				"import": {
+					"title": "Klistra in en Spotify-spellistlänk",
+					"description": "Hitta en publik Spotify-spellista, kopiera delningslänken och klistra in den på sidan för nytt quiz. Ingen Spotify-inloggning behövs."
+				},
+				"generate": {
+					"title": "AI genererar ditt quiz",
+					"description": "Vår AI skapar engagerande frågor på bara några minuter. Dela ditt quiz med vem som helst — inget konto krävs för att spela."
+				}
+			},
+			"cta": "Kom igång — Det är gratis"
+		},
+		"publicQuizzes": {
 			"title": "Utvalda quiz",
 			"description": "Prova ett av våra publika quiz - inget konto krävs!",
 			"searchPlaceholder": "Sök quiz...",
@@ -138,7 +138,7 @@
 				},
 				{
 					"question": "Behöver jag ett Spotify-konto?",
-					"answer": "Nej. Quizlas läser publika Spotify-spellistor på serversidan och spelar 30-sekunders smakprover från iTunes under quizet — du loggar aldrig in på Spotify. Varje låt har också en 'Öppna i Spotify'-länk om du vill lyssna på hela låten där."
+					"answer": "Nej. Quizlas läser publika Spotify-spellistor på serversidan och spelar 30-sekunders smakprover under quizet — du loggar aldrig in på Spotify. Varje låt har också en 'Öppna i Spotify'-länk om du vill lyssna på hela låten där."
 				},
 				{
 					"question": "Hur fungerar musikquizet?",

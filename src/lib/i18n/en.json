@@ -96,8 +96,8 @@
 				"description": "Sign up and get 1 free quiz generation credit instantly. No credit card required."
 			},
 			"import": {
-				"title": "Import a Spotify playlist",
-				"description": "Connect your Spotify account and choose your favorite tracks to build a quiz from."
+				"title": "Paste a Spotify playlist link",
+				"description": "Find any public Spotify playlist, copy its share link, and paste it on the new-quiz page. No Spotify login needed."
 			},
 			"generate": {
 				"title": "AI generates your quiz",
