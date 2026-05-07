@@ -27,7 +27,8 @@
 		ChevronDown,
 		ChevronUp,
 		Music,
-		Shuffle
+		Shuffle,
+		ShoppingCart
 	} from '@lucide/svelte';
 
 	const MAX_SONGS = 25;
@@ -248,7 +249,13 @@
 					<Alert.Root variant="destructive">
 						<AlertTriangle class="h-4 w-4" />
 						<Alert.Title>{$t('quizCreate.credits.noCredits')}</Alert.Title>
-						<Alert.Description>{$t('quizCreate.credits.noCreditsDescription')}</Alert.Description>
+						<Alert.Description>
+							<p class="mb-3">{$t('quizCreate.credits.noCreditsDescription')}</p>
+							<Button href="/credits" size="sm">
+								<ShoppingCart class="mr-2 h-4 w-4" />
+								{$t('quizCreate.credits.buyCredits')}
+							</Button>
+						</Alert.Description>
 					</Alert.Root>
 				{:else if isRateLimited}
 					<Alert.Root>
