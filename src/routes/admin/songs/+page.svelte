@@ -39,6 +39,7 @@
 	let editArtist = $state('');
 	let editAlbum = $state('');
 	let editYear = $state(0);
+	let editPreviewUrl = $state('');
 	let isEditing = $state(false);
 
 	// Delete confirmation state
@@ -138,6 +139,7 @@
 		editArtist = song.artist;
 		editAlbum = song.album;
 		editYear = song.year;
+		editPreviewUrl = song.previewUrl ?? '';
 		editModalOpen = true;
 	}
 
@@ -149,7 +151,8 @@
 			title: editTitle,
 			artist: editArtist,
 			album: editAlbum,
-			year: editYear
+			year: editYear,
+			previewUrl: editPreviewUrl.trim() || null
 		};
 		const result = await updateSong(songToEdit.id, data);
 		if (result.success) {
@@ -391,6 +394,18 @@
 			<div class="space-y-2">
 				<Label for="edit-year">{$t('admin.songs.editModal.yearLabel')}</Label>
 				<Input id="edit-year" type="number" bind:value={editYear} />
+			</div>
+			<div class="space-y-2">
+				<Label for="edit-preview-url">{$t('admin.songs.editModal.previewUrlLabel')}</Label>
+				<Input
+					id="edit-preview-url"
+					type="url"
+					placeholder={$t('admin.songs.editModal.previewUrlPlaceholder')}
+					bind:value={editPreviewUrl}
+				/>
+				<p class="text-xs text-muted-foreground">
+					{$t('admin.songs.editModal.previewUrlHelp')}
+				</p>
 			</div>
 		</div>
 

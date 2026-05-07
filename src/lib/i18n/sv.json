@@ -1125,7 +1125,10 @@
 				"titleLabel": "Titel",
 				"artistLabel": "Artist",
 				"albumLabel": "Album",
-				"yearLabel": "År"
+				"yearLabel": "År",
+				"previewUrlLabel": "URL till smakprov (manuell)",
+				"previewUrlPlaceholder": "https://example.com/preview.mp3",
+				"previewUrlHelp": "Klistra in en URL till ett smakprov manuellt om varken Spotify eller iTunes har ett. Lämna tomt för att behålla det automatiskt hittade smakprovet (eller inget smakprov alls)."
 			},
 			"deleteModal": {
 				"title": "Radera låt",

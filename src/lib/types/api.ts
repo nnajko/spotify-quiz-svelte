@@ -124,6 +124,7 @@ export interface UpdateSongRequest {
 	artist: string;
 	album: string;
 	year: number;
+	previewUrl?: string | null;
 }
 
 // Question

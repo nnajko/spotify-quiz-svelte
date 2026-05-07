@@ -1125,7 +1125,10 @@
 				"titleLabel": "Title",
 				"artistLabel": "Artist",
 				"albumLabel": "Album",
-				"yearLabel": "Year"
+				"yearLabel": "Year",
+				"previewUrlLabel": "Preview URL (optional override)",
+				"previewUrlPlaceholder": "https://example.com/preview.mp3",
+				"previewUrlHelp": "Manually paste a preview URL if Spotify and iTunes don't have one. Leave blank to keep the auto-detected preview (or have no preview)."
 			},
 			"deleteModal": {
 				"title": "Delete Song",
