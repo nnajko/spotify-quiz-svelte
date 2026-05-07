@@ -1531,7 +1531,9 @@
 		"quizzesAvailable": "{count, plural, one {# quiz} other {# quizzes}} available",
 		"quizzesFound": "{count, plural, one {# quiz} other {# quizzes}} found",
 		"tags": {
-			"clear": "Clear filters"
+			"clear": "Clear filters",
+			"showMore": "+{count} more",
+			"showLess": "Show less"
 		},
 		"sort": {
 			"label": "Sort by",
@@ -1545,6 +1547,7 @@
 		"description": "Random song. Name the artist and the title. Build a streak.",
 		"loading": "Loading a song...",
 		"submit": "Check",
+		"reveal": "Reveal answer",
 		"skip": "Skip",
 		"next": "Next song",
 		"openInSpotify": "Open in Spotify",

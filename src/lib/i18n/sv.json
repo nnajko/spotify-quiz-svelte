@@ -1531,7 +1531,9 @@
 		"quizzesAvailable": "{count, plural, one {# quiz} other {# quiz}} tillgängliga",
 		"quizzesFound": "{count, plural, one {# quiz} other {# quiz}} hittade",
 		"tags": {
-			"clear": "Rensa filter"
+			"clear": "Rensa filter",
+			"showMore": "+{count} till",
+			"showLess": "Visa färre"
 		},
 		"sort": {
 			"label": "Sortera efter",
@@ -1545,6 +1547,7 @@
 		"description": "Slumpmässig låt. Namnge artist och titel. Bygg en streak.",
 		"loading": "Laddar en låt...",
 		"submit": "Kontrollera",
+		"reveal": "Visa svar",
 		"skip": "Hoppa över",
 		"next": "Nästa låt",
 		"openInSpotify": "Öppna i Spotify",

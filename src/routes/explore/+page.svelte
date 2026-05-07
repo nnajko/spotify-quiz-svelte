@@ -37,6 +37,8 @@
 	let sort = $state<PublicQuizSort>('latest');
 	let favoritedIds = $state<Set<string>>(new Set());
 	let togglingFavoriteId = $state<string | null>(null);
+	let showAllTags = $state(false);
+	const MOBILE_TAG_LIMIT = 8;
 
 	const PAGE_SIZE = 12;
 
@@ -233,21 +235,42 @@
 				</select>
 			</div>
 
-			<!-- Tag filter chips -->
+			<!-- Tag filter chips. On mobile, collapse to MOBILE_TAG_LIMIT chips with a "+N more"
+				toggle so the long admin-curated list doesn't push quizzes off-screen. Active
+				tags always render so the user can see/clear their current filter. -->
 			{#if availableTags.length > 0}
+				{@const orderedTags = [
+					...availableTags.filter((t) => activeTagIds.has(t.id)),
+					...availableTags.filter((t) => !activeTagIds.has(t.id))
+				]}
+				{@const overflowCount = Math.max(0, orderedTags.length - MOBILE_TAG_LIMIT)}
 				<div class="mb-8 flex flex-wrap items-center justify-center gap-2">
-					{#each availableTags as tag (tag.id)}
+					{#each orderedTags as tag, i (tag.id)}
 						{@const active = activeTagIds.has(tag.id)}
+						{@const hideOnMobile = !showAllTags && i >= MOBILE_TAG_LIMIT}
 						<button
 							type="button"
 							onclick={() => toggleTag(tag.id)}
-							class="rounded-full border px-3 py-1 text-xs transition-colors {active
+							class="{hideOnMobile
+								? 'hidden md:inline-block'
+								: ''} rounded-full border px-3 py-1 text-xs transition-colors {active
 								? 'border-primary bg-primary text-primary-foreground'
 								: 'border-input bg-card hover:bg-muted'}"
 						>
 							{tag.name}
 						</button>
 					{/each}
+					{#if overflowCount > 0}
+						<button
+							type="button"
+							onclick={() => (showAllTags = !showAllTags)}
+							class="rounded-full border border-dashed border-input bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-muted md:hidden"
+						>
+							{showAllTags
+								? $t('explore.tags.showLess')
+								: $t('explore.tags.showMore', { values: { count: overflowCount } })}
+						</button>
+					{/if}
 					{#if activeTagIds.size > 0}
 						<button
 							type="button"

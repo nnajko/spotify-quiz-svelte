@@ -86,6 +86,16 @@
 		phase = 'revealed';
 	}
 
+	function revealAnswer() {
+		if (!song || phase !== 'playing') return;
+		// Giving up — counts as a play, breaks the streak, doesn't credit either field.
+		artistCorrect = false;
+		titleCorrect = false;
+		songsPlayed += 1;
+		streak = 0;
+		phase = 'revealed';
+	}
+
 	onMount(() => {
 		loadNextSong();
 	});
@@ -183,11 +193,14 @@
 										placeholder={$t('quickPlay.placeholders.title')}
 									/>
 								</div>
-								<div class="flex gap-2">
+								<div class="flex flex-wrap gap-2">
 									<Button type="submit" class="flex-1" disabled={!artistInput.trim() && !titleInput.trim()}>
 										{$t('quickPlay.submit')}
 									</Button>
-									<Button type="button" variant="outline" onclick={loadNextSong}>
+									<Button type="button" variant="outline" onclick={revealAnswer}>
+										{$t('quickPlay.reveal')}
+									</Button>
+									<Button type="button" variant="ghost" onclick={loadNextSong}>
 										{$t('quickPlay.skip')}
 									</Button>
 								</div>

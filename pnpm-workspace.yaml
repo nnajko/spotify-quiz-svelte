@@ -1,2 +1,10 @@
+packages:
+  - "."
+
+# pnpm v10+ allowlist for postinstall build scripts. Ignored by v9 but kept for forward
+# compatibility if we ever bump the packageManager pin.
 onlyBuiltDependencies:
+  - "@resvg/resvg-js"
+  - es5-ext
   - esbuild
+  - sharp

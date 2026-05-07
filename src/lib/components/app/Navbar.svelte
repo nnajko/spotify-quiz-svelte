@@ -226,13 +226,21 @@
 			</DropdownMenu.Root>
 			<a
 				href="/explore"
-				class="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+				class="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-primary sm:inline-flex sm:items-center sm:gap-1.5"
 			>
+				<Compass class="h-4 w-4" />
 				{$t('nav.explore')}
 			</a>
 			<a
+				href="/quick-play"
+				class="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-primary sm:inline-flex sm:items-center sm:gap-1.5"
+			>
+				<Zap class="h-4 w-4" />
+				{$t('nav.quickPlay')}
+			</a>
+			<a
 				href="/contact"
-				class="text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+				class="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-primary md:inline-flex"
 			>
 				{$t('nav.contact')}
 			</a>
