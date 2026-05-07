@@ -196,6 +196,15 @@
 	url="/explore"
 />
 
+<!-- Filtered/sorted/searched variants share content with the canonical /explore. The
+	canonical link already points there, but explicitly noindex'ing parameter URLs makes
+	Google's signal unambiguous. `follow` so quiz-card links are still discovered. -->
+<svelte:head>
+	{#if searchQuery || activeTagIds.size > 0 || sort !== 'latest'}
+		<meta name="robots" content="noindex, follow" />
+	{/if}
+</svelte:head>
+
 <div class="flex min-h-screen flex-col">
 	<Navbar />
 

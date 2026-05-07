@@ -39,15 +39,18 @@
 
 	onMount(loadProfile);
 
+	const SITE_URL = 'https://www.quizlas.se';
+
 	const personSchema = $derived(
 		profile
 			? {
 					'@type': 'Person',
 					name: profile.displayName,
-					url: `https://www.quizlas.se/u/${profile.username}`
+					url: `${SITE_URL}/u/${profile.username}`
 				}
 			: null
 	);
+
 </script>
 
 {#if profile}
@@ -57,6 +60,11 @@
 			values: { name: profile.displayName, count: profile.quizCount }
 		})}
 		url="/u/{profile.username}"
+		image={`${SITE_URL}/og?title=${encodeURIComponent(profile.displayName)}&description=${encodeURIComponent(
+			$t('profile.metaDescription', {
+				values: { name: profile.displayName, count: profile.quizCount }
+			})
+		)}&type=profile`}
 	/>
 	{#if personSchema}
 		<JsonLd schema={personSchema} />

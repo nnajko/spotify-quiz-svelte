@@ -54,22 +54,33 @@
 			: `${SITE_URL}/og-image.png`
 	);
 
-	// Quiz structured data for SEO
-	const quizSchema = $derived(
-		quiz
-			? {
-					'@type': 'Quiz',
-					name: quiz.title,
-					description: quiz.description,
-					numberOfQuestions: totalQuestions,
-					educationalLevel: 'beginner',
-					about: {
-						'@type': 'Thing',
-						name: 'Music Trivia'
-					}
-				}
-			: null
-	);
+	// Quiz structured data for SEO. We attach aggregateRating only when we have ≥3 votes
+	// and the rating fetch has resolved — otherwise Google's rich-results validator rejects
+	// the schema (zero ratingValue / ratingCount). Threshold matches the UI display rule.
+	const quizSchema = $derived.by(() => {
+		if (!quiz) return null;
+		const base: Record<string, unknown> = {
+			'@type': 'Quiz',
+			name: quiz.title,
+			description: quiz.description,
+			numberOfQuestions: totalQuestions,
+			educationalLevel: 'beginner',
+			about: {
+				'@type': 'Thing',
+				name: 'Music Trivia'
+			}
+		};
+		if (rating && rating.average !== null && rating.count >= 3) {
+			base.aggregateRating = {
+				'@type': 'AggregateRating',
+				ratingValue: rating.average.toFixed(2),
+				ratingCount: rating.count,
+				bestRating: 5,
+				worstRating: 1
+			};
+		}
+		return base;
+	});
 
 	onMount(async () => {
 		await loadQuiz();
