@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { t } from '$lib/i18n';
+	import { t, locale } from '$lib/i18n';
+	import { formatRelativeTime } from '$lib/utils/relative-time';
 	import { getUsers, getUserCredits, adjustCredits, deleteUser, changeUserRole, createUser, updateUser } from '$lib/api/admin';
 	import type { User, CreditAdjustmentMode, UserRole, RegisterRequest, UpdateUserRequest } from '$lib/types/api';
 	import { auth } from '$lib/stores/auth.svelte';
@@ -312,6 +313,7 @@
 						<TableHead>{$t('admin.users.table.name')}</TableHead>
 						<TableHead>{$t('admin.users.table.email')}</TableHead>
 						<TableHead>{$t('admin.users.table.role')}</TableHead>
+						<TableHead>{$t('admin.users.table.lastSeen')}</TableHead>
 						<TableHead class="text-center">{$t('admin.users.table.credits')}</TableHead>
 						<TableHead class="text-right">{$t('admin.users.table.actions')}</TableHead>
 					</TableRow>
@@ -338,6 +340,15 @@
 										{$t(`admin.users.roles.${role.toLowerCase()}`)}
 									</Badge>
 								</button>
+							</TableCell>
+							<TableCell class="text-sm text-muted-foreground">
+								{#if user.lastSeenAt}
+									<span title={new Date(user.lastSeenAt).toLocaleString()}>
+										{formatRelativeTime(user.lastSeenAt, $locale ?? 'en')}
+									</span>
+								{:else}
+									<span class="opacity-50">{$t('admin.users.table.neverSeen')}</span>
+								{/if}
 							</TableCell>
 							<TableCell class="text-center">
 								{#if user.creditsLoading}

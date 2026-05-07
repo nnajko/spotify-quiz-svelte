@@ -1115,6 +1115,8 @@
 				"name": "Name",
 				"email": "Email",
 				"role": "Role",
+				"lastSeen": "Last seen",
+				"neverSeen": "Never",
 				"credits": "Credits",
 				"actions": "Actions"
 			},

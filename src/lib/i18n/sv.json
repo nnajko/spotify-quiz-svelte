@@ -1115,6 +1115,8 @@
 				"name": "Namn",
 				"email": "E-post",
 				"role": "Roll",
+				"lastSeen": "Senast aktiv",
+				"neverSeen": "Aldrig",
 				"credits": "Krediter",
 				"actions": "Åtgärder"
 			},

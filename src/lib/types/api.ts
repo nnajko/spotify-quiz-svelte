@@ -57,6 +57,7 @@ export interface User {
 	role?: UserRole;
 	languagePreference?: string;
 	username?: string | null;
+	lastSeenAt?: string | null;
 }
 
 export interface UpdateUserRequest {
