@@ -41,6 +41,7 @@
 		"quizzes": "Quiz",
 		"favorites": "Favoriter",
 		"explore": "Utforska",
+		"quickPlay": "Snabbspel",
 		"contact": "Kontakt",
 		"settings": "Inställningar",
 		"signIn": "Logga in",
@@ -1490,6 +1491,9 @@
 		"explore": {
 			"description": "Bläddra och spela publika musikquiz. Inget konto krävs - välj ett quiz och börja spela!"
 		},
+		"quickPlay": {
+			"description": "Lyssna på ett slumpat 30-sekundersklipp och namnge artist och titel. Bygg en streak. Inget konto krävs."
+		},
 		"privacy": {
 			"description": "Läs om hur Quizlas hanterar din personliga data och skyddar din integritet."
 		},
@@ -1533,6 +1537,33 @@
 			"label": "Sortera efter",
 			"latest": "Senaste",
 			"topRated": "Högst betyg"
+		}
+	},
+	"quickPlay": {
+		"pageTitle": "Snabbspel - Quizlas",
+		"title": "Snabbspel",
+		"description": "Slumpmässig låt. Namnge artist och titel. Bygg en streak.",
+		"loading": "Laddar en låt...",
+		"submit": "Kontrollera",
+		"skip": "Hoppa över",
+		"next": "Nästa låt",
+		"openInSpotify": "Öppna i Spotify",
+		"streak": "{streak, plural, =0 {Ingen streak} one {Streak: #} other {Streak: #}}",
+		"best": "Bäst: {streak}",
+		"played": "{count, plural, one {# låt spelad} other {# låtar spelade}}",
+		"anonymousNotice": "Du spelar som gäst. Din streak nollställs när du laddar om sidan.",
+		"fields": {
+			"artist": "Artist",
+			"title": "Titel"
+		},
+		"placeholders": {
+			"artist": "t.ex. ABBA",
+			"title": "t.ex. Dancing Queen"
+		},
+		"result": {
+			"correct": "Båda rätt!",
+			"partial": "Halvrätt",
+			"wrong": "Inte riktigt"
 		}
 	},
 	"favorites": {

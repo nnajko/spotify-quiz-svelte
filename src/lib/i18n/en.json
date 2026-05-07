@@ -41,6 +41,7 @@
 		"quizzes": "Quizzes",
 		"favorites": "Favorites",
 		"explore": "Explore",
+		"quickPlay": "Quick Play",
 		"contact": "Contact",
 		"settings": "Settings",
 		"signIn": "Sign in",
@@ -1490,6 +1491,9 @@
 		"explore": {
 			"description": "Browse and play public music trivia quizzes. No account required - just pick a quiz and start playing!"
 		},
+		"quickPlay": {
+			"description": "Listen to a random 30-second preview and name the artist and title. Build a streak. No account required."
+		},
 		"privacy": {
 			"description": "Learn how Quizlas handles your personal data and protects your privacy."
 		},
@@ -1533,6 +1537,33 @@
 			"label": "Sort by",
 			"latest": "Latest",
 			"topRated": "Top rated"
+		}
+	},
+	"quickPlay": {
+		"pageTitle": "Quick Play - Quizlas",
+		"title": "Quick Play",
+		"description": "Random song. Name the artist and the title. Build a streak.",
+		"loading": "Loading a song...",
+		"submit": "Check",
+		"skip": "Skip",
+		"next": "Next song",
+		"openInSpotify": "Open in Spotify",
+		"streak": "{streak, plural, =0 {No streak} one {Streak: #} other {Streak: #}}",
+		"best": "Best: {streak}",
+		"played": "{count, plural, one {# song played} other {# songs played}}",
+		"anonymousNotice": "You're playing as a guest. Your streak resets when you reload.",
+		"fields": {
+			"artist": "Artist",
+			"title": "Title"
+		},
+		"placeholders": {
+			"artist": "e.g. The Beatles",
+			"title": "e.g. Hey Jude"
+		},
+		"result": {
+			"correct": "Both correct!",
+			"partial": "Half right",
+			"wrong": "Not quite"
 		}
 	},
 	"favorites": {
