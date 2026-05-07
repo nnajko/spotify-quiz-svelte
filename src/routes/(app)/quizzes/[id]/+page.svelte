@@ -6,9 +6,7 @@
 	import {
 		updateSection,
 		deleteSection,
-		addSectionToQuiz,
 		reorderSections,
-		addSpotifyTrackQuestion,
 		reorderQuestions
 	} from '$lib/api/sections';
 	import { updateQuestion, deleteQuestion, regenerateQuestion } from '$lib/api/questions';
@@ -322,37 +320,9 @@
 		isUpdating = false;
 	}
 
-	// === Editor: add section ===
 	// Server controls the regen cap via the Quiz.RegenerationCap appsetting; fall back to 5
 	// (the default) if an older API version omits the field.
 	const REGEN_CAP = $derived(quiz?.regenerationCap ?? 5);
-	const SPOTIFY_TRACK_PATTERN = /(?:https?:\/\/(?:open|play)\.spotify\.com\/(?:intl-[a-z]+\/)?track\/|spotify:track:)?([a-zA-Z0-9]{22})/i;
-
-	let addSectionDialogOpen = $state(false);
-	let addSectionForm = $state({ title: '', description: '' });
-	let isAddingSection = $state(false);
-
-	function openAddSectionDialog() {
-		addSectionForm = { title: '', description: '' };
-		addSectionDialogOpen = true;
-	}
-
-	async function handleAddSection() {
-		if (!quiz || !addSectionForm.title.trim()) return;
-		isAddingSection = true;
-		const result = await addSectionToQuiz(quiz.id, {
-			title: addSectionForm.title.trim(),
-			description: addSectionForm.description.trim()
-		});
-		if (result.success) {
-			quiz.sections = [...quiz.sections, { ...result.data, questions: [] }];
-			toast.success($t('quizDetail.toast.sectionAdded'));
-			addSectionDialogOpen = false;
-		} else {
-			toast.error($t('quizDetail.toast.addSectionError'), { description: translateError(result.error) });
-		}
-		isAddingSection = false;
-	}
 
 	// === Editor: delete section ===
 	let deleteSectionDialogOpen = $state(false);
@@ -377,42 +347,6 @@
 			toast.error($t('quizDetail.toast.deleteSectionError'), { description: translateError(result.error) });
 		}
 		isDeletingSection = false;
-	}
-
-	// === Editor: add question via Spotify track URL ===
-	let addQuestionDialogOpen = $state(false);
-	let addQuestionForm = $state({ sectionId: '', spotifyTrackUrl: '' });
-	let isAddingQuestion = $state(false);
-
-	function openAddQuestionDialog(sectionId: string) {
-		addQuestionForm = { sectionId, spotifyTrackUrl: '' };
-		addQuestionDialogOpen = true;
-	}
-
-	async function handleAddQuestion() {
-		if (!quiz || !addQuestionForm.sectionId) return;
-		const match = SPOTIFY_TRACK_PATTERN.exec(addQuestionForm.spotifyTrackUrl.trim());
-		if (!match) {
-			toast.error($t('quizDetail.toast.invalidTrackUrl'));
-			return;
-		}
-		const trackId = match[1];
-		isAddingQuestion = true;
-		const result = await addSpotifyTrackQuestion(addQuestionForm.sectionId, trackId);
-		if (result.success) {
-			const sectionIndex = quiz.sections.findIndex((s) => s.id === addQuestionForm.sectionId);
-			if (sectionIndex !== -1) {
-				quiz.sections[sectionIndex].questions = [
-					...quiz.sections[sectionIndex].questions,
-					result.data
-				];
-			}
-			toast.success($t('quizDetail.toast.questionAdded'));
-			addQuestionDialogOpen = false;
-		} else {
-			toast.error($t('quizDetail.toast.addQuestionError'), { description: translateError(result.error) });
-		}
-		isAddingQuestion = false;
 	}
 
 	// === Editor: delete question ===
@@ -723,10 +657,6 @@
 								values: { used: regenerationsUsed, cap: REGEN_CAP }
 							})}
 						</Badge>
-						<Button variant="outline" size="sm" onclick={openAddSectionDialog}>
-							<Plus class="mr-1 h-4 w-4" />
-							{$t('quizDetail.editor.addSection')}
-						</Button>
 					{/if}
 				</div>
 			</div>
@@ -872,14 +802,6 @@
 													</div>
 												</div>
 											{/each}
-										</div>
-									{/if}
-									{#if canEdit}
-										<div class="mt-4 flex justify-center">
-											<Button variant="outline" size="sm" onclick={() => openAddQuestionDialog(section.id)}>
-												<Plus class="mr-1 h-4 w-4" />
-												{$t('quizDetail.editor.addQuestion')}
-											</Button>
 										</div>
 									{/if}
 								</Card.Content>
@@ -1111,42 +1033,6 @@
 	</Dialog.Content>
 </Dialog.Root>
 
-<!-- Add Section Dialog -->
-<Dialog.Root bind:open={addSectionDialogOpen}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>{$t('quizDetail.editor.addSectionDialog.title')}</Dialog.Title>
-			<Dialog.Description>{$t('quizDetail.editor.addSectionDialog.description')}</Dialog.Description>
-		</Dialog.Header>
-		<div class="grid gap-4 py-4">
-			<div class="grid gap-2">
-				<Label for="add-section-title">{$t('quizDetail.edit.form.sectionTitle')}</Label>
-				<Input id="add-section-title" bind:value={addSectionForm.title} maxlength={200} />
-			</div>
-			<div class="grid gap-2">
-				<Label for="add-section-description">{$t('quizDetail.edit.form.sectionDescription')}</Label>
-				<Textarea
-					id="add-section-description"
-					bind:value={addSectionForm.description}
-					rows={2}
-					maxlength={400}
-				/>
-			</div>
-		</div>
-		<Dialog.Footer>
-			<Button variant="outline" onclick={() => (addSectionDialogOpen = false)} disabled={isAddingSection}>
-				{$t('common.cancel')}
-			</Button>
-			<Button onclick={handleAddSection} disabled={isAddingSection || !addSectionForm.title.trim()}>
-				{#if isAddingSection}
-					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-				{/if}
-				{$t('quizDetail.editor.addSectionDialog.create')}
-			</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
-
 <!-- Delete Section Dialog -->
 <Dialog.Root bind:open={deleteSectionDialogOpen}>
 	<Dialog.Content>
@@ -1167,39 +1053,6 @@
 					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
 				{/if}
 				{$t('common.delete')}
-			</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
-
-<!-- Add Question Dialog -->
-<Dialog.Root bind:open={addQuestionDialogOpen}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>{$t('quizDetail.editor.addQuestionDialog.title')}</Dialog.Title>
-			<Dialog.Description>{$t('quizDetail.editor.addQuestionDialog.description')}</Dialog.Description>
-		</Dialog.Header>
-		<div class="grid gap-4 py-4">
-			<div class="grid gap-2">
-				<Label for="add-question-url">{$t('quizDetail.editor.addQuestionDialog.urlLabel')}</Label>
-				<Input
-					id="add-question-url"
-					type="url"
-					bind:value={addQuestionForm.spotifyTrackUrl}
-					placeholder="https://open.spotify.com/track/..."
-				/>
-				<p class="text-xs text-muted-foreground">{$t('quizDetail.editor.addQuestionDialog.hint')}</p>
-			</div>
-		</div>
-		<Dialog.Footer>
-			<Button variant="outline" onclick={() => (addQuestionDialogOpen = false)} disabled={isAddingQuestion}>
-				{$t('common.cancel')}
-			</Button>
-			<Button onclick={handleAddQuestion} disabled={isAddingQuestion || !addQuestionForm.spotifyTrackUrl.trim()}>
-				{#if isAddingQuestion}
-					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-				{/if}
-				{$t('quizDetail.editor.addQuestionDialog.create')}
 			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>
