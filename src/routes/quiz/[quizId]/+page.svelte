@@ -4,12 +4,14 @@
 	import { page } from '$app/state';
 	import { getPublicQuiz } from '$lib/api/quizzes';
 	import { getQuizRating, rateQuiz } from '$lib/api/ratings';
+	import { getQuizFavorite, favoriteQuiz, unfavoriteQuiz } from '$lib/api/favorites';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
 	import { toast } from 'svelte-sonner';
-	import type { Quiz, QuizRating } from '$lib/types/api';
+	import type { Quiz, QuizRating, QuizFavorite } from '$lib/types/api';
 	import StarRating from '$lib/components/app/StarRating.svelte';
+	import FavoriteButton from '$lib/components/app/FavoriteButton.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Skeleton } from '$lib/components/ui/skeleton';
@@ -33,6 +35,8 @@
 	let error = $state<string | null>(null);
 	let rating = $state<QuizRating | null>(null);
 	let isSavingRating = $state(false);
+	let favorite = $state<QuizFavorite | null>(null);
+	let isTogglingFavorite = $state(false);
 
 	const canRate = $derived(
 		!!auth.user && !!quiz && quiz.ownerId !== auth.user.id
@@ -85,16 +89,37 @@
 		const result = await getPublicQuiz(id);
 		if (result.success) {
 			quiz = result.data;
-			// Fetch rating in the background — anonymous users get average + count, logged-in
-			// users also get their own myStars to seed the widget.
+			// Fetch rating + favorite state in the background. Anonymous users get count-only
+			// for both; logged-in users also see their own selections.
 			getQuizRating(id).then((r) => {
 				if (r.success) rating = r.data;
+			});
+			getQuizFavorite(id).then((r) => {
+				if (r.success) favorite = r.data;
 			});
 		} else {
 			error = translateError(result.error);
 		}
 
 		isLoading = false;
+	}
+
+	async function handleToggleFavorite() {
+		if (!quiz || isTogglingFavorite) return;
+		if (!auth.user) {
+			toast.info($t('favorites.loginPrompt'));
+			return;
+		}
+		isTogglingFavorite = true;
+		const result = favorite?.favorited
+			? await unfavoriteQuiz(quiz.id)
+			: await favoriteQuiz(quiz.id);
+		if (result.success) {
+			favorite = result.data;
+		} else {
+			toast.error(translateError(result.error));
+		}
+		isTogglingFavorite = false;
 	}
 
 	async function handleRateQuiz(stars: number) {
@@ -206,8 +231,8 @@
 					{/if}
 					<Card.Title class="text-2xl">{quiz.title}</Card.Title>
 					<Card.Description class="text-base">{quiz.description}</Card.Description>
-					{#if rating}
-						<div class="flex justify-center pt-3">
+					<div class="flex flex-wrap items-center justify-center gap-3 pt-3">
+						{#if rating}
 							<StarRating
 								value={canRate ? rating.myStars : rating.average}
 								count={rating.count}
@@ -215,14 +240,22 @@
 								disabled={isSavingRating}
 								size="md"
 							/>
-						</div>
-						{#if canRate}
-							<p class="text-xs text-muted-foreground text-center pt-1">
-								{rating.myStars
-									? $t('rating.youRatedX', { values: { stars: rating.myStars } })
-									: $t('rating.rateThis')}
-							</p>
 						{/if}
+						{#if favorite}
+							<FavoriteButton
+								favorited={favorite.favorited}
+								count={favorite.count}
+								onToggle={handleToggleFavorite}
+								disabled={isTogglingFavorite}
+							/>
+						{/if}
+					</div>
+					{#if canRate && rating}
+						<p class="text-xs text-muted-foreground text-center pt-1">
+							{rating.myStars
+								? $t('rating.youRatedX', { values: { stars: rating.myStars } })
+								: $t('rating.rateThis')}
+						</p>
 					{/if}
 				</Card.Header>
 				<Card.Content>

@@ -241,6 +241,7 @@ export interface Quiz {
 	tags?: Tag[];
 	ratingAverage?: number | null;
 	ratingCount?: number;
+	favoriteCount?: number;
 }
 
 // Public Quiz Summary (lightweight for landing page)
@@ -260,6 +261,7 @@ export interface PublicQuizSummary {
 	tags?: Tag[];
 	ratingAverage?: number | null;
 	ratingCount?: number;
+	favoriteCount?: number;
 }
 
 export interface PublicQuizzesResponse {
@@ -286,6 +288,11 @@ export interface QuizRating {
 	average: number | null;
 	count: number;
 	myStars: number | null;
+}
+
+export interface QuizFavorite {
+	count: number;
+	favorited: boolean;
 }
 
 export interface QuizVisibility {

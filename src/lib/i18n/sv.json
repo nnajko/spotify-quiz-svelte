@@ -39,6 +39,7 @@
 		"dashboard": "Kontrollpanel",
 		"songs": "Låtar",
 		"quizzes": "Quiz",
+		"favorites": "Favoriter",
 		"explore": "Utforska",
 		"contact": "Kontakt",
 		"settings": "Inställningar",
@@ -1532,6 +1533,20 @@
 			"label": "Sortera efter",
 			"latest": "Senaste",
 			"topRated": "Högst betyg"
+		}
+	},
+	"favorites": {
+		"pageTitle": "Mina favoriter - Quizlas",
+		"title": "Favoriter",
+		"description": "Quiz du har bokmärkt från Utforska.",
+		"add": "Bokmärk",
+		"remove": "Ta bort bokmärke",
+		"loginPrompt": "Logga in för att bokmärka quiz.",
+		"count": "{count, plural, one {# bokmärkt quiz} other {# bokmärkta quiz}}",
+		"empty": {
+			"title": "Inga favoriter än",
+			"description": "Bokmärk quiz från Utforska för att hitta dem snabbt här.",
+			"cta": "Bläddra bland quiz"
 		}
 	},
 	"rating": {

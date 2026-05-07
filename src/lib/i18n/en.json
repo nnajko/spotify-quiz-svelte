@@ -39,6 +39,7 @@
 		"dashboard": "Dashboard",
 		"songs": "Songs",
 		"quizzes": "Quizzes",
+		"favorites": "Favorites",
 		"explore": "Explore",
 		"contact": "Contact",
 		"settings": "Settings",
@@ -1532,6 +1533,20 @@
 			"label": "Sort by",
 			"latest": "Latest",
 			"topRated": "Top rated"
+		}
+	},
+	"favorites": {
+		"pageTitle": "My Favorites - Quizlas",
+		"title": "Favorites",
+		"description": "Quizzes you've bookmarked from /explore.",
+		"add": "Bookmark",
+		"remove": "Remove bookmark",
+		"loginPrompt": "Log in to bookmark quizzes.",
+		"count": "{count, plural, one {# bookmarked quiz} other {# bookmarked quizzes}}",
+		"empty": {
+			"title": "No favorites yet",
+			"description": "Bookmark quizzes from Explore to keep them handy here.",
+			"cta": "Browse quizzes"
 		}
 	},
 	"rating": {

@@ -11,6 +11,10 @@
 	import { translateError } from '$lib/utils/translate-error';
 	import { getPublicQuizzes } from '$lib/api/quizzes';
 	import { getTags } from '$lib/api/tags';
+	import { getMyFavoriteIds, favoriteQuiz, unfavoriteQuiz } from '$lib/api/favorites';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { toast } from 'svelte-sonner';
+	import FavoriteButton from '$lib/components/app/FavoriteButton.svelte';
 	import type { PublicQuizSummary, Tag, PublicQuizSort } from '$lib/types/api';
 	import StarRating from '$lib/components/app/StarRating.svelte';
 	import { onMount } from 'svelte';
@@ -31,6 +35,8 @@
 	let availableTags = $state<Tag[]>([]);
 	let activeTagIds = $state<Set<string>>(new Set());
 	let sort = $state<PublicQuizSort>('latest');
+	let favoritedIds = $state<Set<string>>(new Set());
+	let togglingFavoriteId = $state<string | null>(null);
 
 	const PAGE_SIZE = 12;
 
@@ -121,6 +127,31 @@
 		searchTimeout = setTimeout(handleSearch, 300);
 	}
 
+	async function toggleFavorite(quiz: PublicQuizSummary) {
+		if (!auth.user) {
+			toast.info($t('favorites.loginPrompt'));
+			return;
+		}
+		if (togglingFavoriteId) return;
+		togglingFavoriteId = quiz.id;
+		const wasFavorited = favoritedIds.has(quiz.id);
+		const result = wasFavorited
+			? await unfavoriteQuiz(quiz.id)
+			: await favoriteQuiz(quiz.id);
+		if (result.success) {
+			const next = new Set(favoritedIds);
+			if (result.data.favorited) next.add(quiz.id);
+			else next.delete(quiz.id);
+			favoritedIds = next;
+			// Update the card's count in-place so we don't need to refetch the whole list.
+			quiz.favoriteCount = result.data.count;
+			quizzes = [...quizzes];
+		} else {
+			toast.error(translateError(result.error));
+		}
+		togglingFavoriteId = null;
+	}
+
 	function handleSortChange(event: Event) {
 		const target = event.target as HTMLSelectElement;
 		sort = target.value as PublicQuizSort;
@@ -143,6 +174,14 @@
 		const tagsResult = await getTags();
 		if (tagsResult.success) {
 			availableTags = tagsResult.data;
+		}
+
+		// Bulk-fetch the user's favorite IDs so cards render the bookmark icon in the right state.
+		if (auth.user) {
+			const favIds = await getMyFavoriteIds();
+			if (favIds.success) {
+				favoritedIds = new Set(favIds.data);
+			}
 		}
 
 		loadQuizzes();
@@ -286,15 +325,22 @@
 							<Card.Header>
 								<Card.Title class="line-clamp-1">{quiz.title}</Card.Title>
 								<Card.Description class="line-clamp-2">{quiz.description}</Card.Description>
-								{#if quiz.ratingCount && quiz.ratingCount > 0}
-									<div class="pt-1">
+								<div class="flex flex-wrap items-center gap-2 pt-1">
+									{#if quiz.ratingCount && quiz.ratingCount > 0}
 										<StarRating
 											value={quiz.ratingAverage ?? null}
 											count={quiz.ratingCount}
 											size="sm"
 										/>
-									</div>
-								{/if}
+									{/if}
+									<FavoriteButton
+										favorited={favoritedIds.has(quiz.id)}
+										count={quiz.favoriteCount ?? 0}
+										onToggle={() => toggleFavorite(quiz)}
+										disabled={togglingFavoriteId === quiz.id}
+										size="sm"
+									/>
+								</div>
 							</Card.Header>
 							<Card.Content class="flex-1">
 								<div class="flex flex-wrap gap-2 text-sm text-muted-foreground">
