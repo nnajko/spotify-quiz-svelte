@@ -194,7 +194,43 @@
 				</DropdownMenu.Root>
 			</div>
 	{:else}
-		<div class="flex flex-1 items-center justify-end gap-3">
+		<!-- Left-aligned public nav, mirrors the logged-in layout. -->
+		<nav aria-label={$t('nav.mainNavigation')} class="hidden flex-1 items-center gap-6 md:flex">
+			<a
+				href="/explore"
+				class="flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary {isActive(
+					'/explore'
+				)
+					? 'text-primary'
+					: 'text-muted-foreground'}"
+			>
+				<Compass class="h-4 w-4" />
+				{$t('nav.explore')}
+			</a>
+			<a
+				href="/quick-play"
+				class="flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary {isActive(
+					'/quick-play'
+				)
+					? 'text-primary'
+					: 'text-muted-foreground'}"
+			>
+				<Zap class="h-4 w-4" />
+				{$t('nav.quickPlay')}
+			</a>
+			<a
+				href="/contact"
+				class="flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary {isActive(
+					'/contact'
+				)
+					? 'text-primary'
+					: 'text-muted-foreground'}"
+			>
+				{$t('nav.contact')}
+			</a>
+		</nav>
+
+		<div class="flex flex-1 items-center justify-end gap-3 md:flex-none">
 			<!-- Language Switcher -->
 			<LanguageSwitcher />
 
@@ -224,27 +260,39 @@
 					</DropdownMenu.Item>
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
-			<a
-				href="/explore"
-				class="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-primary sm:inline-flex sm:items-center sm:gap-1.5"
-			>
-				<Compass class="h-4 w-4" />
-				{$t('nav.explore')}
-			</a>
-			<a
-				href="/quick-play"
-				class="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-primary sm:inline-flex sm:items-center sm:gap-1.5"
-			>
-				<Zap class="h-4 w-4" />
-				{$t('nav.quickPlay')}
-			</a>
-			<a
-				href="/contact"
-				class="hidden text-sm font-medium text-muted-foreground transition-colors hover:text-primary md:inline-flex"
-			>
-				{$t('nav.contact')}
-			</a>
 			<Button href="/login">{$t('nav.signIn')}</Button>
+
+			<!-- Mobile menu for the left nav links -->
+			<DropdownMenu.Root>
+				<DropdownMenu.Trigger>
+					{#snippet child({ props })}
+						<Button variant="ghost" size="icon" class="md:hidden" {...props}>
+							<Menu class="h-5 w-5" />
+							<span class="sr-only">{$t('nav.toggleMenu')}</span>
+						</Button>
+					{/snippet}
+				</DropdownMenu.Trigger>
+				<DropdownMenu.Content class="w-56" align="end">
+					<DropdownMenu.Item>
+						<a href="/explore" class="flex w-full items-center">
+							<Compass class="mr-2 h-4 w-4" />
+							{$t('nav.explore')}
+						</a>
+					</DropdownMenu.Item>
+					<DropdownMenu.Item>
+						<a href="/quick-play" class="flex w-full items-center">
+							<Zap class="mr-2 h-4 w-4" />
+							{$t('nav.quickPlay')}
+						</a>
+					</DropdownMenu.Item>
+					<DropdownMenu.Item>
+						<a href="/contact" class="flex w-full items-center">
+							<Mail class="mr-2 h-4 w-4" />
+							{$t('nav.contact')}
+						</a>
+					</DropdownMenu.Item>
+				</DropdownMenu.Content>
+			</DropdownMenu.Root>
 		</div>
 	{/if}
 	</div>
