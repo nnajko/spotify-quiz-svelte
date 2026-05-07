@@ -79,11 +79,17 @@ export interface PlaylistPreview {
 	tracks: PlaylistPreviewTrack[];
 }
 
-export interface BackfillSongPreviewsResponse {
+export type BackfillState = 'Idle' | 'Running' | 'Completed' | 'Failed';
+
+export interface BackfillStatus {
+	state: BackfillState;
+	startedAt?: string | null;
+	completedAt?: string | null;
+	total: number;
 	processed: number;
 	updated: number;
 	noMatch: number;
-	remaining: number;
+	errorMessage?: string | null;
 }
 
 export interface Banner {

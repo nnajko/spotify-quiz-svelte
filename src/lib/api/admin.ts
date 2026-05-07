@@ -22,7 +22,7 @@ import type {
 	QuizRejection,
 	RejectQuizRequest,
 	CoverImageDto,
-	BackfillSongPreviewsResponse
+	BackfillStatus
 } from '$lib/types/api';
 
 /**
@@ -33,14 +33,18 @@ export async function grantCredit(userId: string): Promise<Result<AdminGrantCred
 }
 
 /**
- * Backfill iTunes preview URLs for songs missing them (admin only).
- * Processes up to `batchSize` songs per call. Re-call until response.remaining === 0.
+ * Start the song-preview backfill background job (admin only).
+ * If a job is already running, this call returns the current status without starting another.
  */
-export async function backfillSongPreviews(
-	batchSize?: number
-): Promise<Result<BackfillSongPreviewsResponse>> {
-	const qs = batchSize ? `?batchSize=${batchSize}` : '';
-	return api.post<BackfillSongPreviewsResponse>(`/api/admin/songs/backfill-previews${qs}`);
+export async function startBackfillSongPreviews(): Promise<Result<BackfillStatus>> {
+	return api.post<BackfillStatus>('/api/admin/songs/backfill-previews');
+}
+
+/**
+ * Poll the running backfill job's progress.
+ */
+export async function getBackfillSongPreviewsStatus(): Promise<Result<BackfillStatus>> {
+	return api.get<BackfillStatus>('/api/admin/songs/backfill-previews/status');
 }
 
 /**

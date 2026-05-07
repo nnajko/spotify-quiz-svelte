@@ -1,9 +1,9 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { getSongs, addSong, updateSong, deleteSong } from '$lib/api/songs';
-	import { backfillSongPreviews } from '$lib/api/admin';
-	import type { Song, UpdateSongRequest } from '$lib/types/api';
+	import { startBackfillSongPreviews, getBackfillSongPreviewsStatus } from '$lib/api/admin';
+	import type { Song, UpdateSongRequest, BackfillStatus } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Badge } from '$lib/components/ui/badge';
@@ -47,40 +47,60 @@
 	let songToDelete = $state<Song | null>(null);
 	let isDeleting = $state(false);
 
-	// Backfill state
-	let isBackfilling = $state(false);
-	let backfillProgress = $state<{ updated: number; noMatch: number; remaining: number } | null>(null);
+	// Backfill state — single source of truth comes from the server's status endpoint.
+	let backfillStatus = $state<BackfillStatus | null>(null);
+	let pollTimer: ReturnType<typeof setTimeout> | null = null;
+	const isBackfilling = $derived(backfillStatus?.state === 'Running');
 
-	async function handleBackfillPreviews() {
-		isBackfilling = true;
-		let totalUpdated = 0;
-		let totalNoMatch = 0;
-		try {
-			while (true) {
-				const result = await backfillSongPreviews(25);
-				if (!result.success) {
-					toast.error($t('admin.songs.backfillError'), { description: translateError(result.error) });
-					break;
-				}
-				totalUpdated += result.data.updated;
-				totalNoMatch += result.data.noMatch;
-				backfillProgress = {
-					updated: totalUpdated,
-					noMatch: totalNoMatch,
-					remaining: result.data.remaining
-				};
-				if (result.data.processed === 0 || result.data.remaining === 0) {
-					toast.success($t('admin.songs.backfillDone', {
-						values: { updated: totalUpdated, noMatch: totalNoMatch }
-					}));
-					await loadSongs();
-					break;
-				}
-			}
-		} finally {
-			isBackfilling = false;
+	function stopPolling() {
+		if (pollTimer) {
+			clearTimeout(pollTimer);
+			pollTimer = null;
 		}
 	}
+
+	function schedulePoll() {
+		stopPolling();
+		pollTimer = setTimeout(pollBackfill, 3000);
+	}
+
+	async function pollBackfill() {
+		const result = await getBackfillSongPreviewsStatus();
+		if (!result.success) {
+			// Don't toast on transient poll failures; just retry.
+			schedulePoll();
+			return;
+		}
+
+		const previousState = backfillStatus?.state;
+		backfillStatus = result.data;
+
+		if (result.data.state === 'Running') {
+			schedulePoll();
+		} else if (previousState === 'Running' && result.data.state === 'Completed') {
+			toast.success($t('admin.songs.backfillDone', {
+				values: { updated: result.data.updated, noMatch: result.data.noMatch }
+			}));
+			await loadSongs();
+		} else if (previousState === 'Running' && result.data.state === 'Failed') {
+			toast.error($t('admin.songs.backfillError'), {
+				description: result.data.errorMessage ?? undefined
+			});
+		}
+	}
+
+	async function handleBackfillPreviews() {
+		const result = await startBackfillSongPreviews();
+		if (!result.success) {
+			toast.error($t('admin.songs.backfillError'), { description: translateError(result.error) });
+			return;
+		}
+		backfillStatus = result.data;
+		toast.info($t('admin.songs.backfillStarted'));
+		schedulePoll();
+	}
+
+	onDestroy(stopPolling);
 
 	const missingPreviewCount = $derived(songs.filter((s) => !s.previewUrl).length);
 
@@ -192,7 +212,11 @@
 		isDeleting = false;
 	}
 
-	onMount(loadSongs);
+	onMount(async () => {
+		await loadSongs();
+		// Re-attach to a backfill that's still running from a previous page visit.
+		await pollBackfill();
+	});
 </script>
 
 <svelte:head>
@@ -207,18 +231,14 @@
 		</div>
 		<div class="flex gap-2">
 			<Button variant="outline" onclick={handleBackfillPreviews} disabled={isBackfilling}>
-				{#if isBackfilling}
+				{#if isBackfilling && backfillStatus}
 					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-					{#if backfillProgress}
-						{$t('admin.songs.backfillProgress', {
-							values: {
-								updated: backfillProgress.updated,
-								remaining: backfillProgress.remaining
-							}
-						})}
-					{:else}
-						{$t('admin.songs.backfillStarting')}
-					{/if}
+					{$t('admin.songs.backfillProgress', {
+						values: {
+							processed: backfillStatus.processed,
+							total: backfillStatus.total
+						}
+					})}
 				{:else}
 					<Download class="mr-2 h-4 w-4" />
 					{$t('admin.songs.backfillButton')}
