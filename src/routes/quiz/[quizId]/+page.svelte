@@ -3,9 +3,13 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getPublicQuiz } from '$lib/api/quizzes';
+	import { getQuizRating, rateQuiz } from '$lib/api/ratings';
+	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
-	import type { Quiz } from '$lib/types/api';
+	import { toast } from 'svelte-sonner';
+	import type { Quiz, QuizRating } from '$lib/types/api';
+	import StarRating from '$lib/components/app/StarRating.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Skeleton } from '$lib/components/ui/skeleton';
@@ -27,6 +31,12 @@
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);
+	let rating = $state<QuizRating | null>(null);
+	let isSavingRating = $state(false);
+
+	const canRate = $derived(
+		!!auth.user && !!quiz && quiz.ownerId !== auth.user.id
+	);
 
 	const quizId = $derived(page.params.quizId);
 	const totalQuestions = $derived(
@@ -75,12 +85,29 @@
 		const result = await getPublicQuiz(id);
 		if (result.success) {
 			quiz = result.data;
+			// Fetch rating in the background — anonymous users get average + count, logged-in
+			// users also get their own myStars to seed the widget.
+			getQuizRating(id).then((r) => {
+				if (r.success) rating = r.data;
+			});
 		} else {
-		error = translateError(result.error);
+			error = translateError(result.error);
+		}
+
+		isLoading = false;
 	}
 
-	isLoading = false;
-}
+	async function handleRateQuiz(stars: number) {
+		if (!quiz || isSavingRating) return;
+		isSavingRating = true;
+		const result = await rateQuiz(quiz.id, stars);
+		if (result.success) {
+			rating = result.data;
+		} else {
+			toast.error(translateError(result.error));
+		}
+		isSavingRating = false;
+	}
 
 	function playSolo() {
 		goto(`/play/${quizId}`);
@@ -179,6 +206,24 @@
 					{/if}
 					<Card.Title class="text-2xl">{quiz.title}</Card.Title>
 					<Card.Description class="text-base">{quiz.description}</Card.Description>
+					{#if rating}
+						<div class="flex justify-center pt-3">
+							<StarRating
+								value={canRate ? rating.myStars : rating.average}
+								count={rating.count}
+								onSelect={canRate ? handleRateQuiz : undefined}
+								disabled={isSavingRating}
+								size="md"
+							/>
+						</div>
+						{#if canRate}
+							<p class="text-xs text-muted-foreground text-center pt-1">
+								{rating.myStars
+									? $t('rating.youRatedX', { values: { stars: rating.myStars } })
+									: $t('rating.rateThis')}
+							</p>
+						{/if}
+					{/if}
 				</Card.Header>
 				<Card.Content>
 					<!-- Quiz Stats -->

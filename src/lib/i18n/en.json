@@ -1527,6 +1527,20 @@
 		"quizzesFound": "{count, plural, one {# quiz} other {# quizzes}} found",
 		"tags": {
 			"clear": "Clear filters"
+		},
+		"sort": {
+			"label": "Sort by",
+			"latest": "Latest",
+			"topRated": "Top rated"
+		}
+	},
+	"rating": {
+		"rateThis": "Rate this quiz",
+		"youRatedX": "You rated this {stars}/5",
+		"notEnoughVotes": "{count, plural, one {# vote} other {# votes}} so far",
+		"aria": {
+			"label": "Rating",
+			"starN": "Rate {n} out of 5"
 		}
 	},
 	"profile": {

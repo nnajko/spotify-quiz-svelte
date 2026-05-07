@@ -239,6 +239,8 @@ export interface Quiz {
 	regenerationsUsed?: number;
 	regenerationCap?: number;
 	tags?: Tag[];
+	ratingAverage?: number | null;
+	ratingCount?: number;
 }
 
 // Public Quiz Summary (lightweight for landing page)
@@ -256,6 +258,8 @@ export interface PublicQuizSummary {
 	coverImageAuthor?: string | null;
 	coverImageAuthorUrl?: string | null;
 	tags?: Tag[];
+	ratingAverage?: number | null;
+	ratingCount?: number;
 }
 
 export interface PublicQuizzesResponse {
@@ -268,11 +272,20 @@ export interface PublicQuizzesResponse {
 	hasPreviousPage: boolean;
 }
 
+export type PublicQuizSort = 'latest' | 'top_rated';
+
 export interface GetPublicQuizzesParams {
 	page?: number;
 	pageSize?: number;
 	search?: string;
 	tagIds?: string[];
+	sort?: PublicQuizSort;
+}
+
+export interface QuizRating {
+	average: number | null;
+	count: number;
+	myStars: number | null;
 }
 
 export interface QuizVisibility {

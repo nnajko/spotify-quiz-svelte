@@ -11,7 +11,8 @@
 	import { translateError } from '$lib/utils/translate-error';
 	import { getPublicQuizzes } from '$lib/api/quizzes';
 	import { getTags } from '$lib/api/tags';
-	import type { PublicQuizSummary, Tag } from '$lib/types/api';
+	import type { PublicQuizSummary, Tag, PublicQuizSort } from '$lib/types/api';
+	import StarRating from '$lib/components/app/StarRating.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -29,15 +30,21 @@
 
 	let availableTags = $state<Tag[]>([]);
 	let activeTagIds = $state<Set<string>>(new Set());
+	let sort = $state<PublicQuizSort>('latest');
 
 	const PAGE_SIZE = 12;
 
-	function syncTagsToUrl() {
+	function syncFiltersToUrl() {
 		const url = new URL(page.url);
 		if (activeTagIds.size > 0) {
 			url.searchParams.set('tags', Array.from(activeTagIds).join(','));
 		} else {
 			url.searchParams.delete('tags');
+		}
+		if (sort !== 'latest') {
+			url.searchParams.set('sort', sort);
+		} else {
+			url.searchParams.delete('sort');
 		}
 		goto(url.pathname + url.search, { replaceState: true, keepFocus: true, noScroll: true });
 	}
@@ -50,14 +57,14 @@
 			next.add(id);
 		}
 		activeTagIds = next;
-		syncTagsToUrl();
+		syncFiltersToUrl();
 		currentPage = 1;
 		loadQuizzes(1, false);
 	}
 
 	function clearTags() {
 		activeTagIds = new Set();
-		syncTagsToUrl();
+		syncFiltersToUrl();
 		currentPage = 1;
 		loadQuizzes(1, false);
 	}
@@ -74,7 +81,8 @@
 			page,
 			pageSize: PAGE_SIZE,
 			search: searchQuery || undefined,
-			tagIds: activeTagIds.size > 0 ? Array.from(activeTagIds) : undefined
+			tagIds: activeTagIds.size > 0 ? Array.from(activeTagIds) : undefined,
+			sort
 		});
 
 		if (result.success) {
@@ -113,11 +121,23 @@
 		searchTimeout = setTimeout(handleSearch, 300);
 	}
 
+	function handleSortChange(event: Event) {
+		const target = event.target as HTMLSelectElement;
+		sort = target.value as PublicQuizSort;
+		syncFiltersToUrl();
+		currentPage = 1;
+		loadQuizzes(1, false);
+	}
+
 	onMount(async () => {
-		// Restore tag filter from ?tags=guid,guid query string for shareability.
+		// Restore tag filter and sort from query string for shareability.
 		const tagsParam = page.url.searchParams.get('tags');
 		if (tagsParam) {
 			activeTagIds = new Set(tagsParam.split(',').filter(Boolean));
+		}
+		const sortParam = page.url.searchParams.get('sort');
+		if (sortParam === 'top_rated') {
+			sort = 'top_rated';
 		}
 
 		const tagsResult = await getTags();
@@ -150,19 +170,28 @@
 				</p>
 			</div>
 
-			<!-- Search -->
-			<div class="mb-4 flex justify-center">
+			<!-- Search + Sort -->
+			<div class="mb-4 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
 				<div class="relative w-full max-w-lg">
-				<Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-				<Input
-					type="text"
-					placeholder={$t('explore.searchPlaceholder')}
-					class="pl-10"
-					bind:value={searchQuery}
-					oninput={onSearchInput}
-					aria-label={$t('common.searchQuizzes')}
-				/>
-			</div>
+					<Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+					<Input
+						type="text"
+						placeholder={$t('explore.searchPlaceholder')}
+						class="pl-10"
+						bind:value={searchQuery}
+						oninput={onSearchInput}
+						aria-label={$t('common.searchQuizzes')}
+					/>
+				</div>
+				<select
+					class="h-9 rounded-md border border-input bg-background px-3 text-sm"
+					value={sort}
+					onchange={handleSortChange}
+					aria-label={$t('explore.sort.label')}
+				>
+					<option value="latest">{$t('explore.sort.latest')}</option>
+					<option value="top_rated">{$t('explore.sort.topRated')}</option>
+				</select>
 			</div>
 
 			<!-- Tag filter chips -->
@@ -257,6 +286,15 @@
 							<Card.Header>
 								<Card.Title class="line-clamp-1">{quiz.title}</Card.Title>
 								<Card.Description class="line-clamp-2">{quiz.description}</Card.Description>
+								{#if quiz.ratingCount && quiz.ratingCount > 0}
+									<div class="pt-1">
+										<StarRating
+											value={quiz.ratingAverage ?? null}
+											count={quiz.ratingCount}
+											size="sm"
+										/>
+									</div>
+								{/if}
 							</Card.Header>
 							<Card.Content class="flex-1">
 								<div class="flex flex-wrap gap-2 text-sm text-muted-foreground">

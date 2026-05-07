@@ -1527,6 +1527,20 @@
 		"quizzesFound": "{count, plural, one {# quiz} other {# quiz}} hittade",
 		"tags": {
 			"clear": "Rensa filter"
+		},
+		"sort": {
+			"label": "Sortera efter",
+			"latest": "Senaste",
+			"topRated": "Högst betyg"
+		}
+	},
+	"rating": {
+		"rateThis": "Betygsätt detta quiz",
+		"youRatedX": "Du gav detta {stars}/5",
+		"notEnoughVotes": "{count, plural, one {# röst} other {# röster}} hittills",
+		"aria": {
+			"label": "Betyg",
+			"starN": "Betygsätt {n} av 5"
 		}
 	},
 	"profile": {
