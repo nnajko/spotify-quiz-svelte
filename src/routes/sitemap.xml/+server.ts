@@ -8,6 +8,7 @@ interface PublicQuizSummary {
 	id: string;
 	title: string;
 	createdAt: string;
+	creatorUsername?: string | null;
 }
 
 interface PublicQuizzesResponse {
@@ -101,6 +102,22 @@ export const GET: RequestHandler = async () => {
 		xml += `    <lastmod>${formatDate(quiz.createdAt)}</lastmod>\n`;
 		xml += `    <changefreq>monthly</changefreq>\n`;
 		xml += `    <priority>0.7</priority>\n`;
+		xml += '  </url>\n';
+	}
+
+	// Add creator profile pages — derive distinct usernames from the public-quiz response.
+	const usernames = new Set<string>();
+	for (const quiz of publicQuizzes) {
+		if (quiz.creatorUsername) {
+			usernames.add(quiz.creatorUsername);
+		}
+	}
+	for (const username of usernames) {
+		xml += '  <url>\n';
+		xml += `    <loc>${escapeXml(SITE_URL + '/u/' + username)}</loc>\n`;
+		xml += `    <lastmod>${today}</lastmod>\n`;
+		xml += `    <changefreq>weekly</changefreq>\n`;
+		xml += `    <priority>0.5</priority>\n`;
 		xml += '  </url>\n';
 	}
 

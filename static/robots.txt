@@ -7,7 +7,6 @@ Allow: /
 Disallow: /dashboard
 Disallow: /quizzes
 Disallow: /credits
-Disallow: /spotify/callback
 Disallow: /admin
 Disallow: /play/
 Disallow: /host/

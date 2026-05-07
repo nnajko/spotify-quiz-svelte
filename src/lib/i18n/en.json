@@ -531,17 +531,62 @@
 				"question": "Question",
 				"questionPlaceholder": "Enter the question",
 				"answer": "Answer",
-				"answerPlaceholder": "Enter the answer"
+				"answerPlaceholder": "Enter the answer",
+				"sectionTitle": "Section title",
+				"sectionDescription": "Section description",
+				"tagsLabel": "Tags ({selected}/{max})"
 			},
 			"save": "Save Changes",
 			"saving": "Saving...",
 			"disabled": "Editing is disabled while the quiz is pending approval or published"
 		},
+		"editor": {
+			"addSection": "Add section",
+			"addQuestion": "Add question",
+			"deleteSection": "Delete section",
+			"deleteQuestion": "Delete question",
+			"regenerate": "Regenerate question ({remaining} left)",
+			"regenLimitTooltip": "You've used all {cap} regenerations for this quiz",
+			"regenCounter": "Regens: {used}/{cap}",
+			"regenTooltip": "Free regenerations used on this quiz (capped at {cap})",
+			"addSectionDialog": {
+				"title": "Add a section",
+				"description": "Sections group related questions in your quiz.",
+				"create": "Create section"
+			},
+			"deleteSectionDialog": {
+				"title": "Delete this section?",
+				"description": "This permanently removes \"{title}\" and all its questions from the quiz."
+			},
+			"addQuestionDialog": {
+				"title": "Add a question",
+				"description": "Paste a Spotify track URL and the AI will write a question that fits this section.",
+				"urlLabel": "Spotify track URL",
+				"hint": "Open Spotify, find a track, click ⋯ → Share → Copy link to track.",
+				"create": "Generate question"
+			},
+			"deleteQuestionDialog": {
+				"title": "Delete this question?",
+				"description": "This permanently removes the question from the section."
+			}
+		},
 		"toast": {
 			"quizUpdated": "Quiz updated successfully",
 			"sectionUpdated": "Section updated successfully",
 			"questionUpdated": "Question updated successfully",
-			"updateError": "Failed to update"
+			"updateError": "Failed to update",
+			"sectionAdded": "Section added",
+			"addSectionError": "Couldn't add section",
+			"sectionDeleted": "Section deleted",
+			"deleteSectionError": "Couldn't delete section",
+			"questionAdded": "Question added",
+			"addQuestionError": "Couldn't add question",
+			"questionDeleted": "Question deleted",
+			"deleteQuestionError": "Couldn't delete question",
+			"regenerated": "Question regenerated",
+			"regenerateError": "Couldn't regenerate question",
+			"reorderError": "Couldn't save the new order",
+			"invalidTrackUrl": "That doesn't look like a valid Spotify track URL"
 		}
 	},
 	"songs": {
@@ -850,6 +895,19 @@
 		"pageTitle": "Settings - Quizlas",
 		"title": "Settings",
 		"description": "Manage your account settings.",
+		"username": {
+			"title": "Public profile username",
+			"description": "Pick a username to enable your public profile page at quizlas.se/u/{your-name}. Leave blank to keep your profile private.",
+			"label": "Username",
+			"hint": "3–30 characters: lowercase letters, digits, and hyphens only.",
+			"invalid": "Use 3–30 characters: lowercase letters, digits, and hyphens.",
+			"preview": "Your profile will live at:",
+			"save": "Save username",
+			"toast": {
+				"saved": "Username saved",
+				"error": "Couldn't save username"
+			}
+		},
 		"language": {
 			"title": "Email Language",
 			"description": "Choose which language you want to receive emails in (e.g. verification, password reset).",
@@ -958,7 +1016,44 @@
 				"banners": {
 					"title": "Banners",
 					"description": "Manage site-wide announcement banners"
+				},
+				"tags": {
+					"title": "Tags",
+					"description": "Manage the public taxonomy used to filter /explore"
 				}
+			}
+		},
+		"tags": {
+			"pageTitle": "Tags - Admin - Quizlas",
+			"title": "Tags",
+			"description": "Curated taxonomy. Creators pick from this list when assigning tags to their quizzes; visitors filter /explore by them.",
+			"create": "New tag",
+			"empty": "No tags yet — create one to start categorizing quizzes.",
+			"inactive": "Hidden",
+			"field": {
+				"name": "Display name",
+				"slug": "Slug (URL-safe)",
+				"slugHint": "Lowercase letters, numbers, and hyphens only. Used in filter URLs.",
+				"isActive": "Active (visible to creators and on /explore)"
+			},
+			"createDialog": {
+				"title": "Create a tag",
+				"description": "Tags are admin-curated. Creators can pick up to 3 active tags per quiz."
+			},
+			"editDialog": {
+				"title": "Edit tag"
+			},
+			"deleteDialog": {
+				"title": "Delete this tag?",
+				"description": "This permanently removes \"{name}\" and detaches it from all quizzes that currently use it."
+			},
+			"toast": {
+				"created": "Tag created",
+				"createError": "Couldn't create tag",
+				"updated": "Tag updated",
+				"updateError": "Couldn't update tag",
+				"deleted": "Tag deleted",
+				"deleteError": "Couldn't delete tag"
 			}
 		},
 		"banners": {
@@ -1412,6 +1507,7 @@
 		"sections": "{count, plural, one {# section} other {# sections}}",
 		"questions": "{count, plural, one {# question} other {# questions}}",
 		"by": "by {creator}",
+		"byPrefix": "by",
 		"playNow": "Play Now",
 		"loadMore": "Load More",
 		"loading": "Loading quizzes...",
@@ -1419,7 +1515,22 @@
 		"noResults": "No quizzes match your search",
 		"loadError": "Failed to load quizzes",
 		"quizzesAvailable": "{count, plural, one {# quiz} other {# quizzes}} available",
-		"quizzesFound": "{count, plural, one {# quiz} other {# quizzes}} found"
+		"quizzesFound": "{count, plural, one {# quiz} other {# quizzes}} found",
+		"tags": {
+			"clear": "Clear filters"
+		}
+	},
+	"profile": {
+		"pageTitle": "{name} - Quizlas",
+		"metaDescription": "Music quizzes by {name}. {count, plural, one {# public quiz} other {# public quizzes}}.",
+		"quizCount": "{count, plural, =0 {No public quizzes yet} one {# public quiz} other {# public quizzes}}",
+		"empty": "No public quizzes yet",
+		"notFound": {
+			"pageTitle": "Profile not found - Quizlas",
+			"title": "Profile not found",
+			"description": "We couldn't find a Quizlas user with that username.",
+			"cta": "Browse public quizzes"
+		}
 	},
 	"footer": {
 		"copyright": "© {year} Quizlas. All rights reserved.",

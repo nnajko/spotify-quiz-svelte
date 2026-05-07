@@ -25,3 +25,10 @@ export async function updateQuestion(id: string, data: UpdateQuestionRequest): P
 export async function deleteQuestion(id: string): Promise<Result<void>> {
 	return api.delete<void>(`/api/questions/${id}`);
 }
+
+/**
+ * Ask the AI to regenerate a single question. Free, but rate-limited to a per-quiz cap (10).
+ */
+export async function regenerateQuestion(id: string): Promise<Result<Question>> {
+	return api.post<Question>(`/api/questions/${id}/regenerate`);
+}

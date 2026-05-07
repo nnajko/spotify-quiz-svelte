@@ -38,6 +38,9 @@ export async function getPublicQuizzes(
 	if (params?.page) searchParams.set('page', params.page.toString());
 	if (params?.pageSize) searchParams.set('pageSize', params.pageSize.toString());
 	if (params?.search) searchParams.set('search', params.search);
+	if (params?.tagIds && params.tagIds.length > 0) {
+		searchParams.set('tagIds', params.tagIds.join(','));
+	}
 
 	const queryString = searchParams.toString();
 	const url = `/api/quizzes/public${queryString ? `?${queryString}` : ''}`;

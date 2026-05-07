@@ -3,18 +3,38 @@
 	import { t, enableLanguageSwitcher } from '$lib/i18n';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { changePassword } from '$lib/api/auth';
+	import { setUsername } from '$lib/api/users';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import { Lock, Loader2, KeyRound, AlertTriangle, Trash2, Globe } from '@lucide/svelte';
+	import { Lock, Loader2, KeyRound, AlertTriangle, Trash2, Globe, AtSign } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { translateError } from '$lib/utils/translate-error';
 
 	// Language preference state
 	let isSavingLanguage = $state(false);
 	let selectedLanguage = $derived(auth.user?.languagePreference || 'sv');
+
+	// Username state
+	let usernameInput = $state(auth.user?.username ?? '');
+	let isSavingUsername = $state(false);
+	const USERNAME_REGEX = /^[a-z0-9-]{3,30}$/;
+	const usernameValid = $derived(usernameInput === '' || USERNAME_REGEX.test(usernameInput));
+
+	async function handleUsernameSave() {
+		if (!usernameValid) return;
+		isSavingUsername = true;
+		const trimmed = usernameInput.trim().toLowerCase() || null;
+		const result = await setUsername(trimmed);
+		if (result.success) {
+			toast.success($t('settings.username.toast.saved'));
+		} else {
+			toast.error($t('settings.username.toast.error'), { description: translateError(result.error) });
+		}
+		isSavingUsername = false;
+	}
 
 	// Change password state
 	let currentPassword = $state('');
@@ -108,6 +128,46 @@
 		<h1 class="text-3xl font-bold tracking-tight">{$t('settings.title')}</h1>
 		<p class="text-muted-foreground">{$t('settings.description')}</p>
 	</div>
+
+	<!-- Public profile username -->
+	<Card.Root class="mb-6">
+		<Card.Header>
+			<Card.Title class="flex items-center gap-2">
+				<AtSign class="h-5 w-5" />
+				{$t('settings.username.title')}
+			</Card.Title>
+			<Card.Description>{$t('settings.username.description')}</Card.Description>
+		</Card.Header>
+		<Card.Content>
+			<div class="space-y-2">
+				<Label for="settings-username">{$t('settings.username.label')}</Label>
+				<Input
+					id="settings-username"
+					bind:value={usernameInput}
+					placeholder="your-name"
+					maxlength={30}
+				/>
+				{#if !usernameValid}
+					<p class="text-sm text-destructive">{$t('settings.username.invalid')}</p>
+				{:else if usernameInput}
+					<p class="text-xs text-muted-foreground">
+						{$t('settings.username.preview')}
+						<code class="ml-1">/u/{usernameInput.toLowerCase()}</code>
+					</p>
+				{:else}
+					<p class="text-xs text-muted-foreground">{$t('settings.username.hint')}</p>
+				{/if}
+			</div>
+		</Card.Content>
+		<Card.Footer>
+			<Button onclick={handleUsernameSave} disabled={isSavingUsername || !usernameValid}>
+				{#if isSavingUsername}
+					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+				{/if}
+				{$t('settings.username.save')}
+			</Button>
+		</Card.Footer>
+	</Card.Root>
 
 	<!-- Email Language Preference (only shown when language switching is enabled) -->
 	{#if enableLanguageSwitcher}

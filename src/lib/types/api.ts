@@ -56,6 +56,7 @@ export interface User {
 	lastName: string;
 	role?: UserRole;
 	languagePreference?: string;
+	username?: string | null;
 }
 
 export interface UpdateUserRequest {
@@ -112,6 +113,46 @@ export interface UpdateBannerRequest {
 	text: string;
 	linkUrl?: string | null;
 	linkLabel?: string | null;
+}
+
+export interface Tag {
+	id: string;
+	slug: string;
+	name: string;
+	isActive: boolean;
+}
+
+export interface CreateTagRequest {
+	slug: string;
+	name: string;
+	isActive: boolean;
+}
+
+export interface UpdateTagRequest {
+	slug: string;
+	name: string;
+	isActive: boolean;
+}
+
+export interface PublicProfile {
+	username: string;
+	displayName: string;
+	quizCount: number;
+	quizzes: PublicQuizSummaryListItem[];
+}
+
+export interface PublicQuizSummaryListItem {
+	id: string;
+	title: string;
+	description: string;
+	sectionCount: number;
+	questionCount: number;
+	createdAt: string;
+	coverImageUrl?: string | null;
+	coverImageThumbUrl?: string | null;
+	coverImageAuthor?: string | null;
+	coverImageAuthorUrl?: string | null;
+	tags: Tag[];
 }
 
 // Song
@@ -195,6 +236,9 @@ export interface Quiz {
 	coverImageThumbUrl?: string | null;
 	coverImageAuthor?: string | null;
 	coverImageAuthorUrl?: string | null;
+	regenerationsUsed?: number;
+	regenerationCap?: number;
+	tags?: Tag[];
 }
 
 // Public Quiz Summary (lightweight for landing page)
@@ -206,10 +250,12 @@ export interface PublicQuizSummary {
 	questionCount: number;
 	createdAt: string;
 	creatorName: string;
+	creatorUsername?: string | null;
 	coverImageUrl?: string | null;
 	coverImageThumbUrl?: string | null;
 	coverImageAuthor?: string | null;
 	coverImageAuthorUrl?: string | null;
+	tags?: Tag[];
 }
 
 export interface PublicQuizzesResponse {
@@ -226,6 +272,7 @@ export interface GetPublicQuizzesParams {
 	page?: number;
 	pageSize?: number;
 	search?: string;
+	tagIds?: string[];
 }
 
 export interface QuizVisibility {
@@ -358,6 +405,8 @@ export interface UpdateQuizRequest {
 	description: string;
 	decisiveQuestion: string;
 	decisiveAnswer: string;
+	/** When set, replaces the quiz's tag set with these tag IDs. Pass undefined to leave unchanged. */
+	tagIds?: string[];
 }
 
 // Admin Quiz Summary (all quizzes listing)

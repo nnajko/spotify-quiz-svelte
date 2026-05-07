@@ -10,8 +10,11 @@
 	import { Search, Play, Loader2, Calendar, Music } from '@lucide/svelte';
 	import { translateError } from '$lib/utils/translate-error';
 	import { getPublicQuizzes } from '$lib/api/quizzes';
-	import type { PublicQuizSummary } from '$lib/types/api';
+	import { getTags } from '$lib/api/tags';
+	import type { PublicQuizSummary, Tag } from '$lib/types/api';
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
+	import { goto } from '$app/navigation';
 	import { formatRelativeTime } from '$lib/utils/relative-time';
 	import { SEO } from '$lib/components/seo';
 
@@ -24,7 +27,40 @@
 	let totalCount = $state(0);
 	let isLoadingMore = $state(false);
 
+	let availableTags = $state<Tag[]>([]);
+	let activeTagIds = $state<Set<string>>(new Set());
+
 	const PAGE_SIZE = 12;
+
+	function syncTagsToUrl() {
+		const url = new URL(page.url);
+		if (activeTagIds.size > 0) {
+			url.searchParams.set('tags', Array.from(activeTagIds).join(','));
+		} else {
+			url.searchParams.delete('tags');
+		}
+		goto(url.pathname + url.search, { replaceState: true, keepFocus: true, noScroll: true });
+	}
+
+	function toggleTag(id: string) {
+		const next = new Set(activeTagIds);
+		if (next.has(id)) {
+			next.delete(id);
+		} else {
+			next.add(id);
+		}
+		activeTagIds = next;
+		syncTagsToUrl();
+		currentPage = 1;
+		loadQuizzes(1, false);
+	}
+
+	function clearTags() {
+		activeTagIds = new Set();
+		syncTagsToUrl();
+		currentPage = 1;
+		loadQuizzes(1, false);
+	}
 
 	async function loadQuizzes(page = 1, append = false) {
 		if (page === 1) {
@@ -37,7 +73,8 @@
 		const result = await getPublicQuizzes({
 			page,
 			pageSize: PAGE_SIZE,
-			search: searchQuery || undefined
+			search: searchQuery || undefined,
+			tagIds: activeTagIds.size > 0 ? Array.from(activeTagIds) : undefined
 		});
 
 		if (result.success) {
@@ -76,7 +113,18 @@
 		searchTimeout = setTimeout(handleSearch, 300);
 	}
 
-	onMount(() => {
+	onMount(async () => {
+		// Restore tag filter from ?tags=guid,guid query string for shareability.
+		const tagsParam = page.url.searchParams.get('tags');
+		if (tagsParam) {
+			activeTagIds = new Set(tagsParam.split(',').filter(Boolean));
+		}
+
+		const tagsResult = await getTags();
+		if (tagsResult.success) {
+			availableTags = tagsResult.data;
+		}
+
 		loadQuizzes();
 	});
 </script>
@@ -103,7 +151,7 @@
 			</div>
 
 			<!-- Search -->
-			<div class="mb-8 flex justify-center">
+			<div class="mb-4 flex justify-center">
 				<div class="relative w-full max-w-lg">
 				<Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 				<Input
@@ -116,6 +164,33 @@
 				/>
 			</div>
 			</div>
+
+			<!-- Tag filter chips -->
+			{#if availableTags.length > 0}
+				<div class="mb-8 flex flex-wrap items-center justify-center gap-2">
+					{#each availableTags as tag (tag.id)}
+						{@const active = activeTagIds.has(tag.id)}
+						<button
+							type="button"
+							onclick={() => toggleTag(tag.id)}
+							class="rounded-full border px-3 py-1 text-xs transition-colors {active
+								? 'border-primary bg-primary text-primary-foreground'
+								: 'border-input bg-card hover:bg-muted'}"
+						>
+							{tag.name}
+						</button>
+					{/each}
+					{#if activeTagIds.size > 0}
+						<button
+							type="button"
+							onclick={clearTags}
+							class="rounded-full border border-input bg-card px-3 py-1 text-xs hover:bg-muted"
+						>
+							{$t('explore.tags.clear')}
+						</button>
+					{/if}
+				</div>
+			{/if}
 
 			<!-- Results count -->
 			{#if !isLoading && !loadError && quizzes.length > 0}
@@ -189,9 +264,21 @@
 									<span>-</span>
 									<span>{$t('explore.questions', { values: { count: quiz.questionCount } })}</span>
 								</div>
+								{#if quiz.tags && quiz.tags.length > 0}
+									<div class="mt-2 flex flex-wrap gap-1">
+										{#each quiz.tags as tag (tag.id)}
+											<Badge variant="secondary" class="text-[10px]">{tag.name}</Badge>
+										{/each}
+									</div>
+								{/if}
 								<div class="flex items-center justify-between mt-3">
 									<p class="text-xs text-muted-foreground">
-										{$t('explore.by', { values: { creator: quiz.creatorName } })}
+										{#if quiz.creatorUsername}
+											{$t('explore.byPrefix')}
+											<a class="underline hover:text-foreground" href="/u/{quiz.creatorUsername}">{quiz.creatorName}</a>
+										{:else}
+											{$t('explore.by', { values: { creator: quiz.creatorName } })}
+										{/if}
 									</p>
 									<Badge variant="outline" class="text-xs gap-1">
 										<Calendar class="h-3 w-3" />

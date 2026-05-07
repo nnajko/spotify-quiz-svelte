@@ -531,17 +531,62 @@
 				"question": "Fråga",
 				"questionPlaceholder": "Ange frågan",
 				"answer": "Svar",
-				"answerPlaceholder": "Ange svaret"
+				"answerPlaceholder": "Ange svaret",
+				"sectionTitle": "Sektionens titel",
+				"sectionDescription": "Sektionens beskrivning",
+				"tagsLabel": "Taggar ({selected}/{max})"
 			},
 			"save": "Spara ändringar",
 			"saving": "Sparar...",
 			"disabled": "Redigering är inaktiverad medan quizet väntar på godkännande eller är publicerat"
 		},
+		"editor": {
+			"addSection": "Lägg till sektion",
+			"addQuestion": "Lägg till fråga",
+			"deleteSection": "Ta bort sektion",
+			"deleteQuestion": "Ta bort fråga",
+			"regenerate": "Generera om ({remaining} kvar)",
+			"regenLimitTooltip": "Du har använt alla {cap} omgenereringar för det här quizet",
+			"regenCounter": "Omgens: {used}/{cap}",
+			"regenTooltip": "Antal gratis omgenereringar du använt på det här quizet (max {cap})",
+			"addSectionDialog": {
+				"title": "Lägg till en sektion",
+				"description": "Sektioner grupperar relaterade frågor i ditt quiz.",
+				"create": "Skapa sektion"
+			},
+			"deleteSectionDialog": {
+				"title": "Ta bort den här sektionen?",
+				"description": "Detta tar permanent bort \"{title}\" och alla dess frågor från quizet."
+			},
+			"addQuestionDialog": {
+				"title": "Lägg till en fråga",
+				"description": "Klistra in en Spotify-låtlänk så skriver AI:n en fråga som passar i den här sektionen.",
+				"urlLabel": "Spotify-låtlänk",
+				"hint": "Öppna Spotify, hitta en låt, klicka ⋯ → Dela → Kopiera länk till låt.",
+				"create": "Generera fråga"
+			},
+			"deleteQuestionDialog": {
+				"title": "Ta bort den här frågan?",
+				"description": "Detta tar permanent bort frågan från sektionen."
+			}
+		},
 		"toast": {
 			"quizUpdated": "Quiz uppdaterat",
 			"sectionUpdated": "Sektion uppdaterad",
 			"questionUpdated": "Fråga uppdaterad",
-			"updateError": "Kunde inte uppdatera"
+			"updateError": "Kunde inte uppdatera",
+			"sectionAdded": "Sektion tillagd",
+			"addSectionError": "Kunde inte lägga till sektion",
+			"sectionDeleted": "Sektion borttagen",
+			"deleteSectionError": "Kunde inte ta bort sektion",
+			"questionAdded": "Fråga tillagd",
+			"addQuestionError": "Kunde inte lägga till fråga",
+			"questionDeleted": "Fråga borttagen",
+			"deleteQuestionError": "Kunde inte ta bort fråga",
+			"regenerated": "Fråga genererad om",
+			"regenerateError": "Kunde inte generera om frågan",
+			"reorderError": "Kunde inte spara ny ordning",
+			"invalidTrackUrl": "Det ser inte ut som en giltig Spotify-låtlänk"
 		}
 	},
 	"songs": {
@@ -850,6 +895,19 @@
 		"pageTitle": "Inställningar - Quizlas",
 		"title": "Inställningar",
 		"description": "Hantera dina kontoinställningar.",
+		"username": {
+			"title": "Användarnamn för publik profil",
+			"description": "Välj ett användarnamn för att aktivera din publika profilsida på quizlas.se/u/{ditt-namn}. Lämna tomt för att hålla profilen privat.",
+			"label": "Användarnamn",
+			"hint": "3–30 tecken: små bokstäver, siffror och bindestreck.",
+			"invalid": "Använd 3–30 tecken: små bokstäver, siffror och bindestreck.",
+			"preview": "Din profil kommer att finnas på:",
+			"save": "Spara användarnamn",
+			"toast": {
+				"saved": "Användarnamn sparat",
+				"error": "Kunde inte spara användarnamn"
+			}
+		},
 		"language": {
 			"title": "E-postspråk",
 			"description": "Välj vilket språk du vill få e-post på (t.ex. verifiering, lösenordsåterställning).",
@@ -958,7 +1016,44 @@
 				"banners": {
 					"title": "Banners",
 					"description": "Hantera webbplatsbanners"
+				},
+				"tags": {
+					"title": "Taggar",
+					"description": "Hantera taxonomin som används för att filtrera /explore"
 				}
+			}
+		},
+		"tags": {
+			"pageTitle": "Taggar - Admin - Quizlas",
+			"title": "Taggar",
+			"description": "Kurerad taxonomi. Skapare väljer från den här listan när de märker sina quiz; besökare filtrerar /explore efter dem.",
+			"create": "Ny tagg",
+			"empty": "Inga taggar ännu — skapa en för att börja kategorisera quiz.",
+			"inactive": "Dold",
+			"field": {
+				"name": "Visningsnamn",
+				"slug": "Slug (URL-säker)",
+				"slugHint": "Bara små bokstäver, siffror och bindestreck. Används i filter-URL:er.",
+				"isActive": "Aktiv (synlig för skapare och på /explore)"
+			},
+			"createDialog": {
+				"title": "Skapa en tagg",
+				"description": "Taggar är admin-kurerade. Skapare kan välja upp till 3 aktiva taggar per quiz."
+			},
+			"editDialog": {
+				"title": "Redigera tagg"
+			},
+			"deleteDialog": {
+				"title": "Ta bort den här taggen?",
+				"description": "Detta tar permanent bort \"{name}\" och lossar den från alla quiz som använder den."
+			},
+			"toast": {
+				"created": "Tagg skapad",
+				"createError": "Kunde inte skapa tagg",
+				"updated": "Tagg uppdaterad",
+				"updateError": "Kunde inte uppdatera tagg",
+				"deleted": "Tagg borttagen",
+				"deleteError": "Kunde inte ta bort tagg"
 			}
 		},
 		"banners": {
@@ -1412,6 +1507,7 @@
 		"sections": "{count, plural, one {# sektion} other {# sektioner}}",
 		"questions": "{count, plural, one {# fråga} other {# frågor}}",
 		"by": "av {creator}",
+		"byPrefix": "av",
 		"playNow": "Spela nu",
 		"loadMore": "Ladda fler",
 		"loading": "Laddar quiz...",
@@ -1419,7 +1515,22 @@
 		"noResults": "Inga quiz matchar din sökning",
 		"loadError": "Kunde inte ladda quiz",
 		"quizzesAvailable": "{count, plural, one {# quiz} other {# quiz}} tillgängliga",
-		"quizzesFound": "{count, plural, one {# quiz} other {# quiz}} hittade"
+		"quizzesFound": "{count, plural, one {# quiz} other {# quiz}} hittade",
+		"tags": {
+			"clear": "Rensa filter"
+		}
+	},
+	"profile": {
+		"pageTitle": "{name} - Quizlas",
+		"metaDescription": "Musikquiz av {name}. {count, plural, one {# publikt quiz} other {# publika quiz}}.",
+		"quizCount": "{count, plural, =0 {Inga publika quiz ännu} one {# publikt quiz} other {# publika quiz}}",
+		"empty": "Inga publika quiz ännu",
+		"notFound": {
+			"pageTitle": "Profilen hittades inte - Quizlas",
+			"title": "Profilen hittades inte",
+			"description": "Vi kunde inte hitta någon Quizlas-användare med det användarnamnet.",
+			"cta": "Bläddra bland publika quiz"
+		}
 	},
 	"footer": {
 		"copyright": "© {year} Quizlas. Alla rättigheter förbehållna.",

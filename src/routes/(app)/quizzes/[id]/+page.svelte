@@ -3,10 +3,18 @@
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import { getQuiz, deleteQuiz, updateQuiz, submitQuizForApproval, withdrawQuizSubmission } from '$lib/api/quizzes';
-	import { updateSection } from '$lib/api/sections';
-	import { updateQuestion } from '$lib/api/questions';
+	import {
+		updateSection,
+		deleteSection,
+		addSectionToQuiz,
+		reorderSections,
+		addSpotifyTrackQuestion,
+		reorderQuestions
+	} from '$lib/api/sections';
+	import { updateQuestion, deleteQuestion, regenerateQuestion } from '$lib/api/questions';
+	import { getTags } from '$lib/api/tags';
 	import { t } from '$lib/i18n';
-	import type { Quiz, PublicationStatus, Section, Question } from '$lib/types/api';
+	import type { Quiz, PublicationStatus, Section, Question, Tag } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as Dialog from '$lib/components/ui/dialog';
@@ -37,7 +45,10 @@
 		Ban,
 		Send,
 		Undo2,
-		Pencil
+		Pencil,
+		Plus,
+		RotateCw,
+		GripVertical
 	} from '@lucide/svelte';
 
 	let quiz = $state<Quiz | null>(null);
@@ -59,6 +70,11 @@
 	let editQuizForm = $state({ title: '', description: '', decisiveQuestion: '', decisiveAnswer: '' });
 	let editSectionForm = $state({ id: '', title: '', description: '' });
 	let editQuestionForm = $state({ id: '', question: '', answer: '' });
+
+	// Tag picker state for the edit-quiz dialog
+	let availableTags = $state<Tag[]>([]);
+	let editQuizSelectedTagIds = $state<Set<string>>(new Set());
+	const MAX_TAGS = 3;
 
 	const quizId = $derived(page.params.id);
 	const shareUrl = $derived(
@@ -174,7 +190,7 @@
 	}
 
 	// Edit Quiz
-	function openEditQuizDialog() {
+	async function openEditQuizDialog() {
 		if (!quiz) return;
 		editQuizForm = {
 			title: quiz.title,
@@ -182,7 +198,26 @@
 			decisiveQuestion: quiz.decisiveQuestion || '',
 			decisiveAnswer: quiz.decisiveAnswer || ''
 		};
+		editQuizSelectedTagIds = new Set(quiz.tags?.map((t) => t.id) ?? []);
 		editQuizDialogOpen = true;
+
+		// Lazy-load tags only when the user actually opens the editor.
+		if (availableTags.length === 0) {
+			const result = await getTags();
+			if (result.success) {
+				availableTags = result.data;
+			}
+		}
+	}
+
+	function toggleEditQuizTag(tagId: string) {
+		const next = new Set(editQuizSelectedTagIds);
+		if (next.has(tagId)) {
+			next.delete(tagId);
+		} else if (next.size < MAX_TAGS) {
+			next.add(tagId);
+		}
+		editQuizSelectedTagIds = next;
 	}
 
 	async function handleUpdateQuiz() {
@@ -193,7 +228,8 @@
 			title: editQuizForm.title,
 			description: editQuizForm.description,
 			decisiveQuestion: editQuizForm.decisiveQuestion,
-			decisiveAnswer: editQuizForm.decisiveAnswer
+			decisiveAnswer: editQuizForm.decisiveAnswer,
+			tagIds: Array.from(editQuizSelectedTagIds)
 		});
 
 		if (result.success) {
@@ -201,6 +237,7 @@
 			quiz.description = result.data.description;
 			quiz.decisiveQuestion = result.data.decisiveQuestion;
 			quiz.decisiveAnswer = result.data.decisiveAnswer;
+			quiz.tags = result.data.tags;
 			toast.success($t('quizDetail.toast.quizUpdated'));
 			editQuizDialogOpen = false;
 		} else {
@@ -281,6 +318,238 @@
 		}
 
 		isUpdating = false;
+	}
+
+	// === Editor: add section ===
+	// Server controls the regen cap via the Quiz.RegenerationCap appsetting; fall back to 5
+	// (the default) if an older API version omits the field.
+	const REGEN_CAP = $derived(quiz?.regenerationCap ?? 5);
+	const SPOTIFY_TRACK_PATTERN = /(?:https?:\/\/(?:open|play)\.spotify\.com\/(?:intl-[a-z]+\/)?track\/|spotify:track:)?([a-zA-Z0-9]{22})/i;
+
+	let addSectionDialogOpen = $state(false);
+	let addSectionForm = $state({ title: '', description: '' });
+	let isAddingSection = $state(false);
+
+	function openAddSectionDialog() {
+		addSectionForm = { title: '', description: '' };
+		addSectionDialogOpen = true;
+	}
+
+	async function handleAddSection() {
+		if (!quiz || !addSectionForm.title.trim()) return;
+		isAddingSection = true;
+		const result = await addSectionToQuiz(quiz.id, {
+			title: addSectionForm.title.trim(),
+			description: addSectionForm.description.trim()
+		});
+		if (result.success) {
+			quiz.sections = [...quiz.sections, { ...result.data, questions: [] }];
+			toast.success($t('quizDetail.toast.sectionAdded'));
+			addSectionDialogOpen = false;
+		} else {
+			toast.error($t('quizDetail.toast.addSectionError'), { description: translateError(result.error) });
+		}
+		isAddingSection = false;
+	}
+
+	// === Editor: delete section ===
+	let deleteSectionDialogOpen = $state(false);
+	let sectionToDelete = $state<Section | null>(null);
+	let isDeletingSection = $state(false);
+
+	function openDeleteSectionDialog(section: Section) {
+		sectionToDelete = section;
+		deleteSectionDialogOpen = true;
+	}
+
+	async function handleDeleteSection() {
+		if (!quiz || !sectionToDelete) return;
+		isDeletingSection = true;
+		const result = await deleteSection(sectionToDelete.id);
+		if (result.success) {
+			quiz.sections = quiz.sections.filter((s) => s.id !== sectionToDelete!.id);
+			toast.success($t('quizDetail.toast.sectionDeleted'));
+			deleteSectionDialogOpen = false;
+			sectionToDelete = null;
+		} else {
+			toast.error($t('quizDetail.toast.deleteSectionError'), { description: translateError(result.error) });
+		}
+		isDeletingSection = false;
+	}
+
+	// === Editor: add question via Spotify track URL ===
+	let addQuestionDialogOpen = $state(false);
+	let addQuestionForm = $state({ sectionId: '', spotifyTrackUrl: '' });
+	let isAddingQuestion = $state(false);
+
+	function openAddQuestionDialog(sectionId: string) {
+		addQuestionForm = { sectionId, spotifyTrackUrl: '' };
+		addQuestionDialogOpen = true;
+	}
+
+	async function handleAddQuestion() {
+		if (!quiz || !addQuestionForm.sectionId) return;
+		const match = SPOTIFY_TRACK_PATTERN.exec(addQuestionForm.spotifyTrackUrl.trim());
+		if (!match) {
+			toast.error($t('quizDetail.toast.invalidTrackUrl'));
+			return;
+		}
+		const trackId = match[1];
+		isAddingQuestion = true;
+		const result = await addSpotifyTrackQuestion(addQuestionForm.sectionId, trackId);
+		if (result.success) {
+			const sectionIndex = quiz.sections.findIndex((s) => s.id === addQuestionForm.sectionId);
+			if (sectionIndex !== -1) {
+				quiz.sections[sectionIndex].questions = [
+					...quiz.sections[sectionIndex].questions,
+					result.data
+				];
+			}
+			toast.success($t('quizDetail.toast.questionAdded'));
+			addQuestionDialogOpen = false;
+		} else {
+			toast.error($t('quizDetail.toast.addQuestionError'), { description: translateError(result.error) });
+		}
+		isAddingQuestion = false;
+	}
+
+	// === Editor: delete question ===
+	let deleteQuestionDialogOpen = $state(false);
+	let questionToDelete = $state<{ sectionId: string; question: Question } | null>(null);
+	let isDeletingQuestion = $state(false);
+
+	function openDeleteQuestionDialog(sectionId: string, question: Question) {
+		questionToDelete = { sectionId, question };
+		deleteQuestionDialogOpen = true;
+	}
+
+	async function handleDeleteQuestion() {
+		if (!quiz || !questionToDelete) return;
+		isDeletingQuestion = true;
+		const result = await deleteQuestion(questionToDelete.question.id);
+		if (result.success) {
+			const sectionIndex = quiz.sections.findIndex((s) => s.id === questionToDelete!.sectionId);
+			if (sectionIndex !== -1) {
+				quiz.sections[sectionIndex].questions = quiz.sections[sectionIndex].questions.filter(
+					(q) => q.id !== questionToDelete!.question.id
+				);
+			}
+			toast.success($t('quizDetail.toast.questionDeleted'));
+			deleteQuestionDialogOpen = false;
+			questionToDelete = null;
+		} else {
+			toast.error($t('quizDetail.toast.deleteQuestionError'), { description: translateError(result.error) });
+		}
+		isDeletingQuestion = false;
+	}
+
+	// === Editor: regenerate question ===
+	const regenerationsUsed = $derived(quiz?.regenerationsUsed ?? 0);
+	const regenerationsRemaining = $derived(Math.max(0, REGEN_CAP - regenerationsUsed));
+	const canRegenerate = $derived(regenerationsRemaining > 0);
+
+	let regeneratingQuestionId = $state<string | null>(null);
+
+	async function handleRegenerateQuestion(question: Question) {
+		if (!quiz || regeneratingQuestionId) return;
+		regeneratingQuestionId = question.id;
+		const result = await regenerateQuestion(question.id);
+		if (result.success) {
+			for (const section of quiz.sections) {
+				const i = section.questions.findIndex((q) => q.id === question.id);
+				if (i !== -1) {
+					section.questions[i].question = result.data.question;
+					section.questions[i].answer = result.data.answer;
+					break;
+				}
+			}
+			quiz.regenerationsUsed = (quiz.regenerationsUsed ?? 0) + 1;
+			toast.success($t('quizDetail.toast.regenerated'));
+		} else {
+			toast.error($t('quizDetail.toast.regenerateError'), { description: translateError(result.error) });
+		}
+		regeneratingQuestionId = null;
+	}
+
+	// === Editor: drag-drop reorder (HTML5 native) ===
+	let draggedSectionId = $state<string | null>(null);
+	let draggedQuestion = $state<{ sectionId: string; questionId: string } | null>(null);
+
+	function onSectionDragStart(sectionId: string) {
+		draggedSectionId = sectionId;
+	}
+
+	async function onSectionDrop(targetSectionId: string) {
+		if (!quiz || !draggedSectionId || draggedSectionId === targetSectionId) {
+			draggedSectionId = null;
+			return;
+		}
+		const ids = quiz.sections.map((s) => s.id);
+		const fromIndex = ids.indexOf(draggedSectionId);
+		const toIndex = ids.indexOf(targetSectionId);
+		if (fromIndex === -1 || toIndex === -1) {
+			draggedSectionId = null;
+			return;
+		}
+		const reordered = [...ids];
+		const [moved] = reordered.splice(fromIndex, 1);
+		reordered.splice(toIndex, 0, moved);
+
+		// Optimistic local update
+		const previousOrder = quiz.sections;
+		quiz.sections = reordered.map((id) => previousOrder.find((s) => s.id === id)!);
+		draggedSectionId = null;
+
+		const result = await reorderSections(quiz.id, reordered);
+		if (!result.success) {
+			toast.error($t('quizDetail.toast.reorderError'), { description: translateError(result.error) });
+			quiz.sections = previousOrder;
+		}
+	}
+
+	function onQuestionDragStart(sectionId: string, questionId: string) {
+		draggedQuestion = { sectionId, questionId };
+	}
+
+	async function onQuestionDrop(sectionId: string, targetQuestionId: string) {
+		if (!quiz || !draggedQuestion) return;
+		// Only allow reordering within the same section.
+		if (draggedQuestion.sectionId !== sectionId) {
+			draggedQuestion = null;
+			return;
+		}
+		if (draggedQuestion.questionId === targetQuestionId) {
+			draggedQuestion = null;
+			return;
+		}
+		const sectionIndex = quiz.sections.findIndex((s) => s.id === sectionId);
+		if (sectionIndex === -1) {
+			draggedQuestion = null;
+			return;
+		}
+		const ids = quiz.sections[sectionIndex].questions.map((q) => q.id);
+		const fromIndex = ids.indexOf(draggedQuestion.questionId);
+		const toIndex = ids.indexOf(targetQuestionId);
+		if (fromIndex === -1 || toIndex === -1) {
+			draggedQuestion = null;
+			return;
+		}
+		const reordered = [...ids];
+		const [moved] = reordered.splice(fromIndex, 1);
+		reordered.splice(toIndex, 0, moved);
+
+		const previousQuestions = quiz.sections[sectionIndex].questions;
+		quiz.sections[sectionIndex].questions = reordered.map(
+			(id) => previousQuestions.find((q) => q.id === id)!
+		);
+		const movedSectionId = sectionId;
+		draggedQuestion = null;
+
+		const result = await reorderQuestions(movedSectionId, reordered);
+		if (!result.success) {
+			toast.error($t('quizDetail.toast.reorderError'), { description: translateError(result.error) });
+			quiz.sections[sectionIndex].questions = previousQuestions;
+		}
 	}
 </script>
 
@@ -443,7 +712,22 @@
 
 		<!-- Sections -->
 		<div class="space-y-6">
-			<h2 class="text-xl font-semibold">{$t('quizDetail.sections.title')}</h2>
+			<div class="flex items-center justify-between flex-wrap gap-2">
+				<h2 class="text-xl font-semibold">{$t('quizDetail.sections.title')}</h2>
+				<div class="flex items-center gap-2">
+					{#if canEdit}
+						<Badge variant="outline" class="text-xs" title={$t('quizDetail.editor.regenTooltip', { values: { cap: REGEN_CAP } })}>
+							{$t('quizDetail.editor.regenCounter', {
+								values: { used: regenerationsUsed, cap: REGEN_CAP }
+							})}
+						</Badge>
+						<Button variant="outline" size="sm" onclick={openAddSectionDialog}>
+							<Plus class="mr-1 h-4 w-4" />
+							{$t('quizDetail.editor.addSection')}
+						</Button>
+					{/if}
+				</div>
+			</div>
 
 			{#if quiz.sections.length === 0}
 				<Card.Root>
@@ -456,7 +740,22 @@
 				<Tabs.Root value={quiz.sections[0]?.id}>
 					<Tabs.List class="w-full justify-start overflow-x-auto">
 						{#each quiz.sections as section, index}
-							<Tabs.Trigger value={section.id}>
+							<Tabs.Trigger
+								value={section.id}
+								draggable={canEdit}
+								ondragstart={() => canEdit && onSectionDragStart(section.id)}
+								ondragover={(e) => canEdit && e.preventDefault()}
+								ondrop={(e) => {
+									if (canEdit) {
+										e.preventDefault();
+										onSectionDrop(section.id);
+									}
+								}}
+								class={canEdit ? 'cursor-grab' : ''}
+							>
+								{#if canEdit}
+									<GripVertical class="mr-1 h-3 w-3 text-muted-foreground" />
+								{/if}
 								{$t('quizDetail.sections.tab', { values: { number: index + 1, title: section.title } })}
 							</Tabs.Trigger>
 						{/each}
@@ -466,15 +765,26 @@
 						<Tabs.Content value={section.id} class="mt-4">
 							<Card.Root>
 								<Card.Header>
-									<div class="flex items-start justify-between">
-										<div>
+									<div class="flex items-start justify-between gap-2">
+										<div class="min-w-0">
 											<Card.Title>{section.title}</Card.Title>
 											<Card.Description>{section.description}</Card.Description>
 										</div>
 										{#if canEdit}
-											<Button variant="ghost" size="icon" onclick={() => openEditSectionDialog(section)} title={$t('quizDetail.edit.section.title')}>
-												<Pencil class="h-4 w-4" />
-											</Button>
+											<div class="flex items-center gap-1 shrink-0">
+												<Button variant="ghost" size="icon" onclick={() => openEditSectionDialog(section)} title={$t('quizDetail.edit.section.title')}>
+													<Pencil class="h-4 w-4" />
+												</Button>
+												<Button
+													variant="ghost"
+													size="icon"
+													onclick={() => openDeleteSectionDialog(section)}
+													title={$t('quizDetail.editor.deleteSection')}
+													class="text-destructive hover:text-destructive"
+												>
+													<Trash2 class="h-4 w-4" />
+												</Button>
+											</div>
 										{/if}
 									</div>
 								</Card.Header>
@@ -486,8 +796,23 @@
 									{:else}
 										<div class="space-y-4">
 											{#each section.questions as question, qIndex}
-												<div class="p-4 rounded-lg border bg-muted/30">
+												<div
+													class="p-4 rounded-lg border bg-muted/30 {canEdit ? 'cursor-grab' : ''}"
+													role="listitem"
+													draggable={canEdit}
+													ondragstart={() => canEdit && onQuestionDragStart(section.id, question.id)}
+													ondragover={(e) => canEdit && e.preventDefault()}
+													ondrop={(e) => {
+														if (canEdit) {
+															e.preventDefault();
+															onQuestionDrop(section.id, question.id);
+														}
+													}}
+												>
 													<div class="flex items-start gap-3">
+														{#if canEdit}
+															<GripVertical class="h-4 w-4 mt-1 shrink-0 text-muted-foreground" />
+														{/if}
 														<div class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-medium">
 															{qIndex + 1}
 														</div>
@@ -500,9 +825,9 @@
 																<div class="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
 																	<Music class="h-4 w-4 shrink-0" />
 																	<span class="truncate">{question.song.title} • {question.song.artist}</span>
-																	<a 
-																		href="https://open.spotify.com/track/{question.song.identifier}" 
-																		target="_blank" 
+																	<a
+																		href="https://open.spotify.com/track/{question.song.identifier}"
+																		target="_blank"
 																		rel="noopener noreferrer"
 																		class="shrink-0 hover:text-primary"
 																	>
@@ -512,13 +837,47 @@
 															{/if}
 														</div>
 														{#if canEdit}
-															<Button variant="ghost" size="icon" onclick={() => openEditQuestionDialog(question)} title={$t('quizDetail.edit.question.title')}>
-																<Pencil class="h-4 w-4" />
-															</Button>
+															<div class="flex items-center gap-1 shrink-0">
+																<Button
+																	variant="ghost"
+																	size="icon"
+																	onclick={() => handleRegenerateQuestion(question)}
+																	disabled={!canRegenerate || regeneratingQuestionId === question.id}
+																	title={canRegenerate
+																		? $t('quizDetail.editor.regenerate', { values: { remaining: regenerationsRemaining } })
+																		: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}
+																>
+																	{#if regeneratingQuestionId === question.id}
+																		<Loader2 class="h-4 w-4 animate-spin" />
+																	{:else}
+																		<RotateCw class="h-4 w-4" />
+																	{/if}
+																</Button>
+																<Button variant="ghost" size="icon" onclick={() => openEditQuestionDialog(question)} title={$t('quizDetail.edit.question.title')}>
+																	<Pencil class="h-4 w-4" />
+																</Button>
+																<Button
+																	variant="ghost"
+																	size="icon"
+																	onclick={() => openDeleteQuestionDialog(section.id, question)}
+																	title={$t('quizDetail.editor.deleteQuestion')}
+																	class="text-destructive hover:text-destructive"
+																>
+																	<Trash2 class="h-4 w-4" />
+																</Button>
+															</div>
 														{/if}
 													</div>
 												</div>
 											{/each}
+										</div>
+									{/if}
+									{#if canEdit}
+										<div class="mt-4 flex justify-center">
+											<Button variant="outline" size="sm" onclick={() => openAddQuestionDialog(section.id)}>
+												<Plus class="mr-1 h-4 w-4" />
+												{$t('quizDetail.editor.addQuestion')}
+											</Button>
 										</div>
 									{/if}
 								</Card.Content>
@@ -624,6 +983,27 @@
 					placeholder={$t('quizDetail.edit.form.decisiveAnswerPlaceholder')}
 				/>
 			</div>
+			{#if availableTags.length > 0}
+				<Separator />
+				<div class="grid gap-2">
+					<Label>{$t('quizDetail.edit.form.tagsLabel', { values: { selected: editQuizSelectedTagIds.size, max: MAX_TAGS } })}</Label>
+					<div class="flex flex-wrap gap-2">
+						{#each availableTags as tag (tag.id)}
+							{@const selected = editQuizSelectedTagIds.has(tag.id)}
+							<button
+								type="button"
+								onclick={() => toggleEditQuizTag(tag.id)}
+								disabled={!selected && editQuizSelectedTagIds.size >= MAX_TAGS}
+								class="rounded-full border px-3 py-1 text-xs transition-colors {selected
+									? 'border-primary bg-primary text-primary-foreground'
+									: 'border-input bg-card hover:bg-muted disabled:opacity-50'}"
+							>
+								{tag.name}
+							</button>
+						{/each}
+					</div>
+				</div>
+			{/if}
 		</div>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (editQuizDialogOpen = false)} disabled={isUpdating}>
@@ -724,6 +1104,123 @@
 				{:else}
 					{$t('quizDetail.edit.save')}
 				{/if}
+			</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
+
+<!-- Add Section Dialog -->
+<Dialog.Root bind:open={addSectionDialogOpen}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>{$t('quizDetail.editor.addSectionDialog.title')}</Dialog.Title>
+			<Dialog.Description>{$t('quizDetail.editor.addSectionDialog.description')}</Dialog.Description>
+		</Dialog.Header>
+		<div class="grid gap-4 py-4">
+			<div class="grid gap-2">
+				<Label for="add-section-title">{$t('quizDetail.edit.form.sectionTitle')}</Label>
+				<Input id="add-section-title" bind:value={addSectionForm.title} maxlength={200} />
+			</div>
+			<div class="grid gap-2">
+				<Label for="add-section-description">{$t('quizDetail.edit.form.sectionDescription')}</Label>
+				<Textarea
+					id="add-section-description"
+					bind:value={addSectionForm.description}
+					rows={2}
+					maxlength={400}
+				/>
+			</div>
+		</div>
+		<Dialog.Footer>
+			<Button variant="outline" onclick={() => (addSectionDialogOpen = false)} disabled={isAddingSection}>
+				{$t('common.cancel')}
+			</Button>
+			<Button onclick={handleAddSection} disabled={isAddingSection || !addSectionForm.title.trim()}>
+				{#if isAddingSection}
+					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+				{/if}
+				{$t('quizDetail.editor.addSectionDialog.create')}
+			</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
+
+<!-- Delete Section Dialog -->
+<Dialog.Root bind:open={deleteSectionDialogOpen}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>{$t('quizDetail.editor.deleteSectionDialog.title')}</Dialog.Title>
+			<Dialog.Description>
+				{$t('quizDetail.editor.deleteSectionDialog.description', {
+					values: { title: sectionToDelete?.title ?? '' }
+				})}
+			</Dialog.Description>
+		</Dialog.Header>
+		<Dialog.Footer>
+			<Button variant="outline" onclick={() => (deleteSectionDialogOpen = false)} disabled={isDeletingSection}>
+				{$t('common.cancel')}
+			</Button>
+			<Button variant="destructive" onclick={handleDeleteSection} disabled={isDeletingSection}>
+				{#if isDeletingSection}
+					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+				{/if}
+				{$t('common.delete')}
+			</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
+
+<!-- Add Question Dialog -->
+<Dialog.Root bind:open={addQuestionDialogOpen}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>{$t('quizDetail.editor.addQuestionDialog.title')}</Dialog.Title>
+			<Dialog.Description>{$t('quizDetail.editor.addQuestionDialog.description')}</Dialog.Description>
+		</Dialog.Header>
+		<div class="grid gap-4 py-4">
+			<div class="grid gap-2">
+				<Label for="add-question-url">{$t('quizDetail.editor.addQuestionDialog.urlLabel')}</Label>
+				<Input
+					id="add-question-url"
+					type="url"
+					bind:value={addQuestionForm.spotifyTrackUrl}
+					placeholder="https://open.spotify.com/track/..."
+				/>
+				<p class="text-xs text-muted-foreground">{$t('quizDetail.editor.addQuestionDialog.hint')}</p>
+			</div>
+		</div>
+		<Dialog.Footer>
+			<Button variant="outline" onclick={() => (addQuestionDialogOpen = false)} disabled={isAddingQuestion}>
+				{$t('common.cancel')}
+			</Button>
+			<Button onclick={handleAddQuestion} disabled={isAddingQuestion || !addQuestionForm.spotifyTrackUrl.trim()}>
+				{#if isAddingQuestion}
+					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+				{/if}
+				{$t('quizDetail.editor.addQuestionDialog.create')}
+			</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
+
+<!-- Delete Question Dialog -->
+<Dialog.Root bind:open={deleteQuestionDialogOpen}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>{$t('quizDetail.editor.deleteQuestionDialog.title')}</Dialog.Title>
+			<Dialog.Description>
+				{$t('quizDetail.editor.deleteQuestionDialog.description')}
+			</Dialog.Description>
+		</Dialog.Header>
+		<Dialog.Footer>
+			<Button variant="outline" onclick={() => (deleteQuestionDialogOpen = false)} disabled={isDeletingQuestion}>
+				{$t('common.cancel')}
+			</Button>
+			<Button variant="destructive" onclick={handleDeleteQuestion} disabled={isDeletingQuestion}>
+				{#if isDeletingQuestion}
+					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+				{/if}
+				{$t('common.delete')}
 			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>
