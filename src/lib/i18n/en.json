@@ -360,7 +360,7 @@
 			"generatingQuiz": "Generating quiz...",
 			"description": "Your quiz is being created with AI-powered questions.",
 			"startedAt": "Started at {time}",
-			"refundNotice": "If a generation fails, your credit is automatically refunded — this can take up to 15 minutes."
+			"refundNotice": "If a generation fails, your credit is automatically refunded — this can take up to 30 minutes."
 		},
 		"count": "{current} of {total} quizzes",
 		"section": "{count, plural, one {# section} other {# sections}}",

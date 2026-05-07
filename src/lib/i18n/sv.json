@@ -360,7 +360,7 @@
 			"generatingQuiz": "Genererar quiz...",
 			"description": "Ditt quiz skapas med AI-genererade frågor.",
 			"startedAt": "Startade {time}",
-			"refundNotice": "Om genereringen misslyckas återbetalas din kredit automatiskt — det kan ta upp till 15 minuter."
+			"refundNotice": "Om genereringen misslyckas återbetalas din kredit automatiskt — det kan ta upp till 30 minuter."
 		},
 		"count": "{current} av {total} quiz",
 		"section": "{count, plural, one {# sektion} other {# sektioner}}",

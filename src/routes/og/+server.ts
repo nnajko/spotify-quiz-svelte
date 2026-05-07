@@ -1,5 +1,8 @@
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
+import { read } from '$app/server';
+import interRegularUrl from '$lib/server/fonts/inter-regular.woff?url';
+import interBoldUrl from '$lib/server/fonts/inter-bold.woff?url';
 import type { RequestHandler } from './$types';
 
 const SITE_NAME = 'Quizlas';
@@ -9,23 +12,33 @@ const PRIMARY_COLOR = '#1DB954'; // Spotify green
 const BG_COLOR = '#121212';
 const TEXT_COLOR = '#FFFFFF';
 
+// Inter is bundled with the build (Vite emits these as build assets). We resolve the
+// bytes once per process via SvelteKit's `read()` helper and cache the ArrayBuffers in
+// module scope — no per-request network call, and no Google Fonts dependency.
+let cachedFonts: Promise<{ regular: ArrayBuffer; bold: ArrayBuffer }> | null = null;
+function loadFonts() {
+	if (!cachedFonts) {
+		cachedFonts = Promise.all([
+			read(interRegularUrl).arrayBuffer(),
+			read(interBoldUrl).arrayBuffer()
+		]).then(([regular, bold]) => ({ regular, bold }));
+		// Don't cache a rejected promise — let the next request retry.
+		cachedFonts.catch(() => {
+			cachedFonts = null;
+		});
+	}
+	return cachedFonts;
+}
+
 export const GET: RequestHandler = async ({ url }) => {
 	const title = url.searchParams.get('title') || SITE_NAME;
 	const description = url.searchParams.get('description') || 'Create music trivia from your Spotify playlists';
-	const type = url.searchParams.get('type') || 'default'; // 'default' | 'quiz'
+	const type = url.searchParams.get('type') || 'default'; // 'default' | 'quiz' | 'profile'
 	const image = url.searchParams.get('image'); // Optional cover image URL
 
-	// Load a font (using system font fallback approach with embedded font)
-	// Using Inter from Google Fonts as a common, well-supported font
-	const fontResponse = await fetch(
-		'https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff'
-	);
-	const fontData = await fontResponse.arrayBuffer();
-
-	const fontBoldResponse = await fetch(
-		'https://fonts.gstatic.com/s/inter/v18/UcCO3FwrK3iLTeHuS_nVMrMxCp50SjIw2boKoduKmMEVuGKYAZ9hjp-Ek-_EeA.woff'
-	);
-	const fontBoldData = await fontBoldResponse.arrayBuffer();
+	const fonts = await loadFonts();
+	const fontData = fonts.regular;
+	const fontBoldData = fonts.bold;
 
 	const svg = await satori(
 		{
