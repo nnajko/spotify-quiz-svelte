@@ -47,7 +47,8 @@
 		Pencil,
 		Plus,
 		RotateCw,
-		GripVertical
+		GripVertical,
+		BarChart3
 	} from '@lucide/svelte';
 
 	let quiz = $state<Quiz | null>(null);
@@ -593,6 +594,12 @@
 						<Share2 class="mr-2 h-4 w-4" />
 						{$t('common.share')}
 					</Button>
+					{#if isApproved}
+						<Button variant="outline" href="/quizzes/{quiz.id}/analytics">
+							<BarChart3 class="mr-2 h-4 w-4" />
+							{$t('quizDetail.actions.analytics')}
+						</Button>
+					{/if}
 					<Button href={`/quiz/${quiz.id}`} target="_blank">
 						<Eye class="mr-2 h-4 w-4" />
 						{$t('common.preview')}

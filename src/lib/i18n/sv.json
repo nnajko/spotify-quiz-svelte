@@ -509,7 +509,8 @@
 			"submitted": "Quiz skickat för godkännande",
 			"withdrawn": "Inskickning tillbakadragen",
 			"submitError": "Kunde inte skicka quiz",
-			"withdrawError": "Kunde inte dra tillbaka inskickning"
+			"withdrawError": "Kunde inte dra tillbaka inskickning",
+			"analytics": "Statistik"
 		},
 		"rejectionReason": {
 			"title": "Anledning till avvisning",
@@ -1541,6 +1542,21 @@
 			"label": "Sortera efter",
 			"latest": "Senaste",
 			"topRated": "Högst betyg"
+		}
+	},
+	"analytics": {
+		"pageTitle": "Quizstatistik - Quizlas",
+		"title": "Quizstatistik",
+		"backToQuiz": "Tillbaka till quiz",
+		"totalPlays": "Totalt antal spelningar",
+		"completed": "Slutförda",
+		"solo": "Solospelningar",
+		"hosted": "Värdledda spelningar",
+		"last30Days": "Spelningar senaste 30 dagarna",
+		"playsInWindow": "{count, plural, one {# spelning i fönstret} other {# spelningar i fönstret}}",
+		"noPlaysYet": "Inga spelningar i detta fönster än.",
+		"tip": {
+			"lowCompletion": "Tips: mindre än hälften av spelarna spelar klart. Överväg att förkorta quizet eller revidera de svåraste frågorna."
 		}
 	},
 	"quickPlay": {

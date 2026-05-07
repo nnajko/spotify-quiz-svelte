@@ -509,7 +509,8 @@
 			"submitted": "Quiz submitted for approval",
 			"withdrawn": "Submission withdrawn",
 			"submitError": "Failed to submit quiz",
-			"withdrawError": "Failed to withdraw submission"
+			"withdrawError": "Failed to withdraw submission",
+			"analytics": "Analytics"
 		},
 		"rejectionReason": {
 			"title": "Rejection Reason",
@@ -1541,6 +1542,21 @@
 			"label": "Sort by",
 			"latest": "Latest",
 			"topRated": "Top rated"
+		}
+	},
+	"analytics": {
+		"pageTitle": "Quiz analytics - Quizlas",
+		"title": "Quiz analytics",
+		"backToQuiz": "Back to quiz",
+		"totalPlays": "Total plays",
+		"completed": "Completed",
+		"solo": "Solo plays",
+		"hosted": "Hosted plays",
+		"last30Days": "Plays in the last 30 days",
+		"playsInWindow": "{count, plural, one {# play in this window} other {# plays in this window}}",
+		"noPlaysYet": "No plays in this window yet.",
+		"tip": {
+			"lowCompletion": "Tip: under half of plays reach the end. Consider shortening the quiz or revising the toughest questions."
 		}
 	},
 	"quickPlay": {

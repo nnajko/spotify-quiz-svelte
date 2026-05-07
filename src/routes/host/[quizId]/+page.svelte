@@ -3,6 +3,7 @@
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { getPublicQuiz } from '$lib/api/quizzes';
+	import { startQuizPlay, completeQuizPlay } from '$lib/api/play-tracking';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
 	import { trackQuizStart } from '$lib/analytics';
@@ -93,12 +94,18 @@
 		const result = await getPublicQuiz(id);
 		if (result.success) {
 			quiz = result.data;
+			// One hosted session = one analytics row, regardless of participant count.
+			startQuizPlay(id, 'hosted').then((r) => {
+				if (r.success) {
+					sessionStorage.setItem(`quiz_play_session_host_${id}`, r.data.sessionId);
+				}
+			});
 		} else {
-		error = translateError(result.error);
-	}
+			error = translateError(result.error);
+		}
 
-	isLoading = false;
-}
+		isLoading = false;
+	}
 
 	function startHosting() {
 		currentSectionIndex = 0;
@@ -142,6 +149,11 @@
 	}
 
 	function finishQuiz() {
+		const sessionId = sessionStorage.getItem(`quiz_play_session_host_${quizId}`);
+		if (sessionId) {
+			completeQuizPlay(sessionId);
+			sessionStorage.removeItem(`quiz_play_session_host_${quizId}`);
+		}
 		goto(`/host/${quizId}/summary`);
 	}
 </script>

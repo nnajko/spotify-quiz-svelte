@@ -23,7 +23,8 @@
 		Pencil,
 		Loader2,
 		Play,
-		Music
+		Music,
+		BarChart3
 	} from '@lucide/svelte';
 
 	let quizzes = $state<Quiz[]>([]);
@@ -309,7 +310,7 @@
 							</Badge>
 						</div>
 					</Card.Content>
-					<Card.Footer class="flex gap-2">
+					<Card.Footer class="flex flex-wrap gap-2">
 						<Button variant="outline" size="sm" class="flex-1" href={`/quiz/${quiz.id}`}>
 							<Play class="mr-2 h-4 w-4" />
 							{$t('quizzes.card.play')}
@@ -318,17 +319,28 @@
 							<Eye class="mr-2 h-4 w-4" />
 							{$t('common.view')}
 						</Button>
-					<Button variant="outline" size="icon" onclick={() => openShareDialog(quiz)} aria-label={$t('common.shareButton')}>
-						<Share2 class="h-4 w-4" />
-					</Button>
-					<Button
-						variant="outline"
-						size="icon"
-						onclick={() => openDeleteDialog(quiz)}
-						aria-label={$t('common.deleteButton')}
-					>
-						<Trash2 class="h-4 w-4 text-destructive" />
-					</Button>
+						{#if quiz.publicationStatus === 'Approved'}
+							<Button
+								variant="outline"
+								size="icon"
+								href={`/quizzes/${quiz.id}/analytics`}
+								aria-label={$t('quizDetail.actions.analytics')}
+								title={$t('quizDetail.actions.analytics')}
+							>
+								<BarChart3 class="h-4 w-4" />
+							</Button>
+						{/if}
+						<Button variant="outline" size="icon" onclick={() => openShareDialog(quiz)} aria-label={$t('common.shareButton')}>
+							<Share2 class="h-4 w-4" />
+						</Button>
+						<Button
+							variant="outline"
+							size="icon"
+							onclick={() => openDeleteDialog(quiz)}
+							aria-label={$t('common.deleteButton')}
+						>
+							<Trash2 class="h-4 w-4 text-destructive" />
+						</Button>
 					</Card.Footer>
 				</Card.Root>
 			{/each}
