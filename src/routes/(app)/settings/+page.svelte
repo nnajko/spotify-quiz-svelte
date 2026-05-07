@@ -3,13 +3,14 @@
 	import { t, enableLanguageSwitcher } from '$lib/i18n';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { changePassword } from '$lib/api/auth';
-	import { setUsername } from '$lib/api/users';
+	import { setUsername, getMyUsername } from '$lib/api/users';
+	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import { Lock, Loader2, KeyRound, AlertTriangle, Trash2, Globe, AtSign } from '@lucide/svelte';
+	import { Lock, Loader2, KeyRound, AlertTriangle, Trash2, Globe, AtSign, ExternalLink } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { translateError } from '$lib/utils/translate-error';
 
@@ -17,11 +18,25 @@
 	let isSavingLanguage = $state(false);
 	let selectedLanguage = $derived(auth.user?.languagePreference || 'sv');
 
-	// Username state
-	let usernameInput = $state(auth.user?.username ?? '');
+	// Username state — fetched on mount because the username isn't part of the JWT,
+	// so auth.user.username can't be the source of truth here.
+	let usernameInput = $state('');
+	// Tracks the username that's actually persisted (separate from the in-flight input
+	// so we can show a "View public profile" link only when the user has saved one).
+	let savedUsername = $state<string | null>(null);
 	let isSavingUsername = $state(false);
+	let isLoadingUsername = $state(true);
 	const USERNAME_REGEX = /^[a-z0-9-]{3,30}$/;
 	const usernameValid = $derived(usernameInput === '' || USERNAME_REGEX.test(usernameInput));
+
+	onMount(async () => {
+		const result = await getMyUsername();
+		if (result.success) {
+			usernameInput = result.data.username ?? '';
+			savedUsername = result.data.username;
+		}
+		isLoadingUsername = false;
+	});
 
 	async function handleUsernameSave() {
 		if (!usernameValid) return;
@@ -29,6 +44,9 @@
 		const trimmed = usernameInput.trim().toLowerCase() || null;
 		const result = await setUsername(trimmed);
 		if (result.success) {
+			// Reflect the canonical (server-side normalized) value in the input.
+			usernameInput = result.data.username ?? '';
+			savedUsername = result.data.username;
 			toast.success($t('settings.username.toast.saved'));
 		} else {
 			toast.error($t('settings.username.toast.error'), { description: translateError(result.error) });
@@ -159,13 +177,19 @@
 				{/if}
 			</div>
 		</Card.Content>
-		<Card.Footer>
+		<Card.Footer class="flex flex-wrap gap-2">
 			<Button onclick={handleUsernameSave} disabled={isSavingUsername || !usernameValid}>
 				{#if isSavingUsername}
 					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
 				{/if}
 				{$t('settings.username.save')}
 			</Button>
+			{#if savedUsername}
+				<Button variant="outline" href="/u/{savedUsername}" target="_blank" rel="noopener">
+					<ExternalLink class="mr-2 h-4 w-4" />
+					{$t('settings.username.viewProfile')}
+				</Button>
+			{/if}
 		</Card.Footer>
 	</Card.Root>
 

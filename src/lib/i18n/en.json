@@ -270,6 +270,13 @@
 			"rateLimit": "Next generation available in {minutes} minutes",
 			"buyMore": "Get More Credits"
 		},
+		"profileLink": {
+			"title": "Public profile",
+			"view": "View profile",
+			"claim": "Claim username",
+			"descriptionSet": "Your public profile is live at /u/{username}.",
+			"descriptionUnset": "Pick a username in settings to publish a public profile of your approved quizzes."
+		},
 		"cards": {
 			"createQuiz": {
 				"title": "Create Quiz",
@@ -350,7 +357,8 @@
 			"processingSongs": "Processing songs...",
 			"generatingQuiz": "Generating quiz...",
 			"description": "Your quiz is being created with AI-powered questions.",
-			"startedAt": "Started at {time}"
+			"startedAt": "Started at {time}",
+			"refundNotice": "If a generation fails, your credit is automatically refunded — this can take up to 15 minutes."
 		},
 		"count": "{current} of {total} quizzes",
 		"section": "{count, plural, one {# section} other {# sections}}",
@@ -903,6 +911,7 @@
 			"invalid": "Use 3–30 characters: lowercase letters, digits, and hyphens.",
 			"preview": "Your profile will live at:",
 			"save": "Save username",
+			"viewProfile": "View public profile",
 			"toast": {
 				"saved": "Username saved",
 				"error": "Couldn't save username"
@@ -1038,7 +1047,7 @@
 			},
 			"createDialog": {
 				"title": "Create a tag",
-				"description": "Tags are admin-curated. Creators can pick up to 3 active tags per quiz."
+				"description": "Tags are admin-curated. Creators can pick up to 8 active tags per quiz."
 			},
 			"editDialog": {
 				"title": "Edit tag"

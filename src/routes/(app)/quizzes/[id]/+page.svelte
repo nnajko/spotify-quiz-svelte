@@ -14,6 +14,7 @@
 	import { updateQuestion, deleteQuestion, regenerateQuestion } from '$lib/api/questions';
 	import { getTags } from '$lib/api/tags';
 	import { t } from '$lib/i18n';
+	import { auth } from '$lib/stores/auth.svelte';
 	import type { Quiz, PublicationStatus, Section, Question, Tag } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -74,7 +75,7 @@
 	// Tag picker state for the edit-quiz dialog
 	let availableTags = $state<Tag[]>([]);
 	let editQuizSelectedTagIds = $state<Set<string>>(new Set());
-	const MAX_TAGS = 3;
+	const MAX_TAGS = 8;
 
 	const quizId = $derived(page.params.id);
 	const shareUrl = $derived(
@@ -90,8 +91,9 @@
 	const isApproved = $derived(quiz?.publicationStatus === 'Approved');
 	const isRejected = $derived(quiz?.publicationStatus === 'Rejected');
 	
-	// Can edit only when draft or rejected
-	const canEdit = $derived(isDraft || isRejected);
+	// Owners can edit while draft or rejected; admins can edit any status (so they
+	// can fix tags / metadata after approval).
+	const canEdit = $derived(isDraft || isRejected || auth.isAdmin);
 
 	onMount(async () => {
 		await loadQuiz();

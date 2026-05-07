@@ -1,12 +1,24 @@
 import { api } from './client';
 import type { Result, PublicProfile } from '$lib/types/api';
 
+export interface UsernameResponse {
+	username: string | null;
+}
+
 /**
  * Set or clear the current user's public profile username.
  * Pass null to clear (the user's profile page will then 404).
+ * Returns the canonical (trimmed/lowercased) username, or null if cleared.
  */
-export async function setUsername(username: string | null): Promise<Result<void>> {
-	return api.put<void>('/api/users/me/username', { username });
+export async function setUsername(username: string | null): Promise<Result<UsernameResponse>> {
+	return api.put<UsernameResponse>('/api/users/me/username', { username });
+}
+
+/**
+ * Fetch the current user's claimed username (or null if they haven't set one).
+ */
+export async function getMyUsername(): Promise<Result<UsernameResponse>> {
+	return api.get<UsernameResponse>('/api/users/me/username');
 }
 
 /**

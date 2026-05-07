@@ -182,6 +182,7 @@
 	{#if pendingQuizzes.length > 0}
 		<div class="mb-6">
 			<h2 class="text-lg font-semibold mb-3">{$t('quizzes.pending.title')}</h2>
+			<p class="text-xs text-muted-foreground mb-3">{$t('quizzes.pending.refundNotice')}</p>
 			<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 				{#each pendingQuizzes as pending (pending.quizId)}
 					<Card.Root class="border-dashed border-2 bg-muted/30">

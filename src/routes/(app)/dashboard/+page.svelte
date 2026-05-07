@@ -9,10 +9,17 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { HelpCircle, Plus, Sparkles, Coins, Clock, Gift, CreditCard, ShieldCheck, ShoppingCart, Trophy } from '@lucide/svelte';
+	import { HelpCircle, Plus, Sparkles, Coins, Clock, Gift, CreditCard, ShieldCheck, ShoppingCart, Trophy, ExternalLink, AtSign } from '@lucide/svelte';
+	import { getMyUsername } from '$lib/api/users';
 
-	onMount(() => {
+	let savedUsername = $state<string | null>(null);
+
+	onMount(async () => {
 		credits.fetch();
+		const result = await getMyUsername();
+		if (result.success) {
+			savedUsername = result.data.username;
+		}
 	});
 
 	// Get icon for credit source
@@ -61,6 +68,37 @@
 			{$t('dashboard.description')}
 		</p>
 	</div>
+
+	<!-- Public Profile CTA -->
+	<Card.Root class="mb-8">
+		<Card.Header class="flex flex-row items-center justify-between space-y-0 pb-2">
+			<Card.Title class="flex items-center gap-2">
+				<AtSign class="h-5 w-5 text-primary" />
+				{$t('dashboard.profileLink.title')}
+			</Card.Title>
+			{#if savedUsername}
+				<Button variant="outline" size="sm" href="/u/{savedUsername}" target="_blank" rel="noopener" class="gap-1">
+					<ExternalLink class="h-4 w-4" />
+					{$t('dashboard.profileLink.view')}
+				</Button>
+			{:else}
+				<Button variant="outline" size="sm" href="/settings">
+					{$t('dashboard.profileLink.claim')}
+				</Button>
+			{/if}
+		</Card.Header>
+		<Card.Content>
+			{#if savedUsername}
+				<p class="text-sm text-muted-foreground">
+					{$t('dashboard.profileLink.descriptionSet', { values: { username: savedUsername } })}
+				</p>
+			{:else}
+				<p class="text-sm text-muted-foreground">
+					{$t('dashboard.profileLink.descriptionUnset')}
+				</p>
+			{/if}
+		</Card.Content>
+	</Card.Root>
 
 	<!-- Credits Section -->
 	<Card.Root class="mb-8">
