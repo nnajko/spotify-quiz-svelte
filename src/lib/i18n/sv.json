@@ -1,4 +1,69 @@
 {
+	"remote": {
+		"useButton": "Använd mobilen som fjärrkontroll",
+		"toolbarButton": "Fjärrkontroll",
+		"connectedShort": "Fjärrkontroll ansluten",
+		"intro": {
+			"hint": "Styr quizet från mobilen – spela upp låten, visa svaret och gå till nästa fråga – medan den här skärmen visar quizet."
+		},
+		"dialog": {
+			"title": "Mobilen som fjärrkontroll",
+			"description": "Skanna QR-koden med din mobil för att styra quizet härifrån.",
+			"qrAlt": "QR-kod som kopplar din mobil som fjärrkontroll",
+			"expiresIn": "Koden gäller i {time}",
+			"expired": "Koden har gått ut.",
+			"newCode": "Ny kod",
+			"opening": "Skapar kod…",
+			"connected": "Fjärrkontroll ansluten ({count})",
+			"disconnect": "Koppla från",
+			"privateHint": "Visa inte koden för gästerna – den som skannar den kan styra quizet."
+		},
+		"toast": {
+			"connected": "Fjärrkontrollen är ansluten",
+			"disconnected": "Fjärrkontrollen är frånkopplad"
+		},
+		"page": {
+			"title": "Fjärrkontroll",
+			"connecting": "Ansluter…",
+			"waitingForScreen": "Väntar på värdskärmen…",
+			"screenOffline": "Värdskärmen är frånkopplad",
+			"reconnecting": "Återansluter…",
+			"retry": "Försök igen",
+			"questionOf": "Fråga {current} av {total}",
+			"intro": "Redo att starta",
+			"lobby": "Väntar på spelare",
+			"sectionIntro": "Ny omgång",
+			"scoreboard": "Poängtavla",
+			"finished": "Quizet är slut",
+			"decisive": "Utslagsfråga",
+			"hostOnly": "Bara för dig",
+			"tapToShow": "Tryck för att visa låt och svar",
+			"hide": "Dölj låt och svar",
+			"song": "Låt",
+			"answer": "Svar",
+			"previous": "Föregående",
+			"next": "Nästa",
+			"play": "Spela",
+			"pause": "Paus",
+			"reveal": "Visa svar",
+			"start": "Starta",
+			"showScoreboard": "Poängtavla",
+			"keepScreenOn": "Tips: håll skärmen tänd så att fjärrkontrollen inte kopplas från.",
+			"revoked": "Fjärrkontrollen kopplades från av värden."
+		},
+		"errors": {
+			"tokenNotFound": "Länken är ogiltig.",
+			"tokenExpired": "Länken har gått ut.",
+			"tokenUsed": "Länken har redan använts.",
+			"notPaired": "Mobilen är inte längre ansluten.",
+			"sessionNotFound": "Fjärrkontrollen har avslutats.",
+			"notScreen": "Fjärrkontrollen är inte startad på den här skärmen.",
+			"invalidCommand": "Okänt kommando.",
+			"invalidStatus": "Ogiltig status från skärmen.",
+			"rateLimited": "För många försök. Vänta en stund och försök igen.",
+			"scanAgain": "Skanna QR-koden på värdskärmen igen."
+		}
+	},
 	"ux": {
 		"register": {
 			"freeQuiz": "1 gratis quiz när du bekräftar din e-post"

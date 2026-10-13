@@ -1,4 +1,69 @@
 {
+	"remote": {
+		"useButton": "Use your phone as a remote",
+		"toolbarButton": "Remote",
+		"connectedShort": "Remote connected",
+		"intro": {
+			"hint": "Control the quiz from your phone – play the song, reveal the answer and go to the next question – while this screen shows the quiz."
+		},
+		"dialog": {
+			"title": "Phone as a remote",
+			"description": "Scan the QR code with your phone to control the quiz from there.",
+			"qrAlt": "QR code that pairs your phone as a remote",
+			"expiresIn": "Code valid for {time}",
+			"expired": "The code has expired.",
+			"newCode": "New code",
+			"opening": "Creating code…",
+			"connected": "Remote connected ({count})",
+			"disconnect": "Disconnect",
+			"privateHint": "Don't show the code to guests – anyone who scans it can control the quiz."
+		},
+		"toast": {
+			"connected": "Remote connected",
+			"disconnected": "Remote disconnected"
+		},
+		"page": {
+			"title": "Remote",
+			"connecting": "Connecting…",
+			"waitingForScreen": "Waiting for the host screen…",
+			"screenOffline": "Host screen disconnected",
+			"reconnecting": "Reconnecting…",
+			"retry": "Try again",
+			"questionOf": "Question {current} of {total}",
+			"intro": "Ready to start",
+			"lobby": "Waiting for players",
+			"sectionIntro": "New round",
+			"scoreboard": "Scoreboard",
+			"finished": "The quiz is over",
+			"decisive": "Tiebreaker",
+			"hostOnly": "Only for you",
+			"tapToShow": "Tap to show song and answer",
+			"hide": "Hide song and answer",
+			"song": "Song",
+			"answer": "Answer",
+			"previous": "Previous",
+			"next": "Next",
+			"play": "Play",
+			"pause": "Pause",
+			"reveal": "Reveal answer",
+			"start": "Start",
+			"showScoreboard": "Scoreboard",
+			"keepScreenOn": "Tip: keep your screen on so the remote doesn't disconnect.",
+			"revoked": "The host disconnected this remote."
+		},
+		"errors": {
+			"tokenNotFound": "This link is not valid.",
+			"tokenExpired": "This link has expired.",
+			"tokenUsed": "This link has already been used.",
+			"notPaired": "This phone is no longer connected.",
+			"sessionNotFound": "The remote session has ended.",
+			"notScreen": "Remote control isn't started on this screen.",
+			"invalidCommand": "Unknown command.",
+			"invalidStatus": "Invalid status from the screen.",
+			"rateLimited": "Too many attempts. Please wait a moment and try again.",
+			"scanAgain": "Scan the QR code on the host screen again."
+		}
+	},
 	"ux": {
 		"register": {
 			"freeQuiz": "1 free quiz when you confirm your email"

@@ -36,15 +36,16 @@ export async function ensureStarted(connection: HubConnection): Promise<void> {
 
 /**
  * Hub errors arrive as "An unexpected error occurred invoking 'X' on the server. HubException: LiveGame.NotFound".
- * Returns the ApplicationError code (e.g. "LiveGame.NotFound") or "LiveGame.ConnectionFailed".
+ * Returns the ApplicationError code (e.g. "LiveGame.NotFound", "Remote.TokenUsed") or "LiveGame.ConnectionFailed".
  */
 export function hubErrorCode(error: unknown): string {
 	const message = error instanceof Error ? error.message : String(error);
-	return message.match(/LiveGame\.[A-Za-z]+/)?.[0] ?? 'LiveGame.ConnectionFailed';
+	return message.match(/\b(?:LiveGame|Remote)\.[A-Za-z]+/)?.[0] ?? 'LiveGame.ConnectionFailed';
 }
 
-/** i18n key for a hub error code, under live.errors.* */
+/** i18n key for a hub error code: live.errors.* for live games, remote.errors.* for remote control. */
 export function hubErrorKey(error: unknown): string {
-	const code = hubErrorCode(error).replace('LiveGame.', '');
-	return `live.errors.${code.charAt(0).toLowerCase()}${code.slice(1)}`;
+	const [namespace, name] = hubErrorCode(error).split('.');
+	const prefix = namespace === 'Remote' ? 'remote.errors' : 'live.errors';
+	return `${prefix}.${name.charAt(0).toLowerCase()}${name.slice(1)}`;
 }

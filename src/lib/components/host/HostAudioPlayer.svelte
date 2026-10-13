@@ -5,9 +5,11 @@
 
 	interface Props {
 		previewUrl?: string | null;
+		/** Notified when playback starts or stops (used to mirror the state on a remote control). */
+		onPlayingChange?: (playing: boolean) => void;
 	}
 
-	let { previewUrl }: Props = $props();
+	let { previewUrl, onPlayingChange }: Props = $props();
 
 	let audio = $state<HTMLAudioElement | null>(null);
 	let isPlaying = $state(false);
@@ -27,6 +29,10 @@
 		isPlaying = false;
 		isLoading = false;
 		progress = 0;
+	});
+
+	$effect(() => {
+		onPlayingChange?.(isPlaying);
 	});
 
 	/** Toggles playback. Exposed so the host page can bind it to the Space key. */

@@ -24,6 +24,8 @@
 	import { Label } from '$lib/components/ui/label';
 	import HostAudioPlayer from '$lib/components/host/HostAudioPlayer.svelte';
 	import JoinQrCode from '$lib/components/host/JoinQrCode.svelte';
+	import RemoteControlDialog from '$lib/components/host/RemoteControlDialog.svelte';
+	import { RemoteScreen, type RemoteCommand, type RemoteSessionInfo } from '$lib/live/remote-connection';
 	import {
 		Play,
 		ChevronRight,
@@ -45,7 +47,8 @@
 		Users,
 		Keyboard,
 		Copy,
-		WifiOff
+		WifiOff,
+		Gamepad2
 	} from '@lucide/svelte';
 
 	type Mode = 'single' | 'phone';
@@ -86,6 +89,14 @@
 
 	let player = $state<HostAudioPlayer | null>(null);
 	let isFullscreen = $state(false);
+	let audioPlaying = $state(false);
+
+	// Phone as remote control (works in both modes)
+	let remote: RemoteScreen | null = null;
+	let remoteInfo = $state<RemoteSessionInfo | null>(null);
+	let remoteCount = $state(0);
+	let remoteDialogOpen = $state(false);
+	let remoteBusy = $state(false);
 
 	const flat = $derived<FlatQuestion[]>(
 		quiz?.sections.flatMap((section, sectionIndex) =>
@@ -127,6 +138,7 @@
 			document.removeEventListener('fullscreenchange', onFullscreenChange);
 		}
 		connection?.stop();
+		remote?.stop();
 	});
 
 	async function loadQuiz() {
@@ -437,6 +449,116 @@
 		goto(`/quiz/${quizId}`);
 	}
 
+	// ──────────────────────────────────────────────
+	// Phone as remote control
+	// ──────────────────────────────────────────────
+
+	function getRemote(): RemoteScreen {
+		remote ??= new RemoteScreen({
+			onCommand: handleRemoteCommand,
+			onRemoteCount: (count) => {
+				if (count > remoteCount) {
+					toast.success($t('remote.toast.connected'));
+					remoteDialogOpen = false;
+				}
+				remoteCount = count;
+			}
+		});
+		return remote;
+	}
+
+	async function openRemoteDialog() {
+		remoteDialogOpen = true;
+		remoteBusy = true;
+		try {
+			remoteInfo = await getRemote().open();
+			remoteCount = remoteInfo.remoteCount;
+		} catch (err) {
+			remoteDialogOpen = false;
+			toast.error($t(hubErrorKey(err)));
+		} finally {
+			remoteBusy = false;
+		}
+	}
+
+	async function refreshRemoteCode() {
+		remoteBusy = true;
+		try {
+			remoteInfo = await getRemote().refreshToken();
+		} catch (err) {
+			toast.error($t(hubErrorKey(err)));
+		} finally {
+			remoteBusy = false;
+		}
+	}
+
+	async function disconnectRemotes() {
+		remoteBusy = true;
+		try {
+			await remote?.disconnectRemotes();
+			remoteCount = 0;
+			toast.success($t('remote.toast.disconnected'));
+		} catch (err) {
+			toast.error($t(hubErrorKey(err)));
+		} finally {
+			remoteBusy = false;
+		}
+	}
+
+	/** Remote buttons run exactly what the keyboard shortcuts run, in both modes. */
+	function handleRemoteCommand(command: RemoteCommand) {
+		switch (command) {
+			case 'start':
+				if (!isHosting && mode === 'single') startSingle();
+				else if (mode === 'phone' && phase === 'Lobby') hostInvoke('Start');
+				break;
+			case 'next':
+				if (isHosting) next();
+				else if (mode === 'single') startSingle();
+				break;
+			case 'previous':
+				if (isHosting) previous();
+				break;
+			case 'reveal':
+				if (isHosting) reveal();
+				break;
+			case 'togglePlay':
+				if (isHosting) player?.toggle();
+				break;
+			case 'scoreboard':
+				if (mode === 'phone' && (phase === 'Question' || phase === 'Reveal')) hostInvoke('ShowScoreboard');
+				break;
+		}
+	}
+
+	const remoteStage = $derived.by(() => {
+		if (!isHosting) return 'intro';
+		if (mode === 'phone') return phase;
+		if (singleState === 'playing') return showAnswer ? 'reveal' : 'question';
+		return singleState;
+	});
+
+	// Mirror what the screen shows to the paired phone (the host's own device, so answers are fine)
+	$effect(() => {
+		if (!remoteInfo || !quiz) return;
+		const decisive = isDecisiveStage;
+		getRemote().updateStatus({
+			quizTitle: quiz.title,
+			mode,
+			stage: remoteStage,
+			sectionTitle: decisive ? null : (current?.section.title ?? null),
+			questionNumber: current && !decisive ? currentIndex + 1 : null,
+			totalQuestions,
+			isPlaying: audioPlaying,
+			revealed: decisive ? decisiveRevealed : revealed,
+			songTitle: decisive ? null : (current?.question.song?.title ?? null),
+			songArtist: decisive ? null : (current?.question.song?.artist ?? null),
+			answer: decisive ? (quiz.decisiveAnswer ?? null) : (current?.question.answer ?? null),
+			canGoPrevious: isHosting && (mode === 'phone' ? currentIndex > 0 : index > 0 || singleState === 'decisive'),
+			canGoNext: isHosting ? phase !== 'Finished' : mode === 'single'
+		});
+	});
+
 	const shortcuts = [
 		{ keys: 'Space', label: 'live.host.shortcuts.playPause' },
 		{ keys: 'R / Enter', label: 'live.host.shortcuts.reveal' },
@@ -448,6 +570,15 @@
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
+
+<RemoteControlDialog
+	bind:open={remoteDialogOpen}
+	info={remoteInfo}
+	{remoteCount}
+	busy={remoteBusy}
+	onRefresh={refreshRemoteCode}
+	onDisconnect={disconnectRemotes}
+/>
 
 <svelte:head>
 	<title>{quiz?.title ? $t('host.pageTitle', { values: { title: quiz.title } }) : $t('host.pageTitleLoading')}</title>
@@ -589,6 +720,14 @@
 							{/each}
 						</dl>
 					</details>
+
+					<div class="flex flex-col items-center gap-2 rounded-lg border border-dashed p-4 text-center sm:flex-row sm:text-left">
+						<Gamepad2 class="size-6 shrink-0 text-primary" />
+						<p class="flex-1 text-sm text-muted-foreground">{$t('remote.intro.hint')}</p>
+						<Button variant="outline" onclick={openRemoteDialog}>
+							{remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
+						</Button>
+					</div>
 				</Card.Content>
 				<Card.Footer class="flex flex-col justify-center gap-3 sm:flex-row">
 					{#if mode === 'single'}
@@ -628,6 +767,16 @@
 					</Badge>
 				{/if}
 				<div class="ml-auto flex items-center gap-1">
+					<Button
+						variant={remoteCount > 0 ? 'secondary' : 'ghost'}
+						size="sm"
+						onclick={openRemoteDialog}
+						aria-label={remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
+						title={remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
+					>
+						<Gamepad2 class="size-4 {remoteCount > 0 ? 'text-primary' : ''}" />
+						<span class="hidden md:inline">{remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.toolbarButton')}</span>
+					</Button>
 					<Button
 						variant="ghost"
 						size="icon"
@@ -753,7 +902,7 @@
 							<div class="flex flex-1 flex-col justify-center gap-8">
 								{#if !revealed}
 									<div class="flex flex-col items-center gap-8 md:flex-row md:items-center">
-										<HostAudioPlayer bind:this={player} previewUrl={current.question.song?.previewUrl} />
+										<HostAudioPlayer bind:this={player} previewUrl={current.question.song?.previewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
 										<div class="min-w-0 flex-1 space-y-6 text-center md:text-left">
 											<div>
 												<p class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{$t('live.host.artistLabel')}</p>
@@ -779,7 +928,7 @@
 										</div>
 										{#if current.question.song}
 											<div class="flex flex-col items-center gap-4 md:flex-row">
-												<HostAudioPlayer bind:this={player} previewUrl={current.question.song.previewUrl} />
+												<HostAudioPlayer bind:this={player} previewUrl={current.question.song.previewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
 												<p class="text-xl text-muted-foreground">
 													<span class="font-semibold text-foreground">{current.question.song.title}</span>
 													· {current.question.song.album} ({current.question.song.year})

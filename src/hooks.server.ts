@@ -18,6 +18,7 @@ const NOINDEX_PREFIXES = [
 	'/play',
 	'/host',
 	'/join',
+	'/remote',
 	'/login',
 	'/register',
 	'/forgot-password',

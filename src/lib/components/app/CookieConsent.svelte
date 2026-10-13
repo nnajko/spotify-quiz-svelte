@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { page } from '$app/state';
 	import { t } from '$lib/i18n';
 	import { Button } from '$lib/components/ui/button';
 	import {
@@ -43,7 +44,9 @@
 	}
 </script>
 
-{#if visible}
+<!-- The phone remote control is a full-screen tool; the banner would cover its buttons. Analytics stays off
+     there until consent is given on any other page. -->
+{#if visible && !page.url.pathname.startsWith('/remote')}
 	<div
 		class="fixed bottom-0 left-0 right-0 z-50 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80"
 		role="dialog"
