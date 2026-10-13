@@ -2356,55 +2356,109 @@
 		}
 	},
 	"guide": {
-		"pageTitle": "How Quizlas works - Quizlas",
-		"metaDescription": "A walkthrough of Quizlas: from picking a Spotify playlist to generating an AI quiz, playing solo or hosting for friends, and how the 30-second song previews work.",
+		"pageTitle": "How Quizlas works",
+		"metaDescription": "Guide to Quizlas: create a music quiz from a Spotify playlist, play solo or the Daily Quiz, host on a big screen, let everyone answer on their phones and control the quiz with your phone as a remote.",
 		"title": "How Quizlas works",
-		"subtitle": "Everything you need to know to create and play music quizzes — start to finish.",
+		"subtitle": "Everything you need to create, play and host music quizzes – from your first playlist to a packed quiz night.",
 		"toc": "On this page",
+		"businessLink": "Read about Quizlas for companies",
 		"sections": {
 			"overview": {
 				"title": "What Quizlas is",
-				"body": "Quizlas turns any public Spotify playlist into an AI-generated music trivia quiz. Paste a playlist link, and an AI writes questions about the artists, albums, and lyrics.\n\nYou never have to log into Spotify. Quizlas plays a 30-second clip of each song during the quiz, with an 'Open in Spotify' link if you want to hear the full track.\n\nYou can play solo and get scored automatically, or host a quiz live for a group. Anyone with the link can play — no account needed to join."
+				"body": "Quizlas turns a public Spotify playlist into a music quiz. You paste a link, and an AI writes questions about the artists, albums, lyrics and the stories behind the songs.\n\nThen you can play on your own, run the quiz on a big screen for a group, or let everyone answer on their phones with a live scoreboard. There's also a free Daily Quiz that everyone can play."
 			},
 			"account": {
 				"title": "Create an account",
-				"body": "Register with an email and password. You'll get 1 free credit to generate your first quiz.\n\nWe'll send a confirmation email — click the link to activate your account.\n\nPlaying a quiz that someone shared with you doesn't require an account."
+				"body": "Sign up with email and password, or sign in directly with your Google account.\n\nWith email you get a confirmation email – click the link to activate your account. Once your account is confirmed you get 1 free credit so you can create your first quiz. If you sign in with Google, your account is confirmed straight away."
 			},
 			"credits": {
 				"title": "Credits",
-				"body": "Each quiz you create costs 1 credit. New users get 1 credit on signup.\n\nYou can buy more credit packages on the Credits page. Credits are valid for two years.\n\nThere's a short cooldown between generations so the AI doesn't get overwhelmed."
+				"body": "Each quiz you create costs 1 credit. You can buy more on the credits page, and they're delivered right after payment. Credits are valid for two years.\n\nIf a generation fails for technical reasons, the credit is returned automatically. You can create a new quiz every 30 minutes."
 			},
 			"create": {
 				"title": "Create a quiz from a Spotify playlist",
-				"body": "Open Spotify and find any public playlist with songs you want to quiz on. Click the playlist's '⋯' menu and choose 'Share → Copy link to playlist'.\n\nGo to 'New quiz' on Quizlas and paste the URL. That's it — Quizlas picks up to 10 songs from the playlist on your free credit (up to 25 once you buy credits) and starts building your quiz.\n\nNo Spotify login is needed. Just make sure the playlist is public so we can read it."
+				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nWant a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public."
 			},
 			"generation": {
-				"title": "How the AI generates questions",
-				"body": "Once your songs are picked, Quizlas asks the AI to write one question per song — about the artist, album, lyrics, or how the song was released.\n\nYou don't have to wait on the page. The new quiz shows up on your dashboard once it's ready, usually within a minute or two.\n\nNew quizzes start as private drafts. You can play them right away or publish them later."
+				"title": "While the AI creates your quiz",
+				"body": "Quizlas fetches the songs and then asks the AI to write one question per song. You see the steps and roughly how long it takes, and you don't need to stay on the page – a badge in the menu shows that a quiz is being generated, and you get a notification with Play and Edit when it's ready, usually within a couple of minutes.\n\nNew quizzes are private drafts. In the editor you can change questions and answers, move questions and rounds, and let the AI rewrite a single question a limited number of times per quiz – undo if you don't like the result."
 			},
 			"playSolo": {
-				"title": "Playing solo",
-				"body": "On any quiz page, click 'Play solo'. You'll go through one question at a time. For each one, you type two answers: who the artist is, and the answer to the question the AI wrote.\n\nWhile you're thinking, you can play the 30-second clip of the song. There's also an 'Open in Spotify' link if you want to hear the full track.\n\nAt the end, you'll see your score and the correct answers."
+				"title": "Play on your own",
+				"body": "Open a quiz and choose Play now. For each song you answer two things: who the artist is and the AI's question. Play the 30-second preview while you think.\n\nDon't know? Leave the fields empty and press Don't know – skip. Small typos in artist names are fine – answers are matched with some tolerance. At the end you see your score and all the correct answers."
+			},
+			"leaderboards": {
+				"title": "Leaderboards",
+				"body": "Published quizzes have a leaderboard. If you play while signed in, your best result is saved, and you appear with your username or your first name and the first letter of your last name – never your email.\n\nIf you play without an account you see where you would have placed, and can sign in to get on the list."
+			},
+			"daily": {
+				"title": "Daily Quiz",
+				"body": "Every day there's a new quiz with five songs – the same for everyone. Guess the artist and song title for each preview. Your first answer counts, and you see right away whether you were right.\n\nYou get a row of green and red squares you can share with friends without giving away the answers. If you're signed in, your stats and your streak of days played are saved."
 			},
 			"host": {
-				"title": "Hosting for a group",
-				"body": "Click 'Host' on a quiz to run it live for a room. You control the pace yourself — reveal the answer when you're ready, then move on to the next question.\n\nIf the quiz has multiple sections, you'll see a 'Section X of Y' intro screen between them so everyone can see when a new round starts.\n\nYour screen plays the 30-second clip for each song. Players write answers on paper or on their phones, and you score informally.\n\nWhen the quiz ends, a summary screen shows every question, the correct answer, and a button to replay any clip you want to discuss."
+				"title": "Host on a big screen",
+				"body": "Choose Host on a quiz and show the page on a TV or projector. Everything is large enough to read from across the room, and the answer becomes the biggest text when you reveal it. Fullscreen hides the browser.\n\nYou control it with the keyboard: space plays and pauses the song, R or Enter reveals the answer, the arrows go forward and back, S shows the scoreboard and F toggles fullscreen.\n\nWould your guests rather use paper? Under Print you'll find answer sheets for the teams and a host script with all questions and answers."
 			},
-			"previews": {
-				"title": "Song previews",
-				"body": "Quizlas plays a 30-second clip of each song during the quiz. You don't need Spotify or any other account — the clip plays right in your browser.\n\nA few songs don't have a preview available (older recordings, region-restricted tracks, or some corner cases). When that happens, you'll see 'No preview available' and you can use the 'Open in Spotify' link instead."
+			"phoneGame": {
+				"title": "Let everyone answer on their phones",
+				"body": "Choose Phones when you start hosting. The screen shows a QR code and a six-character code – guests join at quizlas.se/join without an account or an app. Up to 50 players can take part, and you can split them into 2–8 teams.\n\nEveryone answers on their phone while the song plays on the big screen. Points are counted automatically, with a little extra for fast answers, and the scoreboard updates live. As the host you can adjust points and remove players if needed."
 			},
-			"openSpotify": {
-				"title": "Opening tracks in Spotify",
-				"body": "Every song has an 'Open in Spotify' link. On desktop it opens Spotify in your browser; on mobile it opens the Spotify app. You don't need Spotify Premium to use Quizlas — Premium only matters if you want to listen to the full song after clicking the link."
+			"remote": {
+				"title": "Your phone as a remote",
+				"body": "Want to move around the room? Click Use your phone as a remote on the host screen and scan the QR code. The code works once and only for a few minutes, so guests can't take over.\n\nOn your phone you get large buttons for play/pause, reveal, next and previous, and you can see which question you're on. The song and answer are blurred until you tap them, so nobody can peek over your shoulder."
 			},
 			"share": {
-				"title": "Share & publish",
-				"body": "Your quizzes start as private drafts only you can see. Each quiz has a shareable link — anyone with the link can play, no account required.\n\nTo make a quiz appear on the public Explore page, submit it for approval. Once it's reviewed, it'll be searchable for everyone.\n\nYou can withdraw a submission or take a published quiz down anytime from your dashboard."
+				"title": "Share, publish and remix",
+				"body": "Share a quiz with the share button – through your phone's share menu, a link or a QR code. Anyone with the link can play published quizzes, no account needed.\n\nTo appear on Explore, submit your quiz for review. Quizzes are reviewed automatically and by a person when needed, and you get an explanation if something needs changing. If you edit a published quiz, it's reviewed again.\n\nLike someone else's published quiz? Remix gives you your own copy as a draft that you can change freely."
+			},
+			"previews": {
+				"title": "Previews and Spotify",
+				"body": "Every song plays as a 30-second preview right in your browser – you don't need Spotify or any other account. A few songs have no preview, and then it says so clearly.\n\nOnce you've answered a question, a link to the song on Spotify appears if you want to hear all of it. The link isn't shown before that, because it would give away the answer."
+			},
+			"business": {
+				"title": "For companies and events",
+				"body": "Planning a kickoff, after-work event, Christmas party or conference? We can create a tailored music quiz for your event, where everyone plays on their phones with teams and a live scoreboard, and help you with the format."
 			}
 		},
+		"illustrations": {
+			"create": "Paste one or more playlists and create the quiz.",
+			"generation": "The steps are shown while the quiz is created, and a notification appears when it's ready.",
+			"solo": "Answer the artist and the question – or skip.",
+			"leaderboard": "The leaderboard of a published quiz.",
+			"daily": "Share your Daily Quiz result without giving away the answers.",
+			"host": "The host screen: big text, controls and the code to join.",
+			"phone": "What it looks like on a player's phone.",
+			"remote": "Your phone as a remote – the answer stays hidden until you tap it."
+		},
+		"mock": {
+			"playlistLabel": "Playlist",
+			"addPlaylist": "Add playlist",
+			"createQuiz": "Create quiz",
+			"step1": "Fetching songs",
+			"step2": "Writing questions",
+			"step3": "Done",
+			"readyToast": "Your quiz is ready!",
+			"play": "Play",
+			"round": "Round {n}",
+			"playSong": "Play song",
+			"artistQuestion": "Who is the artist?",
+			"songQuestion": "What's the song called?",
+			"skip": "Don't know – skip",
+			"submit": "Submit answer",
+			"dailyTitle": "Daily Quiz #{n}",
+			"dailyResult": "4 out of 5 correct",
+			"share": "Share result",
+			"questionOf": "Question {n} of {total}",
+			"hostQuestion": "Which Swedish artist sang this hit in 2010?",
+			"joinAt": "quizlas.se/join",
+			"points": "{n} points",
+			"hostOnly": "Only for you",
+			"tapToShow": "Tap to show",
+			"reveal": "Reveal answer",
+			"leaderboard": "Leaderboard"
+		},
 		"cta": {
-			"text": "Ready to try it?",
+			"text": "Ready to try?",
 			"button": "Create your first quiz"
 		}
 	},

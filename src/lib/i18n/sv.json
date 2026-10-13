@@ -2356,52 +2356,106 @@
 		}
 	},
 	"guide": {
-		"pageTitle": "Så fungerar Quizlas - Quizlas",
-		"metaDescription": "En genomgång av Quizlas: från att välja en Spotify-spellista till att generera ett AI-quiz, spela själv eller vara värd för vänner, och hur 30-sekunders låtsmakproven fungerar.",
+		"pageTitle": "Så fungerar Quizlas",
+		"metaDescription": "Guide till Quizlas: skapa ett musikquiz från en Spotify-spellista, spela själv eller Dagens quiz, var värd med storbildsskärm, låt alla svara i mobilen och styr quizet med mobilen som fjärrkontroll.",
 		"title": "Så fungerar Quizlas",
-		"subtitle": "Allt du behöver veta för att skapa och spela musikquiz — från start till slut.",
+		"subtitle": "Allt du behöver veta för att skapa, spela och leda musikquiz – från första spellistan till fullsatt quizkväll.",
 		"toc": "På den här sidan",
+		"businessLink": "Läs om Quizlas för företag",
 		"sections": {
 			"overview": {
 				"title": "Vad Quizlas är",
-				"body": "Quizlas omvandlar valfri publik Spotify-spellista till ett AI-genererat musikquiz. Klistra in en spellistlänk, så skriver en AI frågor om artisterna, albumen och låttexterna.\n\nDu behöver aldrig logga in på Spotify. Quizlas spelar ett 30-sekunders smakprov av varje låt under quizet, med en 'Öppna i Spotify'-länk om du vill höra hela låten.\n\nDu kan spela själv och få automatisk poäng, eller vara värd för ett quiz live för en grupp. Vem som helst med länken kan spela — inget konto krävs för att vara med."
+				"body": "Quizlas gör om en publik Spotify-spellista till ett musikquiz. Du klistrar in en länk, och en AI skriver frågor om artisterna, albumen, låttexterna och historierna bakom låtarna.\n\nSedan kan du spela själv, köra quizet på en storbildsskärm för en grupp eller låta alla svara i sina mobiler med live-poängtavla. Varje dag finns också Dagens quiz som alla kan spela gratis."
 			},
 			"account": {
 				"title": "Skapa ett konto",
-				"body": "Registrera dig med e-post och lösenord. Du får 1 gratis kredit för att skapa ditt första quiz.\n\nVi skickar ett bekräftelsemail — klicka på länken för att aktivera ditt konto.\n\nDu behöver inget konto för att spela ett quiz som någon delat med dig."
+				"body": "Registrera dig med e-post och lösenord, eller logga in direkt med ditt Google-konto.\n\nMed e-post får du ett bekräftelsemejl – klicka på länken för att aktivera kontot. När kontot är bekräftat får du 1 gratis kredit så att du kan skapa ditt första quiz. Loggar du in med Google är kontot bekräftat direkt."
 			},
 			"credits": {
 				"title": "Krediter",
-				"body": "Varje quiz du skapar kostar 1 kredit. Nya användare får 1 kredit vid registrering.\n\nDu kan köpa fler kreditpaket på kreditsidan. Krediter är giltiga i två år.\n\nDet finns en kort paus mellan genereringar så att AI:n inte överbelastas."
+				"body": "Varje quiz du skapar kostar 1 kredit. Fler krediter köper du på kreditsidan, och de levereras direkt efter betalningen. Krediter gäller i två år.\n\nOm en generering misslyckas av tekniska skäl får du tillbaka krediten automatiskt. Du kan skapa ett nytt quiz var 30:e minut."
 			},
 			"create": {
 				"title": "Skapa ett quiz från en Spotify-spellista",
-				"body": "Öppna Spotify och hitta en publik spellista med låtar du vill skapa quiz på. Klicka på spellistans '⋯'-meny och välj 'Dela → Kopiera länk till spellista'.\n\nGå till 'Nytt quiz' på Quizlas och klistra in länken. Det är allt — Quizlas väljer upp till 10 låtar från spellistan med din gratiskredit (upp till 25 när du köpt krediter) och börjar bygga ditt quiz.\n\nIngen Spotify-inloggning behövs. Se bara till att spellistan är publik så att vi kan läsa den."
+				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nVill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik."
 			},
 			"generation": {
-				"title": "Hur AI:n skapar frågorna",
-				"body": "När låtarna är valda ber Quizlas AI:n att skriva en fråga per låt — om artisten, albumet, låttexten eller hur låten släpptes.\n\nDu behöver inte vänta kvar på sidan. Det nya quizet dyker upp på din dashboard när det är klart, vanligtvis inom någon minut.\n\nNya quiz skapas som privata utkast. Du kan spela dem direkt eller publicera dem senare."
+				"title": "Medan AI:n skapar quizet",
+				"body": "Quizlas hämtar låtarna och ber sedan AI:n skriva en fråga per låt. Du ser stegen och ungefär hur lång tid det tar, och du behöver inte vänta kvar på sidan – en markering i menyn visar att ett quiz genereras, och du får en notis med Spela och Redigera när det är klart, oftast inom ett par minuter.\n\nNya quiz är privata utkast. I redigeraren kan du ändra frågor och svar, flytta frågor och omgångar och låta AI:n skriva om en enskild fråga ett begränsat antal gånger per quiz – ångra om du inte gillar resultatet."
 			},
 			"playSolo": {
 				"title": "Spela själv",
-				"body": "På valfri quizsida, klicka 'Spela själv'. Du går igenom en fråga i taget. För varje fråga skriver du två svar: vem artisten är och svaret på AI:ns fråga.\n\nMedan du tänker kan du spela 30-sekunders klippet av låten. Det finns också en 'Öppna i Spotify'-länk om du vill höra hela låten.\n\nI slutet ser du din poäng och de rätta svaren."
+				"body": "Öppna ett quiz och välj Spela nu. För varje låt svarar du på två saker: vem artisten är och AI:ns fråga. Spela upp det 30 sekunder långa smakprovet medan du tänker.\n\nVet du inte? Lämna fälten tomma och tryck Vet ej – hoppa över. Stavfel gör inget för artistnamn – svaren jämförs med lite tolerans. I slutet ser du din poäng och alla rätta svar."
+			},
+			"leaderboards": {
+				"title": "Topplistor",
+				"body": "Publicerade quiz har en topplista. Spelar du inloggad sparas ditt bästa resultat, och du syns med ditt användarnamn eller förnamn och första bokstaven i efternamnet – aldrig med din e-post.\n\nSpelar du utan konto ser du vilken placering du skulle ha fått, och kan logga in för att komma med på listan."
+			},
+			"daily": {
+				"title": "Dagens quiz",
+				"body": "Varje dag finns ett nytt quiz med fem låtar – samma för alla. Gissa artist och låttitel för varje smakprov. Det första svaret gäller, och du ser direkt om du hade rätt.\n\nDu får en rad med gröna och röda rutor som du kan dela med vänner utan att avslöja svaren. Är du inloggad sparas din statistik och din svit av spelade dagar."
 			},
 			"host": {
-				"title": "Spela live som värd",
-				"body": "Klicka 'Spela live' på ett quiz för att köra det för en grupp. Du styr tempot själv — visa svaret när du är redo, gå sedan vidare till nästa fråga.\n\nOm quizet har flera avsnitt visas en intro-skärm 'Avsnitt X av Y' mellan dem så alla ser när en ny runda börjar.\n\nDin skärm spelar 30-sekunders klippet för varje låt. Spelarna skriver svar på papper eller på sina mobiler, och du poängsätter informellt.\n\nNär quizet är slut visar en sammanfattningsskärm varje fråga, det rätta svaret och en knapp för att spela upp valfritt klipp om ni vill diskutera det."
+				"title": "Var värd på en storbildsskärm",
+				"body": "Välj Var värd på ett quiz och visa sidan på en TV eller projektor. Allt är stort nog att läsas på avstånd, och svaret blir den största texten när du visar det. Fullskärm döljer webbläsaren.\n\nDu styr med tangentbordet: mellanslag spelar och pausar låten, R eller Enter visar svaret, pilarna går framåt och bakåt, S visar poängtavlan och F växlar fullskärm.\n\nVill gästerna hellre skriva på papper? Under Skriv ut finns svarsblad för lagen och ett värdmanus med alla frågor och svar."
 			},
-			"previews": {
-				"title": "Smakprover",
-				"body": "Quizlas spelar ett 30-sekunders klipp av varje låt under quizet. Du behöver inte Spotify eller något annat konto — klippet spelas direkt i din webbläsare.\n\nNågra få låtar har inget smakprov tillgängligt (äldre inspelningar, regionsbegränsade låtar eller vissa udda fall). När det händer ser du 'Inget smakprov tillgängligt' och kan använda 'Öppna i Spotify'-länken istället."
+			"phoneGame": {
+				"title": "Låt alla svara i mobilen",
+				"body": "Välj Mobiler när du startar som värd. Skärmen visar en QR-kod och en kod på sex tecken – gästerna går med på quizlas.se/join utan konto eller app. Upp till 50 spelare kan vara med, och du kan dela in dem i 2–8 lag.\n\nAlla svarar i sin mobil medan låten spelas på storbildsskärmen. Poängen räknas automatiskt, med lite extra för snabba svar, och poängtavlan uppdateras live. Som värd kan du justera poäng och ta bort spelare om det behövs."
 			},
-			"openSpotify": {
-				"title": "Öppna låtar i Spotify",
-				"body": "Varje låt har en 'Öppna i Spotify'-länk. På desktop öppnas Spotify i webbläsaren; på mobil öppnas Spotify-appen. Du behöver inte Spotify Premium för att använda Quizlas — Premium spelar bara roll om du vill lyssna på hela låten efter att ha klickat på länken."
+			"remote": {
+				"title": "Mobilen som fjärrkontroll",
+				"body": "Vill du röra dig fritt i rummet? Klicka Använd mobilen som fjärrkontroll på värdskärmen och skanna QR-koden. Koden fungerar en gång och bara i några minuter, så gästerna kan inte ta över.\n\nI mobilen får du stora knappar för spela/paus, visa svar, nästa och föregående, och du ser vilken fråga ni är på. Låten och svaret visas suddigt tills du trycker på dem, så att ingen kan kika över axeln."
 			},
 			"share": {
-				"title": "Dela & publicera",
-				"body": "Dina quiz börjar som privata utkast som bara du kan se. Varje quiz har en delbar länk — vem som helst med länken kan spela, inget konto krävs.\n\nFör att få ett quiz att synas på den publika Utforska-sidan, skicka in det för granskning. När det granskats blir det sökbart för alla.\n\nDu kan dra tillbaka en inskickning eller avpublicera ett quiz när som helst från din dashboard."
+				"title": "Dela, publicera och remixa",
+				"body": "Dela ett quiz via delningsknappen – med mobilens delningsmeny, en länk eller en QR-kod. Vem som helst med länken kan spela publicerade quiz, inget konto behövs.\n\nFör att synas på Utforska skickar du in quizet för granskning. Quiz granskas automatiskt och vid behov av en människa, och du får en förklaring om något behöver ändras. Ändrar du ett publicerat quiz granskas det igen.\n\nGillar du någon annans publicerade quiz? Med Remixa får du en egen kopia som utkast som du kan ändra fritt."
+			},
+			"previews": {
+				"title": "Smakprov och Spotify",
+				"body": "Varje låt spelas som ett 30 sekunder långt smakprov direkt i webbläsaren – du behöver varken Spotify eller något annat konto. Några få låtar saknar smakprov, och då står det tydligt.\n\nNär du har svarat på en fråga visas en länk till låten i Spotify, om du vill höra hela. Länken syns inte innan dess, eftersom den skulle avslöja svaret."
+			},
+			"business": {
+				"title": "För företag och evenemang",
+				"body": "Planerar du kickoff, after work, julbord eller konferens? Vi kan ta fram ett skräddarsytt musikquiz för ert event, där alla spelar i mobilen med lag och live-poängtavla, och hjälpa till med upplägget."
 			}
+		},
+		"illustrations": {
+			"create": "Klistra in en eller flera spellistor och skapa quizet.",
+			"generation": "Stegen visas medan quizet skapas, och en notis dyker upp när det är klart.",
+			"solo": "Svara på artist och fråga – eller hoppa över.",
+			"leaderboard": "Topplistan för ett publicerat quiz.",
+			"daily": "Dela resultatet från Dagens quiz utan att avslöja svaren.",
+			"host": "Värdskärmen: stor text, kontroller och kod för att gå med.",
+			"phone": "Så ser det ut i en spelares mobil.",
+			"remote": "Mobilen som fjärrkontroll – svaret är dolt tills du trycker."
+		},
+		"mock": {
+			"playlistLabel": "Spellista",
+			"addPlaylist": "Lägg till spellista",
+			"createQuiz": "Skapa quiz",
+			"step1": "Hämtar låtar",
+			"step2": "Skriver frågor",
+			"step3": "Klart",
+			"readyToast": "Ditt quiz är klart!",
+			"play": "Spela",
+			"round": "Omgång {n}",
+			"playSong": "Spela låt",
+			"artistQuestion": "Vem är artisten?",
+			"songQuestion": "Vad heter låten?",
+			"skip": "Vet ej – hoppa över",
+			"submit": "Skicka svar",
+			"dailyTitle": "Dagens quiz #{n}",
+			"dailyResult": "4 av 5 rätt",
+			"share": "Dela resultat",
+			"questionOf": "Fråga {n} av {total}",
+			"hostQuestion": "Vilken svensk artist sjöng den här hitten 2010?",
+			"joinAt": "quizlas.se/join",
+			"points": "{n} poäng",
+			"hostOnly": "Bara för dig",
+			"tapToShow": "Tryck för att visa",
+			"reveal": "Visa svar",
+			"leaderboard": "Topplista"
 		},
 		"cta": {
 			"text": "Redo att testa?",

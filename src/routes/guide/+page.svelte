@@ -10,24 +10,36 @@
 		Play,
 		Users,
 		Music,
-		ExternalLink,
 		Share2,
 		ShieldCheck,
-		HelpCircle
+		HelpCircle,
+		CalendarDays,
+		Monitor,
+		Smartphone,
+		Gamepad2,
+		Trophy,
+		Building2
 	} from '@lucide/svelte';
+	import GuideIllustration from './GuideIllustration.svelte';
 
-	const sections = [
+	type Illustration = 'create' | 'generation' | 'solo' | 'daily' | 'host' | 'phone' | 'remote' | 'leaderboard';
+
+	const sections: { id: string; icon: typeof HelpCircle; key: string; illustration?: Illustration }[] = [
 		{ id: 'overview', icon: HelpCircle, key: 'overview' },
 		{ id: 'account', icon: ShieldCheck, key: 'account' },
 		{ id: 'credits', icon: Coins, key: 'credits' },
-		{ id: 'create', icon: ListMusic, key: 'create' },
-		{ id: 'generation', icon: Sparkles, key: 'generation' },
-		{ id: 'play-solo', icon: Play, key: 'playSolo' },
-		{ id: 'host', icon: Users, key: 'host' },
+		{ id: 'create', icon: ListMusic, key: 'create', illustration: 'create' },
+		{ id: 'generation', icon: Sparkles, key: 'generation', illustration: 'generation' },
+		{ id: 'play-solo', icon: Play, key: 'playSolo', illustration: 'solo' },
+		{ id: 'leaderboards', icon: Trophy, key: 'leaderboards', illustration: 'leaderboard' },
+		{ id: 'daily', icon: CalendarDays, key: 'daily', illustration: 'daily' },
+		{ id: 'host', icon: Monitor, key: 'host', illustration: 'host' },
+		{ id: 'phone-game', icon: Gamepad2, key: 'phoneGame', illustration: 'phone' },
+		{ id: 'remote', icon: Smartphone, key: 'remote', illustration: 'remote' },
+		{ id: 'share', icon: Share2, key: 'share' },
 		{ id: 'previews', icon: Music, key: 'previews' },
-		{ id: 'open-spotify', icon: ExternalLink, key: 'openSpotify' },
-		{ id: 'share', icon: Share2, key: 'share' }
-	] as const;
+		{ id: 'business', icon: Building2, key: 'business' }
+	];
 </script>
 
 <SEO
@@ -50,7 +62,7 @@
 			{$t('guide.toc')}
 		</h2>
 		<ol class="grid gap-2 sm:grid-cols-2">
-			{#each sections as section, i}
+			{#each sections as section, i (section.id)}
 				<li>
 					<a
 						href="#{section.id}"
@@ -66,7 +78,7 @@
 
 	<!-- Sections -->
 	<div class="space-y-12">
-		{#each sections as section, i}
+		{#each sections as section, i (section.id)}
 			{@const Icon = section.icon}
 			<section id={section.id} class="scroll-mt-24">
 				<div class="mb-4 flex items-center gap-3">
@@ -83,6 +95,14 @@
 						<p class="leading-relaxed">{para}</p>
 					{/each}
 				</div>
+				{#if section.illustration}
+					<GuideIllustration kind={section.illustration} />
+				{/if}
+				{#if section.key === 'business'}
+					<a href="/foretag" class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+						{$t('guide.businessLink')} →
+					</a>
+				{/if}
 			</section>
 		{/each}
 	</div>
