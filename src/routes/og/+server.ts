@@ -30,11 +30,42 @@ function loadFonts() {
 	return cachedFonts;
 }
 
+// satori fetches <img src> server-side, so only allow https images from known hosts (quiz covers
+// come from Unsplash). Anything else would let callers make this server request arbitrary URLs.
+const ALLOWED_IMAGE_HOSTS = new Set(['images.unsplash.com', 'plus.unsplash.com', 'i.scdn.co']);
+
+function safeImageUrl(value: string | null): string | null {
+	if (!value) return null;
+	try {
+		const parsed = new URL(value);
+		return parsed.protocol === 'https:' && ALLOWED_IMAGE_HOSTS.has(parsed.hostname) ? parsed.href : null;
+	} catch {
+		return null;
+	}
+}
+
+function truncate(value: string, max: number): string {
+	return value.length > max ? `${value.slice(0, max - 1)}…` : value;
+}
+
 export const GET: RequestHandler = async ({ url }) => {
-	const title = url.searchParams.get('title') || SITE_NAME;
-	const description = url.searchParams.get('description') || 'Create music trivia from your Spotify playlists';
-	const type = url.searchParams.get('type') || 'default'; // 'default' | 'quiz' | 'profile'
-	const image = url.searchParams.get('image'); // Optional cover image URL
+	const title = truncate(url.searchParams.get('title') || SITE_NAME, 120);
+	const description = truncate(
+		url.searchParams.get('description') || 'Create music trivia from your Spotify playlists',
+		300
+	);
+	const type = url.searchParams.get('type') || 'default'; // 'default' | 'quiz' | 'profile' | 'daily'
+	const image = safeImageUrl(url.searchParams.get('image')); // Optional cover image URL
+	// Daily challenge: a row of result squares. Only B/A/T/N/_ marks, max 5, else a decorative row.
+	const marksParam = url.searchParams.get('marks') ?? '';
+	const dailyMarks = /^[BATN_]{5}$/.test(marksParam) ? marksParam : 'BBABN';
+	const squareColor: Record<string, string> = {
+		B: PRIMARY_COLOR,
+		A: '#F5C518',
+		T: '#F5C518',
+		N: '#E5484D',
+		_: '#3A3A3A'
+	};
 
 	const fonts = await loadFonts();
 	const fontData = fonts.regular;
@@ -176,6 +207,28 @@ export const GET: RequestHandler = async ({ url }) => {
 							children: description.length > 120 ? description.slice(0, 120) + '...' : description
 						}
 					},
+					// Daily challenge squares
+					...(type === 'daily'
+						? [
+								{
+									type: 'div',
+									props: {
+										style: { display: 'flex', gap: '16px', marginTop: '36px' },
+										children: [...dailyMarks].map((mark) => ({
+											type: 'div',
+											props: {
+												style: {
+													width: '72px',
+													height: '72px',
+													borderRadius: '12px',
+													backgroundColor: squareColor[mark]
+												}
+											}
+										}))
+									}
+								}
+							]
+						: []),
 					// Bottom accent bar
 					{
 						type: 'div',
@@ -223,7 +276,7 @@ export const GET: RequestHandler = async ({ url }) => {
 	const pngData = resvg.render();
 	const pngBuffer = pngData.asPng();
 
-	return new Response(pngBuffer, {
+	return new Response(new Uint8Array(pngBuffer), {
 		headers: {
 			'Content-Type': 'image/png',
 			'Cache-Control': 'public, max-age=86400, s-maxage=604800' // Cache for 1 day, CDN for 1 week

@@ -32,14 +32,32 @@ export function setAuthCallbacks(
 	onAuthError = onError;
 }
 
-async function refreshAccessToken(): Promise<boolean> {
+// Single in-flight refresh shared by all callers. The backend rotates refresh tokens, so two
+// parallel refreshes would make the second one fail and log the user out.
+let refreshPromise: Promise<boolean> | null = null;
+
+function refreshAccessToken(): Promise<boolean> {
+	refreshPromise ??= doRefreshAccessToken().finally(() => {
+		refreshPromise = null;
+	});
+	return refreshPromise;
+}
+
+/** Refreshes the session using the stored refresh token. Returns false if it is no longer valid. */
+export function refreshSession(): Promise<boolean> {
+	return refreshAccessToken();
+}
+
+async function doRefreshAccessToken(): Promise<boolean> {
 	if (!refreshTokenValue) return false;
 
 	try {
-		const response = await fetch(
-			`${BASE_URL}/api/users/refresh-token?refreshToken=${encodeURIComponent(refreshTokenValue)}`,
-			{ method: 'POST' }
-		);
+		// Sent in the body rather than the URL so the token doesn't end up in access logs
+		const response = await fetch(`${BASE_URL}/api/users/refresh-token`, {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ refreshToken: refreshTokenValue })
+		});
 
 		if (!response.ok) return false;
 
@@ -83,11 +101,13 @@ export async function apiRequest<T>(
 	}
 
 	try {
+		const tokenUsed = accessToken;
 		let response = await fetch(`${BASE_URL}${endpoint}`, config);
 
-		// Handle 401 - try to refresh token
+		// Handle 401 - try to refresh token (unless another request already refreshed it meanwhile)
 		if (response.status === 401 && requiresAuth && refreshTokenValue) {
-			const refreshed = await refreshAccessToken();
+			const refreshed =
+				(accessToken !== null && accessToken !== tokenUsed) || (await refreshAccessToken());
 			if (refreshed) {
 				// Retry with new token
 				requestHeaders['Authorization'] = `Bearer ${accessToken}`;

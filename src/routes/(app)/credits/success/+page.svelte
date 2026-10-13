@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, onDestroy } from 'svelte';
+	import { page } from '$app/state';
 	import { t } from '$lib/i18n';
 	import { credits } from '$lib/stores/credits.svelte';
 	import { trackPurchase } from '$lib/analytics';
@@ -7,11 +8,34 @@
 	import * as Card from '$lib/components/ui/card';
 	import { CheckCircle, Sparkles, ArrowRight } from '@lucide/svelte';
 
+	let pollTimer: ReturnType<typeof setTimeout> | undefined;
+
 	onMount(() => {
-		// Refresh credits to show new balance
-		credits.fetch();
-		trackPurchase();
+		// Only count each checkout session once, so reloading this page doesn't inflate conversions
+		const sessionId = page.url.searchParams.get('session_id');
+		const trackedKey = sessionId ? `purchase_tracked_${sessionId}` : null;
+		try {
+			if (trackedKey && !sessionStorage.getItem(trackedKey)) {
+				trackPurchase();
+				sessionStorage.setItem(trackedKey, '1');
+			}
+		} catch {
+			// sessionStorage unavailable - skip tracking rather than double count
+		}
+
+		// The Stripe webhook may land after the redirect, so poll until the balance goes up
+		const initial = credits.available;
+		let attempts = 0;
+		const poll = async () => {
+			await credits.fetch();
+			if (credits.available <= initial && ++attempts < 5) {
+				pollTimer = setTimeout(poll, 2000);
+			}
+		};
+		poll();
 	});
+
+	onDestroy(() => clearTimeout(pollTimer));
 </script>
 
 <svelte:head>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { serializeJsonLd } from '$lib/utils/json-ld';
+
 	interface Props {
 		schema: Record<string, unknown>;
 	}
@@ -13,5 +15,5 @@
 </script>
 
 <svelte:head>
-	{@html `<script type="application/ld+json">${JSON.stringify(schemaWithContext)}</script>`}
+	{@html `<script type="application/ld+json">${serializeJsonLd(schemaWithContext)}</script>`}
 </svelte:head>

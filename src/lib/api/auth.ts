@@ -11,6 +11,7 @@ import type {
 	VerifyEmailRequest,
 	ResendVerificationEmailRequest,
 	UpdateLanguagePreferenceRequest,
+	GoogleSignInConfig,
 	Result
 } from '$lib/types/api';
 
@@ -25,7 +26,7 @@ export async function register(data: RegisterRequest): Promise<Result<User>> {
 }
 
 export async function logout(data: LogoutRequest): Promise<Result<void>> {
-	return api.post<void>('/api/users/logout', data);
+	return api.post<void>('/api/users/logout', data, { requiresAuth: false });
 }
 
 export async function changePassword(data: ChangePasswordRequest): Promise<Result<void>> {
@@ -62,4 +63,12 @@ export async function updateLanguagePreference(
 	data: UpdateLanguagePreferenceRequest
 ): Promise<Result<void>> {
 	return api.patch<void>('/api/users/me/language', data);
+}
+
+export async function getGoogleSignInConfig(): Promise<Result<GoogleSignInConfig>> {
+	return api.get<GoogleSignInConfig>('/api/users/google/config', { requiresAuth: false });
+}
+
+export async function googleLogin(credential: string): Promise<Result<LoginResponse>> {
+	return api.post<LoginResponse>('/api/users/google-login', { credential }, { requiresAuth: false });
 }

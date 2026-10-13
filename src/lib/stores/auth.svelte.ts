@@ -1,5 +1,6 @@
-import { setTokens, setAuthCallbacks } from '$lib/api/client';
-import { login as apiLogin, logout as apiLogout, register as apiRegister, deleteAccount as apiDeleteAccount, updateLanguagePreference as apiUpdateLanguagePreference } from '$lib/api/auth';
+import { setTokens, setAuthCallbacks, refreshSession } from '$lib/api/client';
+import { credits } from '$lib/stores/credits.svelte';
+import { login as apiLogin, googleLogin as apiGoogleLogin, logout as apiLogout, register as apiRegister, deleteAccount as apiDeleteAccount, updateLanguagePreference as apiUpdateLanguagePreference } from '$lib/api/auth';
 import type { User, LoginRequest, RegisterRequest, UserRole } from '$lib/types/api';
 import { translateError } from '$lib/utils/translate-error';
 
@@ -35,12 +36,28 @@ let isLoading = $state(true);
 let error = $state<string | null>(null);
 let errorCode = $state<string | null>(null);
 
+// Resolves once initializeFromStorage() has finished (tokens restored or cleared). Child
+// components mount before the root layout calls initialize(), so requests that should carry the
+// user's token when available await this first.
+let resolveReady: () => void;
+const ready = new Promise<void>((resolve) => {
+	resolveReady = resolve;
+});
+
 // Derived state
 const isAuthenticated = $derived(!!user && !!accessToken);
 const isAdmin = $derived(user?.role === 'Admin');
 
 // Initialize from localStorage (client-side only)
-function initializeFromStorage() {
+async function initializeFromStorage(): Promise<void> {
+	try {
+		await restoreSession();
+	} finally {
+		resolveReady();
+	}
+}
+
+async function restoreSession(): Promise<void> {
 	if (typeof window === 'undefined') {
 		isLoading = false;
 		return;
@@ -67,9 +84,12 @@ function initializeFromStorage() {
 			};
 			setTokens(storedAccess, storedRefresh);
 		} else {
-			// Token expired - clear storage
-			localStorage.removeItem(ACCESS_TOKEN_KEY);
-			localStorage.removeItem(REFRESH_TOKEN_KEY);
+			// Access token expired - the refresh token may still be valid, so try to renew the session.
+			// On success the client's refresh callback calls saveTokens(); on failure clear everything.
+			setTokens(null, storedRefresh);
+			if (!(await refreshSession())) {
+				clearAuth();
+			}
 		}
 	}
 
@@ -109,6 +129,7 @@ function clearAuth() {
 	accessToken = null;
 	refreshToken = null;
 	setTokens(null, null);
+	credits.reset();
 
 	if (typeof window !== 'undefined') {
 		localStorage.removeItem(ACCESS_TOKEN_KEY);
@@ -142,6 +163,26 @@ async function login(credentials: LoginRequest): Promise<boolean> {
 	}
 }
 
+/** Signs in with a Google Identity Services ID token ("credential"). */
+async function loginWithGoogle(credential: string): Promise<boolean> {
+	error = null;
+	errorCode = null;
+	isLoading = true;
+
+	const result = await apiGoogleLogin(credential);
+
+	if (result.success) {
+		saveTokens(result.data.accessToken, result.data.refreshToken);
+		isLoading = false;
+		return true;
+	} else {
+		error = translateError(result.error);
+		errorCode = result.error.code;
+		isLoading = false;
+		return false;
+	}
+}
+
 async function register(data: RegisterRequest): Promise<boolean> {
 	error = null;
 	errorCode = null;
@@ -162,6 +203,8 @@ async function register(data: RegisterRequest): Promise<boolean> {
 }
 
 async function logout(): Promise<void> {
+	// Logout is anonymous on the backend (the refresh token is the credential), so an expired
+	// access token doesn't matter here
 	if (refreshToken) {
 		await apiLogout({ refreshToken });
 	}
@@ -215,7 +258,9 @@ export const auth = {
 		return errorCode;
 	},
 	initialize: initializeFromStorage,
+	whenReady: () => ready,
 	login,
+	loginWithGoogle,
 	register,
 	logout,
 	deleteAccount,
