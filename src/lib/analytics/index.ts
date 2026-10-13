@@ -14,5 +14,8 @@ export {
 	trackContactFormSubmit,
 	getConsentStatus,
 	setConsentStatus,
-	hasConsent
+	hasConsent,
+	openCookieSettings,
+	revokeAnalytics,
+	OPEN_COOKIE_SETTINGS_EVENT
 } from './gtag';

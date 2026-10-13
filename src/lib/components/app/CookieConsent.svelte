@@ -2,7 +2,13 @@
 	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { Button } from '$lib/components/ui/button';
-	import { getConsentStatus, setConsentStatus, initGA } from '$lib/analytics';
+	import {
+		getConsentStatus,
+		setConsentStatus,
+		initGA,
+		revokeAnalytics,
+		OPEN_COOKIE_SETTINGS_EVENT
+	} from '$lib/analytics';
 
 	let visible = $state(false);
 
@@ -16,6 +22,11 @@
 			initGA();
 		}
 		// If declined, do nothing
+
+		// "Cookie settings" in the footer reopens the banner so consent can be changed or withdrawn.
+		const reopen = () => (visible = true);
+		window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen);
+		return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, reopen);
 	});
 
 	function accept() {
@@ -25,8 +36,10 @@
 	}
 
 	function decline() {
+		const wasAccepted = getConsentStatus() === 'accepted';
 		setConsentStatus('declined');
 		visible = false;
+		if (wasAccepted) revokeAnalytics();
 	}
 </script>
 

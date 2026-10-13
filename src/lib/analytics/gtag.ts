@@ -33,6 +33,41 @@ export function setConsentStatus(status: 'accepted' | 'declined'): void {
 	localStorage.setItem(CONSENT_KEY, status);
 }
 
+/** Event that reopens the cookie banner, e.g. from the "Cookie settings" footer link. */
+export const OPEN_COOKIE_SETTINGS_EVENT = 'quizlas:open-cookie-settings';
+
+export function openCookieSettings(): void {
+	if (typeof window === 'undefined') return;
+	window.dispatchEvent(new Event(OPEN_COOKIE_SETTINGS_EVENT));
+}
+
+/**
+ * Withdraw analytics consent: stop GA for this page view and delete its cookies.
+ * Withdrawing must be as easy as giving consent (GDPR art. 7.3).
+ */
+export function revokeAnalytics(): void {
+	if (typeof window === 'undefined') return;
+	const measurementId = getMeasurementId();
+	if (measurementId) {
+		(window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = true;
+	}
+	if (typeof window.gtag === 'function') {
+		window.gtag('consent', 'update', { analytics_storage: 'denied' });
+	}
+
+	// GA sets _ga and _ga_<id> on the registrable domain; try both the host and parent domains.
+	const hostParts = window.location.hostname.split('.');
+	const domains = hostParts.map((_, i) => hostParts.slice(i).join('.')).filter((d) => d.includes('.'));
+	for (const cookie of document.cookie.split(';')) {
+		const name = cookie.split('=')[0].trim();
+		if (name !== '_ga' && !name.startsWith('_ga_')) continue;
+		document.cookie = `${name}=; Max-Age=0; path=/`;
+		for (const domain of domains) {
+			document.cookie = `${name}=; Max-Age=0; path=/; domain=.${domain}`;
+		}
+	}
+}
+
 /**
  * Check if analytics consent has been given.
  */
