@@ -38,6 +38,11 @@
 						</a>
 					</li>
 					<li>
+						<a href="/foretag" class="text-muted-foreground hover:text-primary transition-colors">
+							{$t('business.footerLink')}
+						</a>
+					</li>
+					<li>
 						<a href="/guide" class="text-muted-foreground hover:text-primary transition-colors">
 							{$t('footer.links.guide')}
 						</a>

@@ -2503,5 +2503,87 @@
 	},
 	"terms": {
 		"pageTitle": "Användarvillkor - Quizlas"
+	},
+	"business": {
+		"seo": {
+			"title": "Musikquiz för företag – kickoff, AW och julbord",
+			"description": "Skräddarsytt musikquiz för kickoff, after work, julbord och konferens. Alla spelar i mobilen med lag och live-poängtavla. Kontakta oss för offert."
+		},
+		"hero": {
+			"eyebrow": "För företag och evenemang",
+			"title": "Musikquiz som får hela gänget att sjunga med",
+			"lead": "Vi tar fram ett musikquiz för just ert event – kickoff, after work, julbord eller konferens. Alla spelar i mobilen och poängtavlan uppdateras live på storbildsskärmen.",
+			"cta": "Begär offert",
+			"secondary": "Prova själv gratis"
+		},
+		"occasions": {
+			"title": "Passar för",
+			"kickoff": "Kickoff",
+			"afterWork": "After work",
+			"christmas": "Julbord och julfest",
+			"conference": "Konferens",
+			"customerEvent": "Kundevent",
+			"schools": "Skolor och föreningar"
+		},
+		"included": {
+			"title": "Det här ingår",
+			"tailored": {
+				"title": "Skräddarsytt quiz",
+				"body": "Byggt på er spellista eller ett tema ni väljer – gärna med egna frågor om företaget, kollegorna eller året som gått."
+			},
+			"phones": {
+				"title": "Alla spelar i mobilen",
+				"body": "Upp till 50 spelare går med via en QR-kod. Spela individuellt eller i lag med live-poängtavla – ingen app behövs."
+			},
+			"hosting": {
+				"title": "Enkelt att leda",
+				"body": "Quizet visas på storbildsskärm och du styr det från mobilen som fjärrkontroll. Utskrivbara svarsblad finns om ni vill spela med papper och penna."
+			},
+			"help": {
+				"title": "Personlig hjälp",
+				"body": "Vi hjälper er med upplägg och teknik inför eventet så att allt fungerar när det är dags."
+			}
+		},
+		"steps": {
+			"title": "Så går det till",
+			"step1": {
+				"title": "Berätta om ert event",
+				"body": "Datum, antal deltagare och vilken stämning ni vill ha."
+			},
+			"step2": {
+				"title": "Vi tar fram ett förslag",
+				"body": "Ni får ett upplägg och ett pris anpassat efter ert event."
+			},
+			"step3": {
+				"title": "Ni kör quizet",
+				"body": "Vi levererar quizet och finns till hands om något dyker upp."
+			}
+		},
+		"form": {
+			"title": "Begär offert",
+			"description": "Berätta lite om ert event så återkommer vi, oftast inom en arbetsdag.",
+			"company": "Företag eller organisation",
+			"name": "Ditt namn",
+			"email": "E-post",
+			"phone": "Telefon (valfritt)",
+			"date": "Datum för eventet (valfritt)",
+			"participants": "Antal deltagare (ungefär)",
+			"details": "Berätta om eventet",
+			"detailsPlaceholder": "T.ex. tema, musiksmak, om ni vill ha egna frågor om företaget och hur ni tänkt spela.",
+			"submit": "Skicka förfrågan",
+			"sending": "Skickar…",
+			"success": "Tack! Din förfrågan är skickad.",
+			"successTitle": "Tack för din förfrågan!",
+			"successBody": "Vi återkommer till dig så snart vi kan, oftast inom en arbetsdag.",
+			"error": "Förfrågan kunde inte skickas",
+			"privacyNote": "Vi använder uppgifterna bara för att svara på din förfrågan.",
+			"privacyLink": "Läs integritetspolicyn"
+		},
+		"landing": {
+			"title": "För företag och evenemang",
+			"body": "Planerar ni kickoff, after work eller julbord? Vi skräddarsyr ett musikquiz där alla spelar i mobilen – med lag, live-poängtavla och hjälp med upplägget.",
+			"cta": "Läs mer och begär offert"
+		},
+		"footerLink": "För företag"
 	}
 }

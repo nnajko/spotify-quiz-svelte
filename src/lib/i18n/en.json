@@ -2503,5 +2503,87 @@
 	},
 	"terms": {
 		"pageTitle": "Terms of Service - Quizlas"
+	},
+	"business": {
+		"seo": {
+			"title": "Music quiz for companies – kickoffs, after-work and Christmas parties",
+			"description": "A tailored music quiz for kickoffs, after-work events, Christmas parties and conferences. Everyone plays on their phone with teams and a live scoreboard. Contact us for a quote."
+		},
+		"hero": {
+			"eyebrow": "For companies and events",
+			"title": "A music quiz that gets everyone singing along",
+			"lead": "We create a music quiz for your event – kickoff, after-work, Christmas party or conference. Everyone plays on their phone and the scoreboard updates live on the big screen.",
+			"cta": "Request a quote",
+			"secondary": "Try it yourself for free"
+		},
+		"occasions": {
+			"title": "Perfect for",
+			"kickoff": "Kickoffs",
+			"afterWork": "After-work events",
+			"christmas": "Christmas parties",
+			"conference": "Conferences",
+			"customerEvent": "Customer events",
+			"schools": "Schools and clubs"
+		},
+		"included": {
+			"title": "What's included",
+			"tailored": {
+				"title": "A tailored quiz",
+				"body": "Built from your playlist or a theme you choose – with your own questions about the company, colleagues or the past year if you like."
+			},
+			"phones": {
+				"title": "Everyone plays on their phone",
+				"body": "Up to 50 players join with a QR code. Play individually or in teams with a live scoreboard – no app needed."
+			},
+			"hosting": {
+				"title": "Easy to host",
+				"body": "The quiz runs on the big screen and you control it from your phone as a remote. Printable answer sheets are available if you'd rather use pen and paper."
+			},
+			"help": {
+				"title": "Personal help",
+				"body": "We help you with the format and the tech before the event so everything works when it's time."
+			}
+		},
+		"steps": {
+			"title": "How it works",
+			"step1": {
+				"title": "Tell us about your event",
+				"body": "Date, number of participants and the mood you're after."
+			},
+			"step2": {
+				"title": "We send a proposal",
+				"body": "You get a plan and a price tailored to your event."
+			},
+			"step3": {
+				"title": "You run the quiz",
+				"body": "We deliver the quiz and are on hand if anything comes up."
+			}
+		},
+		"form": {
+			"title": "Request a quote",
+			"description": "Tell us a little about your event and we'll get back to you, usually within one working day.",
+			"company": "Company or organisation",
+			"name": "Your name",
+			"email": "Email",
+			"phone": "Phone (optional)",
+			"date": "Event date (optional)",
+			"participants": "Number of participants (roughly)",
+			"details": "Tell us about the event",
+			"detailsPlaceholder": "E.g. theme, music taste, whether you want your own questions about the company and how you plan to play.",
+			"submit": "Send request",
+			"sending": "Sending…",
+			"success": "Thanks! Your request has been sent.",
+			"successTitle": "Thanks for your request!",
+			"successBody": "We'll get back to you as soon as we can, usually within one working day.",
+			"error": "The request could not be sent",
+			"privacyNote": "We only use your details to reply to your request.",
+			"privacyLink": "Read the privacy policy"
+		},
+		"landing": {
+			"title": "For companies and events",
+			"body": "Planning a kickoff, after-work event or Christmas party? We tailor a music quiz where everyone plays on their phone – with teams, a live scoreboard and help with the format.",
+			"cta": "Read more and request a quote"
+		},
+		"footerLink": "For companies"
 	}
 }

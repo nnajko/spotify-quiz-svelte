@@ -34,6 +34,7 @@ const staticPages = [
 	{ path: '/explore', priority: '0.8', changefreq: 'daily' },
 	{ path: '/daily', priority: '0.8', changefreq: 'daily' },
 	{ path: '/quick-play', priority: '0.7', changefreq: 'weekly' },
+	{ path: '/foretag', priority: '0.8', changefreq: 'monthly' },
 	{ path: '/guide', priority: '0.6', changefreq: 'monthly' },
 	{ path: '/contact', priority: '0.4', changefreq: 'yearly' },
 	{ path: '/privacy', priority: '0.3', changefreq: 'yearly' },

@@ -395,6 +395,17 @@
 			</div>
 		</section>
 
+		<!-- Business offer: lead into /foretag -->
+		<section class="border-t bg-muted/30" aria-labelledby="business-title">
+			<div class="container py-16 md:py-20">
+				<div class="mx-auto flex max-w-3xl flex-col items-center gap-4 text-center">
+					<h2 id="business-title" class="text-2xl font-bold tracking-tight md:text-3xl">{$t('business.landing.title')}</h2>
+					<p class="text-muted-foreground">{$t('business.landing.body')}</p>
+					<Button href="/foretag" size="lg">{$t('business.landing.cta')}</Button>
+				</div>
+			</div>
+		</section>
+
 		<!-- FAQ Section -->
 		<section class="border-t">
 			<div class="container py-16 md:py-24">

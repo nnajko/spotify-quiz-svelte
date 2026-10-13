@@ -50,7 +50,7 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Kontaktformuläret',
-							'Din e-postadress, ditt meddelande och den IP-adress meddelandet skickades från.'
+							'Din e-postadress, ditt meddelande och den IP-adress meddelandet skickades från. Skickar du en förfrågan om företagsevent sparar vi även de uppgifter du anger, till exempel namn, företag, telefonnummer, datum och antal deltagare.'
 						],
 						[
 							'Teknisk information',
@@ -307,7 +307,10 @@ const en: LegalDocumentContent = {
 							'Purchases',
 							'The package you bought, amount, time, Stripe’s payment reference and your consent to immediate delivery. We never receive or store card details – Stripe handles them.'
 						],
-						['Contact form', 'Your email address, your message and the IP address it was sent from.'],
+						[
+							'Contact form',
+							'Your email address, your message and the IP address it was sent from. If you send a request about a company event, we also store the details you enter, such as name, company, phone number, date and number of participants.'
+						],
 						[
 							'Technical data',
 							'IP address, time, browser information and which pages and API calls were made. Used for security, troubleshooting and to limit abuse (for example too many login attempts).'
