@@ -3,38 +3,40 @@
 	import { trackSearch } from '$lib/analytics';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
-	import * as Card from '$lib/components/ui/card';
-	import { Badge } from '$lib/components/ui/badge';
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
-	import { Search, Play, Loader2, Calendar, Music } from '@lucide/svelte';
+	import { Search, Loader2, Layers } from '@lucide/svelte';
 	import { translateError } from '$lib/utils/translate-error';
+	import ErrorState from '$lib/components/app/ErrorState.svelte';
+	import PublicQuizCard from '$lib/components/app/PublicQuizCard.svelte';
 	import { getPublicQuizzes } from '$lib/api/quizzes';
-	import { getTags } from '$lib/api/tags';
 	import { getMyFavoriteIds, favoriteQuiz, unfavoriteQuiz } from '$lib/api/favorites';
+	import { collectionTitle } from '$lib/api/collections';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from 'svelte-sonner';
-	import FavoriteButton from '$lib/components/app/FavoriteButton.svelte';
-	import type { PublicQuizSummary, Tag, PublicQuizSort } from '$lib/types/api';
-	import StarRating from '$lib/components/app/StarRating.svelte';
+	import type { PublicQuizSummary, PublicQuizSort } from '$lib/types/api';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { goto } from '$app/navigation';
-	import { formatRelativeTime } from '$lib/utils/relative-time';
+	import { replaceState } from '$app/navigation';
 	import { SEO } from '$lib/components/seo';
+	import type { PageData } from './$types';
 
-	let quizzes = $state<PublicQuizSummary[]>([]);
-	let isLoading = $state(true);
-	let loadError = $state<string | null>(null);
-	let searchQuery = $state('');
-	let currentPage = $state(1);
-	let hasMore = $state(false);
-	let totalCount = $state(0);
+	let { data }: { data: PageData } = $props();
+
+	// Server data is the source of truth on first render (SSR) and after link navigations such as
+	// the no-JS ?page=N links. These are writable deriveds: client-side filtering reassigns them,
+	// and a new `data` from a navigation resets them.
+	let quizzes = $derived<PublicQuizSummary[]>(data.quizzes);
+	let totalCount = $derived(data.totalCount);
+	let currentPage = $derived(data.page);
+	let firstPage = $derived(data.page);
+	let hasMore = $derived(data.hasNextPage);
+	let loadError = $derived<string | null>(data.loadFailed ? '' : null);
+	let searchQuery = $derived(data.search);
+	let activeTagIds = $derived<Set<string>>(new Set(data.tagIds));
+	let sort = $derived<PublicQuizSort>(data.sort);
+	let isLoading = $state(false);
 	let isLoadingMore = $state(false);
-
-	let availableTags = $state<Tag[]>([]);
-	let activeTagIds = $state<Set<string>>(new Set());
-	let sort = $state<PublicQuizSort>('latest');
 	let favoritedIds = $state<Set<string>>(new Set());
 	let togglingFavoriteId = $state<string | null>(null);
 	let showAllTags = $state(false);
@@ -42,19 +44,24 @@
 
 	const PAGE_SIZE = 12;
 
+	const availableTags = $derived(data.tags);
+	const collections = $derived(data.collections);
+	const isFiltered = $derived(searchQuery.trim() !== '' || activeTagIds.size > 0 || sort !== 'latest');
+
+	/** Builds an /explore URL for the current filters, optionally at a given page. */
+	function exploreHref(pageNumber?: number): string {
+		const params = new URLSearchParams();
+		if (searchQuery.trim()) params.set('q', searchQuery.trim());
+		if (activeTagIds.size > 0) params.set('tags', Array.from(activeTagIds).join(','));
+		if (sort !== 'latest') params.set('sort', sort);
+		if (pageNumber && pageNumber > 1) params.set('page', String(pageNumber));
+		const query = params.toString();
+		return query ? `/explore?${query}` : '/explore';
+	}
+
+	// Shallow URL update: keeps filters shareable without re-running the server load.
 	function syncFiltersToUrl() {
-		const url = new URL(page.url);
-		if (activeTagIds.size > 0) {
-			url.searchParams.set('tags', Array.from(activeTagIds).join(','));
-		} else {
-			url.searchParams.delete('tags');
-		}
-		if (sort !== 'latest') {
-			url.searchParams.set('sort', sort);
-		} else {
-			url.searchParams.delete('sort');
-		}
-		goto(url.pathname + url.search, { replaceState: true, keepFocus: true, noScroll: true });
+		replaceState(exploreHref(), page.state);
 	}
 
 	function toggleTag(id: string) {
@@ -66,39 +73,34 @@
 		}
 		activeTagIds = next;
 		syncFiltersToUrl();
-		currentPage = 1;
 		loadQuizzes(1, false);
 	}
 
 	function clearTags() {
 		activeTagIds = new Set();
 		syncFiltersToUrl();
-		currentPage = 1;
 		loadQuizzes(1, false);
 	}
 
-	async function loadQuizzes(page = 1, append = false) {
-		if (page === 1) {
-			isLoading = true;
-		} else {
+	async function loadQuizzes(pageNumber = 1, append = false) {
+		if (append) {
 			isLoadingMore = true;
+		} else {
+			isLoading = true;
 		}
 		loadError = null;
 
 		const result = await getPublicQuizzes({
-			page,
+			page: pageNumber,
 			pageSize: PAGE_SIZE,
-			search: searchQuery || undefined,
+			search: searchQuery.trim() || undefined,
 			tagIds: activeTagIds.size > 0 ? Array.from(activeTagIds) : undefined,
 			sort
 		});
 
 		if (result.success) {
-			if (append) {
-				quizzes = [...quizzes, ...result.data.items];
-			} else {
-				quizzes = result.data.items;
-			}
+			quizzes = append ? [...quizzes, ...result.data.items] : result.data.items;
+			if (!append) firstPage = result.data.page;
 			currentPage = result.data.page;
 			hasMore = result.data.hasNextPage;
 			totalCount = result.data.totalCount;
@@ -111,14 +113,16 @@
 	}
 
 	function handleSearch() {
-		currentPage = 1;
+		syncFiltersToUrl();
 		loadQuizzes(1, false);
 		if (searchQuery.trim()) {
 			trackSearch(searchQuery.trim());
 		}
 	}
 
-	function loadMore() {
+	function loadMore(event: MouseEvent) {
+		// With JS, append in place; without JS the link navigates to the next page.
+		event.preventDefault();
 		loadQuizzes(currentPage + 1, true);
 	}
 
@@ -158,49 +162,34 @@
 		const target = event.target as HTMLSelectElement;
 		sort = target.value as PublicQuizSort;
 		syncFiltersToUrl();
-		currentPage = 1;
 		loadQuizzes(1, false);
 	}
 
 	onMount(async () => {
-		// Restore tag filter and sort from query string for shareability.
-		const tagsParam = page.url.searchParams.get('tags');
-		if (tagsParam) {
-			activeTagIds = new Set(tagsParam.split(',').filter(Boolean));
-		}
-		const sortParam = page.url.searchParams.get('sort');
-		if (sortParam === 'top_rated') {
-			sort = 'top_rated';
-		}
-
-		const tagsResult = await getTags();
-		if (tagsResult.success) {
-			availableTags = tagsResult.data;
-		}
-
 		// Bulk-fetch the user's favorite IDs so cards render the bookmark icon in the right state.
+		await auth.whenReady();
 		if (auth.user) {
 			const favIds = await getMyFavoriteIds();
 			if (favIds.success) {
 				favoritedIds = new Set(favIds.data);
 			}
 		}
-
-		loadQuizzes();
 	});
 </script>
 
 <SEO
-	title={$t('explore.pageTitle')}
+	title={firstPage > 1 && !isFiltered
+		? `${$t('explore.title')} – ${$t('collections.pageNumber', { values: { page: firstPage } })}`
+		: $t('explore.pageTitle')}
 	description={$t('seo.explore.description')}
-	url="/explore"
+	url={firstPage > 1 && !isFiltered ? `/explore?page=${firstPage}` : '/explore'}
 />
 
 <!-- Filtered/sorted/searched variants share content with the canonical /explore. The
 	canonical link already points there, but explicitly noindex'ing parameter URLs makes
 	Google's signal unambiguous. `follow` so quiz-card links are still discovered. -->
 <svelte:head>
-	{#if searchQuery || activeTagIds.size > 0 || sort !== 'latest'}
+	{#if isFiltered}
 		<meta name="robots" content="noindex, follow" />
 	{/if}
 </svelte:head>
@@ -228,8 +217,11 @@
 						type="text"
 						placeholder={$t('explore.searchPlaceholder')}
 						class="pl-10"
-						bind:value={searchQuery}
-						oninput={onSearchInput}
+						value={searchQuery}
+						oninput={(event) => {
+							searchQuery = event.currentTarget.value;
+							onSearchInput();
+						}}
 						aria-label={$t('common.searchQuizzes')}
 					/>
 				</div>
@@ -243,6 +235,29 @@
 					<option value="top_rated">{$t('explore.sort.topRated')}</option>
 				</select>
 			</div>
+
+			<!-- Themed collections: crawlable links to their own server-rendered pages. -->
+			{#if collections.length > 0}
+				<nav aria-labelledby="explore-collections" class="mb-6">
+					<h2 id="explore-collections" class="mb-3 flex items-center justify-center gap-2 text-sm font-semibold text-muted-foreground">
+						<Layers class="h-4 w-4" />
+						{$t('collections.exploreHeading')}
+					</h2>
+					<ul class="flex flex-wrap justify-center gap-2">
+						{#each collections as collection (collection.tagId)}
+							<li>
+								<a
+									href="/explore/{collection.slug}"
+									class="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-primary/10"
+								>
+									{collectionTitle(collection, $locale)}
+									<span class="text-xs text-muted-foreground">{collection.quizCount}</span>
+								</a>
+							</li>
+						{/each}
+					</ul>
+				</nav>
+			{/if}
 
 			<!-- Tag filter chips. On mobile, collapse to MOBILE_TAG_LIMIT chips with a "+N more"
 				toggle so the long admin-curated list doesn't push quizzes off-screen. Active
@@ -306,13 +321,9 @@
 					<Loader2 class="h-8 w-8 animate-spin text-muted-foreground" />
 					<span class="ml-2 text-muted-foreground">{$t('explore.loading')}</span>
 				</div>
-			{:else if loadError}
-				<div class="py-16 text-center">
-					<p class="text-destructive">{$t('explore.loadError')}</p>
-					<Button variant="outline" class="mt-4" onclick={() => loadQuizzes()}>
-						{$t('common.tryAgain')}
-					</Button>
-				</div>
+			{:else if loadError !== null}
+				<ErrorState title={$t('explore.loadError')} onRetry={() => loadQuizzes(firstPage)} />
+
 			{:else if quizzes.length === 0}
 				<div class="py-16 text-center">
 					<p class="text-muted-foreground">
@@ -322,105 +333,39 @@
 			{:else}
 				<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
 					{#each quizzes as quiz (quiz.id)}
-						<Card.Root class="flex flex-col transition-shadow hover:shadow-lg overflow-hidden">
-							<!-- Cover Image -->
-							<div class="relative aspect-[16/9] w-full overflow-hidden bg-muted">
-								{#if quiz.coverImageThumbUrl}
-									<img
-										src={quiz.coverImageThumbUrl}
-										alt={quiz.title}
-										class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-										loading="lazy"
-									/>
-									{#if quiz.coverImageAuthor && quiz.coverImageAuthorUrl}
-										<div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 to-transparent px-3 py-1.5">
-											<p class="text-[10px] text-white/80">
-												{$t('common.photoBy')}
-												<a
-													href="{quiz.coverImageAuthorUrl}?utm_source=quizlas&utm_medium=referral"
-													target="_blank"
-													rel="noopener noreferrer"
-													class="underline hover:text-white"
-												>
-													{quiz.coverImageAuthor}
-												</a>
-												{$t('common.onUnsplash')}
-											</p>
-										</div>
-									{/if}
-								{:else}
-									<div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
-										<Music class="h-10 w-10 text-muted-foreground/50" />
-									</div>
-								{/if}
-							</div>
-							<Card.Header>
-								<Card.Title class="line-clamp-1">{quiz.title}</Card.Title>
-								<Card.Description class="line-clamp-2">{quiz.description}</Card.Description>
-								<div class="flex flex-wrap items-center gap-2 pt-1">
-									{#if quiz.ratingCount && quiz.ratingCount > 0}
-										<StarRating
-											value={quiz.ratingAverage ?? null}
-											count={quiz.ratingCount}
-											size="sm"
-										/>
-									{/if}
-									<FavoriteButton
-										favorited={favoritedIds.has(quiz.id)}
-										count={quiz.favoriteCount ?? 0}
-										onToggle={() => toggleFavorite(quiz)}
-										disabled={togglingFavoriteId === quiz.id}
-										size="sm"
-									/>
-								</div>
-							</Card.Header>
-							<Card.Content class="flex-1">
-								<div class="flex flex-wrap gap-2 text-sm text-muted-foreground">
-									<span>{$t('explore.sections', { values: { count: quiz.sectionCount } })}</span>
-									<span>-</span>
-									<span>{$t('explore.questions', { values: { count: quiz.questionCount } })}</span>
-								</div>
-								{#if quiz.tags && quiz.tags.length > 0}
-									<div class="mt-2 flex flex-wrap gap-1">
-										{#each quiz.tags as tag (tag.id)}
-											<Badge variant="secondary" class="text-[10px]">{tag.name}</Badge>
-										{/each}
-									</div>
-								{/if}
-								<div class="flex items-center justify-between mt-3">
-									<p class="text-xs text-muted-foreground">
-										{#if quiz.creatorUsername}
-											{$t('explore.byPrefix')}
-											<a class="underline hover:text-foreground" href="/u/{quiz.creatorUsername}">{quiz.creatorName}</a>
-										{:else}
-											{$t('explore.by', { values: { creator: quiz.creatorName } })}
-										{/if}
-									</p>
-									<Badge variant="outline" class="text-xs gap-1">
-										<Calendar class="h-3 w-3" />
-										{formatRelativeTime(quiz.createdAt, $locale ?? 'en')}
-									</Badge>
-								</div>
-							</Card.Content>
-							<Card.Footer>
-								<Button href="/quiz/{quiz.id}" class="w-full">
-									<Play class="mr-2 h-4 w-4" />
-									{$t('explore.playNow')}
-								</Button>
-							</Card.Footer>
-						</Card.Root>
+						<PublicQuizCard
+							{quiz}
+							favorited={favoritedIds.has(quiz.id)}
+							onToggleFavorite={() => toggleFavorite(quiz)}
+							favoriteDisabled={togglingFavoriteId === quiz.id}
+						/>
 					{/each}
 				</div>
 
-				{#if hasMore}
-					<div class="mt-10 flex justify-center">
-						<Button variant="outline" size="lg" onclick={loadMore} disabled={isLoadingMore}>
-							{#if isLoadingMore}
-								<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-							{/if}
-							{$t('explore.loadMore')}
-						</Button>
-					</div>
+				<!-- Real links so pagination also works without JS and is crawlable; with JS, "load
+					more" appends in place instead of navigating. -->
+				{#if hasMore || firstPage > 1}
+					<nav aria-label={$t('collections.pagination')} class="mt-10 flex flex-wrap items-center justify-center gap-3">
+						{#if firstPage > 1}
+							<Button variant="ghost" href={exploreHref(firstPage - 1)}>
+								{$t('collections.previousPage')}
+							</Button>
+						{/if}
+						{#if hasMore}
+							<Button
+								variant="outline"
+								size="lg"
+								href={exploreHref(currentPage + 1)}
+								onclick={loadMore}
+								aria-disabled={isLoadingMore}
+							>
+								{#if isLoadingMore}
+									<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+								{/if}
+								{$t('explore.loadMore')}
+							</Button>
+						{/if}
+					</nav>
 				{/if}
 			{/if}
 		</div>

@@ -126,6 +126,9 @@
 		<div>
 			<h1 class="text-3xl font-bold tracking-tight">{$t('admin.tags.title')}</h1>
 			<p class="text-muted-foreground">{$t('admin.tags.description')}</p>
+			<a href="/admin/collections" class="mt-1 inline-block text-sm text-primary underline underline-offset-4">
+				{$t('collections.admin.title')}
+			</a>
 		</div>
 		<Button onclick={openCreate}>
 			<Plus class="mr-2 h-4 w-4" />
