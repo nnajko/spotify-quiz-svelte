@@ -4,13 +4,15 @@
 	import { onMount } from 'svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { credits } from '$lib/stores/credits.svelte';
+	import { generations } from '$lib/stores/generations.svelte';
+	import { LoaderCircle } from '@lucide/svelte';
 	import { t } from '$lib/i18n';
 	import { Button } from '$lib/components/ui/button';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { Separator } from '$lib/components/ui/separator';
 	import { Badge } from '$lib/components/ui/badge';
 	import LanguageSwitcher from './LanguageSwitcher.svelte';
-	import { Music, LayoutDashboard, Trophy, LogOut, User, Menu, Sun, Moon, Monitor, Coins, Shield, Mail, Compass, Settings, Bookmark, Zap } from '@lucide/svelte';
+	import { Music, LayoutDashboard, Trophy, LogOut, User, Menu, Sun, Moon, Monitor, Coins, Shield, Mail, Compass, Settings, Bookmark, Zap, CalendarDays } from '@lucide/svelte';
 	import { setMode, mode } from 'mode-watcher';
 
 	const navItems = [
@@ -18,12 +20,12 @@
 		{ href: '/quizzes', labelKey: 'nav.quizzes', icon: Trophy },
 		{ href: '/favorites', labelKey: 'nav.favorites', icon: Bookmark },
 		{ href: '/explore', labelKey: 'nav.explore', icon: Compass },
-		{ href: '/quick-play', labelKey: 'nav.quickPlay', icon: Zap }
+		{ href: '/quick-play', labelKey: 'nav.quickPlay', icon: Zap },
+		{ href: '/daily', labelKey: 'nav.daily', icon: CalendarDays }
 	];
 
 	async function handleLogout() {
 		await auth.logout();
-		credits.reset();
 		goto('/login');
 	}
 
@@ -44,6 +46,15 @@
 			credits.refreshIfStale();
 		}
 	});
+
+	// Track background quiz generations on every app page (badge + "quiz ready" toast)
+	$effect(() => {
+		if (auth.isAuthenticated) {
+			generations.start();
+		} else {
+			generations.stop();
+		}
+	});
 </script>
 
 <header class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -62,7 +73,7 @@
 				{#each navItems as item}
 					<a
 						href={item.href}
-						class="flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary {isActive(item.href)
+						class="flex items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-primary {isActive(item.href)
 							? 'text-primary'
 							: 'text-muted-foreground'}"
 					>
@@ -73,6 +84,18 @@
 			</nav>
 
 		<div class="flex flex-1 items-center justify-end gap-3">
+			{#if generations.count > 0}
+				<!-- Background quiz generation in progress -->
+				<a
+					href="/quizzes"
+					class="flex items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/20"
+					aria-live="polite"
+				>
+					<LoaderCircle class="h-3.5 w-3.5 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+					{$t('ux.generation.navBadge')}
+				</a>
+			{/if}
+
 			<!-- Credits Display -->
 			<a
 				href="/dashboard"
@@ -198,7 +221,7 @@
 		<nav aria-label={$t('nav.mainNavigation')} class="hidden flex-1 items-center gap-6 md:flex">
 			<a
 				href="/explore"
-				class="flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary {isActive(
+				class="flex items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-primary {isActive(
 					'/explore'
 				)
 					? 'text-primary'
@@ -209,7 +232,7 @@
 			</a>
 			<a
 				href="/quick-play"
-				class="flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary {isActive(
+				class="flex items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-primary {isActive(
 					'/quick-play'
 				)
 					? 'text-primary'
@@ -219,8 +242,19 @@
 				{$t('nav.quickPlay')}
 			</a>
 			<a
+				href="/daily"
+				class="flex items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-primary {isActive(
+					'/daily'
+				)
+					? 'text-primary'
+					: 'text-muted-foreground'}"
+			>
+				<CalendarDays class="h-4 w-4" />
+				{$t('nav.daily')}
+			</a>
+			<a
 				href="/contact"
-				class="flex items-center gap-2 text-sm font-medium transition-colors hover:text-primary {isActive(
+				class="flex items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-primary {isActive(
 					'/contact'
 				)
 					? 'text-primary'
@@ -283,6 +317,12 @@
 						<a href="/quick-play" class="flex w-full items-center">
 							<Zap class="mr-2 h-4 w-4" />
 							{$t('nav.quickPlay')}
+						</a>
+					</DropdownMenu.Item>
+					<DropdownMenu.Item>
+						<a href="/daily" class="flex w-full items-center">
+							<CalendarDays class="mr-2 h-4 w-4" />
+							{$t('nav.daily')}
 						</a>
 					</DropdownMenu.Item>
 					<DropdownMenu.Item>

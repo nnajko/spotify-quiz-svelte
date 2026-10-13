@@ -17,16 +17,20 @@
 		Menu,
 		Sun,
 		Moon,
-		Monitor
+		Monitor,
+		MailCheck,
+		CalendarDays
 	} from '@lucide/svelte';
 	import { setMode } from 'mode-watcher';
 	import { getUnreadContactMessagesCount } from '$lib/api/admin';
 
 	let unreadCount = $state(0);
 
-	// Only Dashboard in navbar - other links are on the dashboard page itself
+	// Dashboard plus time-sensitive tools; other links are on the dashboard page itself
 	const navItems = [
-		{ href: '/admin', labelKey: 'admin.nav.dashboard', icon: LayoutDashboard }
+		{ href: '/admin', labelKey: 'admin.nav.dashboard', icon: LayoutDashboard },
+		{ href: '/admin/reengagement', labelKey: 'admin.nav.reengagement', icon: MailCheck },
+		{ href: '/admin/daily', labelKey: 'admin.nav.daily', icon: CalendarDays }
 	];
 
 	async function fetchUnreadCount() {

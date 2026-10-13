@@ -1,4 +1,5 @@
 import { api } from './client';
+import { auth } from '$lib/stores/auth.svelte';
 import type {
 	Quiz,
 	UpdateQuizRequest,
@@ -10,6 +11,7 @@ import type {
 	QuizVisibility,
 	UpdateQuizVisibilityRequest,
 	QuizSubmission,
+	RemixQuizResponse,
 	Result
 } from '$lib/types/api';
 
@@ -25,9 +27,11 @@ export async function getQuiz(id: string): Promise<Result<Quiz>> {
 	return api.get<Quiz>(`/api/quizzes/${id}`);
 }
 
-// Public endpoint - doesn't require auth
+// Public endpoint - works anonymously for approved quizzes. Sends the token when logged in so
+// owners (and admins) can also open their unapproved quizzes.
 export async function getPublicQuiz(id: string): Promise<Result<Quiz>> {
-	return api.get<Quiz>(`/api/quizzes/${id}/public`, { requiresAuth: false });
+	await auth.whenReady();
+	return api.get<Quiz>(`/api/quizzes/${id}/public`);
 }
 
 // Get paginated list of public quizzes - doesn't require auth
@@ -79,4 +83,9 @@ export async function updateQuiz(id: string, data: UpdateQuizRequest): Promise<R
 
 export async function deleteQuiz(id: string): Promise<Result<void>> {
 	return api.delete<void>(`/api/quizzes/${id}`);
+}
+
+/** Copies an approved quiz into a new private draft owned by the current user. */
+export async function remixQuiz(id: string): Promise<Result<RemixQuizResponse>> {
+	return api.post<RemixQuizResponse>(`/api/quizzes/${id}/remix`);
 }

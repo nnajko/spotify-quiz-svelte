@@ -6,6 +6,7 @@ import type { CreditInfo } from '$lib/types/api';
 let available = $state(0);
 let creditsList = $state<CreditInfo[]>([]);
 let canGenerate = $state(false);
+let maxSongs = $state(10);
 let nextGenerationAllowedAt = $state<Date | null>(null);
 let isLoading = $state(false);
 let error = $state<string | null>(null);
@@ -30,6 +31,7 @@ async function fetchCredits(): Promise<boolean> {
 		available = result.data.available;
 		creditsList = result.data.credits;
 		canGenerate = result.data.canGenerate;
+		maxSongs = result.data.maxSongs;
 		nextGenerationAllowedAt = result.data.nextGenerationAllowedAt
 			? new Date(result.data.nextGenerationAllowedAt)
 			: null;
@@ -55,6 +57,7 @@ function reset(): void {
 	available = 0;
 	creditsList = [];
 	canGenerate = false;
+	maxSongs = 10;
 	nextGenerationAllowedAt = null;
 	isLoading = false;
 	error = null;
@@ -71,6 +74,9 @@ export const credits = {
 	},
 	get canGenerate() {
 		return canGenerate;
+	},
+	get maxSongs() {
+		return maxSongs;
 	},
 	get nextGenerationAllowedAt() {
 		return nextGenerationAllowedAt;

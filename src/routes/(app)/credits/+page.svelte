@@ -15,11 +15,21 @@
 	let packages = $state<CreditPackage[]>([]);
 	let isLoading = $state(true);
 	let purchasingPackageId = $state<string | null>(null);
+	// Consent to immediate delivery / loss of the right of withdrawal (required by the API).
+	let acceptedWaiver = $state(false);
 
 	onMount(async () => {
 		await loadPackages();
 		credits.fetch();
 	});
+
+	// Coming back from Stripe with the Back button can restore this page from the back/forward
+	// cache with a purchase still "in progress", which would leave every button disabled.
+	function handlePageShow(event: PageTransitionEvent) {
+		if (event.persisted) {
+			purchasingPackageId = null;
+		}
+	}
 
 	async function loadPackages() {
 		isLoading = true;
@@ -33,6 +43,7 @@
 	}
 
 	async function handlePurchase(packageId: string) {
+		if (!acceptedWaiver) return;
 		purchasingPackageId = packageId;
 
 		const pkg = packages.find((p) => p.id === packageId);
@@ -40,7 +51,7 @@
 			trackBeginCheckout(pkg.priceInCents / 100, pkg.currency.toUpperCase(), pkg.name);
 		}
 
-		const result = await createCheckoutSession(packageId);
+		const result = await createCheckoutSession(packageId, acceptedWaiver);
 		if (result.success) {
 			// Redirect to Stripe checkout
 			window.location.href = result.data.url;
@@ -72,6 +83,8 @@
 	<title>{$t('credits.buy.pageTitle')}</title>
 </svelte:head>
 
+<svelte:window onpageshow={handlePageShow} />
+
 <div class="container py-8">
 	<!-- Back Link -->
 	<div class="mb-6">
@@ -102,6 +115,29 @@
 			<Coins class="h-4 w-4 text-amber-500" />
 			{$t('credits.buy.currentBalance', { values: { count: credits.available } })}
 		</div>
+	</div>
+
+	<!-- Withdrawal waiver (distansavtalslagen 2 kap. 11 § p. 11) -->
+	<div class="mx-auto mb-8 max-w-2xl rounded-lg border bg-muted/30 p-4">
+		<label class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
+			<input
+				type="checkbox"
+				bind:checked={acceptedWaiver}
+				class="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-primary"
+				aria-describedby="withdrawal-waiver-hint"
+			/>
+			<span>
+				{$t('credits.buy.withdrawalWaiver')}
+				<a href="/terms#credits" class="ml-1 font-medium text-primary underline underline-offset-2">
+					{$t('credits.buy.readTerms')}
+				</a>
+			</span>
+		</label>
+		{#if !acceptedWaiver}
+			<p id="withdrawal-waiver-hint" class="mt-2 pl-8 text-xs text-muted-foreground">
+				{$t('credits.buy.withdrawalWaiverRequired')}
+			</p>
+		{/if}
 	</div>
 
 	<!-- Packages Grid -->
@@ -167,6 +203,10 @@
 							</div>
 							<div class="flex items-center justify-center gap-2 text-sm text-muted-foreground">
 								<Check class="h-4 w-4 text-green-500" />
+								{$t('credits.buy.feature.songLimit')}
+							</div>
+							<div class="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+								<Check class="h-4 w-4 text-green-500" />
 								{$t('credits.buy.feature.validity')}
 							</div>
 							<div class="flex items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -180,7 +220,7 @@
 						<Button
 							class="w-full"
 							variant={pkg.isBestValue ? 'default' : 'outline'}
-							disabled={purchasingPackageId !== null}
+							disabled={purchasingPackageId !== null || !acceptedWaiver}
 							onclick={() => handlePurchase(pkg.id)}
 						>
 							{#if purchasingPackageId === pkg.id}

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { t } from 'svelte-i18n';
 	import { auth } from '$lib/stores/auth.svelte';
+	import { openCookieSettings } from '$lib/analytics';
 </script>
 
 <footer class="border-t bg-muted/30">
@@ -24,6 +25,16 @@
 					<li>
 						<a href="/explore" class="text-muted-foreground hover:text-primary transition-colors">
 							{$t('footer.links.explore')}
+						</a>
+					</li>
+					<li>
+						<a href="/daily" class="text-muted-foreground hover:text-primary transition-colors">
+							{$t('nav.daily')}
+						</a>
+					</li>
+					<li>
+						<a href="/quick-play" class="text-muted-foreground hover:text-primary transition-colors">
+							{$t('nav.quickPlay')}
 						</a>
 					</li>
 					<li>
@@ -64,6 +75,15 @@
 						<a href="/terms" class="text-muted-foreground hover:text-primary transition-colors">
 							{$t('footer.links.terms')}
 						</a>
+					</li>
+					<li>
+						<button
+							type="button"
+							onclick={openCookieSettings}
+							class="text-muted-foreground hover:text-primary transition-colors"
+						>
+							{$t('footer.links.cookieSettings')}
+						</button>
 					</li>
 				</ul>
 			</div>

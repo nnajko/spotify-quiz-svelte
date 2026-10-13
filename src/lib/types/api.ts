@@ -232,7 +232,14 @@ export interface Quiz {
 	isPublic: boolean;
 	publicationStatus: PublicationStatus;
 	rejectionReason: string | null;
+	/** Feedback from automated moderation when it sent the quiz back to draft. */
+	moderationFeedback?: string | null;
 	ownerId: string | null;
+	/** Set only when the owner has a public profile (a username). */
+	ownerUsername?: string | null;
+	ownerDisplayName?: string | null;
+	createdAt?: string | null;
+	updatedAt?: string | null;
 	coverImageUrl?: string | null;
 	coverImageThumbUrl?: string | null;
 	coverImageAuthor?: string | null;
@@ -243,6 +250,21 @@ export interface Quiz {
 	ratingAverage?: number | null;
 	ratingCount?: number;
 	favoriteCount?: number;
+	/** Set when this quiz is a remix and the original is still public. */
+	originalQuizId?: string | null;
+	originalQuizTitle?: string | null;
+	remixCount?: number;
+}
+
+// Google sign-in
+export interface GoogleSignInConfig {
+	enabled: boolean;
+	clientId: string | null;
+}
+
+// Remix
+export interface RemixQuizResponse {
+	id: string;
 }
 
 // Public Quiz Summary (lightweight for landing page)
@@ -359,6 +381,8 @@ export interface GenerateQuizRequest {
 	songIds?: string[];
 	spotifyTrackIds?: string[];
 	playlistUrl?: string;
+	/** Up to 3 playlists; each becomes its own round. Takes precedence over playlistUrl. */
+	playlistUrls?: string[];
 }
 
 export interface GenerateQuizResponse {
@@ -483,6 +507,7 @@ export interface UserCreditsResponse {
 	available: number;
 	credits: CreditInfo[];
 	canGenerate: boolean;
+	maxSongs: number;
 	nextGenerationAllowedAt: string | null;
 }
 
