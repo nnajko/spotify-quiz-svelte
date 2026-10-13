@@ -74,8 +74,32 @@
 	let { context = 'signin', onSuccess }: Props = $props();
 
 	let enabled = $state(false);
+	let ready = $state(false);
 	let isSigningIn = $state(false);
 	let container = $state<HTMLDivElement | null>(null);
+
+	// Google's button is an iframe, so it can't follow our CSS; redraw it with the matching theme.
+	// The theme is read from the <html> class, which mode-watcher keeps in sync.
+	function renderGoogleButton() {
+		const gis = window.google?.accounts?.id;
+		if (!gis || !container) return;
+		container.replaceChildren();
+		const isDark = document.documentElement.classList.contains('dark');
+		gis.renderButton(container, {
+			type: 'standard',
+			theme: isDark ? 'filled_black' : 'outline',
+			size: 'large',
+			text: context === 'signup' ? 'signup_with' : 'signin_with',
+			shape: 'rectangular',
+			width: Math.min(container.clientWidth || 320, 400),
+			locale: getLocale()
+		});
+	}
+
+	$effect(() => {
+		void mode.current;
+		if (ready) renderGoogleButton();
+	});
 
 	async function handleCredential(response: GoogleCredentialResponse) {
 		isSigningIn = true;
@@ -119,15 +143,8 @@
 				itp_support: true,
 				context
 			});
-			gis.renderButton(container, {
-				type: 'standard',
-				theme: mode.current === 'dark' ? 'filled_black' : 'outline',
-				size: 'large',
-				text: context === 'signup' ? 'signup_with' : 'signin_with',
-				shape: 'pill',
-				width: Math.min(container.clientWidth || 320, 400),
-				locale: getLocale()
-			});
+			ready = true;
+			renderGoogleButton();
 		})();
 
 		return () => {
@@ -144,7 +161,8 @@
 			<span class="h-px flex-1 bg-border"></span>
 		</div>
 		<div class="flex min-h-11 justify-center" aria-busy={isSigningIn}>
-			<div bind:this={container} class="w-full max-w-[400px] [&>div]:mx-auto"></div>
+			<!-- color-scheme: light stops browsers painting an opaque white box behind Google's iframe in dark mode -->
+			<div bind:this={container} class="w-full max-w-[400px] [&>div]:mx-auto" style="color-scheme: light"></div>
 		</div>
 		{#if isSigningIn}
 			<p class="text-center text-sm text-muted-foreground" role="status">{$t('googleSignIn.loading')}</p>
