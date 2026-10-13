@@ -1320,7 +1320,8 @@
 			"pendingQuizzes": "Pågående quiz",
 			"reengagement": "Återaktivering",
 			"daily": "Dagens utmaning",
-			"backToApp": "Tillbaka till appen"
+			"backToApp": "Tillbaka till appen",
+			"reports": "Rapporter"
 		},
 		"dashboard": {
 			"pageTitle": "Admin-kontrollpanel - Quizlas",
@@ -1376,6 +1377,10 @@
 				"tags": {
 					"title": "Taggar",
 					"description": "Hantera taxonomin som används för att filtrera /explore"
+				},
+				"reports": {
+					"title": "Rapporter",
+					"description": "Fel och olämpligt innehåll som spelare har rapporterat"
 				}
 			}
 		},
@@ -2015,6 +2020,38 @@
 				"page": "Sida {current} av {total}",
 				"showing": "Visar {start}-{end} av {total}"
 			}
+		},
+		"reports": {
+			"pageTitle": "Rapporter | Admin",
+			"title": "Rapporter från spelare",
+			"description": "Frågor och quiz som spelare har rapporterat som felaktiga eller olämpliga.",
+			"filters": {
+				"status": "Status",
+				"reason": "Anledning",
+				"all": "Alla"
+			},
+			"status": {
+				"Open": "Öppen",
+				"Resolved": "Åtgärdad",
+				"Dismissed": "Avfärdad"
+			},
+			"total": "{count, plural, one {# rapport} other {# rapporter}}",
+			"empty": "Inga rapporter matchar filtret.",
+			"retry": "Försök igen",
+			"loggedIn": "inloggad spelare",
+			"anonymous": "anonym spelare",
+			"wholeQuiz": "Gäller hela quizet",
+			"questionDeleted": "Frågan har tagits bort",
+			"answer": "Svar:",
+			"resolve": "Åtgärdad",
+			"dismiss": "Avfärda",
+			"resolvedToast": "Rapporten är markerad som åtgärdad",
+			"dismissedToast": "Rapporten är avfärdad",
+			"handledAt": "Hanterad {date}",
+			"pagination": "Sidor",
+			"previous": "Föregående sida",
+			"next": "Nästa sida",
+			"openBadge": "{count, plural, one {# öppen rapport} other {# öppna rapporter}}"
 		}
 	},
 	"cookies": {
@@ -2561,7 +2598,14 @@
 		"Validation.Failed": "Valideringsfel. Kontrollera dina uppgifter.",
 		"Auth.Expired": "Sessionen har gått ut. Logga in igen.",
 		"Network": "Ett nätverksfel uppstod. Kontrollera din anslutning.",
-		"Unknown": "Ett oväntat fel uppstod. Försök igen."
+		"Unknown": "Ett oväntat fel uppstod. Försök igen.",
+		"QuizReport.UnknownQuestion": "Frågan hör inte till det här quizet.",
+		"QuizReport.InvalidReason": "Välj en anledning.",
+		"QuizReport.CommentTooLong": "Kommentaren är för lång.",
+		"QuizReport.RateLimited": "Du har skickat många rapporter. Försök igen om en stund.",
+		"QuizReport.NotFound": "Rapporten hittades inte.",
+		"QuizReport.NotAuthorized": "Du får inte hantera den här rapporten.",
+		"QuizReport.AlreadyClosed": "Rapporten är redan hanterad."
 	},
 	"terms": {
 		"pageTitle": "Användarvillkor - Quizlas"
@@ -2661,6 +2705,46 @@
 		"nerdy": {
 			"name": "Nördigt",
 			"description": "Svårare frågor för musiknördar – djupare fakta, så kontrollera gärna svaren innan quizkvällen"
+		}
+	},
+	"reports": {
+		"reportQuestion": "Rapportera fel",
+		"reportQuiz": "Rapportera quiz",
+		"dialogTitleQuestion": "Rapportera fel i frågan",
+		"dialogTitleQuiz": "Rapportera quizet",
+		"dialogDescription": "Hjälp oss hålla quizen korrekta. Skaparen och vi får se din rapport – den är anonym för andra spelare.",
+		"reasonLabel": "Vad är fel?",
+		"reasons": {
+			"FactuallyWrong": {
+				"label": "Fel fakta",
+				"hint": "Frågan påstår något som inte stämmer"
+			},
+			"WrongAnswer": {
+				"label": "Fel svar",
+				"hint": "Det rätta svaret är fel eller otydligt"
+			},
+			"Inappropriate": {
+				"label": "Olämpligt",
+				"hint": "Kränkande eller olämpligt innehåll"
+			},
+			"Other": {
+				"label": "Annat",
+				"hint": "Beskriv gärna i kommentaren"
+			}
+		},
+		"commentLabel": "Kommentar (valfritt)",
+		"commentPlaceholder": "T.ex. vad det rätta svaret borde vara",
+		"submit": "Skicka rapport",
+		"sending": "Skickar…",
+		"thanks": "Tack! Din rapport är skickad.",
+		"error": "Rapporten kunde inte skickas",
+		"editor": {
+			"questionReports": "{count, plural, one {# rapport} other {# rapporter}}",
+			"quizReports": "{count, plural, one {# rapport om quizet} other {# rapporter om quizet}}",
+			"regenerate": "Skriv om frågan",
+			"markResolved": "Markera som åtgärdad",
+			"resolved": "Rapporterna är markerade som åtgärdade",
+			"hint": "Rätta frågan eller skriv om den, och markera sedan rapporterna som åtgärdade."
 		}
 	}
 }

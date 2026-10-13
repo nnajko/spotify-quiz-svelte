@@ -53,6 +53,10 @@ const sv: LegalDocumentContent = {
 							'Din e-postadress, ditt meddelande och den IP-adress meddelandet skickades från. Skickar du en förfrågan om företagsevent sparar vi även de uppgifter du anger, till exempel namn, företag, telefonnummer, datum och antal deltagare.'
 						],
 						[
+							'Rapporter',
+							'Om du rapporterar ett fel i ett quiz sparar vi anledningen, din eventuella kommentar och – om du är inloggad – ditt användar-ID. Vi sparar ingen IP-adress. Skaparen av quizet ser anledningen och kommentaren, men inte vem som skickade rapporten.'
+						],
+						[
 							'Teknisk information',
 							'IP-adress, tidpunkt, webbläsarinformation och vilka sidor och API-anrop som gjorts. Det används för säkerhet, felsökning och för att begränsa missbruk (till exempel för många inloggningsförsök).'
 						],
@@ -93,6 +97,10 @@ const sv: LegalDocumentContent = {
 						[
 							'Svara på frågor',
 							'Hantera meddelanden via kontaktformuläret (berättigat intresse).'
+						],
+						[
+							'Rätta fel och olämpligt innehåll',
+							'Ta emot och hantera rapporter om felaktiga eller olämpliga quiz så att innehållet blir korrekt och säkert (berättigat intresse).'
 						],
 						[
 							'Förbättra tjänsten',
@@ -179,6 +187,7 @@ const sv: LegalDocumentContent = {
 						],
 						['Köp', 'Sju år efter utgången av det kalenderår köpet gjordes, enligt bokföringslagen.'],
 						['Kontaktmeddelanden', '12 månader. IP-adressen tas bort efter 30 dagar.'],
+						['Rapporter', '12 månader efter att de hanterats. Ohanterade rapporter sparas tills de hanteras.'],
 						['Serverloggar', '30 dagar.'],
 						['Länkar för bekräftelse och lösenord', 'Raderas 30 dagar efter att de använts eller gått ut.'],
 						['Analys', 'Enligt inställningen i Google Analytics, högst 14 månader.']
@@ -312,6 +321,10 @@ const en: LegalDocumentContent = {
 							'Your email address, your message and the IP address it was sent from. If you send a request about a company event, we also store the details you enter, such as name, company, phone number, date and number of participants.'
 						],
 						[
+							'Reports',
+							'If you report a problem with a quiz, we store the reason, your comment if you add one and – if you are logged in – your user ID. We do not store your IP address. The quiz creator sees the reason and comment, but not who sent the report.'
+						],
+						[
 							'Technical data',
 							'IP address, time, browser information and which pages and API calls were made. Used for security, troubleshooting and to limit abuse (for example too many login attempts).'
 						],
@@ -350,6 +363,10 @@ const en: LegalDocumentContent = {
 							'Quizzes submitted for publication are reviewed automatically and, where needed, manually so that inappropriate content is not published (legitimate interest). See section 4.'
 						],
 						['Answering questions', 'Handling messages sent through the contact form (legitimate interest).'],
+						[
+							'Fixing errors and inappropriate content',
+							'Receiving and handling reports about incorrect or inappropriate quizzes so that content stays correct and safe (legitimate interest).'
+						],
 						[
 							'Improving the service',
 							'Usage statistics through Google Analytics, only if you have consented (consent, Art. 6(1)(a)). You can withdraw consent at any time.'
@@ -432,6 +449,7 @@ const en: LegalDocumentContent = {
 						],
 						['Purchases', 'Seven years after the end of the calendar year of the purchase, as required by the Swedish Bookkeeping Act.'],
 						['Contact messages', '12 months. The IP address is removed after 30 days.'],
+						['Reports', '12 months after they were handled. Unhandled reports are kept until they are handled.'],
 						['Server logs', '30 days.'],
 						['Confirmation and password links', 'Deleted 30 days after they were used or expired.'],
 						['Analytics', 'According to the Google Analytics setting, at most 14 months.']

@@ -19,24 +19,38 @@
 		Moon,
 		Monitor,
 		MailCheck,
-		CalendarDays
+		CalendarDays,
+		Flag
 	} from '@lucide/svelte';
 	import { setMode } from 'mode-watcher';
 	import { getUnreadContactMessagesCount } from '$lib/api/admin';
+	import { getOpenQuizReportCount } from '$lib/api/reports';
 
 	let unreadCount = $state(0);
+	let openReportCount = $state(0);
 
 	// Dashboard plus time-sensitive tools; other links are on the dashboard page itself
 	const navItems = [
 		{ href: '/admin', labelKey: 'admin.nav.dashboard', icon: LayoutDashboard },
 		{ href: '/admin/reengagement', labelKey: 'admin.nav.reengagement', icon: MailCheck },
-		{ href: '/admin/daily', labelKey: 'admin.nav.daily', icon: CalendarDays }
+		{ href: '/admin/daily', labelKey: 'admin.nav.daily', icon: CalendarDays },
+		{ href: '/admin/reports', labelKey: 'admin.nav.reports', icon: Flag }
 	];
+
+	function badgeCount(href: string): number {
+		if (href === '/admin') return unreadCount;
+		if (href === '/admin/reports') return openReportCount;
+		return 0;
+	}
 
 	async function fetchUnreadCount() {
 		const result = await getUnreadContactMessagesCount();
 		if (result.success) {
 			unreadCount = result.data.count;
+		}
+		const reports = await getOpenQuizReportCount();
+		if (reports.success) {
+			openReportCount = reports.data.count;
 		}
 	}
 
@@ -86,10 +100,15 @@
 				>
 					<item.icon class="h-4 w-4" />
 					{$t(item.labelKey)}
-				<!-- Show unread messages badge on dashboard -->
-				{#if item.href === '/admin' && unreadCount > 0}
-					<span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-500 px-1.5 text-xs font-medium text-yellow-950" aria-label={$t('common.unreadMessages', { values: { count: unreadCount } })}>
-						<span aria-hidden="true">{unreadCount}</span>
+				<!-- Unread messages on the dashboard, open player reports on Rapporter -->
+				{#if badgeCount(item.href) > 0}
+					<span
+						class="flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-500 px-1.5 text-xs font-medium text-yellow-950"
+						aria-label={item.href === '/admin'
+							? $t('common.unreadMessages', { values: { count: unreadCount } })
+							: $t('admin.reports.openBadge', { values: { count: openReportCount } })}
+					>
+						<span aria-hidden="true">{badgeCount(item.href)}</span>
 					</span>
 				{/if}
 			</a>
@@ -195,10 +214,9 @@
 									<item.icon class="mr-2 h-4 w-4" />
 									{$t(item.labelKey)}
 								</span>
-								<!-- Show unread messages badge on dashboard -->
-								{#if item.href === '/admin' && unreadCount > 0}
+								{#if badgeCount(item.href) > 0}
 									<span class="flex h-5 min-w-5 items-center justify-center rounded-full bg-yellow-500 px-1.5 text-xs font-medium text-yellow-950">
-										{unreadCount}
+										{badgeCount(item.href)}
 									</span>
 								{/if}
 							</a>

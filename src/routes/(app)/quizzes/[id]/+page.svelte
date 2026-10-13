@@ -11,6 +11,7 @@
 		reorderQuestions
 	} from '$lib/api/sections';
 	import { updateQuestion, deleteQuestion, regenerateQuestion } from '$lib/api/questions';
+	import { getQuizReports, resolveQuizReports, type QuestionReportGroup, type QuizReportSummary } from '$lib/api/reports';
 	import { getTags } from '$lib/api/tags';
 	import { t } from '$lib/i18n';
 	import { auth } from '$lib/stores/auth.svelte';
@@ -49,11 +50,43 @@
 		Plus,
 		RotateCw,
 		GripVertical,
-		BarChart3, ChevronUp, ChevronDown, Printer } from '@lucide/svelte';
+		BarChart3, ChevronUp, ChevronDown, Printer, Flag, CheckCheck } from '@lucide/svelte';
 
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);
+
+	// === Player reports (owner view) ===
+	let reportSummary = $state<QuizReportSummary | null>(null);
+	let resolvingReportKey = $state<string | null>(null);
+
+	function reportGroupFor(questionId: string | null): QuestionReportGroup | undefined {
+		return reportSummary?.groups.find((g) => g.questionId === questionId);
+	}
+
+	async function loadReports(quizId: string) {
+		const result = await getQuizReports(quizId);
+		reportSummary = result.success ? result.data : null;
+	}
+
+	async function handleResolveReports(questionId: string | null) {
+		if (!quiz) return;
+		resolvingReportKey = questionId ?? 'quiz';
+		const result = await resolveQuizReports(quiz.id, questionId);
+		resolvingReportKey = null;
+		if (result.success) {
+			toast.success($t('reports.editor.resolved'));
+			await loadReports(quiz.id);
+		} else {
+			toast.error(translateError(result.error));
+		}
+	}
+
+	function reasonSummary(group: QuestionReportGroup): string {
+		return Object.entries(group.reasons)
+			.map(([reason, count]) => `${$t(`reports.reasons.${reason}.label`)}${count && count > 1 ? ` (${count})` : ''}`)
+			.join(', ');
+	}
 	let deleteDialogOpen = $state(false);
 	let shareDialogOpen = $state(false);
 	let isDeleting = $state(false);
@@ -128,6 +161,7 @@
 
 		if (result.success) {
 			quiz = result.data;
+			void loadReports(id);
 		} else {
 			error = translateError(result.error);
 		}
@@ -567,6 +601,50 @@
 	}
 </script>
 
+{#snippet reportNotice(group: QuestionReportGroup, question: Question | null)}
+	<div class="rounded-md border border-amber-500/40 bg-amber-500/5 p-3 text-sm" role="status">
+		<p class="flex flex-wrap items-center gap-2 font-medium">
+			<Flag class="h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+			{question
+				? $t('reports.editor.questionReports', { values: { count: group.count } })
+				: $t('reports.editor.quizReports', { values: { count: group.count } })}:
+			<span class="font-normal">{reasonSummary(group)}</span>
+		</p>
+		{#if group.comments.length > 0}
+			<ul class="mt-2 space-y-1 text-muted-foreground">
+				{#each group.comments.slice(0, 5) as comment, i (i)}
+					<li class="border-l-2 border-amber-500/40 pl-2">”{comment.comment}”</li>
+				{/each}
+			</ul>
+		{/if}
+		<div class="mt-3 flex flex-wrap gap-2">
+			{#if question && canEdit}
+				<Button
+					size="sm"
+					variant="outline"
+					class="gap-1.5"
+					disabled={!canRegenerate || regeneratingQuestionId === question.id}
+					onclick={() => handleRegenerateQuestion(question)}
+				>
+					<RotateCw class="h-3.5 w-3.5" aria-hidden="true" />
+					{$t('reports.editor.regenerate')}
+				</Button>
+			{/if}
+			<Button
+				size="sm"
+				variant="outline"
+				class="gap-1.5"
+				disabled={resolvingReportKey === (question?.id ?? 'quiz')}
+				onclick={() => handleResolveReports(question?.id ?? null)}
+			>
+				<CheckCheck class="h-3.5 w-3.5" aria-hidden="true" />
+				{$t('reports.editor.markResolved')}
+			</Button>
+		</div>
+		<p class="mt-2 text-xs text-muted-foreground">{$t('reports.editor.hint')}</p>
+	</div>
+{/snippet}
+
 <svelte:head>
 	<title>{quiz?.title ? $t('quizDetail.pageTitle', { values: { title: quiz.title } }) : $t('quizDetail.pageTitleDefault')}</title>
 </svelte:head>
@@ -722,6 +800,14 @@
 			<div role="note" class="mb-6 flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
 				<Globe class="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
 				<p class="text-sm">{$t('ux.editor.approvedEditNotice')}</p>
+			</div>
+		{/if}
+
+		<!-- Player reports about the whole quiz -->
+		{#if reportGroupFor(null)}
+			{@const quizGroup = reportGroupFor(null)!}
+			<div class="mb-6">
+				{@render reportNotice(quizGroup, null)}
 			</div>
 		{/if}
 
@@ -925,6 +1011,11 @@
 																	>
 																		<ExternalLink class="h-3 w-3" />
 																	</a>
+																</div>
+															{/if}
+															{#if reportGroupFor(question.id)}
+																<div class="mt-3">
+																	{@render reportNotice(reportGroupFor(question.id)!, question)}
 																</div>
 															{/if}
 														</div>

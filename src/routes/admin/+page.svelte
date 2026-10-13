@@ -7,7 +7,7 @@
 	import { getSections } from '$lib/api/sections';
 	import { Card, CardDescription, CardHeader, CardTitle } from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
-	import { Users, Music, HelpCircle, Layers, FileText, Mail, ChevronRight, Megaphone, Tag as TagIcon, MailCheck, Bot } from '@lucide/svelte';
+	import { Users, Music, HelpCircle, Layers, FileText, Mail, ChevronRight, Megaphone, Tag as TagIcon, MailCheck, Bot, Flag } from '@lucide/svelte';
 
 	let stats = $state({
 		totalUsers: 0,
@@ -211,6 +211,26 @@
 								<div>
 									<CardTitle class="text-base">{$t('collections.admin.title')}</CardTitle>
 									<CardDescription>{$t('collections.admin.isCollectionHint')}</CardDescription>
+								</div>
+							</div>
+							<ChevronRight class="h-5 w-5 text-muted-foreground" />
+						</div>
+					</CardHeader>
+				</Card>
+			</a>
+
+			<!-- Player reports -->
+			<a href="/admin/reports" class="block">
+				<Card class="transition-colors hover:bg-muted/50">
+					<CardHeader>
+						<div class="flex items-center justify-between">
+							<div class="flex items-center gap-3">
+								<div class="flex h-10 w-10 items-center justify-center rounded-md bg-primary/10">
+									<Flag class="h-5 w-5 text-primary" />
+								</div>
+								<div>
+									<CardTitle class="text-base">{$t('admin.dashboard.links.reports.title')}</CardTitle>
+									<CardDescription>{$t('admin.dashboard.links.reports.description')}</CardDescription>
 								</div>
 							</div>
 							<ChevronRight class="h-5 w-5 text-muted-foreground" />

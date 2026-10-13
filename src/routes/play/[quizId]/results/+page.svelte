@@ -19,6 +19,7 @@
 	import { Separator } from '$lib/components/ui/separator';
 	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import Leaderboard from '$lib/components/app/Leaderboard.svelte';
+	import ReportDialog from '$lib/components/app/ReportDialog.svelte';
 	import { submitQuizScore, type QuizScoreResult } from '$lib/api/leaderboard';
 	import {
 		Trophy,
@@ -333,6 +334,9 @@
 														{/if}
 													</div>
 												{/if}
+												<div class="mt-2 flex justify-end">
+													<ReportDialog quizId={quiz.id} questionId={question.id} context={question.question} />
+												</div>
 											</div>
 										</div>
 									</div>

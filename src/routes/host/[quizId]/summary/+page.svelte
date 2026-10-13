@@ -11,6 +11,7 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
 	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
+	import ReportDialog from '$lib/components/app/ReportDialog.svelte';
 	import {
 		CheckCircle,
 		RotateCcw,
@@ -179,6 +180,7 @@
 													</Badge>
 													<p class="text-lg font-medium">{question.question}</p>
 												</div>
+												<ReportDialog quizId={quiz.id} questionId={question.id} context={question.question} />
 											</div>
 
 											<!-- Answer and Artist -->

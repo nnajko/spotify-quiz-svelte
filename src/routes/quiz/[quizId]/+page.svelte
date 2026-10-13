@@ -22,6 +22,7 @@
 	import { Music, Users, User, GitFork, Play } from '@lucide/svelte';
 	import { SEO, JsonLd } from '$lib/components/seo';
 	import Leaderboard from '$lib/components/app/Leaderboard.svelte';
+	import ReportDialog from '$lib/components/app/ReportDialog.svelte';
 	import type { PageProps } from './$types';
 
 	const SITE_URL = 'https://www.quizlas.se';
@@ -408,6 +409,10 @@
 						>
 							{$t('print.printAction')}: {$t('print.answerSheet').toLowerCase()} / {$t('print.hostScript').toLowerCase()}
 						</a>
+					</div>
+
+					<div class="mt-1 flex justify-center">
+						<ReportDialog quizId={quiz.id} />
 					</div>
 
 					<Separator class="my-6" />

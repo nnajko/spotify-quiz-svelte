@@ -1320,7 +1320,8 @@
 			"pendingQuizzes": "Pending Quizzes",
 			"reengagement": "Re-engagement",
 			"daily": "Daily challenge",
-			"backToApp": "Back to App"
+			"backToApp": "Back to App",
+			"reports": "Reports"
 		},
 		"dashboard": {
 			"pageTitle": "Admin Dashboard - Quizlas",
@@ -1376,6 +1377,10 @@
 				"tags": {
 					"title": "Tags",
 					"description": "Manage the public taxonomy used to filter /explore"
+				},
+				"reports": {
+					"title": "Reports",
+					"description": "Errors and inappropriate content reported by players"
 				}
 			}
 		},
@@ -2015,6 +2020,38 @@
 				"page": "Page {current} of {total}",
 				"showing": "Showing {start}-{end} of {total}"
 			}
+		},
+		"reports": {
+			"pageTitle": "Reports | Admin",
+			"title": "Player reports",
+			"description": "Questions and quizzes that players have reported as wrong or inappropriate.",
+			"filters": {
+				"status": "Status",
+				"reason": "Reason",
+				"all": "All"
+			},
+			"status": {
+				"Open": "Open",
+				"Resolved": "Fixed",
+				"Dismissed": "Dismissed"
+			},
+			"total": "{count, plural, one {# report} other {# reports}}",
+			"empty": "No reports match the filter.",
+			"retry": "Try again",
+			"loggedIn": "logged-in player",
+			"anonymous": "anonymous player",
+			"wholeQuiz": "About the whole quiz",
+			"questionDeleted": "The question has been deleted",
+			"answer": "Answer:",
+			"resolve": "Fixed",
+			"dismiss": "Dismiss",
+			"resolvedToast": "The report is marked as fixed",
+			"dismissedToast": "The report was dismissed",
+			"handledAt": "Handled {date}",
+			"pagination": "Pages",
+			"previous": "Previous page",
+			"next": "Next page",
+			"openBadge": "{count, plural, one {# open report} other {# open reports}}"
 		}
 	},
 	"cookies": {
@@ -2561,7 +2598,14 @@
 		"Validation.Failed": "Validation failed. Please check your input.",
 		"Auth.Expired": "Session expired. Please log in again.",
 		"Network": "A network error occurred. Please check your connection.",
-		"Unknown": "An unexpected error occurred. Please try again."
+		"Unknown": "An unexpected error occurred. Please try again.",
+		"QuizReport.UnknownQuestion": "The question isn't part of this quiz.",
+		"QuizReport.InvalidReason": "Choose a reason.",
+		"QuizReport.CommentTooLong": "The comment is too long.",
+		"QuizReport.RateLimited": "You've sent a lot of reports. Please try again later.",
+		"QuizReport.NotFound": "The report was not found.",
+		"QuizReport.NotAuthorized": "You're not allowed to handle this report.",
+		"QuizReport.AlreadyClosed": "The report has already been handled."
 	},
 	"terms": {
 		"pageTitle": "Terms of Service - Quizlas"
@@ -2661,6 +2705,46 @@
 		"nerdy": {
 			"name": "Nerdy",
 			"description": "Harder questions for music nerds – deeper facts, so check the answers before quiz night"
+		}
+	},
+	"reports": {
+		"reportQuestion": "Report a problem",
+		"reportQuiz": "Report quiz",
+		"dialogTitleQuestion": "Report a problem with this question",
+		"dialogTitleQuiz": "Report this quiz",
+		"dialogDescription": "Help us keep quizzes correct. The creator and our team see your report – it's anonymous to other players.",
+		"reasonLabel": "What's wrong?",
+		"reasons": {
+			"FactuallyWrong": {
+				"label": "Wrong fact",
+				"hint": "The question states something that isn't true"
+			},
+			"WrongAnswer": {
+				"label": "Wrong answer",
+				"hint": "The correct answer is wrong or unclear"
+			},
+			"Inappropriate": {
+				"label": "Inappropriate",
+				"hint": "Offensive or inappropriate content"
+			},
+			"Other": {
+				"label": "Other",
+				"hint": "Please describe it in the comment"
+			}
+		},
+		"commentLabel": "Comment (optional)",
+		"commentPlaceholder": "E.g. what the correct answer should be",
+		"submit": "Send report",
+		"sending": "Sending…",
+		"thanks": "Thanks! Your report has been sent.",
+		"error": "The report could not be sent",
+		"editor": {
+			"questionReports": "{count, plural, one {# report} other {# reports}}",
+			"quizReports": "{count, plural, one {# report about the quiz} other {# reports about the quiz}}",
+			"regenerate": "Rewrite the question",
+			"markResolved": "Mark as fixed",
+			"resolved": "The reports are marked as fixed",
+			"hint": "Fix or rewrite the question, then mark the reports as fixed."
 		}
 	}
 }
