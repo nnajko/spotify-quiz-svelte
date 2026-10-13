@@ -301,6 +301,9 @@
 							<Badge variant="outline">
 								{$t('quizzes.question', { values: { count: getTotalQuestions(quiz) } })}
 							</Badge>
+							{#if quiz.style}
+								<Badge variant="outline">{$t(`quizStyle.${quiz.style.toLowerCase()}.name`)}</Badge>
+							{/if}
 						</div>
 					</Card.Content>
 					<Card.Footer class="flex flex-wrap gap-2">

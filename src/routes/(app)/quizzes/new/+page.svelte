@@ -4,6 +4,8 @@
 	import { t } from '$lib/i18n';
 	import { trackQuizCreate } from '$lib/analytics';
 	import { generateQuiz } from '$lib/api/quizzes';
+	import QuizStyleSelector from '$lib/components/app/QuizStyleSelector.svelte';
+	import type { QuizStyle } from '$lib/types/api';
 	import { getPlaylistPreview } from '$lib/api/playlists';
 	import { credits } from '$lib/stores/credits.svelte';
 	import { generations } from '$lib/stores/generations.svelte';
@@ -41,6 +43,7 @@
 	let isLoadingPreview = $state(false);
 	let isGenerating = $state(false);
 	let step = $state<'input' | 'confirm' | 'generate'>('input');
+	let quizStyle = $state<QuizStyle>('Classic');
 	let generationProgress = $state('');
 
 	// Customize selection
@@ -177,11 +180,12 @@
 		generationProgress = $t('quizCreate.progress.generating');
 
 		try {
-			const request = customizing
+			const source = customizing
 				? { spotifyTrackIds: Array.from(selectedIds) }
 				: validExtraUrls.length > 0
 					? { playlistUrls: [playlistUrl.trim(), ...validExtraUrls] }
 					: { playlistUrl: playlistUrl.trim() };
+			const request = { ...source, style: quizStyle };
 			const generateResult = await generateQuiz(request);
 
 			if (generateResult.success) {
@@ -508,6 +512,10 @@
 							</div>
 						{/if}
 					</div>
+				{/if}
+
+				{#if !tooFewSongs}
+					<QuizStyleSelector bind:value={quizStyle} />
 				{/if}
 
 				<div class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-4 py-3">

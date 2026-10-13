@@ -2377,7 +2377,7 @@
 			},
 			"create": {
 				"title": "Create a quiz from a Spotify playlist",
-				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nWant a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public."
+				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nWant a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit.\n\nBefore the quiz is created you choose a style: Festive for easier, playful questions, Classic for a mix of easy and tricky ones, or Nerdy for harder questions for music nerds.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public."
 			},
 			"generation": {
 				"title": "While the AI creates your quiz",
@@ -2639,5 +2639,20 @@
 			"cta": "Read more and request a quote"
 		},
 		"footerLink": "For companies"
+	},
+	"quizStyle": {
+		"legend": "Choose a style",
+		"festive": {
+			"name": "Festive",
+			"description": "Easier and playful – perfect for parties"
+		},
+		"classic": {
+			"name": "Classic",
+			"description": "A mix of easy and tricky questions"
+		},
+		"nerdy": {
+			"name": "Nerdy",
+			"description": "Harder questions for music nerds – deeper facts, so check the answers before quiz night"
+		}
 	}
 }

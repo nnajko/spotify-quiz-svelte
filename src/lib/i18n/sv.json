@@ -2377,7 +2377,7 @@
 			},
 			"create": {
 				"title": "Skapa ett quiz från en Spotify-spellista",
-				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nVill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik."
+				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nVill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit.\n\nInnan quizet skapas väljer du stil: Festligt för lättare och lekfulla frågor, Klassiskt för en blandning av lätta och kluriga, eller Nördigt för svårare frågor till musiknördar.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik."
 			},
 			"generation": {
 				"title": "Medan AI:n skapar quizet",
@@ -2639,5 +2639,20 @@
 			"cta": "Läs mer och begär offert"
 		},
 		"footerLink": "För företag"
+	},
+	"quizStyle": {
+		"legend": "Välj stil",
+		"festive": {
+			"name": "Festligt",
+			"description": "Lättare och lekfullt – perfekt för fester"
+		},
+		"classic": {
+			"name": "Klassiskt",
+			"description": "En blandning av lätta och kluriga frågor"
+		},
+		"nerdy": {
+			"name": "Nördigt",
+			"description": "Svårare frågor för musiknördar – djupare fakta, så kontrollera gärna svaren innan quizkvällen"
+		}
 	}
 }

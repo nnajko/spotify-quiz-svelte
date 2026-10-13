@@ -254,6 +254,7 @@ export interface Quiz {
 	originalQuizId?: string | null;
 	originalQuizTitle?: string | null;
 	remixCount?: number;
+	style?: QuizStyle;
 }
 
 // Google sign-in
@@ -377,12 +378,16 @@ export interface PendingApprovalQuizzesResponse {
 	hasPreviousPage: boolean;
 }
 
+/** Question style the AI writes for; Classic is the default. */
+export type QuizStyle = 'Festive' | 'Classic' | 'Nerdy';
+
 export interface GenerateQuizRequest {
 	songIds?: string[];
 	spotifyTrackIds?: string[];
 	playlistUrl?: string;
 	/** Up to 3 playlists; each becomes its own round. Takes precedence over playlistUrl. */
 	playlistUrls?: string[];
+	style?: QuizStyle;
 }
 
 export interface GenerateQuizResponse {

@@ -627,6 +627,9 @@
 						<Badge variant="outline">
 							{$t('quizzes.question', { values: { count: totalQuestions } })}
 						</Badge>
+						{#if quiz.style}
+							<Badge variant="outline">{$t(`quizStyle.${quiz.style.toLowerCase()}.name`)}</Badge>
+						{/if}
 						<Badge variant={getStatusBadgeVariant(quiz.publicationStatus)}>
 							{#if isDraft}
 								<Lock class="mr-1 h-3 w-3" />
