@@ -3,13 +3,9 @@
 User-agent: *
 Allow: /
 
-# Disallow private/authenticated areas
-Disallow: /dashboard
-Disallow: /quizzes
-Disallow: /credits
-Disallow: /admin
-Disallow: /play/
-Disallow: /host/
+# Private and utility pages (dashboard, admin, play/host/join, auth pages, /og) are not blocked
+# here on purpose: they send an `X-Robots-Tag: noindex` header (see src/hooks.server.ts), and
+# crawlers can only see that header if they are allowed to fetch the page.
 
 # Sitemap location
 Sitemap: https://www.quizlas.se/sitemap.xml

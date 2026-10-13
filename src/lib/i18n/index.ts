@@ -7,7 +7,10 @@ import sv from './sv.json';
 // When disabled (default), the app defaults to Swedish and hides the language switcher
 export const enableLanguageSwitcher = env.PUBLIC_ENABLE_LANGUAGE_SWITCHER === 'true';
 
-const defaultLocale = enableLanguageSwitcher ? 'en' : 'sv';
+// Swedish is always the server-rendered default so crawlers index Swedish content that matches
+// <html lang="sv">, og:locale and the FAQ JSON-LD. With the switcher enabled, English is applied
+// on the client from the visitor's stored choice or browser language.
+const defaultLocale = 'sv';
 
 // Load Swedish synchronously so SSR renders real content (not "Loading...")
 addMessages('sv', sv);
