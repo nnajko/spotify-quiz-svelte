@@ -5,6 +5,8 @@
 	import { auth } from '$lib/stores/auth.svelte';
 	import { Toaster } from '$lib/components/ui/sonner';
 	import { ModeWatcher } from 'mode-watcher';
+	import * as Tooltip from '$lib/components/ui/tooltip';
+	import ConfirmDialogHost from '$lib/components/app/ConfirmDialogHost.svelte';
 	import { onMount } from 'svelte';
 	import { isLoading, locale } from 'svelte-i18n';
 	import { enableLanguageSwitcher } from '$lib/i18n';
@@ -77,6 +79,9 @@
 		</a>
 	{/if}
 	<SiteBanner />
-	{@render children()}
+	<Tooltip.Provider delayDuration={300}>
+		{@render children()}
+	</Tooltip.Provider>
 	<CookieConsent />
+	<ConfirmDialogHost />
 {/if}

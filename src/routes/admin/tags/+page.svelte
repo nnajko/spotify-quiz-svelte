@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { getAllTagsAdmin, createTag, updateTag, deleteTag } from '$lib/api/tags';
@@ -192,7 +193,7 @@
 				<p class="text-xs text-muted-foreground">{$t('admin.tags.field.slugHint')}</p>
 			</div>
 			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={createIsActive} class="h-4 w-4 rounded border-input" />
+				<Checkbox bind:checked={createIsActive} />
 				<span>{$t('admin.tags.field.isActive')}</span>
 			</label>
 		</div>
@@ -221,7 +222,7 @@
 				<Input id="tag-edit-slug" bind:value={editSlug} maxlength={50} />
 			</div>
 			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={editIsActive} class="h-4 w-4 rounded border-input" />
+				<Checkbox bind:checked={editIsActive} />
 				<span>{$t('admin.tags.field.isActive')}</span>
 			</label>
 		</div>

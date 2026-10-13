@@ -1,4 +1,8 @@
 <script lang="ts">
+	import { Progress } from '$lib/components/ui/progress';
+	import { Checkbox } from '$lib/components/ui/checkbox';
+	import { askConfirm } from '$lib/stores/confirm.svelte';
+	import Tip from '$lib/components/app/Tip.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -17,6 +21,7 @@
 	import type { Quiz, Question, Section } from '$lib/types/api';
 	import type { LiveGameHostView } from '$lib/types/live-game';
 	import { Button } from '$lib/components/ui/button';
+	import * as Accordion from '$lib/components/ui/accordion';
 	import * as Card from '$lib/components/ui/card';
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
@@ -328,12 +333,22 @@
 	}
 
 	async function endPhoneGame() {
-		if (!confirm($t('live.host.endConfirm'))) return;
+		const confirmed = await askConfirm({
+			title: $t('live.host.endConfirm'),
+			confirmLabel: $t('live.host.endGame'),
+			destructive: true
+		});
+		if (!confirmed) return;
 		await hostInvoke('Finish');
 	}
 
-	function kick(playerId: string, name: string) {
-		if (confirm($t('live.host.kickConfirm', { values: { name } }))) {
+	async function kick(playerId: string, name: string) {
+		const confirmed = await askConfirm({
+			title: $t('live.host.kickConfirm', { values: { name } }),
+			confirmLabel: $t('live.host.kick', { values: { name } }),
+			destructive: true
+		});
+		if (confirmed) {
 			hostInvoke('Kick', playerId);
 		}
 	}
@@ -668,7 +683,7 @@
 						{:else}
 							<div class="space-y-3 rounded-lg bg-muted/50 p-4">
 								<label class="flex items-start gap-3">
-									<input type="checkbox" bind:checked={teamMode} class="mt-1 size-4 accent-[var(--primary)]" />
+									<Checkbox bind:checked={teamMode} class="mt-1" />
 									<span>
 										<span class="block font-medium">{$t('live.host.teamMode')}</span>
 										<span class="block text-sm text-muted-foreground">{$t('live.host.teamModeDescription')}</span>
@@ -708,18 +723,21 @@
 						{/if}
 					{/if}
 
-					<details class="rounded-lg border p-3 text-sm">
-						<summary class="flex cursor-pointer items-center gap-2 font-medium">
-							<Keyboard class="size-4" />
-							{$t('live.host.shortcutsTitle')}
-						</summary>
-						<dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-							{#each shortcuts as shortcut (shortcut.keys)}
-								<dt><kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{shortcut.keys}</kbd></dt>
-								<dd class="text-muted-foreground">{$t(shortcut.label)}</dd>
-							{/each}
-						</dl>
-					</details>
+					<Accordion.Root type="single" class="rounded-lg border px-3 text-sm">
+						<Accordion.Item value="shortcuts">
+							<Accordion.Trigger class="items-center gap-2 hover:no-underline">
+								<span class="flex items-center gap-2"><Keyboard class="size-4" />{$t('live.host.shortcutsTitle')}</span>
+							</Accordion.Trigger>
+							<Accordion.Content>
+							<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+								{#each shortcuts as shortcut (shortcut.keys)}
+									<dt><kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{shortcut.keys}</kbd></dt>
+									<dd class="text-muted-foreground">{$t(shortcut.label)}</dd>
+								{/each}
+							</dl>
+							</Accordion.Content>
+						</Accordion.Item>
+					</Accordion.Root>
 
 					<div class="flex flex-col items-center gap-2 rounded-lg border border-dashed p-4 text-center sm:flex-row sm:text-left">
 						<Gamepad2 class="size-6 shrink-0 text-primary" />
@@ -767,46 +785,45 @@
 					</Badge>
 				{/if}
 				<div class="ml-auto flex items-center gap-1">
-					<Button
-						variant={remoteCount > 0 ? 'secondary' : 'ghost'}
-						size="sm"
-						onclick={openRemoteDialog}
-						aria-label={remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
-						title={remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
-					>
-						<Gamepad2 class="size-4 {remoteCount > 0 ? 'text-primary' : ''}" />
-						<span class="hidden md:inline">{remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.toolbarButton')}</span>
-					</Button>
-					<Button
-						variant="ghost"
-						size="icon"
-						onclick={toggleFullscreen}
-						aria-label={isFullscreen ? $t('live.host.exitFullscreen') : $t('live.host.fullscreen')}
-						title={isFullscreen ? $t('live.host.exitFullscreen') : $t('live.host.fullscreen')}
-					>
-						{#if isFullscreen}<Minimize class="size-5" />{:else}<Maximize class="size-5" />{/if}
-					</Button>
+					<Tip content={remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}>
+						<Button
+							variant={remoteCount > 0 ? 'secondary' : 'ghost'}
+							size="sm"
+							onclick={openRemoteDialog}
+							aria-label={remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
+						>
+							<Gamepad2 class="size-4 {remoteCount > 0 ? 'text-primary' : ''}" />
+							<span class="hidden md:inline">{remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.toolbarButton')}</span>
+						</Button>
+					</Tip>
+					<Tip content={isFullscreen ? $t('live.host.exitFullscreen') : $t('live.host.fullscreen')}>
+						<Button
+							variant="ghost"
+							size="icon"
+							onclick={toggleFullscreen}
+							aria-label={isFullscreen ? $t('live.host.exitFullscreen') : $t('live.host.fullscreen')}
+						>
+							{#if isFullscreen}<Minimize class="size-5" />{:else}<Maximize class="size-5" />{/if}
+						</Button>
+					</Tip>
 					{#if mode === 'phone' && phase !== 'Finished'}
 						<Button variant="ghost" size="sm" onclick={endPhoneGame}>{$t('live.host.endGame')}</Button>
 					{:else}
-						<Button variant="ghost" size="icon" onclick={exitHosting} aria-label={$t('live.host.exit')} title={$t('live.host.exit')}>
-							<X class="size-5" />
-						</Button>
+						<Tip content={$t('live.host.exit')}>
+							<Button variant="ghost" size="icon" onclick={exitHosting} aria-label={$t('live.host.exit')}>
+								<X class="size-5" />
+							</Button>
+						</Tip>
 					{/if}
 				</div>
 			</div>
 
 			{#if currentIndex >= 0 && (isQuestionStage || phase === 'Scoreboard')}
-				<div
-					class="h-2 bg-muted"
-					role="progressbar"
-					aria-valuenow={Math.round(progress)}
-					aria-valuemin={0}
-					aria-valuemax={100}
+				<Progress
+					value={Math.round(progress)}
+					class="h-2 rounded-none"
 					aria-label={$t('host.game.questionOf', { values: { current: currentIndex + 1, total: totalQuestions } })}
-				>
-					<div class="h-full bg-primary transition-all duration-500 motion-reduce:transition-none" style="width: {progress}%"></div>
-				</div>
+				/>
 			{/if}
 
 			<div class="flex flex-1 flex-col gap-6 p-4 md:p-8 {mode === 'phone' && phase !== 'Lobby' && phase !== 'Finished' ? 'lg:grid lg:grid-cols-[1fr_22rem]' : ''}">
@@ -1120,10 +1137,11 @@
 				{#each view.players as p (p.id)}
 					<li class="flex items-center justify-between gap-2 text-sm">
 						<span class="flex min-w-0 items-center gap-1.5">
-							<span
-								class="size-2 shrink-0 rounded-full {p.connected ? 'bg-primary' : 'bg-muted-foreground/40'}"
-								title={p.connected ? undefined : $t('live.host.disconnected')}
-							></span>
+							<Tip content={p.connected ? undefined : $t('live.host.disconnected')}>
+								<span
+									class="size-2 shrink-0 rounded-full {p.connected ? 'bg-primary' : 'bg-muted-foreground/40'}"
+								></span>
+							</Tip>
 							<span class="truncate font-medium {p.connected ? '' : 'text-muted-foreground'}">{p.nickname}</span>
 							{#if phase === 'Question' && p.hasAnswered}
 								<CheckCircle2 class="size-3.5 shrink-0 text-primary" />

@@ -1,10 +1,13 @@
 <script lang="ts">
+	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { t } from '$lib/i18n';
 	import { trackQuizCreate } from '$lib/analytics';
 	import { generateQuiz } from '$lib/api/quizzes';
 	import QuizStyleSelector from '$lib/components/app/QuizStyleSelector.svelte';
+	import QuizLengthSelector from '$lib/components/app/QuizLengthSelector.svelte';
+	import { QUIZ_LENGTH_SONGS, type QuizLength } from '$lib/utils/quiz-duration';
 	import type { QuizStyle } from '$lib/types/api';
 	import { getPlaylistPreview } from '$lib/api/playlists';
 	import { credits } from '$lib/stores/credits.svelte';
@@ -67,15 +70,26 @@
 	// Free-tier users get a smaller cap; show them an upsell toward the larger paid quizzes.
 	const isFreeTier = $derived(credits.maxSongs < 25);
 
+	// Free users can only make short quizzes; paying users default to medium (15 songs).
+	// Until the user picks a length, follow the tier default (credits load asynchronously).
+	let quizLength = $state<QuizLength>('Medium');
+	let lengthChosen = $state(false);
+	$effect(() => {
+		if (!lengthChosen) quizLength = maxSongs >= QUIZ_LENGTH_SONGS.Medium ? 'Medium' : 'Short';
+		else if (QUIZ_LENGTH_SONGS[quizLength] > maxSongs) quizLength = 'Short';
+	});
+	/** Songs a playlist is sampled down to, given the chosen length and the tier cap. */
+	const targetSongs = $derived(Math.min(QUIZ_LENGTH_SONGS[quizLength], maxSongs));
+
 	const tooFewSongs = $derived(preview !== null && preview.trackCount < MIN_SONGS);
-	const willSampleRandomly = $derived(preview !== null && preview.trackCount > maxSongs);
-	const hasFewSongs = $derived(preview !== null && preview.trackCount < maxSongs && !tooFewSongs);
+	const willSampleRandomly = $derived(preview !== null && preview.trackCount > targetSongs);
+	const hasFewSongs = $derived(preview !== null && preview.trackCount < targetSongs && !tooFewSongs);
 
 	const songsInQuiz = $derived(
 		customizing
 			? selectedIds.size
 			: preview
-			? Math.min(preview.trackCount, maxSongs)
+			? Math.min(preview.trackCount, targetSongs)
 			: 0
 	);
 
@@ -185,7 +199,7 @@
 				: validExtraUrls.length > 0
 					? { playlistUrls: [playlistUrl.trim(), ...validExtraUrls] }
 					: { playlistUrl: playlistUrl.trim() };
-			const request = { ...source, style: quizStyle };
+			const request = { ...source, style: quizStyle, length: quizLength };
 			const generateResult = await generateQuiz(request);
 
 			if (generateResult.success) {
@@ -401,9 +415,9 @@
 				{:else if willSampleRandomly}
 					<Alert.Root>
 						<Lightbulb class="h-4 w-4" />
-						<Alert.Title>{$t('quizCreate.confirm.sampling.title', { values: { sample: maxSongs } })}</Alert.Title>
+						<Alert.Title>{$t('quizCreate.confirm.sampling.title', { values: { sample: targetSongs } })}</Alert.Title>
 						<Alert.Description>
-							{$t('quizCreate.confirm.sampling.description', { values: { total: preview.trackCount, sample: maxSongs } })}
+							{$t('quizCreate.confirm.sampling.description', { values: { total: preview.trackCount, sample: targetSongs } })}
 						</Alert.Description>
 					</Alert.Root>
 				{/if}
@@ -477,11 +491,9 @@
 								<div class="max-h-72 space-y-1 overflow-y-auto rounded-md border bg-muted/20 p-2">
 									{#each filteredTracks() as track (track.identifier)}
 										<label class="flex cursor-pointer items-center gap-3 rounded-md p-2 hover:bg-muted/50">
-											<input
-												type="checkbox"
+											<Checkbox
 												checked={selectedIds.has(track.identifier)}
-												onchange={() => toggleTrack(track.identifier)}
-												class="h-4 w-4 rounded border-input"
+												onCheckedChange={() => toggleTrack(track.identifier)}
 											/>
 											<span class="min-w-0 flex-1 truncate text-sm">
 												<span class="font-medium">{track.title}</span>
@@ -517,6 +529,9 @@
 
 				{#if !tooFewSongs}
 					<QuizStyleSelector bind:value={quizStyle} />
+					{#if !customizing}
+						<QuizLengthSelector bind:value={quizLength} {maxSongs} onUserChange={() => (lengthChosen = true)} />
+					{/if}
 				{/if}
 
 				<div class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-4 py-3">

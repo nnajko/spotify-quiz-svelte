@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '$lib/components/app/Tip.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { onMount } from 'svelte';
@@ -97,15 +98,16 @@
 			{/if}
 
 			<!-- Credits Display -->
-			<a
-				href="/dashboard"
-				class="flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium transition-colors hover:bg-muted"
-				title={$t('nav.credits.tooltip')}
-			>
-				<Coins class="h-4 w-4 text-amber-500" />
-				<span class="tabular-nums">{credits.available}</span>
-				<span class="hidden text-muted-foreground sm:inline">{$t('nav.credits.label')}</span>
-			</a>
+			<Tip content={$t('nav.credits.tooltip')}>
+				<a
+					href="/dashboard"
+					class="flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-medium transition-colors hover:bg-muted"
+				>
+					<Coins class="h-4 w-4 text-amber-500" />
+					<span class="tabular-nums">{credits.available}</span>
+					<span class="hidden text-muted-foreground sm:inline">{$t('nav.credits.label')}</span>
+				</a>
+			</Tip>
 
 			<Separator orientation="vertical" class="h-6" />
 

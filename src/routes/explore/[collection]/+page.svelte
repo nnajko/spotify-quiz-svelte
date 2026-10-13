@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageNav from '$lib/components/app/PageNav.svelte';
 	import { t, locale } from '$lib/i18n';
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
@@ -110,20 +111,13 @@
 					{/each}
 				</div>
 
-				{#if data.page > 1 || data.quizzes.hasNextPage}
-					<nav aria-label={$t('collections.pagination')} class="mt-10 flex items-center justify-center gap-3">
-						{#if data.page > 1}
-							<Button variant="outline" href={data.page === 2 ? path : `${path}?page=${data.page - 1}`}>
-								{$t('collections.previousPage')}
-							</Button>
-						{/if}
-						{#if data.quizzes.hasNextPage}
-							<Button variant="outline" href="{path}?page={data.page + 1}">
-								{$t('collections.nextPage')}
-							</Button>
-						{/if}
-					</nav>
-				{/if}
+				<PageNav
+					class="mt-10"
+					page={data.page}
+					totalPages={data.quizzes.totalPages}
+					href={(n) => (n === 1 ? path : `${path}?page=${n}`)}
+					label={$t('collections.pagination')}
+				/>
 			{/if}
 
 			<div class="mt-12 text-center">

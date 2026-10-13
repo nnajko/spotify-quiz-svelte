@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageNav from '$lib/components/app/PageNav.svelte';
 	import { t, locale } from '$lib/i18n';
 	import { trackSearch } from '$lib/analytics';
 	import { Button } from '$lib/components/ui/button';
@@ -342,31 +343,30 @@
 					{/each}
 				</div>
 
-				<!-- Real links so pagination also works without JS and is crawlable; with JS, "load
-					more" appends in place instead of navigating. -->
-				{#if hasMore || firstPage > 1}
-					<nav aria-label={$t('collections.pagination')} class="mt-10 flex flex-wrap items-center justify-center gap-3">
-						{#if firstPage > 1}
-							<Button variant="ghost" href={exploreHref(firstPage - 1)}>
-								{$t('collections.previousPage')}
-							</Button>
-						{/if}
-						{#if hasMore}
-							<Button
-								variant="outline"
-								size="lg"
-								href={exploreHref(currentPage + 1)}
-								onclick={loadMore}
-								aria-disabled={isLoadingMore}
-							>
-								{#if isLoadingMore}
-									<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-								{/if}
-								{$t('explore.loadMore')}
-							</Button>
-						{/if}
-					</nav>
-				{/if}
+				<!-- Real ?page=N links so pagination also works without JS and is crawlable; with JS,
+					"load more" appends in place instead of navigating. -->
+				<div class="mt-10 flex flex-col items-center gap-4">
+					{#if hasMore}
+						<Button
+							variant="outline"
+							size="lg"
+							href={exploreHref(currentPage + 1)}
+							onclick={loadMore}
+							aria-disabled={isLoadingMore}
+						>
+							{#if isLoadingMore}
+								<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+							{/if}
+							{$t('explore.loadMore')}
+						</Button>
+					{/if}
+					<PageNav
+						page={currentPage}
+						totalPages={Math.ceil(totalCount / PAGE_SIZE)}
+						href={exploreHref}
+						label={$t('collections.pagination')}
+					/>
+				</div>
 			{/if}
 		</div>
 	</main>

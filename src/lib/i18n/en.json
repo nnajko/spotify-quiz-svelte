@@ -352,7 +352,16 @@
 		"searchQuizzes": "Search quizzes",
 		"searchTracks": "Search tracks",
 		"userMenu": "User menu",
-		"unreadMessages": "{count} unread messages"
+		"unreadMessages": "{count} unread messages",
+		"confirm": "Confirm",
+		"pagination": {
+			"label": "Pagination",
+			"previous": "Previous",
+			"next": "Next",
+			"previousPage": "Previous page",
+			"nextPage": "Next page",
+			"page": "Page {page}"
+		}
 	},
 	"nav": {
 		"dashboard": "Dashboard",
@@ -1027,7 +1036,14 @@
 			"yourAnswer": "Your answer:",
 			"correctAnswer": "Correct answer:"
 		},
-		"idNotFound": "Quiz ID not found"
+		"idNotFound": "Quiz ID not found",
+		"finishEarly": {
+			"action": "Finish and see results",
+			"title": "Finish the quiz now?",
+			"description": "You have answered {answered} of {total} questions. Questions you haven't answered count as wrong.",
+			"cancel": "Keep playing",
+			"confirm": "Show results"
+		}
 	},
 	"results": {
 		"pageTitle": "Results - {title} - Quizlas",
@@ -1049,7 +1065,8 @@
 			"noAnswer": "(no answer)",
 			"correctAnswer": "Correct answer:",
 			"yourArtist": "Your artist:",
-			"correctArtist": "Correct artist:"
+			"correctArtist": "Correct artist:",
+			"notReached": "Not answered"
 		},
 		"cta": {
 			"title": "Want to create your own quiz?",
@@ -1064,7 +1081,8 @@
 		"shareText": "I scored {points}/{maxPoints} ({percent}%) on \"{title}\"! Can you beat my score?",
 		"toast": {
 			"linkCopied": "Link copied to clipboard!"
-		}
+		},
+		"earlyFinish": "You finished after {answered} of {total} questions. Unanswered questions count as wrong."
 	},
 	"host": {
 		"pageTitle": "Hosting: {title}",
@@ -1835,7 +1853,8 @@
 				"questionPlaceholder": "Enter the question text...",
 				"answerLabel": "Answer",
 				"answerPlaceholder": "Enter the correct answer...",
-				"submit": "Create Question"
+				"submit": "Create Question",
+				"noSongsFound": "No songs match your search."
 			},
 			"editModal": {
 				"title": "Edit Question",
@@ -2422,7 +2441,7 @@
 			},
 			"create": {
 				"title": "Create a quiz from a Spotify playlist",
-				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nWant a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit.\n\nBefore the quiz is created you choose a style: Festive for easier, playful questions, Classic for a mix of easy and tricky ones, or Nerdy for harder questions for music nerds.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public. Spotify's own playlists, like Today's Top Hits, Discover Weekly and Daily Mix, can't be used – copy the songs into a playlist of your own first."
+				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nWant a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit. Also choose a length: short (10 songs), medium (15) or long (25) – with the free credit it is always short.\n\nBefore the quiz is created you choose a style: Festive for easier, playful questions, Classic for a mix of easy and tricky ones, or Nerdy for harder questions for music nerds.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public. Spotify's own playlists, like Today's Top Hits, Discover Weekly and Daily Mix, can't be used – copy the songs into a playlist of your own first."
 			},
 			"generation": {
 				"title": "While the AI creates your quiz",
@@ -2774,5 +2793,16 @@
 			"successNoPreview": "The song was swapped, but the new song has no preview either.",
 			"error": "The song could not be swapped"
 		}
+	},
+	"quizLength": {
+		"legend": "Length",
+		"short": "Short",
+		"medium": "Medium",
+		"long": "Long",
+		"songs": "{count} songs",
+		"estimate": "About {solo} min solo · about {guests} min with guests.",
+		"locked": "Buy credits to unlock longer quizzes.",
+		"playTime": "About {solo} min solo · about {guests} min with guests",
+		"soloShort": "about {solo} min"
 	}
 }

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import { Checkbox } from '$lib/components/ui/checkbox';
+	import Tip from '$lib/components/app/Tip.svelte';
 	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import {
@@ -179,18 +181,19 @@
 						? 'border-primary bg-primary/5'
 						: 'bg-card'}"
 				>
-					<button
-						type="button"
-						onclick={() => toggleActive(banner)}
-						class="mt-0.5 shrink-0"
-						title={banner.isActive ? $t('admin.banners.deactivate') : $t('admin.banners.activate')}
-					>
-						{#if banner.isActive}
-							<CheckCircle2 class="h-5 w-5 text-primary" />
-						{:else}
-							<Circle class="h-5 w-5 text-muted-foreground" />
-						{/if}
-					</button>
+					<Tip content={banner.isActive ? $t('admin.banners.deactivate') : $t('admin.banners.activate')}>
+						<button
+							type="button"
+							onclick={() => toggleActive(banner)}
+							class="mt-0.5 shrink-0"
+						>
+							{#if banner.isActive}
+								<CheckCircle2 class="h-5 w-5 text-primary" />
+							{:else}
+								<Circle class="h-5 w-5 text-muted-foreground" />
+							{/if}
+						</button>
+					</Tip>
 					<div class="min-w-0 flex-1">
 						<p class="text-sm">{banner.text}</p>
 						{#if banner.linkUrl}
@@ -255,7 +258,7 @@
 				/>
 			</div>
 			<label class="flex items-center gap-2 text-sm">
-				<input type="checkbox" bind:checked={createActivate} class="h-4 w-4 rounded border-input" />
+				<Checkbox bind:checked={createActivate} />
 				<span>{$t('admin.banners.field.activate')}</span>
 			</label>
 		</div>

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ResponsiveDialog from '$lib/components/app/ResponsiveDialog.svelte';
+	import Tip from '$lib/components/app/Tip.svelte';
 	import ShareLinkPanel from '$lib/components/app/ShareLinkPanel.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
@@ -714,9 +716,11 @@
 					<div class="flex items-center gap-2">
 						<h1 class="text-3xl font-bold tracking-tight">{quiz.title}</h1>
 						{#if canEdit}
-							<Button variant="ghost" size="icon" onclick={openEditQuizDialog} title={$t('quizDetail.edit.quiz.title')} aria-label={$t('quizDetail.edit.quiz.title')}>
-								<Pencil class="h-4 w-4" />
-							</Button>
+							<Tip content={$t('quizDetail.edit.quiz.title')}>
+								<Button variant="ghost" size="icon" onclick={openEditQuizDialog} aria-label={$t('quizDetail.edit.quiz.title')}>
+									<Pencil class="h-4 w-4" />
+								</Button>
+							</Tip>
 						{/if}
 					</div>
 					<p class="text-muted-foreground mt-1">{quiz.description}</p>
@@ -897,9 +901,11 @@
 							<Card.Description>{$t('quizDetail.decisiveQuestion.description')}</Card.Description>
 						</div>
 						{#if canEdit}
-							<Button variant="ghost" size="icon" onclick={openEditQuizDialog} title={$t('quizDetail.edit.quiz.title')} aria-label={$t('quizDetail.edit.quiz.title')}>
-								<Pencil class="h-4 w-4" />
-							</Button>
+							<Tip content={$t('quizDetail.edit.quiz.title')}>
+								<Button variant="ghost" size="icon" onclick={openEditQuizDialog} aria-label={$t('quizDetail.edit.quiz.title')}>
+									<Pencil class="h-4 w-4" />
+								</Button>
+							</Tip>
 						{/if}
 					</div>
 				</Card.Header>
@@ -918,9 +924,11 @@
 				<h2 class="text-xl font-semibold">{$t('quizDetail.sections.title')}</h2>
 				<div class="flex items-center gap-2">
 					{#if canEdit}
-						<Badge variant="outline" class="text-xs" title={$t('quizDetail.editor.regenTooltip', { values: { cap: REGEN_CAP } })}>
-							{$t('ux.editor.regenRemaining', { values: { count: regenerationsRemaining } })}
-						</Badge>
+						<Tip content={$t('quizDetail.editor.regenTooltip', { values: { cap: REGEN_CAP } })}>
+							<Badge variant="outline" class="text-xs">
+								{$t('ux.editor.regenRemaining', { values: { count: regenerationsRemaining } })}
+							</Badge>
+						</Tip>
 					{/if}
 				</div>
 			</div>
@@ -970,42 +978,47 @@
 											{@const sIndex = quiz.sections.indexOf(section)}
 											<div class="flex items-center gap-1 shrink-0">
 												{#if quiz.sections.length > 1}
-													<Button
-														id={`move-section--1-${section.id}`}
-														variant="ghost"
-														size="icon"
-														disabled={sIndex === 0}
-														onclick={() => moveSection(section.id, -1)}
-														aria-label={$t('ux.editor.moveSectionUp')}
-														title={$t('ux.editor.moveSectionUp')}
-													>
-														<ChevronUp class="h-4 w-4" />
-													</Button>
-													<Button
-														id={`move-section-1-${section.id}`}
-														variant="ghost"
-														size="icon"
-														disabled={sIndex === quiz.sections.length - 1}
-														onclick={() => moveSection(section.id, 1)}
-														aria-label={$t('ux.editor.moveSectionDown')}
-														title={$t('ux.editor.moveSectionDown')}
-													>
-														<ChevronDown class="h-4 w-4" />
-													</Button>
+													<Tip content={$t('ux.editor.moveSectionUp')}>
+														<Button
+															id={`move-section--1-${section.id}`}
+															variant="ghost"
+															size="icon"
+															disabled={sIndex === 0}
+															onclick={() => moveSection(section.id, -1)}
+															aria-label={$t('ux.editor.moveSectionUp')}
+														>
+															<ChevronUp class="h-4 w-4" />
+														</Button>
+													</Tip>
+													<Tip content={$t('ux.editor.moveSectionDown')}>
+														<Button
+															id={`move-section-1-${section.id}`}
+															variant="ghost"
+															size="icon"
+															disabled={sIndex === quiz.sections.length - 1}
+															onclick={() => moveSection(section.id, 1)}
+															aria-label={$t('ux.editor.moveSectionDown')}
+														>
+															<ChevronDown class="h-4 w-4" />
+														</Button>
+													</Tip>
 												{/if}
-												<Button variant="ghost" size="icon" onclick={() => openEditSectionDialog(section)} title={$t('quizDetail.edit.section.title')} aria-label={$t('quizDetail.edit.section.title')}>
-													<Pencil class="h-4 w-4" />
-												</Button>
-												<Button
-													variant="ghost"
-													size="icon"
-													onclick={() => openDeleteSectionDialog(section)}
-													title={$t('quizDetail.editor.deleteSection')}
-													aria-label={$t('quizDetail.editor.deleteSection')}
-													class="text-destructive hover:text-destructive"
-												>
-													<Trash2 class="h-4 w-4" />
-												</Button>
+												<Tip content={$t('quizDetail.edit.section.title')}>
+													<Button variant="ghost" size="icon" onclick={() => openEditSectionDialog(section)} aria-label={$t('quizDetail.edit.section.title')}>
+														<Pencil class="h-4 w-4" />
+													</Button>
+												</Tip>
+												<Tip content={$t('quizDetail.editor.deleteSection')}>
+													<Button
+														variant="ghost"
+														size="icon"
+														onclick={() => openDeleteSectionDialog(section)}
+														aria-label={$t('quizDetail.editor.deleteSection')}
+														class="text-destructive hover:text-destructive"
+													>
+														<Trash2 class="h-4 w-4" />
+													</Button>
+												</Tip>
 											</div>
 										{/if}
 									</div>
@@ -1048,14 +1061,15 @@
 																	<Music class="h-4 w-4 shrink-0" />
 																	<span class="truncate">{question.song.title} • {question.song.artist}</span>
 																	{#if !question.song.previewUrl}
-																		<Badge
-																			variant="outline"
-																			class="shrink-0 gap-1 border-amber-500/50 text-amber-700 dark:text-amber-400"
-																			title={$t('songSwap.noPreviewTooltip')}
-																		>
-																			<VolumeX class="h-3 w-3" aria-hidden="true" />
-																			{$t('songSwap.noPreview')}
-																		</Badge>
+																		<Tip content={$t('songSwap.noPreviewTooltip')}>
+																			<Badge
+																				variant="outline"
+																				class="shrink-0 gap-1 border-amber-500/50 text-amber-700 dark:text-amber-400"
+																			>
+																				<VolumeX class="h-3 w-3" aria-hidden="true" />
+																				{$t('songSwap.noPreview')}
+																			</Badge>
+																		</Tip>
 																	{/if}
 																	<a
 																		href="https://open.spotify.com/track/{question.song.identifier}"
@@ -1076,80 +1090,87 @@
 														{#if canEdit}
 															<div class="flex flex-wrap items-center justify-end gap-1 shrink-0">
 																{#if section.questions.length > 1}
-																	<Button
-																		id={`move-question--1-${question.id}`}
-																		variant="ghost"
-																		size="icon"
-																		disabled={qIndex === 0}
-																		onclick={() => moveQuestion(section.id, question.id, -1)}
-																		aria-label={$t('ux.editor.moveQuestionUp')}
-																		title={$t('ux.editor.moveQuestionUp')}
-																	>
-																		<ChevronUp class="h-4 w-4" />
-																	</Button>
-																	<Button
-																		id={`move-question-1-${question.id}`}
-																		variant="ghost"
-																		size="icon"
-																		disabled={qIndex === section.questions.length - 1}
-																		onclick={() => moveQuestion(section.id, question.id, 1)}
-																		aria-label={$t('ux.editor.moveQuestionDown')}
-																		title={$t('ux.editor.moveQuestionDown')}
-																	>
-																		<ChevronDown class="h-4 w-4" />
-																	</Button>
+																	<Tip content={$t('ux.editor.moveQuestionUp')}>
+																		<Button
+																			id={`move-question--1-${question.id}`}
+																			variant="ghost"
+																			size="icon"
+																			disabled={qIndex === 0}
+																			onclick={() => moveQuestion(section.id, question.id, -1)}
+																			aria-label={$t('ux.editor.moveQuestionUp')}
+																		>
+																			<ChevronUp class="h-4 w-4" />
+																		</Button>
+																	</Tip>
+																	<Tip content={$t('ux.editor.moveQuestionDown')}>
+																		<Button
+																			id={`move-question-1-${question.id}`}
+																			variant="ghost"
+																			size="icon"
+																			disabled={qIndex === section.questions.length - 1}
+																			onclick={() => moveQuestion(section.id, question.id, 1)}
+																			aria-label={$t('ux.editor.moveQuestionDown')}
+																		>
+																			<ChevronDown class="h-4 w-4" />
+																		</Button>
+																	</Tip>
 																{/if}
-																<Button
-																	variant="ghost"
-																	size="icon"
-																	onclick={() => (replaceTarget = question)}
-																	disabled={!canReplaceSongs || !canRegenerate || replacingQuestionId === question.id}
-																	title={!canReplaceSongs
+																<Tip content={!canReplaceSongs
 																		? $t('songSwap.unavailable')
 																		: canRegenerate
 																			? $t('songSwap.action', { values: { remaining: regenerationsRemaining } })
+																			: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}>
+																	<Button
+																		variant="ghost"
+																		size="icon"
+																		onclick={() => (replaceTarget = question)}
+																		disabled={!canReplaceSongs || !canRegenerate || replacingQuestionId === question.id}
+																		aria-label={!canReplaceSongs
+																			? $t('songSwap.unavailable')
+																			: $t('songSwap.action', { values: { remaining: regenerationsRemaining } })}
+																	>
+																		{#if replacingQuestionId === question.id}
+																			<Loader2 class="h-4 w-4 animate-spin" />
+																		{:else}
+																			<Shuffle class="h-4 w-4" />
+																		{/if}
+																	</Button>
+																</Tip>
+																<Tip content={canRegenerate
+																		? $t('quizDetail.editor.regenerate', { values: { remaining: regenerationsRemaining } })
+																		: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}>
+																	<Button
+																		variant="ghost"
+																		size="icon"
+																		onclick={() => handleRegenerateQuestion(question)}
+																		disabled={!canRegenerate || regeneratingQuestionId === question.id}
+																		aria-label={canRegenerate
+																			? $t('quizDetail.editor.regenerate', { values: { remaining: regenerationsRemaining } })
 																			: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}
-																	aria-label={!canReplaceSongs
-																		? $t('songSwap.unavailable')
-																		: $t('songSwap.action', { values: { remaining: regenerationsRemaining } })}
-																>
-																	{#if replacingQuestionId === question.id}
-																		<Loader2 class="h-4 w-4 animate-spin" />
-																	{:else}
-																		<Shuffle class="h-4 w-4" />
-																	{/if}
-																</Button>
-																<Button
-																	variant="ghost"
-																	size="icon"
-																	onclick={() => handleRegenerateQuestion(question)}
-																	disabled={!canRegenerate || regeneratingQuestionId === question.id}
-																	title={canRegenerate
-																		? $t('quizDetail.editor.regenerate', { values: { remaining: regenerationsRemaining } })
-																		: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}
-																	aria-label={canRegenerate
-																		? $t('quizDetail.editor.regenerate', { values: { remaining: regenerationsRemaining } })
-																		: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}
-																>
-																	{#if regeneratingQuestionId === question.id}
-																		<Loader2 class="h-4 w-4 animate-spin" />
-																	{:else}
-																		<RotateCw class="h-4 w-4" />
-																	{/if}
-																</Button>
-																<Button variant="ghost" size="icon" onclick={() => openEditQuestionDialog(question)} title={$t('quizDetail.edit.question.title')} aria-label={$t('quizDetail.edit.question.title')}>
-																	<Pencil class="h-4 w-4" />
-																</Button>
-																<Button
-																	variant="ghost"
-																	size="icon"
-																	onclick={() => openDeleteQuestionDialog(section.id, question)}
-																	title={$t('quizDetail.editor.deleteQuestion')}
-																	aria-label={$t('quizDetail.editor.deleteQuestion')}
-																	class="text-destructive hover:text-destructive"
-																>
-																	<Trash2 class="h-4 w-4" />
-																</Button>
+																	>
+																		{#if regeneratingQuestionId === question.id}
+																			<Loader2 class="h-4 w-4 animate-spin" />
+																		{:else}
+																			<RotateCw class="h-4 w-4" />
+																		{/if}
+																	</Button>
+																</Tip>
+																<Tip content={$t('quizDetail.edit.question.title')}>
+																	<Button variant="ghost" size="icon" onclick={() => openEditQuestionDialog(question)} aria-label={$t('quizDetail.edit.question.title')}>
+																		<Pencil class="h-4 w-4" />
+																	</Button>
+																</Tip>
+																<Tip content={$t('quizDetail.editor.deleteQuestion')}>
+																	<Button
+																		variant="ghost"
+																		size="icon"
+																		onclick={() => openDeleteQuestionDialog(section.id, question)}
+																		aria-label={$t('quizDetail.editor.deleteQuestion')}
+																		class="text-destructive hover:text-destructive"
+																	>
+																		<Trash2 class="h-4 w-4" />
+																	</Button>
+																</Tip>
 															</div>
 														{/if}
 													</div>
@@ -1213,24 +1234,20 @@
 </Dialog.Root>
 
 <!-- Share Dialog -->
-<Dialog.Root bind:open={shareDialogOpen}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>{$t('quizzes.shareDialog.title')}</Dialog.Title>
-			<Dialog.Description>
-				{$t('quizzes.shareDialog.description')}
-			</Dialog.Description>
-		</Dialog.Header>
-		<ShareLinkPanel url={shareUrl} title={quiz?.title} />
-		<Dialog.Footer>
+<ResponsiveDialog
+	bind:open={shareDialogOpen}
+	title={$t('quizzes.shareDialog.title')}
+	description={$t('quizzes.shareDialog.description')}
+>
+	<ShareLinkPanel url={shareUrl} title={quiz?.title} />
+	{#snippet footer()}
 			<Button variant="outline" onclick={() => (shareDialogOpen = false)}>{$t('common.close')}</Button>
 			<Button href={`/quiz/${quiz?.id}?preview=1`} target="_blank">
 				<Eye class="mr-2 h-4 w-4" />
 				{$t('common.preview')}
 			</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+	{/snippet}
+</ResponsiveDialog>
 
 <!-- Edit Quiz Dialog -->
 <Dialog.Root bind:open={editQuizDialogOpen}>

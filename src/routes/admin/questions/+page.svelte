@@ -16,6 +16,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import * as Dialog from '$lib/components/ui/dialog';
+	import * as Command from '$lib/components/ui/command';
 	import {
 		Table,
 		TableBody,
@@ -302,28 +303,32 @@
 		<div class="space-y-4 py-4">
 			<!-- Song Selector -->
 			<div class="space-y-2">
-				<Label>{$t('admin.questions.createModal.songLabel')}</Label>
-				<Input
-					type="text"
-					placeholder={$t('admin.questions.createModal.songSearchPlaceholder')}
-					bind:value={createSongSearch}
-				/>
+				<Label id="create-song-label">{$t('admin.questions.createModal.songLabel')}</Label>
 				{#if createSongId}
 					<div class="rounded-md bg-muted p-2">
 						<p class="text-sm font-medium">{getSongLabel(createSongId)}</p>
 					</div>
 				{/if}
-				<div class="max-h-32 overflow-y-auto rounded-md border">
-					{#each filteredSongs().slice(0, 20) as song (song.id)}
-						<button
-							type="button"
-							class="w-full px-3 py-2 text-left text-sm hover:bg-muted transition-colors {createSongId === song.id ? 'bg-muted font-medium' : ''}"
-							onclick={() => (createSongId = song.id)}
-						>
-							{song.title} - {song.artist}
-						</button>
-					{/each}
-				</div>
+				<!-- Filtering stays ours (title/artist, first 20 hits); Command adds arrow-key navigation. -->
+				<Command.Root shouldFilter={false} class="rounded-md border" aria-labelledby="create-song-label">
+					<Command.Input
+						placeholder={$t('admin.questions.createModal.songSearchPlaceholder')}
+						bind:value={createSongSearch}
+					/>
+					<Command.List class="max-h-40">
+						<Command.Empty>{$t('admin.questions.createModal.noSongsFound')}</Command.Empty>
+						{#each filteredSongs().slice(0, 20) as song (song.id)}
+							<Command.Item
+								value={song.id}
+								data-checked={createSongId === song.id}
+								class={createSongId === song.id ? 'font-medium' : ''}
+								onSelect={() => (createSongId = song.id)}
+							>
+								{song.title} - {song.artist}
+							</Command.Item>
+						{/each}
+					</Command.List>
+				</Command.Root>
 			</div>
 
 			<div class="space-y-2">

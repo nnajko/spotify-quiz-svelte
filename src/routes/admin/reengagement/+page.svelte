@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '$lib/components/app/Tip.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { formatDateTime } from '$lib/utils/date-format';
@@ -379,8 +380,10 @@
 										</Table.Cell>
 										<Table.Cell class="whitespace-nowrap">{fmt(r.queuedOnUtc)}</Table.Cell>
 										<Table.Cell class="whitespace-nowrap">{r.sentOnUtc ? fmt(r.sentOnUtc) : '–'}</Table.Cell>
-										<Table.Cell class="max-w-[16rem] truncate text-muted-foreground" title={r.lastError ?? undefined}>
-											{r.lastError ?? '–'}
+										<Table.Cell class="max-w-[16rem] text-muted-foreground">
+											<Tip content={r.lastError} class="max-w-full">
+												<span class="truncate">{r.lastError ?? '–'}</span>
+											</Tip>
 										</Table.Cell>
 									</Table.Row>
 								{/each}

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { credits } from '$lib/stores/credits.svelte';
@@ -122,11 +123,11 @@
 	<!-- Withdrawal waiver (distansavtalslagen 2 kap. 11 § p. 11) -->
 	<div class="mx-auto mb-8 max-w-2xl rounded-lg border bg-muted/30 p-4">
 		<label class="flex cursor-pointer items-start gap-3 text-sm leading-relaxed">
-			<input
-				type="checkbox"
+			<Checkbox
 				bind:checked={acceptedWaiver}
-				class="mt-1 h-5 w-5 shrink-0 cursor-pointer accent-primary"
+				class="mt-1 size-5 shrink-0"
 				aria-describedby="withdrawal-waiver-hint"
+				aria-required="true"
 			/>
 			<span>
 				{$t('credits.buy.withdrawalWaiver')}

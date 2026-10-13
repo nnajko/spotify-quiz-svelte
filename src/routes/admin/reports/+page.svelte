@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageNav from '$lib/components/app/PageNav.svelte';
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { formatDateTime } from '$lib/utils/date-format';
@@ -17,7 +18,7 @@
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import * as Card from '$lib/components/ui/card';
 	import { toast } from 'svelte-sonner';
-	import { Flag, Check, X, ExternalLink, ChevronLeft, ChevronRight } from '@lucide/svelte';
+	import { Flag, Check, X, ExternalLink } from '@lucide/svelte';
 
 	const STATUSES: QuizReportStatus[] = ['Open', 'Resolved', 'Dismissed'];
 
@@ -213,17 +214,12 @@
 		</ul>
 
 		{#if data.totalPages > 1}
-			<nav class="flex items-center justify-center gap-3" aria-label={$t('admin.reports.pagination')}>
-				<Button variant="outline" size="sm" disabled={!data.hasPreviousPage} onclick={() => goToPage(page - 1)}>
-					<ChevronLeft class="h-4 w-4" aria-hidden="true" />
-					<span class="sr-only">{$t('admin.reports.previous')}</span>
-				</Button>
-				<span class="text-sm">{data.page} / {data.totalPages}</span>
-				<Button variant="outline" size="sm" disabled={!data.hasNextPage} onclick={() => goToPage(page + 1)}>
-					<ChevronRight class="h-4 w-4" aria-hidden="true" />
-					<span class="sr-only">{$t('admin.reports.next')}</span>
-				</Button>
-			</nav>
+			<PageNav
+				page={data.page}
+				totalPages={data.totalPages}
+				label={$t('admin.reports.pagination')}
+				onPageChange={goToPage}
+			/>
 		{/if}
 	{/if}
 </div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import PageNav from '$lib/components/app/PageNav.svelte';
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { formatDateTime } from '$lib/utils/date-format';
@@ -27,7 +28,6 @@
 		CheckCircle,
 		ChevronDown,
 		ChevronRight,
-		ChevronLeft,
 		Mail,
 		MailOpen
 	} from '@lucide/svelte';
@@ -256,33 +256,17 @@
 		<!-- Pagination -->
 		{#if totalPages > 1}
 			{@const range = getShowingRange()}
-			<div class="mt-4 flex items-center justify-between">
+			<div class="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
 				<p class="text-sm text-muted-foreground">
 					{$t('admin.messages.pagination.showing', { values: { start: range.start, end: range.end, total: totalCount } })}
 				</p>
-				<div class="flex items-center gap-2">
-					<Button
-						variant="outline"
-						size="sm"
-						onclick={() => loadMessages(currentPage - 1)}
-						disabled={currentPage <= 1 || isLoading}
-					>
-						<ChevronLeft class="mr-1 h-4 w-4" />
-						{$t('admin.messages.pagination.previous')}
-					</Button>
-					<span class="text-sm text-muted-foreground">
-						{$t('admin.messages.pagination.page', { values: { current: currentPage, total: totalPages } })}
-					</span>
-					<Button
-						variant="outline"
-						size="sm"
-						onclick={() => loadMessages(currentPage + 1)}
-						disabled={currentPage >= totalPages || isLoading}
-					>
-						{$t('admin.messages.pagination.next')}
-						<ChevronRight class="ml-1 h-4 w-4" />
-					</Button>
-				</div>
+				<PageNav
+					class="mx-0 w-auto"
+					page={currentPage}
+					{totalPages}
+					disabled={isLoading}
+					onPageChange={(next) => loadMessages(next)}
+				/>
 			</div>
 		{/if}
 	{/if}

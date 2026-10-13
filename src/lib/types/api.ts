@@ -390,6 +390,8 @@ export interface GenerateQuizRequest {
 	/** Up to 3 playlists; each becomes its own round. Takes precedence over playlistUrl. */
 	playlistUrls?: string[];
 	style?: QuizStyle;
+	/** 'Short' (10), 'Medium' (15) or 'Long' (25); capped by the user's tier. */
+	length?: 'Short' | 'Medium' | 'Long';
 }
 
 export interface GenerateQuizResponse {

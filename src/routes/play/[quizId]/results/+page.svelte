@@ -20,6 +20,7 @@
 	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import Leaderboard from '$lib/components/app/Leaderboard.svelte';
 	import ReportDialog from '$lib/components/app/ReportDialog.svelte';
+	import { Progress } from '$lib/components/ui/progress';
 	import { submitQuizScore, type QuizScoreResult } from '$lib/api/leaderboard';
 	import {
 		Trophy,
@@ -39,6 +40,8 @@
 	// State
 	let quiz = $state<Quiz | null>(null);
 	let answers = $state<Record<string, QuestionAnswer>>({});
+	// Number of answered questions when the player used "Avsluta och se resultat"; null for a full game.
+	let earlyFinishAnswered = $state<number | null>(null);
 	let decisiveAnswer = $state<string | null>(null);
 	let isLoading = $state(true);
 	let scoreResult = $state<QuizScoreResult | null>(null);
@@ -80,6 +83,11 @@
 			answers = JSON.parse(storedAnswers);
 		}
 		
+		const finishedEarly = sessionStorage.getItem(`quiz_finished_early_${id}`);
+		if (finishedEarly !== null) {
+			earlyFinishAnswered = Number(finishedEarly);
+		}
+
 		// Load decisive answer from sessionStorage
 		const storedDecisiveAnswer = sessionStorage.getItem(`quiz_decisive_${id}`);
 		if (storedDecisiveAnswer) {
@@ -145,6 +153,7 @@
 
 	function playAgain() {
 		sessionStorage.removeItem(`quiz_answers_${quizId}`);
+		sessionStorage.removeItem(`quiz_finished_early_${quizId}`);
 		window.location.href = `/quiz/${quizId}?preview=1`;
 	}
 
@@ -202,14 +211,18 @@
 						<p class="text-sm text-muted-foreground mb-6">
 							{$t('results.scoreBreakdown', { values: { answers: correctAnswers, artists: correctArtists, total: totalQuestions } })}
 						</p>
+						{#if earlyFinishAnswered !== null}
+							<p class="text-sm text-muted-foreground mb-6 -mt-4">
+								{$t('results.earlyFinish', { values: { answered: earlyFinishAnswered, total: totalQuestions } })}
+							</p>
+						{/if}
 
 					<!-- Score Bar -->
-					<div class="h-4 rounded-full bg-muted overflow-hidden max-w-xs mx-auto mb-6" role="progressbar" aria-valuenow={percentage} aria-valuemin={0} aria-valuemax={100} aria-label={$t('results.score', { values: { percent: percentage } })}>
-						<div
-							class="h-full bg-gradient-to-r from-green-500 to-emerald-500 transition-all duration-500"
-							style="width: {percentage}%"
-						></div>
-					</div>
+					<Progress
+						value={percentage}
+						class="h-4 max-w-xs mx-auto mb-6"
+						aria-label={$t('results.score', { values: { percent: percentage } })}
+					/>
 
 						<div class="flex justify-center gap-4">
 							<Button variant="outline" onclick={playAgain}>
@@ -244,6 +257,7 @@
 								<div class="space-y-3">
 								{#each section.questions as question, questionIndex}
 									{@const userAnswerData = answers[question.id]}
+									{@const notReached = earlyFinishAnswered !== null && !(question.id in answers)}
 									{@const answerCorrect = isExactMatch(userAnswerData?.answer, question.answer)}
 									{@const artistCorrect = isArtistMatch(userAnswerData?.artist, question.song?.artist)}
 									{@const song = question.song}
@@ -266,6 +280,9 @@
 											{/if}
 											<div class="flex-1 min-w-0">
 												<p class="font-medium mb-2">{question.question}</p>
+												{#if notReached}
+													<Badge variant="outline" class="mb-2">{$t('results.review.notReached')}</Badge>
+												{/if}
 												
 												<!-- Answer result -->
 												<div class="text-sm mb-1">

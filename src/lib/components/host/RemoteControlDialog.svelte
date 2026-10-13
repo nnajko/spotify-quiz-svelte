@@ -1,6 +1,6 @@
 <script lang="ts">
+	import ResponsiveDialog from '$lib/components/app/ResponsiveDialog.svelte';
 	import { t } from '$lib/i18n';
-	import * as Dialog from '$lib/components/ui/dialog';
 	import { Button } from '$lib/components/ui/button';
 	import JoinQrCode from './JoinQrCode.svelte';
 	import type { RemoteSessionInfo } from '$lib/live/remote-connection';
@@ -33,15 +33,17 @@
 	const countdown = $derived(`${Math.floor(secondsLeft / 60)}:${String(secondsLeft % 60).padStart(2, '0')}`);
 </script>
 
-<Dialog.Root bind:open>
-	<Dialog.Content class="sm:max-w-md">
-		<Dialog.Header>
-			<Dialog.Title class="flex items-center gap-2">
-				<Smartphone class="size-5 text-primary" />
-				{$t('remote.dialog.title')}
-			</Dialog.Title>
-			<Dialog.Description>{$t('remote.dialog.description')}</Dialog.Description>
-		</Dialog.Header>
+<ResponsiveDialog
+	bind:open
+	class="sm:max-w-md"
+	footerClass="gap-2 sm:justify-between"
+	title={$t('remote.dialog.title')}
+	description={$t('remote.dialog.description')}
+>
+	{#snippet titleIcon()}
+		<Smartphone class="size-5 text-primary" />
+	{/snippet}
+	<div class="space-y-4">
 
 		{#if remoteCount > 0}
 			<div class="flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3 text-sm" role="status">
@@ -81,7 +83,8 @@
 			<p class="text-center text-sm text-muted-foreground" role="status">{$t('remote.dialog.opening')}</p>
 		{/if}
 
-		<Dialog.Footer class="gap-2 sm:justify-between">
+	</div>
+	{#snippet footer()}
 			{#if remoteCount > 0}
 				<Button variant="outline" onclick={onDisconnect} disabled={busy}>
 					<Unlink class="mr-2 size-4" />
@@ -99,6 +102,5 @@
 				{/if}
 				<Button onclick={() => (open = false)}>{$t('common.close')}</Button>
 			</div>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+	{/snippet}
+</ResponsiveDialog>

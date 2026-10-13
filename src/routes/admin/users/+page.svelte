@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '$lib/components/app/Tip.svelte';
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { formatRelativeTime } from '$lib/utils/relative-time';
@@ -328,24 +329,27 @@
 							<TableCell>
 								{@const role = user.role ?? 'User'}
 								{@const isCurrentUser = user.id === auth.user?.id}
-								<button
-									type="button"
-									onclick={() => openRoleModal(user)}
-									disabled={isCurrentUser}
-									class="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
-									title={isCurrentUser ? $t('admin.users.cannotChangeOwnRole') : $t('admin.users.clickToChangeRole')}
-								>
-									<Badge variant={role === 'Admin' ? 'default' : 'secondary'} class="hover:opacity-80 transition-opacity">
-										<Shield class="mr-1 h-3 w-3" />
-										{$t(`admin.users.roles.${role.toLowerCase()}`)}
-									</Badge>
-								</button>
+								<Tip content={isCurrentUser ? $t('admin.users.cannotChangeOwnRole') : $t('admin.users.clickToChangeRole')}>
+									<button
+										type="button"
+										onclick={() => openRoleModal(user)}
+										disabled={isCurrentUser}
+										class="cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+									>
+										<Badge variant={role === 'Admin' ? 'default' : 'secondary'} class="hover:opacity-80 transition-opacity">
+											<Shield class="mr-1 h-3 w-3" />
+											{$t(`admin.users.roles.${role.toLowerCase()}`)}
+										</Badge>
+									</button>
+								</Tip>
 							</TableCell>
 							<TableCell class="text-sm text-muted-foreground">
 								{#if user.lastSeenAt}
-									<span title={new Date(user.lastSeenAt).toLocaleString()}>
-										{formatRelativeTime(user.lastSeenAt, $locale ?? 'en')}
-									</span>
+									<Tip content={new Date(user.lastSeenAt).toLocaleString()}>
+										<span>
+											{formatRelativeTime(user.lastSeenAt, $locale ?? 'en')}
+										</span>
+									</Tip>
 								{:else}
 									<span class="opacity-50">{$t('admin.users.table.neverSeen')}</span>
 								{/if}

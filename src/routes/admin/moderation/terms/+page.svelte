@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { askConfirm } from '$lib/stores/confirm.svelte';
 	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import {
@@ -77,7 +78,12 @@
 	}
 
 	async function removeTerm(term: ModerationTerm) {
-		if (!confirm($t('admin.moderation.terms.deleteConfirm', { values: { term: term.term } }))) return;
+		const confirmed = await askConfirm({
+			title: $t('admin.moderation.terms.deleteConfirm', { values: { term: term.term } }),
+			confirmLabel: $t('common.delete'),
+			destructive: true
+		});
+		if (!confirmed) return;
 
 		deletingId = term.id;
 		const result = await deleteModerationTerm(term.id);

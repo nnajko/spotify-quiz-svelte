@@ -23,6 +23,15 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* The newer shadcn-svelte components style state with data-open:/data-checked:/data-vertical:
+   shorthands; bits-ui 2.15 exposes that state as data-state / data-orientation. */
+@custom-variant data-open (&:where([data-state="open"], [data-state="delayed-open"], [data-state="instant-open"]));
+@custom-variant data-closed (&:where([data-state="closed"]));
+@custom-variant data-checked (&:where([data-state="checked"]));
+@custom-variant data-unchecked (&:where([data-state="unchecked"]));
+@custom-variant data-horizontal (&:where([data-orientation="horizontal"]));
+@custom-variant data-vertical (&:where([data-orientation="vertical"]));
+
 :root {
   /* Brand: Quizlas green. Light mode uses a deeper green so white button text and
      green-on-white text (text-primary) meet WCAG AA contrast. */

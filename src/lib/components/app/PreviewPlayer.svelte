@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Progress } from '$lib/components/ui/progress';
 	import { onDestroy } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { toast } from 'svelte-sonner';
@@ -41,7 +42,6 @@
 	let duration = $state(30);
 
 	const spotifyUrl = $derived(spotifyTrackId ? `https://open.spotify.com/track/${spotifyTrackId}` : null);
-	const progress = $derived(duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0);
 	const playLabel = $derived(
 		isBuffering
 			? $t('ux.player.loading')
@@ -141,16 +141,12 @@
 
 {#snippet progressBar()}
 	<div class="flex items-center gap-2">
-		<div
-			class="h-1 flex-1 overflow-hidden rounded-full bg-muted"
-			role="progressbar"
+		<Progress
+			value={Math.round(currentTime)}
+			max={Math.max(1, Math.round(duration))}
+			class="h-1 flex-1"
 			aria-label={$t('ux.player.progress')}
-			aria-valuemin={0}
-			aria-valuemax={Math.round(duration)}
-			aria-valuenow={Math.round(currentTime)}
-		>
-			<div class="h-full bg-primary transition-[width] duration-200 motion-reduce:transition-none" style="width: {progress}%"></div>
-		</div>
+		/>
 		<span class="w-16 shrink-0 text-right text-xs tabular-nums text-muted-foreground">
 			{formatTime(currentTime)}/{formatTime(duration)}
 		</span>

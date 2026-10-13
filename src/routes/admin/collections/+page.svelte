@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { Checkbox } from '$lib/components/ui/checkbox';
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import {
@@ -173,7 +174,7 @@
 
 		<form class="space-y-5" onsubmit={handleSave}>
 			<label class="flex items-start gap-3 rounded-md border p-3">
-				<input type="checkbox" class="mt-1 h-4 w-4" bind:checked={isCollection} />
+				<Checkbox class="mt-1" bind:checked={isCollection} />
 				<span>
 					<span class="block font-medium">{$t('collections.admin.isCollection')}</span>
 					<span class="block text-sm text-muted-foreground">{$t('collections.admin.isCollectionHint')}</span>

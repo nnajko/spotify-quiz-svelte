@@ -1,10 +1,11 @@
 <script lang="ts">
+	import ResponsiveDialog from '$lib/components/app/ResponsiveDialog.svelte';
 	import { t } from '$lib/i18n';
 	import { toast } from 'svelte-sonner';
 	import { Flag } from '@lucide/svelte';
-	import * as Dialog from '$lib/components/ui/dialog';
 	import { Button } from '$lib/components/ui/button';
 	import { Label } from '$lib/components/ui/label';
+	import * as RadioGroup from '$lib/components/ui/radio-group';
 	import { Textarea } from '$lib/components/ui/textarea';
 	import { translateError } from '$lib/utils/translate-error';
 	import {
@@ -72,36 +73,39 @@
 	{isQuizReport ? $t('reports.reportQuiz') : $t('reports.reportQuestion')}
 </Button>
 
-<Dialog.Root {open} {onOpenChange}>
-	<Dialog.Content class="sm:max-w-md">
-		<Dialog.Header>
-			<Dialog.Title>{isQuizReport ? $t('reports.dialogTitleQuiz') : $t('reports.dialogTitleQuestion')}</Dialog.Title>
-			<Dialog.Description>{$t('reports.dialogDescription')}</Dialog.Description>
-		</Dialog.Header>
+<ResponsiveDialog
+	{open}
+	{onOpenChange}
+	class="sm:max-w-md"
+	title={isQuizReport ? $t('reports.dialogTitleQuiz') : $t('reports.dialogTitleQuestion')}
+	description={$t('reports.dialogDescription')}
+>
 		{#if context}
 			<p class="rounded-md bg-muted px-3 py-2 text-sm">{context}</p>
 		{/if}
 		<form class="space-y-4" onsubmit={submit}>
-			<fieldset class="space-y-2">
-				<legend class="mb-2 text-sm font-medium">{$t('reports.reasonLabel')}</legend>
-				{#each QUIZ_REPORT_REASONS as option (option)}
-					<label
-						class="flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors has-[:checked]:border-primary has-[:checked]:bg-primary/5 focus-within:ring-2 focus-within:ring-ring"
-					>
-						<input
-							type="radio"
-							name={groupName}
-							value={option}
-							bind:group={reason}
-							class="mt-0.5 h-4 w-4 accent-[var(--primary)]"
-						/>
-						<span>
-							<span class="block text-sm font-medium">{$t(`reports.reasons.${option}.label`)}</span>
-							<span class="block text-xs text-muted-foreground">{$t(`reports.reasons.${option}.hint`)}</span>
-						</span>
-					</label>
-				{/each}
-			</fieldset>
+			<div class="space-y-2">
+				<p id="{groupName}-label" class="mb-2 text-sm font-medium">{$t('reports.reasonLabel')}</p>
+				<RadioGroup.Root
+					bind:value={() => reason, (v) => (reason = v as QuizReportReason)}
+					name={groupName}
+					aria-labelledby="{groupName}-label"
+					class="gap-2"
+				>
+					{#each QUIZ_REPORT_REASONS as option (option)}
+						<Label
+							for="{groupName}-{option}"
+							class="flex cursor-pointer items-start gap-3 rounded-md border p-3 font-normal transition-colors has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+						>
+							<RadioGroup.Item value={option} id="{groupName}-{option}" class="mt-0.5" />
+							<span>
+								<span class="block text-sm font-medium">{$t(`reports.reasons.${option}.label`)}</span>
+								<span class="block text-xs text-muted-foreground">{$t(`reports.reasons.${option}.hint`)}</span>
+							</span>
+						</Label>
+					{/each}
+				</RadioGroup.Root>
+			</div>
 			<div class="space-y-2">
 				<Label for="{groupName}-comment">{$t('reports.commentLabel')}</Label>
 				<Textarea
@@ -113,12 +117,11 @@
 				/>
 				<p class="text-right text-xs text-muted-foreground">{comment.length}/{MAX_REPORT_COMMENT_LENGTH}</p>
 			</div>
-			<Dialog.Footer class="gap-2">
+			<div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 				<Button type="button" variant="outline" onclick={() => (open = false)}>{$t('common.cancel')}</Button>
 				<Button type="submit" disabled={isSending}>
 					{isSending ? $t('reports.sending') : $t('reports.submit')}
 				</Button>
-			</Dialog.Footer>
+			</div>
 		</form>
-	</Dialog.Content>
-</Dialog.Root>
+</ResponsiveDialog>

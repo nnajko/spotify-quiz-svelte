@@ -2,6 +2,7 @@
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import { Button } from '$lib/components/ui/button';
+	import * as Accordion from '$lib/components/ui/accordion';
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
 	import { Music, Sparkles, Share2, Play, UserPlus, ListMusic, Wand, Image, CalendarDays } from '@lucide/svelte';
@@ -413,18 +414,21 @@
 					<h2 class="mb-10 text-center text-2xl font-bold tracking-tight md:text-3xl">
 						{$t('landing.faq.title')}
 					</h2>
-					<div class="space-y-8">
+					<!-- hiddenUntilFound keeps closed answers in the DOM: crawlable and find-in-page searchable. -->
+					<Accordion.Root type="multiple" class="border-y">
 						{#each { length: 6 } as _, i}
-							<div>
-								<h3 class="text-lg font-semibold">
+							<Accordion.Item value="faq-{i}">
+								<Accordion.Trigger class="items-center py-4 text-base font-semibold md:text-lg">
 									{$t(`landing.faq.items.${i}.question`)}
-								</h3>
-								<p class="mt-2 text-muted-foreground leading-relaxed">
-									{$t(`landing.faq.items.${i}.answer`)}
-								</p>
-							</div>
+								</Accordion.Trigger>
+								<Accordion.Content hiddenUntilFound class="pb-4">
+									<p class="text-base text-muted-foreground leading-relaxed">
+										{$t(`landing.faq.items.${i}.answer`)}
+									</p>
+								</Accordion.Content>
+							</Accordion.Item>
 						{/each}
-					</div>
+					</Accordion.Root>
 				</div>
 			</div>
 		</section>

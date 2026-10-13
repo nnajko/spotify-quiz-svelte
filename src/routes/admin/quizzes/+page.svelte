@@ -1,4 +1,6 @@
 <script lang="ts">
+	import PageNav from '$lib/components/app/PageNav.svelte';
+	import Tip from '$lib/components/app/Tip.svelte';
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { formatDateTime } from '$lib/utils/date-format';
@@ -443,75 +445,81 @@
 							<TableCell class="text-right">
 								<div class="flex items-center justify-end gap-1">
 									<!-- Preview -->
-									<Button
-										variant="ghost"
-										size="sm"
-										href={`/quiz/${quiz.id}?preview=1`}
-										target="_blank"
-										title={$t('admin.quizzes.actions.preview')}
-									>
-										<Eye class="h-4 w-4" />
-									</Button>
+									<Tip content={$t('admin.quizzes.actions.preview')}>
+										<Button
+											variant="ghost"
+											size="sm"
+											href={`/quiz/${quiz.id}?preview=1`}
+											target="_blank"
+										>
+											<Eye class="h-4 w-4" />
+										</Button>
+									</Tip>
 
 									<!-- Status-specific actions -->
 									{#if quiz.publicationStatus === 'PendingApproval'}
-										<Button
-											variant="outline"
-											size="sm"
-											onclick={() => handleApprove(quiz)}
-											disabled={actionLoadingId === quiz.id}
-											title={$t('admin.quizzes.actions.approve')}
-										>
-											{#if actionLoadingId === quiz.id}
-												<Loader2 class="h-4 w-4 animate-spin" />
-											{:else}
-												<Check class="h-4 w-4" />
-											{/if}
-										</Button>
-										<Button
-											variant="outline"
-											size="sm"
-											onclick={() => openRejectModal(quiz)}
-											title={$t('admin.quizzes.actions.reject')}
-										>
-											<X class="h-4 w-4" />
-										</Button>
+										<Tip content={$t('admin.quizzes.actions.approve')}>
+											<Button
+												variant="outline"
+												size="sm"
+												onclick={() => handleApprove(quiz)}
+												disabled={actionLoadingId === quiz.id}
+											>
+												{#if actionLoadingId === quiz.id}
+													<Loader2 class="h-4 w-4 animate-spin" />
+												{:else}
+													<Check class="h-4 w-4" />
+												{/if}
+											</Button>
+										</Tip>
+										<Tip content={$t('admin.quizzes.actions.reject')}>
+											<Button
+												variant="outline"
+												size="sm"
+												onclick={() => openRejectModal(quiz)}
+											>
+												<X class="h-4 w-4" />
+											</Button>
+										</Tip>
 									{:else if quiz.publicationStatus === 'Approved'}
-										<Button
-											variant="outline"
-											size="sm"
-											onclick={() => handleUnpublish(quiz)}
-											disabled={actionLoadingId === quiz.id}
-											title={$t('admin.quizzes.actions.unpublish')}
-										>
-											{#if actionLoadingId === quiz.id}
-												<Loader2 class="h-4 w-4 animate-spin" />
-											{:else}
-												<EyeOff class="h-4 w-4" />
-											{/if}
-										</Button>
+										<Tip content={$t('admin.quizzes.actions.unpublish')}>
+											<Button
+												variant="outline"
+												size="sm"
+												onclick={() => handleUnpublish(quiz)}
+												disabled={actionLoadingId === quiz.id}
+											>
+												{#if actionLoadingId === quiz.id}
+													<Loader2 class="h-4 w-4 animate-spin" />
+												{:else}
+													<EyeOff class="h-4 w-4" />
+												{/if}
+											</Button>
+										</Tip>
 									{/if}
 
 									<!-- Edit -->
-									<Button
-										variant="ghost"
-										size="sm"
-										onclick={() => openEditModal(quiz)}
-										title={$t('admin.quizzes.actions.edit')}
-									>
-										<Pencil class="h-4 w-4" />
-									</Button>
+									<Tip content={$t('admin.quizzes.actions.edit')}>
+										<Button
+											variant="ghost"
+											size="sm"
+											onclick={() => openEditModal(quiz)}
+										>
+											<Pencil class="h-4 w-4" />
+										</Button>
+									</Tip>
 
 									<!-- Delete -->
-									<Button
-										variant="ghost"
-										size="sm"
-										onclick={() => openDeleteModal(quiz)}
-										title={$t('admin.quizzes.actions.delete')}
-										class="text-destructive hover:text-destructive"
-									>
-										<Trash2 class="h-4 w-4" />
-									</Button>
+									<Tip content={$t('admin.quizzes.actions.delete')}>
+										<Button
+											variant="ghost"
+											size="sm"
+											onclick={() => openDeleteModal(quiz)}
+											class="text-destructive hover:text-destructive"
+										>
+											<Trash2 class="h-4 w-4" />
+										</Button>
+									</Tip>
 								</div>
 							</TableCell>
 						</TableRow>
@@ -522,36 +530,22 @@
 
 		<!-- Pagination -->
 		{#if totalPages > 1}
-			<div class="mt-4 flex items-center justify-between">
+			<div class="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
 				<p class="text-sm text-muted-foreground">
 					{$t('admin.quizzes.pagination', {
 						values: { current: page, total: totalPages, count: totalCount }
 					})}
 				</p>
-				<div class="flex gap-2">
-					<Button
-						variant="outline"
-						size="sm"
-						disabled={page <= 1}
-						onclick={() => {
-							page = page - 1;
-							loadQuizzes();
-						}}
-					>
-						{$t('common.back')}
-					</Button>
-					<Button
-						variant="outline"
-						size="sm"
-						disabled={page >= totalPages}
-						onclick={() => {
-							page = page + 1;
-							loadQuizzes();
-						}}
-					>
-						{$t('common.next')}
-					</Button>
-				</div>
+				<PageNav
+					class="mx-0 w-auto"
+					{page}
+					{totalPages}
+					disabled={isLoading}
+					onPageChange={(next) => {
+						page = next;
+						loadQuizzes();
+					}}
+				/>
 			</div>
 		{/if}
 	{/if}

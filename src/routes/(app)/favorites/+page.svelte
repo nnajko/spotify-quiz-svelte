@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Tip from '$lib/components/app/Tip.svelte';
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
@@ -174,20 +175,21 @@
 							<Play class="mr-2 h-4 w-4" />
 							{$t('explore.playNow')}
 						</Button>
-						<Button
-							variant="outline"
-							size="icon"
-							onclick={() => remix(quiz)}
-							disabled={remixingId === quiz.id}
-							aria-label={$t('remix.buttonLong')}
-							title={$t('remix.buttonLong')}
-						>
-							{#if remixingId === quiz.id}
-								<Loader2 class="h-4 w-4 animate-spin motion-reduce:animate-none" />
-							{:else}
-								<GitFork class="h-4 w-4" />
-							{/if}
-						</Button>
+						<Tip content={$t('remix.buttonLong')}>
+							<Button
+								variant="outline"
+								size="icon"
+								onclick={() => remix(quiz)}
+								disabled={remixingId === quiz.id}
+								aria-label={$t('remix.buttonLong')}
+							>
+								{#if remixingId === quiz.id}
+									<Loader2 class="h-4 w-4 animate-spin motion-reduce:animate-none" />
+								{:else}
+									<GitFork class="h-4 w-4" />
+								{/if}
+							</Button>
+						</Tip>
 						<Button
 							variant="outline"
 							size="icon"

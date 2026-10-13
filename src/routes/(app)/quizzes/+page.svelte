@@ -1,4 +1,7 @@
 <script lang="ts">
+	import ResponsiveDialog from '$lib/components/app/ResponsiveDialog.svelte';
+	import Tip from '$lib/components/app/Tip.svelte';
+	import { estimateGuestMinutes, estimateSoloMinutes } from '$lib/utils/quiz-duration';
 	import ShareLinkPanel from '$lib/components/app/ShareLinkPanel.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { getQuizzes, deleteQuiz } from '$lib/api/quizzes';
@@ -301,6 +304,11 @@
 							<Badge variant="outline">
 								{$t('quizzes.question', { values: { count: getTotalQuestions(quiz) } })}
 							</Badge>
+							{#if getTotalQuestions(quiz) > 0}
+								<Badge variant="outline">
+									{$t('quizLength.soloShort', { values: { solo: estimateSoloMinutes(getTotalQuestions(quiz)) } })}
+								</Badge>
+							{/if}
 							{#if quiz.style}
 								<Badge variant="outline">{$t(`quizStyle.${quiz.style.toLowerCase()}.name`)}</Badge>
 							{/if}
@@ -316,15 +324,16 @@
 							{$t('common.view')}
 						</Button>
 						{#if quiz.publicationStatus === 'Approved'}
-							<Button
-								variant="outline"
-								size="icon"
-								href={`/quizzes/${quiz.id}/analytics`}
-								aria-label={$t('quizDetail.actions.analytics')}
-								title={$t('quizDetail.actions.analytics')}
-							>
-								<BarChart3 class="h-4 w-4" />
-							</Button>
+							<Tip content={$t('quizDetail.actions.analytics')}>
+								<Button
+									variant="outline"
+									size="icon"
+									href={`/quizzes/${quiz.id}/analytics`}
+									aria-label={$t('quizDetail.actions.analytics')}
+								>
+									<BarChart3 class="h-4 w-4" />
+								</Button>
+							</Tip>
 						{/if}
 						<Button variant="outline" size="icon" onclick={() => openShareDialog(quiz)} aria-label={$t('common.shareButton')}>
 							<Share2 class="h-4 w-4" />
@@ -372,16 +381,13 @@
 </Dialog.Root>
 
 <!-- Share Dialog -->
-<Dialog.Root bind:open={shareDialogOpen}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>{$t('quizzes.shareDialog.title')}</Dialog.Title>
-			<Dialog.Description>
-				{$t('quizzes.shareDialog.description')}
-			</Dialog.Description>
-		</Dialog.Header>
-		<ShareLinkPanel url={shareUrl} title={quizToShare?.title} />
-		<Dialog.Footer>
+<ResponsiveDialog
+	bind:open={shareDialogOpen}
+	title={$t('quizzes.shareDialog.title')}
+	description={$t('quizzes.shareDialog.description')}
+>
+	<ShareLinkPanel url={shareUrl} title={quizToShare?.title} />
+	{#snippet footer()}
 			<Button variant="outline" onclick={() => (shareDialogOpen = false)}>
 				{$t('common.close')}
 			</Button>
@@ -389,6 +395,5 @@
 				<Eye class="mr-2 h-4 w-4" />
 				{$t('common.preview')}
 			</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+	{/snippet}
+</ResponsiveDialog>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { estimateGuestMinutes, estimateSoloMinutes } from '$lib/utils/quiz-duration';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { getPublicQuiz, remixQuiz } from '$lib/api/quizzes';
@@ -358,6 +359,13 @@
 							</Badge>
 						{/if}
 					</div>
+					{#if totalQuestions > 0}
+						<p class="-mt-3 mb-6 text-center text-sm text-muted-foreground">
+							{$t('quizLength.playTime', {
+								values: { solo: estimateSoloMinutes(totalQuestions), guests: estimateGuestMinutes(totalQuestions) }
+							})}
+						</p>
+					{/if}
 
 					<Separator class="my-6" />
 

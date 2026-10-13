@@ -352,7 +352,16 @@
 		"searchQuizzes": "Sök quiz",
 		"searchTracks": "Sök låtar",
 		"userMenu": "Användarmeny",
-		"unreadMessages": "{count} olästa meddelanden"
+		"unreadMessages": "{count} olästa meddelanden",
+		"confirm": "Bekräfta",
+		"pagination": {
+			"label": "Sidnavigering",
+			"previous": "Föregående",
+			"next": "Nästa",
+			"previousPage": "Föregående sida",
+			"nextPage": "Nästa sida",
+			"page": "Sida {page}"
+		}
 	},
 	"nav": {
 		"dashboard": "Kontrollpanel",
@@ -1027,7 +1036,14 @@
 			"yourAnswer": "Ditt svar:",
 			"correctAnswer": "Rätt svar:"
 		},
-		"idNotFound": "Quiz-ID hittades inte"
+		"idNotFound": "Quiz-ID hittades inte",
+		"finishEarly": {
+			"action": "Avsluta och se resultat",
+			"title": "Avsluta quizet nu?",
+			"description": "Du har svarat på {answered} av {total} frågor. Frågor du inte har svarat på räknas som fel.",
+			"cancel": "Fortsätt spela",
+			"confirm": "Visa resultat"
+		}
 	},
 	"results": {
 		"pageTitle": "Resultat - {title} - Quizlas",
@@ -1049,7 +1065,8 @@
 			"noAnswer": "(inget svar)",
 			"correctAnswer": "Rätt svar:",
 			"yourArtist": "Din artist:",
-			"correctArtist": "Rätt artist:"
+			"correctArtist": "Rätt artist:",
+			"notReached": "Inte besvarad"
 		},
 		"cta": {
 			"title": "Vill du skapa ditt eget quiz?",
@@ -1064,7 +1081,8 @@
 		"shareText": "Jag fick {points}/{maxPoints} ({percent}%) på \"{title}\"! Kan du slå mitt resultat?",
 		"toast": {
 			"linkCopied": "Länk kopierad till urklipp!"
-		}
+		},
+		"earlyFinish": "Du avslutade efter {answered} av {total} frågor. Obesvarade frågor räknas som fel."
 	},
 	"host": {
 		"pageTitle": "Värd: {title}",
@@ -1835,7 +1853,8 @@
 				"questionPlaceholder": "Ange frågetexten...",
 				"answerLabel": "Svar",
 				"answerPlaceholder": "Ange det korrekta svaret...",
-				"submit": "Skapa fråga"
+				"submit": "Skapa fråga",
+				"noSongsFound": "Inga låtar matchar sökningen."
 			},
 			"editModal": {
 				"title": "Redigera fråga",
@@ -2422,7 +2441,7 @@
 			},
 			"create": {
 				"title": "Skapa ett quiz från en Spotify-spellista",
-				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nVill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit.\n\nInnan quizet skapas väljer du stil: Festligt för lättare och lekfulla frågor, Klassiskt för en blandning av lätta och kluriga, eller Nördigt för svårare frågor till musiknördar.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik. Spotifys egna spellistor, som Topplistan, Discover Weekly och Daily Mix, går inte att använda – kopiera låtarna till en egen spellista först."
+				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nVill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit. Välj också längd: kort (10 låtar), mellan (15) eller lång (25) – med gratiskrediten blir det alltid kort.\n\nInnan quizet skapas väljer du stil: Festligt för lättare och lekfulla frågor, Klassiskt för en blandning av lätta och kluriga, eller Nördigt för svårare frågor till musiknördar.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik. Spotifys egna spellistor, som Topplistan, Discover Weekly och Daily Mix, går inte att använda – kopiera låtarna till en egen spellista först."
 			},
 			"generation": {
 				"title": "Medan AI:n skapar quizet",
@@ -2774,5 +2793,16 @@
 			"successNoPreview": "Låten är bytt, men inte heller den nya låten har något smakprov.",
 			"error": "Det gick inte att byta låt"
 		}
+	},
+	"quizLength": {
+		"legend": "Längd",
+		"short": "Kort",
+		"medium": "Mellan",
+		"long": "Lång",
+		"songs": "{count} låtar",
+		"estimate": "Ca {solo} min solo · ca {guests} min med gäster.",
+		"locked": "Köp krediter för att låsa upp längre quiz.",
+		"playTime": "Ca {solo} min solo · ca {guests} min med gäster",
+		"soloShort": "ca {solo} min"
 	}
 }

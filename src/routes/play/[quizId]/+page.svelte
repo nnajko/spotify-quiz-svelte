@@ -15,6 +15,8 @@
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
+	import { Progress } from '$lib/components/ui/progress';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog';
 	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import {
 		Music,
@@ -189,6 +191,15 @@
 		showDecisiveAnswer = true;
 	}
 
+	let finishEarlyOpen = $state(false);
+
+	/** Ends the game now; questions not reached count as wrong and are labelled on the results page. */
+	function finishEarly() {
+		finishEarlyOpen = false;
+		sessionStorage.setItem(`quiz_finished_early_${quizId}`, String(answers.size));
+		finishQuiz();
+	}
+
 	function finishQuiz() {
 		const answersObj = Object.fromEntries(answers);
 		sessionStorage.setItem(`quiz_answers_${quizId}`, JSON.stringify(answersObj));
@@ -317,11 +328,33 @@
 						<span>{$t('play.game.questionOf', { values: { current: currentQuestionNumber(), total: totalQuestions } })}</span>
 						<span>{$t('play.game.complete', { values: { percent: Math.round(progress) } })}</span>
 					</div>
-				<div class="h-2 rounded-full bg-muted overflow-hidden" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label={$t('play.game.complete', { values: { percent: Math.round(progress) } })}>
-					<div
-						class="h-full bg-primary transition-all duration-300"
-						style="width: {progress}%"
-					></div>
+				<Progress
+					value={Math.round(progress)}
+					class="h-2"
+					aria-label={$t('play.game.questionOf', { values: { current: currentQuestionNumber(), total: totalQuestions } })}
+				/>
+				<div class="mt-2 flex justify-end">
+					<AlertDialog.Root bind:open={finishEarlyOpen}>
+						<AlertDialog.Trigger>
+							{#snippet child({ props })}
+								<Button {...props} variant="ghost" size="sm" class="text-muted-foreground">
+									{$t('play.finishEarly.action')}
+								</Button>
+							{/snippet}
+						</AlertDialog.Trigger>
+						<AlertDialog.Content>
+							<AlertDialog.Header>
+								<AlertDialog.Title>{$t('play.finishEarly.title')}</AlertDialog.Title>
+								<AlertDialog.Description>
+									{$t('play.finishEarly.description', { values: { answered: answeredCount, total: totalQuestions } })}
+								</AlertDialog.Description>
+							</AlertDialog.Header>
+							<AlertDialog.Footer>
+								<AlertDialog.Cancel>{$t('play.finishEarly.cancel')}</AlertDialog.Cancel>
+								<AlertDialog.Action onclick={finishEarly}>{$t('play.finishEarly.confirm')}</AlertDialog.Action>
+							</AlertDialog.Footer>
+						</AlertDialog.Content>
+					</AlertDialog.Root>
 				</div>
 				</div>
 
@@ -492,9 +525,7 @@
 						<span>{$t('play.decisive.title')}</span>
 						<span>{$t('play.game.complete', { values: { percent: 100 } })}</span>
 					</div>
-					<div class="h-2 rounded-full bg-muted overflow-hidden">
-						<div class="h-full bg-primary transition-all duration-300" style="width: 100%"></div>
-					</div>
+					<Progress value={100} class="h-2" aria-label={$t('play.decisive.title')} />
 				</div>
 
 				<!-- Decisive Question Card -->
