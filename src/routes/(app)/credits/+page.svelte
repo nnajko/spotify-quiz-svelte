@@ -71,8 +71,10 @@
 	}
 
 	function calculateDiscount(pkg: CreditPackage): number | null {
-		// Base price is 10 SEK per credit (1000 cents)
-		const basePrice = pkg.credits * 1000;
+		// Compare against the most expensive per-credit price (the single pack), so the
+		// percentages follow whatever prices the API returns.
+		const basePerCredit = Math.max(...packages.map((p) => p.priceInCents / p.credits));
+		const basePrice = pkg.credits * basePerCredit;
 		if (pkg.priceInCents >= basePrice) return null;
 		const discount = Math.round((1 - pkg.priceInCents / basePrice) * 100);
 		return discount;
