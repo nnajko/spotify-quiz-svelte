@@ -255,6 +255,8 @@ export interface Quiz {
 	originalQuizTitle?: string | null;
 	remixCount?: number;
 	style?: QuizStyle;
+	/** Whether songs can be swapped for others from the quiz's source playlists. */
+	canReplaceSongs?: boolean;
 }
 
 // Google sign-in

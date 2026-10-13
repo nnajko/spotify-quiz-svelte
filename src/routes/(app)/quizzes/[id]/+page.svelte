@@ -10,7 +10,7 @@
 		reorderSections,
 		reorderQuestions
 	} from '$lib/api/sections';
-	import { updateQuestion, deleteQuestion, regenerateQuestion } from '$lib/api/questions';
+	import { updateQuestion, deleteQuestion, regenerateQuestion, replaceQuestionSong } from '$lib/api/questions';
 	import { getQuizReports, resolveQuizReports, type QuestionReportGroup, type QuizReportSummary } from '$lib/api/reports';
 	import { getTags } from '$lib/api/tags';
 	import { t } from '$lib/i18n';
@@ -50,7 +50,7 @@
 		Plus,
 		RotateCw,
 		GripVertical,
-		BarChart3, ChevronUp, ChevronDown, Printer, Flag, CheckCheck } from '@lucide/svelte';
+		BarChart3, ChevronUp, ChevronDown, Printer, Flag, CheckCheck, Shuffle, VolumeX } from '@lucide/svelte';
 
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
@@ -466,6 +466,36 @@
 		regeneratingQuestionId = null;
 	}
 
+	// === Editor: swap a question's song (e.g. one without a preview) ===
+	const canReplaceSongs = $derived(quiz?.canReplaceSongs ?? false);
+	const questionsWithoutPreview = $derived(
+		quiz?.sections.flatMap((s) => s.questions).filter((q) => q.song && !q.song.previewUrl).length ?? 0
+	);
+	let replaceTarget = $state<Question | null>(null);
+	let replacingQuestionId = $state<string | null>(null);
+
+	async function confirmReplaceSong() {
+		const question = replaceTarget;
+		if (!quiz || !question || replacingQuestionId) return;
+		replaceTarget = null;
+		replacingQuestionId = question.id;
+		const result = await replaceQuestionSong(quiz.id, question.id);
+		if (result.success) {
+			for (const section of quiz.sections) {
+				const i = section.questions.findIndex((q) => q.id === question.id);
+				if (i !== -1) section.questions[i] = { ...section.questions[i], ...result.data };
+			}
+			quiz.regenerationsUsed = (quiz.regenerationsUsed ?? 0) + 1;
+			toast.success(
+				result.data.song?.previewUrl ? $t('songSwap.toast.success') : $t('songSwap.toast.successNoPreview')
+			);
+			void refreshStatusAfterEdit();
+		} else {
+			toast.error($t('songSwap.toast.error'), { description: translateError(result.error) });
+		}
+		replacingQuestionId = null;
+	}
+
 	function setQuestionText(questionId: string, text: string, answer: string) {
 		if (!quiz) return;
 		for (const section of quiz.sections) {
@@ -811,6 +841,20 @@
 			</div>
 		{/if}
 
+		<!-- Songs without a preview clip -->
+		{#if canEdit && questionsWithoutPreview > 0}
+			<div
+				class="mb-6 flex items-start gap-3 rounded-lg border border-amber-500/50 bg-amber-500/5 p-4 text-sm"
+				role="status"
+			>
+				<VolumeX class="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+				<p>
+					{$t('songSwap.summary', { values: { count: questionsWithoutPreview } })}
+					{canReplaceSongs ? $t('songSwap.summaryHintSwap') : $t('songSwap.summaryHintDelete')}
+				</p>
+			</div>
+		{/if}
+
 		<!-- Automated moderation feedback (sent back to draft) -->
 		{#if isDraft && quiz.moderationFeedback}
 			<Card.Root class="mb-6 border-amber-500/50 bg-amber-500/5" role="status">
@@ -1003,6 +1047,16 @@
 																<div class="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
 																	<Music class="h-4 w-4 shrink-0" />
 																	<span class="truncate">{question.song.title} • {question.song.artist}</span>
+																	{#if !question.song.previewUrl}
+																		<Badge
+																			variant="outline"
+																			class="shrink-0 gap-1 border-amber-500/50 text-amber-700 dark:text-amber-400"
+																			title={$t('songSwap.noPreviewTooltip')}
+																		>
+																			<VolumeX class="h-3 w-3" aria-hidden="true" />
+																			{$t('songSwap.noPreview')}
+																		</Badge>
+																	{/if}
 																	<a
 																		href="https://open.spotify.com/track/{question.song.identifier}"
 																		target="_blank"
@@ -1045,6 +1099,26 @@
 																		<ChevronDown class="h-4 w-4" />
 																	</Button>
 																{/if}
+																<Button
+																	variant="ghost"
+																	size="icon"
+																	onclick={() => (replaceTarget = question)}
+																	disabled={!canReplaceSongs || !canRegenerate || replacingQuestionId === question.id}
+																	title={!canReplaceSongs
+																		? $t('songSwap.unavailable')
+																		: canRegenerate
+																			? $t('songSwap.action', { values: { remaining: regenerationsRemaining } })
+																			: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}
+																	aria-label={!canReplaceSongs
+																		? $t('songSwap.unavailable')
+																		: $t('songSwap.action', { values: { remaining: regenerationsRemaining } })}
+																>
+																	{#if replacingQuestionId === question.id}
+																		<Loader2 class="h-4 w-4 animate-spin" />
+																	{:else}
+																		<Shuffle class="h-4 w-4" />
+																	{/if}
+																</Button>
 																<Button
 																	variant="ghost"
 																	size="icon"
@@ -1112,6 +1186,27 @@
 				{:else}
 					{$t('common.delete')}
 				{/if}
+			</Button>
+		</Dialog.Footer>
+	</Dialog.Content>
+</Dialog.Root>
+
+<!-- Swap song confirmation -->
+<Dialog.Root open={replaceTarget !== null} onOpenChange={(open) => { if (!open) replaceTarget = null; }}>
+	<Dialog.Content>
+		<Dialog.Header>
+			<Dialog.Title>{$t('songSwap.dialog.title')}</Dialog.Title>
+			<Dialog.Description>
+				{$t('songSwap.dialog.description', {
+					values: { song: replaceTarget?.song?.title ?? '', remaining: regenerationsRemaining }
+				})}
+			</Dialog.Description>
+		</Dialog.Header>
+		<Dialog.Footer>
+			<Button variant="outline" onclick={() => (replaceTarget = null)}>{$t('common.cancel')}</Button>
+			<Button onclick={confirmReplaceSong}>
+				<Shuffle class="mr-2 h-4 w-4" />
+				{$t('songSwap.dialog.confirm')}
 			</Button>
 		</Dialog.Footer>
 	</Dialog.Content>

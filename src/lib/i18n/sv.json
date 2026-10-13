@@ -2612,7 +2612,9 @@
 		"QuizReport.RateLimited": "Du har skickat många rapporter. Försök igen om en stund.",
 		"QuizReport.NotFound": "Rapporten hittades inte.",
 		"QuizReport.NotAuthorized": "Du får inte hantera den här rapporten.",
-		"QuizReport.AlreadyClosed": "Rapporten är redan hanterad."
+		"QuizReport.AlreadyClosed": "Rapporten är redan hanterad.",
+		"Quiz.NoSourcePlaylists": "Quizet skapades innan spellisteinformation sparades, så låten kan inte bytas. Ta bort frågan i stället.",
+		"Quiz.NoReplacementSongs": "Alla låtar från quizets spellistor finns redan med i quizet."
 	},
 	"terms": {
 		"pageTitle": "Användarvillkor - Quizlas"
@@ -2752,6 +2754,25 @@
 			"markResolved": "Markera som åtgärdad",
 			"resolved": "Rapporterna är markerade som åtgärdade",
 			"hint": "Rätta frågan eller skriv om den, och markera sedan rapporterna som åtgärdade."
+		}
+	},
+	"songSwap": {
+		"noPreview": "Inget smakprov",
+		"noPreviewTooltip": "Det finns inget 30-sekunders smakprov för den här låten, så spelarna hör ingenting. Byt låt för bättre upplevelse.",
+		"action": "Byt låt ({remaining} omgenereringar kvar)",
+		"unavailable": "Quizet skapades innan spellisteinformation sparades, så låten kan inte bytas. Ta bort frågan i stället.",
+		"summary": "{count, plural, one {# fråga saknar} other {# frågor saknar}} smakprov, så spelarna hör ingenting på {count, plural, one {den} other {dem}}.",
+		"summaryHintSwap": "Byt låt för bättre upplevelse.",
+		"summaryHintDelete": "Ta bort frågorna eller behåll dem utan ljud.",
+		"dialog": {
+			"title": "Byt låt?",
+			"description": "”{song}” byts mot en annan låt från samma spellista – helst en med smakprov – och AI:n skriver en ny fråga. Det använder en omgenerering ({remaining} kvar).",
+			"confirm": "Byt låt"
+		},
+		"toast": {
+			"success": "Låten är bytt och frågan uppdaterad.",
+			"successNoPreview": "Låten är bytt, men inte heller den nya låten har något smakprov.",
+			"error": "Det gick inte att byta låt"
 		}
 	}
 }

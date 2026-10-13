@@ -2612,7 +2612,9 @@
 		"QuizReport.RateLimited": "You've sent a lot of reports. Please try again later.",
 		"QuizReport.NotFound": "The report was not found.",
 		"QuizReport.NotAuthorized": "You're not allowed to handle this report.",
-		"QuizReport.AlreadyClosed": "The report has already been handled."
+		"QuizReport.AlreadyClosed": "The report has already been handled.",
+		"Quiz.NoSourcePlaylists": "This quiz was created before playlist information was saved, so the song can't be swapped. Delete the question instead.",
+		"Quiz.NoReplacementSongs": "All songs from the quiz's playlists are already in the quiz."
 	},
 	"terms": {
 		"pageTitle": "Terms of Service - Quizlas"
@@ -2752,6 +2754,25 @@
 			"markResolved": "Mark as fixed",
 			"resolved": "The reports are marked as fixed",
 			"hint": "Fix or rewrite the question, then mark the reports as fixed."
+		}
+	},
+	"songSwap": {
+		"noPreview": "No preview",
+		"noPreviewTooltip": "There is no 30-second preview for this song, so players will hear nothing. Swap the song for a better experience.",
+		"action": "Swap song ({remaining} regenerations left)",
+		"unavailable": "This quiz was created before playlist information was saved, so the song can't be swapped. Delete the question instead.",
+		"summary": "{count, plural, one {# question has} other {# questions have}} no preview, so players will hear nothing for {count, plural, one {it} other {them}}.",
+		"summaryHintSwap": "Swap the songs for a better experience.",
+		"summaryHintDelete": "Delete the questions or keep them without audio.",
+		"dialog": {
+			"title": "Swap song?",
+			"description": "“{song}” is replaced with another song from the same playlist – preferably one with a preview – and the AI writes a new question. This uses one regeneration ({remaining} left).",
+			"confirm": "Swap song"
+		},
+		"toast": {
+			"success": "The song was swapped and the question updated.",
+			"successNoPreview": "The song was swapped, but the new song has no preview either.",
+			"error": "The song could not be swapped"
 		}
 	}
 }
