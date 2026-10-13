@@ -1,0 +1,13 @@
+import { api } from './client';
+import type { Result } from '$lib/types/api';
+import type { CreatedLiveGame, LiveGameInfo } from '$lib/types/live-game';
+
+/** Creates a phone-multiplayer game (requires login). */
+export async function createLiveGame(quizId: string, teams: string[]): Promise<Result<CreatedLiveGame>> {
+	return api.post<CreatedLiveGame>('/api/live-games', { quizId, teams });
+}
+
+/** Public lookup used by the join page to validate a code. */
+export async function getLiveGameInfo(code: string): Promise<Result<LiveGameInfo>> {
+	return api.get<LiveGameInfo>(`/api/live-games/${encodeURIComponent(code)}`, { requiresAuth: false });
+}

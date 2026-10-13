@@ -35,7 +35,9 @@
 		"vite": "^7.3.1"
 	},
 	"dependencies": {
+		"@microsoft/signalr": "10.0.0",
 		"@resvg/resvg-js": "^2.6.2",
+		"qrcode": "1.5.4",
 		"satori": "^0.19.1",
 		"sharp": "^0.34.5",
 		"svelte-i18n": "^4.0.1"

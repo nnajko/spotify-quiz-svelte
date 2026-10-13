@@ -2,82 +2,131 @@
 	import { onMount, onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import ErrorState, { errorKindFromCode } from '$lib/components/app/ErrorState.svelte';
+	import { loginUrl } from '$lib/utils/redirect';
+	import type { HubConnection } from '@microsoft/signalr';
+	import { toast } from 'svelte-sonner';
 	import { getPublicQuiz } from '$lib/api/quizzes';
 	import { startQuizPlay, completeQuizPlay } from '$lib/api/play-tracking';
+	import { createLiveGame } from '$lib/api/live-games';
+	import { createGameConnection, ensureStarted, hubErrorKey } from '$lib/live/game-connection';
+	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
 	import { trackQuizStart } from '$lib/analytics';
 	import type { Quiz, Question, Section } from '$lib/types/api';
+	import type { LiveGameHostView } from '$lib/types/live-game';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
-	import { Separator } from '$lib/components/ui/separator';
-	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import HostAudioPlayer from '$lib/components/host/HostAudioPlayer.svelte';
+	import JoinQrCode from '$lib/components/host/JoinQrCode.svelte';
 	import {
 		Play,
 		ChevronRight,
+		ChevronLeft,
 		Eye,
 		AlertCircle,
-		Disc3,
-		ExternalLink,
 		Monitor,
+		Smartphone,
 		Star,
-		Music
+		Music,
+		Maximize,
+		Minimize,
+		X,
+		Plus,
+		Minus,
+		Trophy,
+		CheckCircle2,
+		XCircle,
+		Users,
+		Keyboard,
+		Copy,
+		WifiOff
 	} from '@lucide/svelte';
 
-	// State
+	type Mode = 'single' | 'phone';
+	type SingleState = 'intro' | 'section-intro' | 'playing' | 'decisive';
+	interface FlatQuestion {
+		section: Section;
+		sectionIndex: number;
+		question: Question;
+	}
+
+	const quizId = $derived(page.params.quizId);
+	const hostStorageKey = $derived(`live_host_${quizId}`);
+
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);
-	let gameState = $state<'intro' | 'section-intro' | 'playing' | 'decisive'>('intro');
-	let currentSectionIndex = $state(0);
-	let currentQuestionIndex = $state(0);
+	let errorCode = $state<string | null>(null);
+	const hostErrorKind = $derived(errorKindFromCode(errorCode ?? 'Quiz.NotFound'));
+
+	// Mode selection (intro)
+	let mode = $state<Mode>('single');
+	let teamMode = $state(false);
+	let teamNames = $state<string[]>([]);
+	let isCreating = $state(false);
+	let resumable = $state(false);
+
+	// Single-screen state
+	let singleState = $state<SingleState>('intro');
+	let index = $state(0);
 	let showAnswer = $state(false);
-	
-	// Decisive question state
 	let showDecisiveAnswer = $state(false);
 
-	const quizId = $derived(page.params.quizId);
-	const currentSection = $derived(quiz?.sections[currentSectionIndex] ?? null);
-	const currentQuestion = $derived(currentSection?.questions[currentQuestionIndex] ?? null);
-	const totalQuestions = $derived(
-		quiz?.sections.reduce((sum, s) => sum + s.questions.length, 0) ?? 0
+	// Phone-mode state
+	let connection: HubConnection | null = null;
+	let hostView = $state<LiveGameHostView | null>(null);
+	let liveCode = $state<string | null>(null);
+	let connectionLost = $state(false);
+
+	let player = $state<HostAudioPlayer | null>(null);
+	let isFullscreen = $state(false);
+
+	const flat = $derived<FlatQuestion[]>(
+		quiz?.sections.flatMap((section, sectionIndex) =>
+			section.questions.map((question) => ({ section, sectionIndex, question }))
+		) ?? []
 	);
+	const totalQuestions = $derived(flat.length);
 
-	// Get current song info
-	const currentSong = $derived(currentQuestion?.song ?? null);
-	const spotifyTrackId = $derived(currentSong?.identifier ?? null);
-	const previewUrl = $derived(currentSong?.previewUrl ?? null);
-
-	// Calculate current question number overall
-	const currentQuestionNumber = $derived(() => {
-		if (!quiz) return 0;
-		let count = 0;
-		for (let i = 0; i < currentSectionIndex; i++) {
-			count += quiz.sections[i].questions.length;
-		}
-		return count + currentQuestionIndex + 1;
-	});
-
-	// Progress percentage
-	const progress = $derived(totalQuestions > 0 ? (currentQuestionNumber() / totalQuestions) * 100 : 0);
-
-	// Check if this is the last question
-	const isLastQuestion = $derived(() => {
-		if (!quiz || !currentSection) return false;
-		return (
-			currentSectionIndex === quiz.sections.length - 1 &&
-			currentQuestionIndex === currentSection.questions.length - 1
-		);
-	});
+	const isHosting = $derived(mode === 'phone' ? hostView !== null : singleState !== 'intro');
+	const phase = $derived(hostView?.phase ?? null);
+	const currentIndex = $derived(mode === 'phone' ? (hostView?.currentIndex ?? -1) : index);
+	const current = $derived(currentIndex >= 0 ? (flat[currentIndex] ?? null) : null);
+	const isQuestionStage = $derived(
+		mode === 'phone'
+			? phase === 'Question' || phase === 'Reveal'
+			: singleState === 'playing'
+	);
+	const revealed = $derived(mode === 'phone' ? phase === 'Reveal' || phase === 'Scoreboard' : showAnswer);
+	const isDecisiveStage = $derived(
+		mode === 'phone' ? phase === 'Decisive' || phase === 'DecisiveReveal' : singleState === 'decisive'
+	);
+	const decisiveRevealed = $derived(mode === 'phone' ? phase === 'DecisiveReveal' : showDecisiveAnswer);
+	const progress = $derived(
+		totalQuestions > 0 ? (Math.max(0, currentIndex + 1) / totalQuestions) * 100 : 0
+	);
+	const joinUrl = $derived(
+		liveCode && typeof window !== 'undefined' ? `${window.location.origin}/join/${liveCode}` : ''
+	);
+	const joinUrlLabel = $derived(joinUrl.replace(/^https?:\/\//, ''));
 
 	onMount(async () => {
+		document.addEventListener('fullscreenchange', onFullscreenChange);
 		await loadQuiz();
+		resumable = readHostSession() !== null;
 	});
 
 	onDestroy(() => {
-		// PreviewPlayer pauses its own audio on unmount.
+		if (typeof document !== 'undefined') {
+			document.removeEventListener('fullscreenchange', onFullscreenChange);
+		}
+		connection?.stop();
 	});
 
 	async function loadQuiz() {
@@ -94,6 +143,7 @@
 		const result = await getPublicQuiz(id);
 		if (result.success) {
 			quiz = result.data;
+			teamNames = [1, 2].map((n) => $t('live.host.teamName', { values: { number: n } }));
 			// One hosted session = one analytics row, regardless of participant count.
 			startQuizPlay(id, 'hosted').then((r) => {
 				if (r.success) {
@@ -102,413 +152,850 @@
 			});
 		} else {
 			error = translateError(result.error);
+			errorCode = result.error.code;
 		}
 
 		isLoading = false;
 	}
 
-	function startHosting() {
-		currentSectionIndex = 0;
-		currentQuestionIndex = 0;
+	// ──────────────────────────────────────────────
+	// Single-screen flow
+	// ──────────────────────────────────────────────
+
+	function startSingle() {
+		index = 0;
 		showAnswer = false;
 		if (quizId) trackQuizStart(quizId, 'host');
-		// Show section-intro for multi-section quizzes; otherwise jump straight in.
-		gameState = (quiz && quiz.sections.length > 1) ? 'section-intro' : 'playing';
+		singleState = quiz && quiz.sections.length > 1 ? 'section-intro' : 'playing';
 	}
 
-	function startSection() {
-		showAnswer = false;
-		gameState = 'playing';
-	}
-
-	function revealAnswer() {
-		showAnswer = true;
-		// Don't pause music - host can manually control playback if needed
-	}
-
-	function nextQuestion() {
-		if (!quiz || !currentSection) return;
-
-		showAnswer = false;
-
-		if (currentQuestionIndex < currentSection.questions.length - 1) {
-			currentQuestionIndex++;
-		} else if (currentSectionIndex < quiz.sections.length - 1) {
-			currentSectionIndex++;
-			currentQuestionIndex = 0;
-			gameState = 'section-intro';
-		} else if (quiz.decisiveQuestion && quiz.decisiveQuestion.trim()) {
-			gameState = 'decisive';
+	function singleNext() {
+		if (!quiz) return;
+		if (singleState === 'section-intro') {
+			singleState = 'playing';
+			return;
+		}
+		if (singleState === 'decisive') {
+			if (!showDecisiveAnswer) showDecisiveAnswer = true;
+			else finishSingle();
+			return;
+		}
+		if (index < flat.length - 1) {
+			const nextSection = flat[index + 1].sectionIndex !== flat[index].sectionIndex;
+			index++;
+			showAnswer = false;
+			if (nextSection) singleState = 'section-intro';
+		} else if (quiz.decisiveQuestion?.trim()) {
+			singleState = 'decisive';
 		} else {
-			finishQuiz();
+			finishSingle();
 		}
 	}
 
-	function revealDecisiveAnswer() {
-		showDecisiveAnswer = true;
+	function singlePrevious() {
+		if (singleState === 'decisive') {
+			singleState = 'playing';
+			index = flat.length - 1;
+			showAnswer = true;
+			return;
+		}
+		if (index > 0) {
+			index--;
+			// Earlier questions were already played - show them with the answer
+			showAnswer = true;
+			singleState = 'playing';
+		}
 	}
 
-	function finishQuiz() {
+	function finishSingle() {
 		const sessionId = sessionStorage.getItem(`quiz_play_session_host_${quizId}`);
 		if (sessionId) {
 			completeQuizPlay(sessionId);
 			sessionStorage.removeItem(`quiz_play_session_host_${quizId}`);
 		}
+		exitFullscreen();
 		goto(`/host/${quizId}/summary`);
 	}
+
+	// ──────────────────────────────────────────────
+	// Phone mode
+	// ──────────────────────────────────────────────
+
+	function readHostSession(): { code: string; hostKey: string } | null {
+		try {
+			const raw = sessionStorage.getItem(hostStorageKey);
+			return raw ? JSON.parse(raw) : null;
+		} catch {
+			return null;
+		}
+	}
+
+	function writeHostSession(value: { code: string; hostKey: string } | null) {
+		try {
+			if (value) sessionStorage.setItem(hostStorageKey, JSON.stringify(value));
+			else sessionStorage.removeItem(hostStorageKey);
+		} catch {
+			// ignore (private mode)
+		}
+	}
+
+	function getConnection(): HubConnection {
+		if (connection) return connection;
+		connection = createGameConnection();
+		connection.on('HostState', (view: LiveGameHostView) => {
+			hostView = view;
+		});
+		connection.onreconnecting(() => (connectionLost = true));
+		connection.onreconnected(async () => {
+			const session = readHostSession();
+			if (session && connection) {
+				try {
+					hostView = await connection.invoke<LiveGameHostView>('HostConnect', session.code, session.hostKey);
+					connectionLost = false;
+				} catch {
+					connectionLost = true;
+				}
+			}
+		});
+		connection.onclose(() => {
+			if (hostView) connectionLost = true;
+		});
+		return connection;
+	}
+
+	async function connectHost(code: string, hostKey: string): Promise<boolean> {
+		try {
+			const conn = getConnection();
+			await ensureStarted(conn);
+			hostView = await conn.invoke<LiveGameHostView>('HostConnect', code, hostKey);
+			liveCode = code;
+			connectionLost = false;
+			return true;
+		} catch (err) {
+			toast.error($t(hubErrorKey(err)));
+			return false;
+		}
+	}
+
+	async function createPhoneGame() {
+		if (!quizId) return;
+		isCreating = true;
+		const teams = teamMode ? teamNames.map((n) => n.trim()) : [];
+		const result = await createLiveGame(quizId, teams);
+		if (!result.success) {
+			isCreating = false;
+			const key = `live.errors.${result.error.code.replace('LiveGame.', '').replace(/^./, (c) => c.toLowerCase())}`;
+			const message = $t(key);
+			toast.error(message === key ? translateError(result.error) : message);
+			return;
+		}
+		writeHostSession(result.data);
+		if (await connectHost(result.data.code, result.data.hostKey)) {
+			trackQuizStart(quizId, 'host');
+		}
+		isCreating = false;
+	}
+
+	async function resumePhoneGame() {
+		const session = readHostSession();
+		if (!session) return;
+		mode = 'phone';
+		if (!(await connectHost(session.code, session.hostKey))) {
+			writeHostSession(null);
+			resumable = false;
+		}
+	}
+
+	async function hostInvoke(method: string, ...args: unknown[]) {
+		if (!connection) return;
+		try {
+			await connection.invoke(method, ...args);
+		} catch (err) {
+			toast.error($t(hubErrorKey(err)));
+		}
+	}
+
+	async function endPhoneGame() {
+		if (!confirm($t('live.host.endConfirm'))) return;
+		await hostInvoke('Finish');
+	}
+
+	function kick(playerId: string, name: string) {
+		if (confirm($t('live.host.kickConfirm', { values: { name } }))) {
+			hostInvoke('Kick', playerId);
+		}
+	}
+
+	function newPhoneGame() {
+		connection?.stop();
+		connection = null;
+		hostView = null;
+		liveCode = null;
+		writeHostSession(null);
+		resumable = false;
+	}
+
+	async function copyJoinLink() {
+		try {
+			await navigator.clipboard.writeText(joinUrl);
+			toast.success($t('live.host.copied'));
+		} catch {
+			// Clipboard blocked - the URL is visible on screen anyway
+		}
+	}
+
+	// ──────────────────────────────────────────────
+	// Shared controls (buttons + keyboard)
+	// ──────────────────────────────────────────────
+
+	function next() {
+		if (mode === 'phone') {
+			if (phase === 'Lobby') hostInvoke('Start');
+			else if (phase !== 'Finished') hostInvoke('Next');
+		} else {
+			singleNext();
+		}
+	}
+
+	function previous() {
+		if (mode === 'phone') hostInvoke('Previous');
+		else singlePrevious();
+	}
+
+	function reveal() {
+		if (mode === 'phone') {
+			if (phase === 'Question' || phase === 'Decisive') hostInvoke('Reveal');
+		} else if (singleState === 'playing') {
+			showAnswer = true;
+		} else if (singleState === 'decisive') {
+			showDecisiveAnswer = true;
+		}
+	}
+
+	async function toggleFullscreen() {
+		try {
+			if (document.fullscreenElement) await document.exitFullscreen();
+			else await document.documentElement.requestFullscreen();
+		} catch {
+			// Fullscreen not allowed (e.g. iOS Safari) - ignore
+		}
+	}
+
+	function exitFullscreen() {
+		if (typeof document !== 'undefined' && document.fullscreenElement) {
+			document.exitFullscreen().catch(() => {});
+		}
+	}
+
+	function onFullscreenChange() {
+		isFullscreen = !!document.fullscreenElement;
+	}
+
+	function handleKeydown(event: KeyboardEvent) {
+		if (!isHosting || event.metaKey || event.ctrlKey || event.altKey) return;
+		const target = event.target as HTMLElement | null;
+		if (target?.closest('input, textarea, select, [contenteditable="true"]')) return;
+		// Let Enter/Space activate a focused button normally
+		if ((event.key === 'Enter' || event.key === ' ') && target?.closest('button, a')) return;
+
+		switch (event.key) {
+			case ' ':
+				event.preventDefault();
+				player?.toggle();
+				break;
+			case 'r':
+			case 'R':
+			case 'Enter':
+				event.preventDefault();
+				reveal();
+				break;
+			case 'ArrowRight':
+				event.preventDefault();
+				next();
+				break;
+			case 'ArrowLeft':
+				event.preventDefault();
+				previous();
+				break;
+			case 'f':
+			case 'F':
+				event.preventDefault();
+				toggleFullscreen();
+				break;
+			case 's':
+			case 'S':
+				if (mode === 'phone' && (phase === 'Question' || phase === 'Reveal')) {
+					event.preventDefault();
+					hostInvoke('ShowScoreboard');
+				}
+				break;
+		}
+	}
+
+	function exitHosting() {
+		exitFullscreen();
+		goto(`/quiz/${quizId}`);
+	}
+
+	const shortcuts = [
+		{ keys: 'Space', label: 'live.host.shortcuts.playPause' },
+		{ keys: 'R / Enter', label: 'live.host.shortcuts.reveal' },
+		{ keys: '→', label: 'live.host.shortcuts.next' },
+		{ keys: '←', label: 'live.host.shortcuts.previous' },
+		{ keys: 'S', label: 'live.host.shortcuts.scoreboard' },
+		{ keys: 'F', label: 'live.host.shortcuts.fullscreen' }
+	];
 </script>
+
+<svelte:window onkeydown={handleKeydown} />
 
 <svelte:head>
 	<title>{quiz?.title ? $t('host.pageTitle', { values: { title: quiz.title } }) : $t('host.pageTitleLoading')}</title>
 </svelte:head>
 
-<div class="min-h-screen bg-background">
-	<!-- Header -->
-	<header class="border-b">
-		<div class="container flex h-14 items-center">
-			<a href="/" class="flex items-center gap-2">
-				<div class="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-					<Music class="h-4 w-4 text-primary-foreground" />
-				</div>
-				<span class="font-bold">{$t('common.brand')}</span>
-			</a>
-			{#if gameState === 'playing'}
-				<Badge variant="secondary" class="ml-4">
-					<Monitor class="h-3 w-3 mr-1" />
-					Host Mode
-				</Badge>
-			{/if}
-		</div>
-	</header>
+<div class="min-h-dvh bg-background">
+	{#if !isHosting}
+		<header class="border-b">
+			<div class="container flex h-14 items-center">
+				<a href="/" class="flex items-center gap-2">
+					<div class="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
+						<Music class="h-4 w-4 text-primary-foreground" />
+					</div>
+					<span class="font-bold">{$t('common.brand')}</span>
+				</a>
+			</div>
+		</header>
+	{/if}
 
-	<main class="container py-8">
-		{#if isLoading}
-			<Card.Root class="max-w-3xl mx-auto">
+	{#if isLoading}
+		<main id="main-content" class="container py-8">
+			<Card.Root class="mx-auto max-w-3xl">
 				<Card.Header>
-					<Skeleton class="h-8 w-3/4 mb-2" />
+					<Skeleton class="mb-2 h-8 w-3/4" />
 					<Skeleton class="h-4 w-full" />
 				</Card.Header>
 				<Card.Content>
 					<Skeleton class="h-32 w-full" />
 				</Card.Content>
 			</Card.Root>
-		{:else if error}
-			<Card.Root class="max-w-3xl mx-auto">
-				<Card.Content class="flex flex-col items-center py-12">
-					<AlertCircle class="h-12 w-12 text-destructive mb-4" />
-					<h2 class="text-xl font-semibold mb-2">{$t('host.notFound.title')}</h2>
-					<p class="text-muted-foreground text-center mb-4">{error}</p>
-					<Button href="/">{$t('common.goHome')}</Button>
-				</Card.Content>
-			</Card.Root>
-		{:else if quiz && gameState === 'intro'}
-			<!-- Intro Screen -->
-			<Card.Root class="max-w-3xl mx-auto">
+		</main>
+	{:else if error || !quiz}
+		<main id="main-content" class="container py-8">
+			<ErrorState
+				kind={hostErrorKind}
+				title={hostErrorKind === 'not-found' ? $t('host.notFound.title') : undefined}
+				message={hostErrorKind === 'generic' ? error : null}
+				onRetry={loadQuiz}
+				backHref="/explore"
+				backLabel={$t('ux.quizPage.exploreOthers')}
+			/>
+		</main>
+	{:else if !isHosting}
+		<!-- ───────────── Intro / setup ───────────── -->
+		<main id="main-content" class="container py-8">
+			<Card.Root class="mx-auto max-w-3xl">
 				<Card.Header class="text-center">
-					<div class="flex h-16 w-16 items-center justify-center rounded-full bg-primary/20 mx-auto mb-4">
-						<Monitor class="h-8 w-8 text-primary" />
+					<Card.Title class="text-2xl">{quiz.title}</Card.Title>
+					{#if quiz.description}
+						<Card.Description class="text-base">{quiz.description}</Card.Description>
+					{/if}
+					<div class="mt-3 flex justify-center gap-2">
+						<Badge variant="secondary">{$t('quizzes.section', { values: { count: quiz.sections.length } })}</Badge>
+						<Badge variant="outline">{$t('quizzes.question', { values: { count: totalQuestions } })}</Badge>
 					</div>
-					<Card.Title class="text-2xl">{$t('host.intro.title')}</Card.Title>
-					<Card.Description class="text-base">{$t('host.intro.description')}</Card.Description>
 				</Card.Header>
-				<Card.Content>
-					<!-- Quiz Info -->
-					<div class="text-center mb-6">
-						<h3 class="text-xl font-semibold">{quiz.title}</h3>
-						<p class="text-muted-foreground">{quiz.description}</p>
-						<div class="flex justify-center gap-4 mt-3">
-							<Badge variant="secondary" class="text-sm py-1 px-3">
-								{$t('quizzes.section', { values: { count: quiz.sections.length } })}
-							</Badge>
-							<Badge variant="outline" class="text-sm py-1 px-3">
-								{$t('quizzes.question', { values: { count: totalQuestions } })}
-							</Badge>
-						</div>
-					</div>
-
-					<Separator class="my-6" />
-
-					<!-- Sections Preview -->
-					<div class="space-y-4">
-						<h4 class="font-semibold">{$t('host.intro.sections')}</h4>
-						{#each quiz.sections as section, i}
-							<div class="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-								<div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-sm font-medium">
-									{i + 1}
-								</div>
-								<div>
-									<p class="font-medium">{section.title}</p>
-									<p class="text-sm text-muted-foreground">
-										{$t('quizzes.question', { values: { count: section.questions.length } })}
-									</p>
-								</div>
-							</div>
-						{/each}
-					</div>
-				</Card.Content>
-				<Card.Footer class="justify-center">
-					<Button
-						size="lg"
-						onclick={startHosting}
-					>
-						<Play class="mr-2 h-5 w-5" />
-						{$t('host.intro.startButton')}
-					</Button>
-				</Card.Footer>
-			</Card.Root>
-		{:else if quiz && gameState === 'section-intro' && currentSection}
-			<!-- Section Intro Screen -->
-			<Card.Root class="max-w-2xl mx-auto">
-				<Card.Content class="flex flex-col items-center text-center py-12 gap-6">
-					<Badge variant="outline" class="text-sm py-1 px-3">
-						{$t('host.sectionIntro.title', { values: { number: currentSectionIndex + 1, total: quiz.sections.length } })}
-					</Badge>
-					<h2 class="text-3xl md:text-4xl font-bold tracking-tight">{currentSection.title}</h2>
-					<p class="text-muted-foreground">
-						{$t('host.sectionIntro.questionCount', { values: { count: currentSection.questions.length } })}
-					</p>
-					<Button size="lg" onclick={startSection} class="h-12 px-8 gap-2">
-						<Play class="h-5 w-5" />
-						{$t('host.sectionIntro.startButton')}
-					</Button>
-				</Card.Content>
-			</Card.Root>
-		{:else if quiz && gameState === 'playing' && currentSection && currentQuestion}
-			<!-- Playing Screen - Game Show Style -->
-			<div class="max-w-3xl mx-auto">
-				<!-- Progress Section -->
-				<div class="mb-8">
-					<div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
-						<span class="text-lg font-bold">
-							{$t('host.game.questionOf', { values: { current: currentQuestionNumber(), total: totalQuestions } })}
-						</span>
-						<Badge variant="secondary" class="text-sm py-1.5 px-4 w-fit">
-							<Music class="h-4 w-4 mr-2" />
-							{$t('host.game.section', { values: { number: currentSectionIndex + 1, title: currentSection.title } })}
-						</Badge>
-					</div>
-				<!-- Gradient Progress Bar -->
-				<div class="h-3 rounded-full bg-muted overflow-hidden shadow-inner" role="progressbar" aria-valuenow={Math.round(progress)} aria-valuemin={0} aria-valuemax={100} aria-label={$t('host.game.questionOf', { values: { current: currentQuestionNumber(), total: totalQuestions } })}>
-					<div
-						class="h-full bg-gradient-to-r from-green-500 via-green-400 to-emerald-500 transition-all duration-500 ease-out"
-						style="width: {progress}%"
-					></div>
-				</div>
-				</div>
-
-				{#if !showAnswer}
-					<!-- BEFORE REVEAL: Game Show Layout -->
-					
-					<!-- Now Playing - Compact inline bar -->
-					<div class="mb-6 flex items-center justify-between gap-4 px-4 py-3 rounded-lg border border-green-500/30 bg-green-500/5">
-						<div class="flex items-center gap-3">
-							<Disc3 class="h-5 w-5 text-green-500" />
-							<span class="text-sm font-medium text-green-600 dark:text-green-400 uppercase tracking-wider">
-								{$t('host.game.playMusic')}
-							</span>
-						</div>
-
-						<div class="flex items-center gap-2">
-							<PreviewPlayer
-								previewUrl={previewUrl}
-								spotifyTrackId={spotifyTrackId ?? undefined}
-								hostMode={true}
-							/>
-						</div>
-					</div>
-
-					<!-- Questions Card - Two sections with clear visual hierarchy -->
-					<Card.Root class="mb-8 shadow-xl border-2">
-						<Card.Content class="p-0">
-							<!-- Artist Section -->
-							<div class="p-6 bg-muted/30 border-b">
-								<div class="flex items-center gap-3 mb-3">
-									<div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
-										<Music class="h-5 w-5 text-primary" />
-									</div>
-									<span class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-										{$t('host.game.artistLabel')}
+				<Card.Content class="space-y-6">
+					<fieldset>
+						<legend class="mb-3 font-semibold">{$t('live.host.modeTitle')}</legend>
+						<div class="grid gap-3 sm:grid-cols-2">
+							{#each [
+								{ value: 'single' as Mode, icon: Monitor, title: 'live.host.singleTitle', description: 'live.host.singleDescription' },
+								{ value: 'phone' as Mode, icon: Smartphone, title: 'live.host.phoneTitle', description: 'live.host.phoneDescription' }
+							] as option (option.value)}
+								<button
+									type="button"
+									class="flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {mode === option.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}"
+									aria-pressed={mode === option.value}
+									onclick={() => (mode = option.value)}
+								>
+									<option.icon class="mt-0.5 size-6 shrink-0 text-primary" />
+									<span>
+										<span class="block font-semibold">{$t(option.title)}</span>
+										<span class="block text-sm text-muted-foreground">{$t(option.description)}</span>
 									</span>
-								</div>
-							<p class="text-2xl md:text-3xl font-bold pl-13">
-								{$t('host.game.artistQuestion')}
-							</p>
-							</div>
-							
-							<!-- Question Section - More prominent -->
-							<div class="p-6 bg-primary/5">
-								<div class="flex items-center gap-3 mb-3">
-									<div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
-										<span class="text-primary font-bold">?</span>
-									</div>
-									<span class="text-sm font-semibold uppercase tracking-wider text-primary">
-										{$t('host.game.questionLabel')}
-									</span>
-								</div>
-								<p class="text-2xl md:text-3xl font-bold pl-13">
-									{currentQuestion.question}
-								</p>
-							</div>
-						</Card.Content>
-					</Card.Root>
+								</button>
+							{/each}
+						</div>
+					</fieldset>
 
-					<!-- Host Action Buttons - Large and prominent -->
-					<div class="flex flex-col sm:flex-row justify-center gap-4">
-						<Button 
-							size="lg" 
-							onclick={revealAnswer}
-							class="h-14 px-8 text-lg gap-3 shadow-lg hover:shadow-xl transition-shadow"
-						>
-							<Eye class="h-6 w-6" />
-							{$t('host.game.revealAnswer')}
-						</Button>
-						<Button 
-							size="lg" 
-							variant="outline" 
-							onclick={nextQuestion}
-							class="h-14 px-8 text-lg gap-3 border-2"
-						>
-							{$t('host.game.nextQuestion')}
-							<ChevronRight class="h-6 w-6" />
-						</Button>
-					</div>
-				{:else}
-					<!-- AFTER REVEAL: Show answers -->
-					<Card.Root class="mb-6 shadow-xl border-2">
-						<Card.Content class="p-0">
-							<!-- Artist Answer -->
-							<div class="p-6 border-b">
-								<div class="flex items-center gap-3 mb-3">
-									<div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
-										<Music class="h-5 w-5 text-primary" />
-									</div>
-									<span class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-										{$t('host.game.artistLabel')}
+					{#if mode === 'phone'}
+						{#if !auth.isAuthenticated}
+							<div class="flex flex-col items-center gap-3 rounded-lg bg-muted/50 p-4 text-center sm:flex-row sm:justify-between sm:text-left">
+								<p class="text-sm">{$t('live.host.phoneLoginRequired')}</p>
+								<Button href={loginUrl(page.url.pathname)} variant="outline">{$t('live.host.login')}</Button>
+							</div>
+						{:else}
+							<div class="space-y-3 rounded-lg bg-muted/50 p-4">
+								<label class="flex items-start gap-3">
+									<input type="checkbox" bind:checked={teamMode} class="mt-1 size-4 accent-[var(--primary)]" />
+									<span>
+										<span class="block font-medium">{$t('live.host.teamMode')}</span>
+										<span class="block text-sm text-muted-foreground">{$t('live.host.teamModeDescription')}</span>
 									</span>
-								</div>
-								{#if currentSong}
-									<div class="p-4 rounded-lg bg-green-500/10 border-2 border-green-500/30 ml-13">
-										<p class="text-xl font-bold text-green-700 dark:text-green-400">
-											{currentSong.artist}
-										</p>
+								</label>
+								{#if teamMode}
+									<div class="grid gap-2 sm:grid-cols-2">
+										{#each teamNames as _, i (i)}
+											<div class="flex items-center gap-2">
+												<Label for="team-{i}" class="sr-only">{$t('live.host.teamNameLabel', { values: { number: i + 1 } })}</Label>
+												<Input id="team-{i}" bind:value={teamNames[i]} maxlength={24} />
+												{#if teamNames.length > 2}
+													<Button
+														variant="ghost"
+														size="icon"
+														aria-label={$t('live.host.removeTeam', { values: { team: teamNames[i] } })}
+														onclick={() => (teamNames = teamNames.filter((_, j) => j !== i))}
+													>
+														<X class="size-4" />
+													</Button>
+												{/if}
+											</div>
+										{/each}
 									</div>
+									{#if teamNames.length < 8}
+										<Button
+											variant="outline"
+											size="sm"
+											onclick={() => (teamNames = [...teamNames, $t('live.host.teamName', { values: { number: teamNames.length + 1 } })])}
+										>
+											<Plus class="mr-1 size-4" />
+											{$t('live.host.addTeam')}
+										</Button>
+									{/if}
 								{/if}
 							</div>
-							
-							<!-- Question Answer -->
-							<div class="p-6 border-b">
-								<div class="flex items-center gap-3 mb-3">
-									<div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20">
-										<span class="text-primary font-bold">?</span>
-									</div>
-									<span class="text-sm font-semibold uppercase tracking-wider text-primary">
-										{$t('host.game.questionLabel')}
-									</span>
-								</div>
-								<p class="text-lg font-medium mb-3 pl-13">{currentQuestion.question}</p>
-								<div class="p-4 rounded-lg bg-green-500/10 border-2 border-green-500/30 ml-13">
-									<p class="text-xl font-bold text-green-700 dark:text-green-400">
-										{currentQuestion.answer}
-									</p>
-								</div>
-							</div>
-
-							<!-- Song Info -->
-							{#if currentSong}
-								<div class="p-6 bg-muted/30">
-									<div class="flex items-center gap-4">
-										<div class="flex h-14 w-14 items-center justify-center rounded-lg bg-gradient-to-br from-green-500/20 to-green-600/20 border border-green-500/30">
-											<Disc3 class="h-7 w-7 text-green-500" />
-										</div>
-										<div class="flex-1 min-w-0">
-											<p class="text-lg font-bold truncate">{currentSong.title}</p>
-											<p class="text-muted-foreground truncate">
-												{currentSong.artist} • {currentSong.album} ({currentSong.year})
-											</p>
-										</div>
-										<PreviewPlayer
-											previewUrl={previewUrl}
-											spotifyTrackId={spotifyTrackId ?? undefined}
-											songTitle={currentSong.title}
-											songArtist={currentSong.artist}
-											compact={true}
-										/>
-									</div>
-								</div>
-							{/if}
-						</Card.Content>
-					</Card.Root>
-
-					<!-- Next Question Button -->
-					<div class="flex justify-center">
-						<Button 
-							size="lg" 
-							onclick={nextQuestion}
-							class="h-14 px-10 text-lg gap-3 shadow-lg hover:shadow-xl transition-shadow"
-						>
-							{$t('host.game.nextQuestion')}
-							<ChevronRight class="h-6 w-6" />
-						</Button>
-					</div>
-				{/if}
-			</div>
-		{:else if quiz && gameState === 'decisive'}
-			<!-- Decisive Question -->
-			<div class="max-w-2xl mx-auto">
-				<!-- Progress Bar - 100% complete -->
-				<div class="mb-6">
-					<div class="flex justify-between text-sm text-muted-foreground mb-2">
-						<span>{$t('host.decisive.title')}</span>
-						<Badge variant="outline">{$t('host.decisive.subtitle')}</Badge>
-					</div>
-					<div class="h-2 rounded-full bg-muted overflow-hidden">
-						<div class="h-full bg-primary transition-all duration-300" style="width: 100%"></div>
-					</div>
-				</div>
-
-				<!-- Decisive Question Card -->
-				<Card.Root class="mb-6">
-					<Card.Header class="text-center">
-						<div class="flex h-12 w-12 items-center justify-center rounded-full bg-amber-500/20 mx-auto mb-2">
-							<Star class="h-6 w-6 text-amber-500" />
-						</div>
-						<Card.Title>{$t('host.decisive.title')}</Card.Title>
-						<Card.Description>{$t('host.decisive.subtitle')}</Card.Description>
-					</Card.Header>
-					<Card.Content>
-						{#if !showDecisiveAnswer}
-							<p class="text-lg font-semibold text-center">{quiz.decisiveQuestion}</p>
-						{:else}
-							<div class="space-y-4">
-								<p class="text-lg font-semibold">{quiz.decisiveQuestion}</p>
-								<div class="p-4 rounded-lg bg-green-500/10 border border-green-500/30">
-									<p class="text-sm text-muted-foreground">{$t('host.decisive.answer')}</p>
-									<p class="font-medium text-green-700 dark:text-green-400">{quiz.decisiveAnswer}</p>
-								</div>
-							</div>
 						{/if}
-					</Card.Content>
-				</Card.Root>
+					{/if}
 
-				<!-- Host Controls -->
-				<div class="flex justify-center gap-4">
-					{#if !showDecisiveAnswer}
-						<Button size="lg" onclick={revealDecisiveAnswer}>
-							<Eye class="mr-2 h-5 w-5" />
-							{$t('host.decisive.revealAnswer')}
+					<details class="rounded-lg border p-3 text-sm">
+						<summary class="flex cursor-pointer items-center gap-2 font-medium">
+							<Keyboard class="size-4" />
+							{$t('live.host.shortcutsTitle')}
+						</summary>
+						<dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+							{#each shortcuts as shortcut (shortcut.keys)}
+								<dt><kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{shortcut.keys}</kbd></dt>
+								<dd class="text-muted-foreground">{$t(shortcut.label)}</dd>
+							{/each}
+						</dl>
+					</details>
+				</Card.Content>
+				<Card.Footer class="flex flex-col justify-center gap-3 sm:flex-row">
+					{#if mode === 'single'}
+						<Button size="lg" class="h-12 px-8" onclick={startSingle}>
+							<Play class="mr-2 h-5 w-5" />
+							{$t('host.intro.startButton')}
 						</Button>
-						<Button size="lg" variant="outline" onclick={finishQuiz}>
-							{$t('host.decisive.finishQuiz')}
-							<ChevronRight class="ml-2 h-5 w-5" />
+					{:else if auth.isAuthenticated}
+						{#if resumable}
+							<Button size="lg" variant="outline" class="h-12 px-8" onclick={resumePhoneGame}>
+								{$t('live.host.resume')}
+							</Button>
+						{/if}
+						<Button size="lg" class="h-12 px-8" onclick={createPhoneGame} disabled={isCreating}>
+							<Smartphone class="mr-2 h-5 w-5" />
+							{isCreating ? $t('live.host.creating') : $t('live.host.createGame')}
 						</Button>
+					{/if}
+				</Card.Footer>
+			</Card.Root>
+		</main>
+	{:else}
+		<!-- ───────────── Hosting (room-readable) ───────────── -->
+		<div class="flex min-h-dvh flex-col">
+			<div class="flex items-center gap-3 border-b px-4 py-2 md:px-8">
+				<span class="truncate font-semibold">{quiz.title}</span>
+				{#if mode === 'phone' && liveCode}
+					<Badge variant="secondary" class="shrink-0 gap-1">
+						<Smartphone class="size-3" />
+						<span class="font-mono tracking-widest">{liveCode}</span>
+					</Badge>
+				{/if}
+				{#if connectionLost}
+					<Badge variant="destructive" class="shrink-0 gap-1" role="status">
+						<WifiOff class="size-3" />
+						{$t('live.host.connectionLost')}
+					</Badge>
+				{/if}
+				<div class="ml-auto flex items-center gap-1">
+					<Button
+						variant="ghost"
+						size="icon"
+						onclick={toggleFullscreen}
+						aria-label={isFullscreen ? $t('live.host.exitFullscreen') : $t('live.host.fullscreen')}
+						title={isFullscreen ? $t('live.host.exitFullscreen') : $t('live.host.fullscreen')}
+					>
+						{#if isFullscreen}<Minimize class="size-5" />{:else}<Maximize class="size-5" />{/if}
+					</Button>
+					{#if mode === 'phone' && phase !== 'Finished'}
+						<Button variant="ghost" size="sm" onclick={endPhoneGame}>{$t('live.host.endGame')}</Button>
 					{:else}
-						<Button size="lg" onclick={finishQuiz}>
-							{$t('host.decisive.finishQuiz')}
-							<ChevronRight class="ml-2 h-5 w-5" />
+						<Button variant="ghost" size="icon" onclick={exitHosting} aria-label={$t('live.host.exit')} title={$t('live.host.exit')}>
+							<X class="size-5" />
 						</Button>
 					{/if}
 				</div>
 			</div>
-		{/if}
-	</main>
+
+			{#if currentIndex >= 0 && (isQuestionStage || phase === 'Scoreboard')}
+				<div
+					class="h-2 bg-muted"
+					role="progressbar"
+					aria-valuenow={Math.round(progress)}
+					aria-valuemin={0}
+					aria-valuemax={100}
+					aria-label={$t('host.game.questionOf', { values: { current: currentIndex + 1, total: totalQuestions } })}
+				>
+					<div class="h-full bg-primary transition-all duration-500 motion-reduce:transition-none" style="width: {progress}%"></div>
+				</div>
+			{/if}
+
+			<div class="flex flex-1 flex-col gap-6 p-4 md:p-8 {mode === 'phone' && phase !== 'Lobby' && phase !== 'Finished' ? 'lg:grid lg:grid-cols-[1fr_22rem]' : ''}">
+				<main id="main-content" class="flex min-w-0 flex-1 flex-col">
+					{#if mode === 'phone' && phase === 'Lobby' && hostView}
+						<!-- Lobby: join instructions -->
+						<div class="grid flex-1 items-center gap-8 lg:grid-cols-[auto_1fr]">
+							<div class="flex flex-col items-center gap-4 text-center">
+								<JoinQrCode url={joinUrl} class="size-56 md:size-72" />
+								<Button variant="outline" size="sm" onclick={copyJoinLink}>
+									<Copy class="mr-2 size-4" />
+									{$t('live.host.copyLink')}
+								</Button>
+							</div>
+							<div class="space-y-6 text-center lg:text-left">
+								<p class="text-[clamp(1.25rem,2.5vw,2rem)] text-muted-foreground">
+									{$t('live.host.joinAt', { values: { url: joinUrlLabel.replace(/\/[A-Z0-9]{6}$/, '') } })}
+								</p>
+								<p class="font-mono text-[clamp(3.5rem,10vw,9rem)] font-extrabold leading-none tracking-[0.15em] text-primary">
+									{liveCode}
+								</p>
+								<p class="text-muted-foreground">{$t('live.host.orScan')}</p>
+								<div>
+									<p class="mb-3 flex items-center justify-center gap-2 text-lg font-semibold lg:justify-start">
+										<Users class="size-5" />
+										{$t('live.host.playersJoined', { values: { count: hostView.players.length } })}
+									</p>
+									{#if hostView.players.length === 0}
+										<p class="animate-pulse text-muted-foreground motion-reduce:animate-none">{$t('live.host.waitingForPlayers')}</p>
+									{:else}
+										<ul class="flex flex-wrap justify-center gap-2 lg:justify-start">
+											{#each hostView.players as p (p.id)}
+												<li class="flex items-center gap-1 rounded-full bg-secondary py-1 pl-3 pr-1 text-lg">
+													{p.nickname}
+													{#if p.team}<span class="text-sm text-muted-foreground">· {p.team}</span>{/if}
+													<button
+														type="button"
+														class="ml-1 rounded-full p-1 text-muted-foreground hover:bg-background hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+														aria-label={$t('live.host.kick', { values: { name: p.nickname } })}
+														onclick={() => kick(p.id, p.nickname)}
+													>
+														<X class="size-4" />
+													</button>
+												</li>
+											{/each}
+										</ul>
+									{/if}
+								</div>
+								<Button size="lg" class="h-14 px-10 text-lg" onclick={next} disabled={hostView.players.length === 0}>
+									<Play class="mr-2 size-5" />
+									{$t('live.host.start')}
+								</Button>
+							</div>
+						</div>
+					{:else if mode === 'single' && singleState === 'section-intro' && current}
+						<div class="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+							<Badge variant="outline" class="px-3 py-1 text-base">
+								{$t('host.sectionIntro.title', { values: { number: current.sectionIndex + 1, total: quiz.sections.length } })}
+							</Badge>
+							<h1 class="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-tight tracking-tight">{current.section.title}</h1>
+							<p class="text-xl text-muted-foreground">
+								{$t('host.sectionIntro.questionCount', { values: { count: current.section.questions.length } })}
+							</p>
+							<div class="flex gap-3">
+								{#if index > 0}
+									<Button size="lg" variant="outline" class="h-14 px-6 text-lg" onclick={previous}>
+										<ChevronLeft class="mr-1 size-5" />
+										{$t('live.host.previous')}
+									</Button>
+								{/if}
+								<Button size="lg" class="h-14 px-10 text-lg" onclick={next}>
+									<Play class="mr-2 size-5" />
+									{$t('host.sectionIntro.startButton')}
+								</Button>
+							</div>
+						</div>
+					{:else if isQuestionStage && current}
+						<!-- Question / reveal -->
+						<div class="flex flex-1 flex-col gap-6">
+							<div class="flex flex-wrap items-center gap-3 text-lg text-muted-foreground">
+								<span class="font-semibold text-foreground">
+									{$t('host.game.questionOf', { values: { current: currentIndex + 1, total: totalQuestions } })}
+								</span>
+								<span aria-hidden="true">·</span>
+								<span>{current.section.title}</span>
+								{#if mode === 'phone' && hostView && !revealed}
+									<Badge variant="secondary" class="ml-auto text-base">
+										{$t('live.host.answeredCount', { values: { answered: hostView.answeredCount, total: hostView.players.length } })}
+									</Badge>
+								{/if}
+							</div>
+
+							<div class="flex flex-1 flex-col justify-center gap-8">
+								{#if !revealed}
+									<div class="flex flex-col items-center gap-8 md:flex-row md:items-center">
+										<HostAudioPlayer bind:this={player} previewUrl={current.question.song?.previewUrl} />
+										<div class="min-w-0 flex-1 space-y-6 text-center md:text-left">
+											<div>
+												<p class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{$t('live.host.artistLabel')}</p>
+												<p class="text-[clamp(1.5rem,3.5vw,3rem)] font-bold leading-tight">{$t('host.game.artistQuestion')}</p>
+											</div>
+											<div>
+												<p class="text-sm font-semibold uppercase tracking-wider text-primary">{$t('live.host.questionLabel')}</p>
+												<p class="text-[clamp(1.75rem,4.5vw,4.5rem)] font-extrabold leading-tight">{current.question.question}</p>
+											</div>
+										</div>
+									</div>
+								{:else}
+									<div class="space-y-8 text-center md:text-left">
+										<div>
+											<p class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{$t('live.host.revealedArtist')}</p>
+											<p class="text-[clamp(2rem,5vw,4.5rem)] font-extrabold leading-tight text-primary">
+												{current.question.song?.artist ?? '–'}
+											</p>
+										</div>
+										<div>
+											<p class="text-[clamp(1.1rem,2vw,1.75rem)] font-medium text-muted-foreground">{current.question.question}</p>
+											<p class="text-[clamp(2.5rem,7vw,6.5rem)] font-extrabold leading-none text-primary">{current.question.answer}</p>
+										</div>
+										{#if current.question.song}
+											<div class="flex flex-col items-center gap-4 md:flex-row">
+												<HostAudioPlayer bind:this={player} previewUrl={current.question.song.previewUrl} />
+												<p class="text-xl text-muted-foreground">
+													<span class="font-semibold text-foreground">{current.question.song.title}</span>
+													· {current.question.song.album} ({current.question.song.year})
+												</p>
+											</div>
+										{/if}
+									</div>
+								{/if}
+							</div>
+
+							{@render controls()}
+						</div>
+					{:else if mode === 'phone' && phase === 'Scoreboard' && hostView}
+						<div class="flex flex-1 flex-col gap-6">
+							<h1 class="text-center text-[clamp(2rem,5vw,4rem)] font-extrabold">{$t('live.host.scoreboard')}</h1>
+							{@render bigScoreboard(hostView)}
+							{@render controls()}
+						</div>
+					{:else if isDecisiveStage && quiz.decisiveQuestion}
+						<div class="flex flex-1 flex-col gap-6">
+							<Badge variant="outline" class="w-fit gap-1 px-3 py-1 text-base">
+								<Star class="size-4 text-primary" />
+								{$t('host.decisive.subtitle')}
+							</Badge>
+							<div class="flex flex-1 flex-col justify-center gap-8">
+								<p class="text-[clamp(1.75rem,4.5vw,4.5rem)] font-extrabold leading-tight">{quiz.decisiveQuestion}</p>
+								{#if decisiveRevealed}
+									<p class="text-[clamp(2.5rem,7vw,6.5rem)] font-extrabold leading-none text-primary">{quiz.decisiveAnswer}</p>
+								{/if}
+							</div>
+							{@render controls()}
+						</div>
+					{:else if mode === 'phone' && phase === 'Finished' && hostView}
+						<div class="mx-auto flex w-full max-w-3xl flex-1 flex-col gap-6">
+							<h1 class="flex items-center justify-center gap-3 text-[clamp(2rem,5vw,4rem)] font-extrabold">
+								<Trophy class="size-12 text-primary" />
+								{$t('live.host.final')}
+							</h1>
+							{@render bigScoreboard(hostView)}
+							{#if hostView.decisiveAnswers.length > 0}
+								{@render decisiveAnswerList(hostView)}
+							{/if}
+							<div class="flex flex-col justify-center gap-3 sm:flex-row">
+								<Button size="lg" variant="outline" href="/host/{quizId}/summary">{$t('live.host.backToSummary')}</Button>
+								<Button size="lg" onclick={newPhoneGame}>{$t('live.host.newGame')}</Button>
+							</div>
+						</div>
+					{/if}
+				</main>
+
+				{#if mode === 'phone' && hostView && phase !== 'Lobby' && phase !== 'Finished'}
+					<aside class="space-y-4 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
+						{#if revealed && phase === 'Reveal'}
+							<Card.Root>
+								<Card.Header class="pb-2"><Card.Title class="text-base">{$t('live.host.results')}</Card.Title></Card.Header>
+								<Card.Content>
+									{#if hostView.results.length === 0}
+										<p class="text-sm text-muted-foreground">{$t('live.host.noAnswers')}</p>
+									{:else}
+										<ul class="space-y-2 text-sm">
+											{#each hostView.results as r (r.playerId)}
+												<li class="flex items-start justify-between gap-2">
+													<span class="min-w-0">
+														<span class="font-medium">{r.nickname}</span>
+														<span class="flex items-center gap-1 text-muted-foreground">
+															{#if r.artistCorrect}<CheckCircle2 class="size-3.5 shrink-0 text-primary" />{:else}<XCircle class="size-3.5 shrink-0 text-destructive" />{/if}
+															<span class="truncate">{r.artist || '–'}</span>
+														</span>
+														<span class="flex items-center gap-1 text-muted-foreground">
+															{#if r.answerCorrect}<CheckCircle2 class="size-3.5 shrink-0 text-primary" />{:else}<XCircle class="size-3.5 shrink-0 text-destructive" />{/if}
+															<span class="truncate">{r.answer || '–'}</span>
+														</span>
+													</span>
+													<span class="shrink-0 font-bold tabular-nums">+{r.points}</span>
+												</li>
+											{/each}
+										</ul>
+									{/if}
+								</Card.Content>
+							</Card.Root>
+						{/if}
+						{#if phase === 'DecisiveReveal'}
+							{@render decisiveAnswerList(hostView)}
+						{/if}
+						{@render sidePanel(hostView)}
+					</aside>
+				{/if}
+			</div>
+		</div>
+	{/if}
 </div>
+
+{#snippet controls()}
+	<div class="flex flex-wrap items-center justify-center gap-3">
+		<Button size="lg" variant="outline" class="h-14 px-6 text-lg" onclick={previous} disabled={currentIndex <= 0 && !isDecisiveStage}>
+			<ChevronLeft class="mr-1 size-5" />
+			{$t('live.host.previous')}
+		</Button>
+		{#if (isQuestionStage && !revealed) || (isDecisiveStage && !decisiveRevealed)}
+			<Button size="lg" class="h-14 px-10 text-lg" onclick={reveal}>
+				<Eye class="mr-2 size-5" />
+				{$t('live.host.reveal')}
+			</Button>
+		{/if}
+		{#if mode === 'phone' && phase === 'Reveal'}
+			<Button size="lg" variant="outline" class="h-14 px-6 text-lg" onclick={() => hostInvoke('ShowScoreboard')}>
+				<Trophy class="mr-2 size-5" />
+				{$t('live.host.showScoreboard')}
+			</Button>
+		{/if}
+		<Button
+			size="lg"
+			variant={(isQuestionStage && !revealed) || (isDecisiveStage && !decisiveRevealed) ? 'outline' : 'default'}
+			class="h-14 px-8 text-lg"
+			onclick={next}
+		>
+			{$t('live.host.next')}
+			<ChevronRight class="ml-1 size-5" />
+		</Button>
+	</div>
+{/snippet}
+
+{#snippet bigScoreboard(view: LiveGameHostView)}
+	{#if view.teamMode}
+		<ol class="grid gap-3 sm:grid-cols-2">
+			{#each view.teams as team, i (team.name)}
+				<li class="flex items-center justify-between rounded-xl border-2 p-4 text-[clamp(1.25rem,2.5vw,2rem)] font-bold {i === 0 ? 'border-primary bg-primary/10' : ''}">
+					<span class="truncate">{i + 1}. {team.name}</span>
+					<span class="tabular-nums text-primary">{team.score}</span>
+				</li>
+			{/each}
+		</ol>
+	{/if}
+	<ol class="space-y-2">
+		{#each view.players.slice(0, view.teamMode ? 5 : 10) as p, i (p.id)}
+			<li class="flex items-center justify-between gap-4 rounded-lg bg-muted/50 px-4 py-2 text-[clamp(1.1rem,2vw,1.75rem)] {i === 0 ? 'font-extrabold' : 'font-semibold'}">
+				<span class="truncate">{i + 1}. {p.nickname}{#if p.team}<span class="text-muted-foreground"> · {p.team}</span>{/if}</span>
+				<span class="tabular-nums text-primary">{p.score}</span>
+			</li>
+		{/each}
+	</ol>
+{/snippet}
+
+{#snippet decisiveAnswerList(view: LiveGameHostView)}
+	<Card.Root>
+		<Card.Header class="pb-2"><Card.Title class="text-base">{$t('live.host.decisiveAnswers')}</Card.Title></Card.Header>
+		<Card.Content>
+			{#if view.decisiveAnswers.length === 0}
+				<p class="text-sm text-muted-foreground">{$t('live.host.noDecisiveAnswers')}</p>
+			{:else}
+				<ul class="space-y-1 text-sm">
+					{#each view.decisiveAnswers as a (a.nickname)}
+						<li class="flex justify-between gap-2"><span class="font-medium">{a.nickname}</span><span class="truncate">{a.answer}</span></li>
+					{/each}
+				</ul>
+			{/if}
+		</Card.Content>
+	</Card.Root>
+{/snippet}
+
+{#snippet sidePanel(view: LiveGameHostView)}
+	{#if view.teamMode}
+		<Card.Root>
+			<Card.Header class="pb-2"><Card.Title class="text-base">{$t('live.player.teams')}</Card.Title></Card.Header>
+			<Card.Content>
+				<ul class="space-y-2">
+					{#each view.teams as team (team.name)}
+						<li class="flex items-center justify-between gap-2">
+							<span class="truncate font-medium">{team.name}</span>
+							<span class="flex items-center gap-1">
+								<Button variant="ghost" size="icon" class="size-8" aria-label={$t('live.host.adjustDown', { values: { name: team.name, points: 5 } })} onclick={() => hostInvoke('AdjustTeamScore', team.name, -5)}>
+									<Minus class="size-4" />
+								</Button>
+								<span class="w-10 text-center font-bold tabular-nums">{team.score}</span>
+								<Button variant="ghost" size="icon" class="size-8" aria-label={$t('live.host.adjustUp', { values: { name: team.name, points: 5 } })} onclick={() => hostInvoke('AdjustTeamScore', team.name, 5)}>
+									<Plus class="size-4" />
+								</Button>
+							</span>
+						</li>
+					{/each}
+				</ul>
+			</Card.Content>
+		</Card.Root>
+	{/if}
+	<Card.Root>
+		<Card.Header class="pb-2"><Card.Title class="text-base">{$t('live.host.scoreboard')}</Card.Title></Card.Header>
+		<Card.Content>
+			<ul class="space-y-1.5">
+				{#each view.players as p (p.id)}
+					<li class="flex items-center justify-between gap-2 text-sm">
+						<span class="flex min-w-0 items-center gap-1.5">
+							<span
+								class="size-2 shrink-0 rounded-full {p.connected ? 'bg-primary' : 'bg-muted-foreground/40'}"
+								title={p.connected ? undefined : $t('live.host.disconnected')}
+							></span>
+							<span class="truncate font-medium {p.connected ? '' : 'text-muted-foreground'}">{p.nickname}</span>
+							{#if phase === 'Question' && p.hasAnswered}
+								<CheckCircle2 class="size-3.5 shrink-0 text-primary" />
+							{/if}
+							{#if !p.connected}<span class="sr-only">({$t('live.host.disconnected')})</span>{/if}
+						</span>
+						<span class="flex shrink-0 items-center">
+							<Button variant="ghost" size="icon" class="size-7" aria-label={$t('live.host.adjustDown', { values: { name: p.nickname, points: 5 } })} onclick={() => hostInvoke('AdjustPlayerScore', p.id, -5)}>
+								<Minus class="size-3.5" />
+							</Button>
+							<span class="w-9 text-center font-bold tabular-nums">{p.score}</span>
+							<Button variant="ghost" size="icon" class="size-7" aria-label={$t('live.host.adjustUp', { values: { name: p.nickname, points: 5 } })} onclick={() => hostInvoke('AdjustPlayerScore', p.id, 5)}>
+								<Plus class="size-3.5" />
+							</Button>
+							<Button variant="ghost" size="icon" class="size-7 text-muted-foreground" aria-label={$t('live.host.kick', { values: { name: p.nickname } })} onclick={() => kick(p.id, p.nickname)}>
+								<X class="size-3.5" />
+							</Button>
+						</span>
+					</li>
+				{/each}
+			</ul>
+		</Card.Content>
+	</Card.Root>
+{/snippet}
