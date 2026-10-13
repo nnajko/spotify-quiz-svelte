@@ -726,6 +726,7 @@
 			"label": "Spotify-spellistans URL",
 			"placeholder": "https://open.spotify.com/playlist/...",
 			"hint": "Upp till {count} slumpmässiga låtar från spellistan används för quizet.",
+			"ownedHint": "Spotifys egna spellistor (t.ex. Topplistan, Discover Weekly och Daily Mix) fungerar inte – kopiera låtarna till en egen spellista.",
 			"publicTipTitle": "Tips: spellistan måste vara publik",
 			"publicTipBody": "Om din spellista är privat kan du tillfälligt göra den publik i Spotify (högerklicka → Dela → Gör offentlig), generera quizet och sedan ändra tillbaka."
 		},
@@ -2377,7 +2378,7 @@
 			},
 			"create": {
 				"title": "Skapa ett quiz från en Spotify-spellista",
-				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nVill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit.\n\nInnan quizet skapas väljer du stil: Festligt för lättare och lekfulla frågor, Klassiskt för en blandning av lätta och kluriga, eller Nördigt för svårare frågor till musiknördar.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik."
+				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nVill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit.\n\nInnan quizet skapas väljer du stil: Festligt för lättare och lekfulla frågor, Klassiskt för en blandning av lätta och kluriga, eller Nördigt för svårare frågor till musiknördar.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik. Spotifys egna spellistor, som Topplistan, Discover Weekly och Daily Mix, går inte att använda – kopiera låtarna till en egen spellista först."
 			},
 			"generation": {
 				"title": "Medan AI:n skapar quizet",
@@ -2495,6 +2496,13 @@
 		"count": "{count, plural, one {# remix} other {# remixar}}"
 	},
 	"apiErrors": {
+		"Spotify.PlaylistNotFound": "Spellistan kunde inte hämtas från Spotify. Kontrollera att den är publik och att länken är rätt.",
+		"Spotify.SpotifyOwnedPlaylist": "Spotifys egna spellistor (t.ex. Topplistan, Discover Weekly och Daily Mix) går inte att använda. Kopiera låtarna till en egen spellista och använd den länken.",
+		"Spotify.InvalidPlaylistUrl": "Det där ser inte ut som en länk till en Spotify-spellista.",
+		"Spotify.RateLimited": "Spotify har mycket att göra just nu. Försök igen om en minut.",
+		"Spotify.Unavailable": "Det gick inte att nå Spotify just nu. Försök igen om en stund.",
+		"Spotify.AuthFailed": "Det gick inte att nå Spotify just nu. Försök igen om en stund.",
+		"Spotify.InvalidResponse": "Spotify svarade på ett oväntat sätt. Försök igen om en stund.",
 		"User.NotFound": "Användare med det angivna id:t finns inte.",
 		"User.AlreadyExists": "En användare med denna e-postadress finns redan.",
 		"User.InvalidCredentials": "Felaktig e-postadress eller lösenord.",

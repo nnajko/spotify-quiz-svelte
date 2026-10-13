@@ -726,6 +726,7 @@
 			"label": "Spotify playlist URL",
 			"placeholder": "https://open.spotify.com/playlist/...",
 			"hint": "Up to {count} random songs from the playlist will be used for the quiz.",
+			"ownedHint": "Spotify's own playlists (e.g. Today's Top Hits, Discover Weekly and Daily Mix) don't work – copy the songs into a playlist of your own.",
 			"publicTipTitle": "Tip: the playlist must be public",
 			"publicTipBody": "If your playlist is private, you can temporarily make it public in Spotify (right-click → Share → Make public), generate the quiz, then switch it back."
 		},
@@ -2377,7 +2378,7 @@
 			},
 			"create": {
 				"title": "Create a quiz from a Spotify playlist",
-				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nWant a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit.\n\nBefore the quiz is created you choose a style: Festive for easier, playful questions, Classic for a mix of easy and tricky ones, or Nerdy for harder questions for music nerds.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public."
+				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nWant a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit.\n\nBefore the quiz is created you choose a style: Festive for easier, playful questions, Classic for a mix of easy and tricky ones, or Nerdy for harder questions for music nerds.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public. Spotify's own playlists, like Today's Top Hits, Discover Weekly and Daily Mix, can't be used – copy the songs into a playlist of your own first."
 			},
 			"generation": {
 				"title": "While the AI creates your quiz",
@@ -2495,6 +2496,13 @@
 		"count": "{count, plural, one {# remix} other {# remixes}}"
 	},
 	"apiErrors": {
+		"Spotify.PlaylistNotFound": "The playlist could not be fetched from Spotify. Check that it is public and that the link is correct.",
+		"Spotify.SpotifyOwnedPlaylist": "Spotify's own playlists (e.g. Today's Top Hits, Discover Weekly and Daily Mix) can't be used. Copy the songs into a playlist of your own and use that link.",
+		"Spotify.InvalidPlaylistUrl": "That doesn't look like a link to a Spotify playlist.",
+		"Spotify.RateLimited": "Spotify is busy right now. Please try again in a minute.",
+		"Spotify.Unavailable": "Spotify could not be reached right now. Please try again in a moment.",
+		"Spotify.AuthFailed": "Spotify could not be reached right now. Please try again in a moment.",
+		"Spotify.InvalidResponse": "Spotify responded unexpectedly. Please try again in a moment.",
 		"User.NotFound": "User with the given id does not exist.",
 		"User.AlreadyExists": "A user with this email already exists.",
 		"User.InvalidCredentials": "The provided email or password is incorrect.",

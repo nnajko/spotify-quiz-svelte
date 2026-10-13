@@ -259,6 +259,7 @@
 					{/if}
 					<p id="playlist-url-hint" class="text-xs text-muted-foreground">
 						{$t('quizCreate.playlistInput.hint', { values: { count: maxSongs } })}
+						{$t('quizCreate.playlistInput.ownedHint')}
 					</p>
 
 					{#each extraPlaylistUrls as _, index (index)}
