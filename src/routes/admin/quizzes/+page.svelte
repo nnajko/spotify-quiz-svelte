@@ -11,6 +11,9 @@
 	} from '$lib/api/admin';
 	import { updateQuiz, deleteQuiz, getQuiz } from '$lib/api/quizzes';
 	import type { AdminQuizSummary, PublicationStatus, UpdateQuizRequest } from '$lib/types/api';
+	import type { QuizModerationReview } from '$lib/types/moderation';
+	import { getLatestModerationReviews } from '$lib/api/moderation';
+	import ModerationReviewSummary from '$lib/components/admin/ModerationReviewSummary.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Badge } from '$lib/components/ui/badge';
@@ -46,6 +49,8 @@
 
 	let quizzes = $state<AdminQuizSummary[]>([]);
 	let isLoading = $state(true);
+	// Latest automated moderation review per pending quiz, keyed by quiz id
+	let moderationReviews = $state<Record<string, QuizModerationReview>>({});
 	let searchQuery = $state('');
 	let statusFilter = $state<PublicationStatus | ''>('');
 	let page = $state(1);
@@ -116,10 +121,23 @@
 			quizzes = result.data.items;
 			totalCount = result.data.totalCount;
 			totalPages = result.data.totalPages;
+			loadModerationReviews();
 		} else {
 			toast.error($t('admin.quizzes.toast.loadError'));
 		}
 		isLoading = false;
+	}
+
+	async function loadModerationReviews() {
+		const pendingIds = quizzes.filter((q) => q.publicationStatus === 'PendingApproval').map((q) => q.id);
+		if (pendingIds.length === 0) {
+			moderationReviews = {};
+			return;
+		}
+		const result = await getLatestModerationReviews(pendingIds);
+		if (result.success) {
+			moderationReviews = Object.fromEntries(result.data.map((r) => [r.quizId, r]));
+		}
 	}
 
 	function handleSearchInput() {
@@ -294,9 +312,14 @@
 </svelte:head>
 
 <div class="container py-8">
-	<div class="mb-8">
-		<h1 class="text-3xl font-bold tracking-tight">{$t('admin.quizzes.title')}</h1>
-		<p class="text-muted-foreground">{$t('admin.quizzes.description')}</p>
+	<div class="mb-8 flex flex-wrap items-start justify-between gap-4">
+		<div>
+			<h1 class="text-3xl font-bold tracking-tight">{$t('admin.quizzes.title')}</h1>
+			<p class="text-muted-foreground">{$t('admin.quizzes.description')}</p>
+		</div>
+		<Button variant="outline" size="sm" href="/admin/moderation">
+			{$t('admin.dashboard.links.moderation.title')}
+		</Button>
 	</div>
 
 	<!-- Search & Filter -->
@@ -388,6 +411,9 @@
 									<span class="text-sm text-muted-foreground line-clamp-1">
 										{quiz.description}
 									</span>
+									{#if quiz.publicationStatus === 'PendingApproval'}
+										<ModerationReviewSummary quizId={quiz.id} review={moderationReviews[quiz.id]} />
+									{/if}
 								</div>
 							</TableCell>
 							<TableCell>
