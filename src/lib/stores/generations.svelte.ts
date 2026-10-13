@@ -35,7 +35,7 @@ async function notifyFinished(quizId: string) {
 		toast.success(translate('ux.generation.readyTitle'), {
 			description: result.data.title,
 			duration: 15000,
-			action: { label: translate('ux.generation.play'), onClick: () => goto(`/quiz/${quizId}`) },
+			action: { label: translate('ux.generation.play'), onClick: () => goto(`/quiz/${quizId}?preview=1`) },
 			cancel: { label: translate('ux.generation.edit'), onClick: () => goto(`/quizzes/${quizId}`) }
 		});
 	} else {

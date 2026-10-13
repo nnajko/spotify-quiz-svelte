@@ -214,7 +214,7 @@
 								{#each overview.disagreementList as item (item.quizId)}
 									<TableRow>
 										<TableCell>
-											<a href={`/quiz/${item.quizId}`} target="_blank" rel="noopener" class="font-medium hover:underline">
+											<a href={`/quiz/${item.quizId}?preview=1`} target="_blank" rel="noopener" class="font-medium hover:underline">
 												{item.quizTitle}
 											</a>
 										</TableCell>

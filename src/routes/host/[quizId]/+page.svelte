@@ -446,7 +446,7 @@
 
 	function exitHosting() {
 		exitFullscreen();
-		goto(`/quiz/${quizId}`);
+		goto(`/quiz/${quizId}?preview=1`);
 	}
 
 	// ──────────────────────────────────────────────

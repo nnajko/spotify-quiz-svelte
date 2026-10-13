@@ -446,7 +446,7 @@
 									<Button
 										variant="ghost"
 										size="sm"
-										href={`/quiz/${quiz.id}`}
+										href={`/quiz/${quiz.id}?preview=1`}
 										target="_blank"
 										title={$t('admin.quizzes.actions.preview')}
 									>

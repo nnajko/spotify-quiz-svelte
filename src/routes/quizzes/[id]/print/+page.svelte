@@ -50,7 +50,7 @@
 <div class="sticky top-0 z-10 border-b bg-background/95 backdrop-blur print:hidden">
 	<div class="mx-auto flex max-w-[210mm] flex-wrap items-center gap-3 px-4 py-3">
 		<a
-			href={`/quiz/${quizId}`}
+			href={`/quiz/${quizId}?preview=1`}
 			class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
 		>
 			<ChevronLeft class="h-4 w-4" />

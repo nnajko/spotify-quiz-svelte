@@ -144,7 +144,7 @@
 
 	function playAgain() {
 		sessionStorage.removeItem(`quiz_answers_${quizId}`);
-		window.location.href = `/quiz/${quizId}`;
+		window.location.href = `/quiz/${quizId}?preview=1`;
 	}
 
 	const grade = $derived(getGrade());

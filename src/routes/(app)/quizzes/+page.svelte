@@ -385,7 +385,7 @@
 			<Button variant="outline" onclick={() => (shareDialogOpen = false)}>
 				{$t('common.close')}
 			</Button>
-			<Button href={`/quiz/${quizToShare?.id}`} target="_blank">
+			<Button href={`/quiz/${quizToShare?.id}?preview=1`} target="_blank">
 				<Eye class="mr-2 h-4 w-4" />
 				{$t('common.preview')}
 			</Button>
