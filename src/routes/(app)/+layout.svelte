@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { loginUrl } from '$lib/utils/redirect';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import Navbar from '$lib/components/app/Navbar.svelte';
@@ -11,7 +13,7 @@
 	// Redirect to login if not authenticated
 	$effect(() => {
 		if (!auth.isLoading && !auth.isAuthenticated) {
-			goto('/login');
+			goto(loginUrl(page.url.pathname + page.url.search), { replaceState: true });
 		}
 	});
 </script>

@@ -4,7 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
-	import { Music, Sparkles, Share2, Play, UserPlus, ListMusic, Wand, Image } from '@lucide/svelte';
+	import { Music, Sparkles, Share2, Play, UserPlus, ListMusic, Wand, Image, CalendarDays } from '@lucide/svelte';
 	import type { PublicQuizSummary } from '$lib/types/api';
 	import { SEO, JsonLd } from '$lib/components/seo';
 
@@ -104,9 +104,9 @@
 <div class="flex min-h-screen flex-col">
 	<Navbar />
 
-	<main class="flex-1">
+	<main id="main-content" class="flex-1">
 		<!-- Hero Section -->
-		<section class="container flex flex-col items-center justify-center gap-6 pb-8 pt-16 md:pt-24 lg:pt-32">
+		<section class="hero-glow container flex flex-col items-center justify-center gap-6 pb-8 pt-16 md:pt-24 lg:pt-32">
 			<div
 				class="mx-auto flex max-w-[980px] flex-col items-center gap-4 text-center"
 			>
@@ -139,8 +139,10 @@
 								{#if quiz.coverImageThumbUrl}
 									<img
 										src={quiz.coverImageThumbUrl}
-										alt={quiz.title}
-										class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+										alt=""
+										width="400"
+										height="225"
+										class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
 										loading="lazy"
 									/>
 									{#if quiz.coverImageAuthor && quiz.coverImageAuthorUrl}
@@ -181,15 +183,92 @@
 							</a>
 						{/each}
 					</div>
-					<div class="mt-4 flex justify-center">
+					<div class="mt-4 flex flex-wrap justify-center gap-3">
+						<Button href="/register">{$t('landing.hero.ctaGetStarted')}</Button>
 						<Button variant="outline" href="/explore">
 							{$t('landing.hero.exploreAll')}
 						</Button>
 					</div>
 				</div>
 			{:else}
-				<Button size="lg" href="/register">{$t('landing.hero.ctaGetStarted')}</Button>
+				<div class="flex flex-col gap-3 sm:flex-row">
+					<Button size="lg" href="/register">{$t('landing.hero.ctaGetStarted')}</Button>
+					<Button size="lg" variant="outline" href="/daily" class="gap-2">
+						<CalendarDays class="h-4 w-4" aria-hidden="true" />
+						{$t('ux.landing.tryDaily')}
+					</Button>
+				</div>
 			{/if}
+		</section>
+
+		<!-- Daily challenge call-to-action -->
+		<section class="container pb-4" aria-labelledby="daily-cta-title">
+			<a
+				href="/daily"
+				class="group mx-auto flex max-w-3xl flex-col items-center gap-4 rounded-xl border bg-card p-6 text-center shadow-sm transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:flex-row sm:text-left"
+			>
+				<div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+					<CalendarDays class="h-6 w-6 text-primary" aria-hidden="true" />
+				</div>
+				<div class="flex-1">
+					<p class="text-xs font-semibold uppercase tracking-wide text-primary">{$t('daily.landing.badge')}</p>
+					<h2 id="daily-cta-title" class="text-lg font-bold">{$t('daily.landing.title')}</h2>
+					<p class="text-sm text-muted-foreground">{$t('daily.landing.description')}</p>
+				</div>
+				<span class="inline-flex h-10 items-center rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground group-hover:bg-primary/90">
+					{$t('daily.landing.cta')}
+				</span>
+			</a>
+		</section>
+
+		<!-- Product demo: a static mock of a question, so visitors see what a quiz looks like -->
+		<section class="container py-12 md:py-16" aria-labelledby="demo-title">
+			<div class="mx-auto grid max-w-5xl items-center gap-10 md:grid-cols-2">
+				<div class="space-y-4">
+					<h2 id="demo-title" class="text-2xl font-bold tracking-tight md:text-3xl">{$t('ux.landing.demoTitle')}</h2>
+					<p class="text-muted-foreground">{$t('ux.landing.demoDescription')}</p>
+					<ul class="space-y-2 text-sm">
+						{#each ['demoPoint1', 'demoPoint2', 'demoPoint3'] as key (key)}
+							<li class="flex items-start gap-2">
+								<span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true"></span>
+								{$t(`ux.landing.${key}`)}
+							</li>
+						{/each}
+					</ul>
+				</div>
+				<figure class="relative">
+					<div class="absolute -inset-4 -z-10 rounded-3xl bg-primary/10 blur-2xl" aria-hidden="true"></div>
+					<div class="rounded-2xl border bg-card p-5 shadow-lg" aria-hidden="true">
+						<div class="mb-4 flex items-center justify-between text-xs text-muted-foreground">
+							<span class="rounded-full border px-2 py-0.5">{$t('ux.landing.demoSection')}</span>
+							<span>{$t('ux.landing.demoProgress')}</span>
+						</div>
+						<div class="mb-4 flex items-center gap-3 rounded-xl bg-muted/60 p-3">
+							<span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+								<Play class="h-5 w-5 translate-x-px" />
+							</span>
+							<div class="flex-1 space-y-1.5">
+								<div class="h-1.5 overflow-hidden rounded-full bg-background">
+									<div class="h-full w-2/5 rounded-full bg-primary"></div>
+								</div>
+								<p class="text-right text-[11px] tabular-nums text-muted-foreground">0:12/0:30</p>
+							</div>
+						</div>
+						<p class="mb-1 text-sm font-medium">{$t('ux.landing.demoArtistLabel')}</p>
+						<div class="mb-3 h-10 rounded-md border bg-background px-3 py-2 text-sm text-muted-foreground">
+							{$t('ux.landing.demoArtistValue')}
+						</div>
+						<p class="mb-1 text-sm font-medium">{$t('ux.landing.demoQuestion')}</p>
+						<div class="mb-4 h-10 rounded-md border bg-background px-3 py-2 text-sm text-muted-foreground">
+							{$t('ux.landing.demoAnswerPlaceholder')}
+						</div>
+						<div class="flex h-10 items-center justify-center rounded-md bg-primary text-sm font-medium text-primary-foreground">
+							{$t('play.game.submitAnswer')}
+						</div>
+					</div>
+					<figcaption class="mt-4 text-center text-xs text-muted-foreground">{$t('ux.landing.demoCaption')}</figcaption>
+				</figure>
+			</div>
 		</section>
 
 		<!-- Features Section -->
@@ -284,6 +363,34 @@
 							<Button size="lg" href="/register">{$t('landing.howItWorks.cta')}</Button>
 						</div>
 					{/if}
+				</div>
+			</div>
+		</section>
+
+		<!-- Search-intent section: plain internal links to the free ways to play -->
+		<section class="border-t" aria-labelledby="for-everyone-title">
+			<div class="container py-16 md:py-20">
+				<div class="mx-auto max-w-3xl text-center">
+					<h2 id="for-everyone-title" class="mb-4 text-2xl font-bold tracking-tight md:text-3xl">
+						{$t('ux.landing.forEveryoneTitle')}
+					</h2>
+					<p class="mb-8 text-muted-foreground">{$t('ux.landing.forEveryoneBody')}</p>
+					<div class="grid gap-4 text-left sm:grid-cols-2">
+						<a
+							href="/explore"
+							class="rounded-xl border p-5 transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						>
+							<p class="font-semibold">{$t('ux.landing.exploreLinkTitle')}</p>
+							<p class="mt-1 text-sm text-muted-foreground">{$t('ux.landing.exploreLinkBody')}</p>
+						</a>
+						<a
+							href="/daily"
+							class="rounded-xl border p-5 transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						>
+							<p class="font-semibold">{$t('ux.landing.dailyLinkTitle')}</p>
+							<p class="mt-1 text-sm text-muted-foreground">{$t('ux.landing.dailyLinkBody')}</p>
+						</a>
+					</div>
 				</div>
 			</div>
 		</section>

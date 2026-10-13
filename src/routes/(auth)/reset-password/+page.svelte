@@ -66,7 +66,7 @@
 
 <div class="flex min-h-screen flex-col">
 	<Navbar />
-	<main class="flex flex-1 items-center justify-center px-4 py-8">
+	<main id="main-content" class="flex flex-1 items-center justify-center px-4 py-8">
 		<Card.Root class="w-full max-w-md">
 			<Card.Header class="space-y-1 text-center">
 				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
@@ -81,22 +81,18 @@
 						<div class="rounded-md bg-primary/10 p-4 text-sm text-primary">
 							{$t('auth.resetPassword.success')}
 						</div>
-						<a href="/login" class="block">
-							<Button class="w-full">
-								{$t('auth.resetPassword.loginLink')}
-							</Button>
-						</a>
+						<Button href="/login" class="w-full">
+							{$t('auth.resetPassword.loginLink')}
+						</Button>
 					</div>
 				{:else if !token}
 					<div class="space-y-4">
 						<div role="alert" class="rounded-md bg-destructive/15 p-4 text-sm text-destructive">
 							{$t('auth.resetPassword.errors.missingToken')}
 						</div>
-						<a href="/forgot-password" class="block">
-							<Button variant="outline" class="w-full">
-								{$t('auth.resetPassword.requestNewLink')}
-							</Button>
-						</a>
+						<Button href="/forgot-password" variant="outline" class="w-full">
+							{$t('auth.resetPassword.requestNewLink')}
+						</Button>
 					</div>
 				{:else}
 					<form onsubmit={handleSubmit} class="space-y-4">

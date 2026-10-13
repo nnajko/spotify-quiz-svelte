@@ -41,7 +41,7 @@
 
 <div class="flex min-h-screen flex-col">
 	<Navbar />
-	<main class="flex flex-1 items-center justify-center px-4 py-8">
+	<main id="main-content" class="flex flex-1 items-center justify-center px-4 py-8">
 		<Card.Root class="w-full max-w-md">
 			<Card.Header class="space-y-1 text-center">
 				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
@@ -56,11 +56,9 @@
 						<div class="rounded-md bg-primary/10 p-4 text-sm text-primary">
 							{$t('auth.forgotPassword.success')}
 						</div>
-						<a href="/login" class="block">
-							<Button variant="outline" class="w-full">
-								{$t('auth.forgotPassword.backToLogin')}
-							</Button>
-						</a>
+						<Button href="/login" variant="outline" class="w-full">
+							{$t('auth.forgotPassword.backToLogin')}
+						</Button>
 					</div>
 				{:else}
 					<form onsubmit={handleSubmit} class="space-y-4">

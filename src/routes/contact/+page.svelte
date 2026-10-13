@@ -61,7 +61,7 @@
 <div class="flex min-h-screen flex-col">
 	<Navbar />
 
-	<main class="flex-1">
+	<main id="main-content" class="flex-1">
 		<div class="container flex items-center justify-center py-16 md:py-24">
 			<Card.Root class="w-full max-w-lg">
 				<Card.Header class="space-y-1 text-center">

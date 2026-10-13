@@ -1,4 +1,5 @@
 <script lang="ts">
+	import ShareLinkPanel from '$lib/components/app/ShareLinkPanel.svelte';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
@@ -48,8 +49,7 @@
 		Plus,
 		RotateCw,
 		GripVertical,
-		BarChart3
-	} from '@lucide/svelte';
+		BarChart3, ChevronUp, ChevronDown, Printer } from '@lucide/svelte';
 
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
@@ -90,9 +90,26 @@
 	const isApproved = $derived(quiz?.publicationStatus === 'Approved');
 	const isRejected = $derived(quiz?.publicationStatus === 'Rejected');
 	
-	// Owners can edit while draft or rejected; admins can edit any status (so they
-	// can fix tags / metadata after approval).
-	const canEdit = $derived(isDraft || isRejected || auth.isAdmin);
+	// Owners can edit drafts, rejected and published quizzes (editing a published quiz sends it
+	// back for review); a quiz waiting for review must be withdrawn first. Admins can edit anything.
+	const canEdit = $derived(isDraft || isRejected || isApproved || auth.isAdmin);
+
+	/**
+	 * Content edits on a published quiz send it back for review on the server. Re-read the
+	 * status afterwards so the badge and actions don't keep saying "Approved".
+	 */
+	async function refreshStatusAfterEdit() {
+		if (!quiz || auth.isAdmin || quiz.publicationStatus !== 'Approved') return;
+		const result = await getQuiz(quiz.id);
+		if (result.success && quiz) {
+			const wasApproved = quiz.publicationStatus === 'Approved';
+			quiz.publicationStatus = result.data.publicationStatus;
+			quiz.moderationFeedback = result.data.moderationFeedback;
+			if (wasApproved && result.data.publicationStatus === 'PendingApproval') {
+				toast.info($t('ux.editor.backToReview'));
+			}
+		}
+	}
 
 	onMount(async () => {
 		await loadQuiz();
@@ -241,6 +258,7 @@
 			quiz.tags = result.data.tags;
 			toast.success($t('quizDetail.toast.quizUpdated'));
 			editQuizDialogOpen = false;
+			void refreshStatusAfterEdit();
 		} else {
 			toast.error($t('quizDetail.toast.updateError'), { description: translateError(result.error) });
 		}
@@ -275,6 +293,7 @@
 				quiz.sections[sectionIndex].description = result.data.description;
 			}
 			toast.success($t('quizDetail.toast.sectionUpdated'));
+			void refreshStatusAfterEdit();
 			editSectionDialogOpen = false;
 		} else {
 			toast.error($t('quizDetail.toast.updateError'), { description: translateError(result.error) });
@@ -314,6 +333,7 @@
 			}
 			toast.success($t('quizDetail.toast.questionUpdated'));
 			editQuestionDialogOpen = false;
+			void refreshStatusAfterEdit();
 		} else {
 			toast.error($t('quizDetail.toast.updateError'), { description: translateError(result.error) });
 		}
@@ -342,6 +362,7 @@
 		if (result.success) {
 			quiz.sections = quiz.sections.filter((s) => s.id !== sectionToDelete!.id);
 			toast.success($t('quizDetail.toast.sectionDeleted'));
+			void refreshStatusAfterEdit();
 			deleteSectionDialogOpen = false;
 			sectionToDelete = null;
 		} else {
@@ -372,6 +393,7 @@
 				);
 			}
 			toast.success($t('quizDetail.toast.questionDeleted'));
+			void refreshStatusAfterEdit();
 			deleteQuestionDialogOpen = false;
 			questionToDelete = null;
 		} else {
@@ -390,22 +412,73 @@
 	async function handleRegenerateQuestion(question: Question) {
 		if (!quiz || regeneratingQuestionId) return;
 		regeneratingQuestionId = question.id;
+		const previous = { question: question.question, answer: question.answer };
 		const result = await regenerateQuestion(question.id);
 		if (result.success) {
-			for (const section of quiz.sections) {
-				const i = section.questions.findIndex((q) => q.id === question.id);
-				if (i !== -1) {
-					section.questions[i].question = result.data.question;
-					section.questions[i].answer = result.data.answer;
-					break;
-				}
-			}
+			setQuestionText(question.id, result.data.question, result.data.answer);
 			quiz.regenerationsUsed = (quiz.regenerationsUsed ?? 0) + 1;
-			toast.success($t('quizDetail.toast.regenerated'));
+			// The regeneration slot is spent either way; undo just restores the old wording.
+			toast.success($t('quizDetail.toast.regenerated'), {
+				duration: 10000,
+				action: {
+					label: $t('ux.editor.undo'),
+					onClick: () => void undoRegenerate(question.id, previous)
+				}
+			});
+			void refreshStatusAfterEdit();
 		} else {
 			toast.error($t('quizDetail.toast.regenerateError'), { description: translateError(result.error) });
 		}
 		regeneratingQuestionId = null;
+	}
+
+	function setQuestionText(questionId: string, text: string, answer: string) {
+		if (!quiz) return;
+		for (const section of quiz.sections) {
+			const i = section.questions.findIndex((q) => q.id === questionId);
+			if (i !== -1) {
+				section.questions[i].question = text;
+				section.questions[i].answer = answer;
+				return;
+			}
+		}
+	}
+
+	async function undoRegenerate(questionId: string, previous: { question: string; answer: string }) {
+		const result = await updateQuestion(questionId, previous);
+		if (result.success) {
+			setQuestionText(questionId, result.data.question, result.data.answer);
+			toast.success($t('ux.editor.undone'));
+		} else {
+			toast.error($t('quizDetail.toast.updateError'), { description: translateError(result.error) });
+		}
+	}
+
+	// === Editor: move up/down (keyboard- and touch-friendly alternative to drag-drop) ===
+	async function moveSection(sectionId: string, delta: -1 | 1) {
+		if (!quiz) return;
+		const ids = quiz.sections.map((s) => s.id);
+		const from = ids.indexOf(sectionId);
+		const to = from + delta;
+		if (from === -1 || to < 0 || to >= ids.length) return;
+		const target = ids[to];
+		draggedSectionId = sectionId;
+		await onSectionDrop(target);
+		// Keep keyboard focus on the moved control
+		queueMicrotask(() => document.getElementById(`move-section-${delta}-${sectionId}`)?.focus());
+	}
+
+	async function moveQuestion(sectionId: string, questionId: string, delta: -1 | 1) {
+		if (!quiz) return;
+		const section = quiz.sections.find((s) => s.id === sectionId);
+		if (!section) return;
+		const ids = section.questions.map((q) => q.id);
+		const from = ids.indexOf(questionId);
+		const to = from + delta;
+		if (from === -1 || to < 0 || to >= ids.length) return;
+		draggedQuestion = { sectionId, questionId };
+		await onQuestionDrop(sectionId, ids[to]);
+		queueMicrotask(() => document.getElementById(`move-question-${delta}-${questionId}`)?.focus());
 	}
 
 	// === Editor: drag-drop reorder (HTML5 native) ===
@@ -441,6 +514,8 @@
 		if (!result.success) {
 			toast.error($t('quizDetail.toast.reorderError'), { description: translateError(result.error) });
 			quiz.sections = previousOrder;
+		} else {
+			void refreshStatusAfterEdit();
 		}
 	}
 
@@ -486,6 +561,8 @@
 		if (!result.success) {
 			toast.error($t('quizDetail.toast.reorderError'), { description: translateError(result.error) });
 			quiz.sections[sectionIndex].questions = previousQuestions;
+		} else {
+			void refreshStatusAfterEdit();
 		}
 	}
 </script>
@@ -529,12 +606,20 @@
 					<div class="flex items-center gap-2">
 						<h1 class="text-3xl font-bold tracking-tight">{quiz.title}</h1>
 						{#if canEdit}
-							<Button variant="ghost" size="icon" onclick={openEditQuizDialog} title={$t('quizDetail.edit.quiz.title')}>
+							<Button variant="ghost" size="icon" onclick={openEditQuizDialog} title={$t('quizDetail.edit.quiz.title')} aria-label={$t('quizDetail.edit.quiz.title')}>
 								<Pencil class="h-4 w-4" />
 							</Button>
 						{/if}
 					</div>
 					<p class="text-muted-foreground mt-1">{quiz.description}</p>
+					{#if quiz.originalQuizId && quiz.originalQuizTitle}
+						<p class="text-sm text-muted-foreground mt-1">
+							{$t('remix.remixOf')}
+							<a href={`/quiz/${quiz.originalQuizId}`} class="font-medium text-primary hover:underline">
+								{quiz.originalQuizTitle}
+							</a>
+						</p>
+					{/if}
 					<div class="flex flex-wrap gap-2 mt-3">
 						<Badge variant="secondary">
 							{$t('quizzes.section', { values: { count: quiz.sections.length } })}
@@ -600,7 +685,11 @@
 							{$t('quizDetail.actions.analytics')}
 						</Button>
 					{/if}
-					<Button href={`/quiz/${quiz.id}`} target="_blank">
+					<Button variant="outline" href="/quizzes/{quiz.id}/print">
+						<Printer class="mr-2 h-4 w-4" />
+						{$t('print.printAction')}
+					</Button>
+					<Button href={`/quiz/${quiz.id}?preview=1`} target="_blank">
 						<Eye class="mr-2 h-4 w-4" />
 						{$t('common.preview')}
 					</Button>
@@ -611,6 +700,43 @@
 				</div>
 			</div>
 		</div>
+
+		{#if isPending && !auth.isAdmin}
+			<div role="status" class="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+				<div class="flex items-start gap-3">
+					<Lock class="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+					<div>
+						<p class="font-medium">{$t('ux.editor.lockedTitle')}</p>
+						<p class="text-sm text-muted-foreground">{$t('ux.editor.lockedPending')}</p>
+					</div>
+				</div>
+				<Button variant="outline" onclick={handleWithdrawSubmission} disabled={isWithdrawing} class="shrink-0">
+					<Undo2 class="mr-2 h-4 w-4" aria-hidden="true" />
+					{$t('ux.editor.withdrawToEdit')}
+				</Button>
+			</div>
+		{:else if isApproved && !auth.isAdmin}
+			<div role="note" class="mb-6 flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
+				<Globe class="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+				<p class="text-sm">{$t('ux.editor.approvedEditNotice')}</p>
+			</div>
+		{/if}
+
+		<!-- Automated moderation feedback (sent back to draft) -->
+		{#if isDraft && quiz.moderationFeedback}
+			<Card.Root class="mb-6 border-amber-500/50 bg-amber-500/5" role="status">
+				<Card.Header>
+					<Card.Title class="text-lg flex items-center gap-2">
+						<Ban class="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
+						{$t('quizDetail.moderationFeedback.title')}
+					</Card.Title>
+					<Card.Description>{$t('quizDetail.moderationFeedback.description')}</Card.Description>
+				</Card.Header>
+				<Card.Content>
+					<p class="whitespace-pre-line">{quiz.moderationFeedback}</p>
+				</Card.Content>
+			</Card.Root>
+		{/if}
 
 		<!-- Rejection Reason (if rejected) -->
 		{#if isRejected && quiz.rejectionReason}
@@ -638,7 +764,7 @@
 							<Card.Description>{$t('quizDetail.decisiveQuestion.description')}</Card.Description>
 						</div>
 						{#if canEdit}
-							<Button variant="ghost" size="icon" onclick={openEditQuizDialog} title={$t('quizDetail.edit.quiz.title')}>
+							<Button variant="ghost" size="icon" onclick={openEditQuizDialog} title={$t('quizDetail.edit.quiz.title')} aria-label={$t('quizDetail.edit.quiz.title')}>
 								<Pencil class="h-4 w-4" />
 							</Button>
 						{/if}
@@ -660,9 +786,7 @@
 				<div class="flex items-center gap-2">
 					{#if canEdit}
 						<Badge variant="outline" class="text-xs" title={$t('quizDetail.editor.regenTooltip', { values: { cap: REGEN_CAP } })}>
-							{$t('quizDetail.editor.regenCounter', {
-								values: { used: regenerationsUsed, cap: REGEN_CAP }
-							})}
+							{$t('ux.editor.regenRemaining', { values: { count: regenerationsRemaining } })}
 						</Badge>
 					{/if}
 				</div>
@@ -710,8 +834,33 @@
 											<Card.Description>{section.description}</Card.Description>
 										</div>
 										{#if canEdit}
+											{@const sIndex = quiz.sections.indexOf(section)}
 											<div class="flex items-center gap-1 shrink-0">
-												<Button variant="ghost" size="icon" onclick={() => openEditSectionDialog(section)} title={$t('quizDetail.edit.section.title')}>
+												{#if quiz.sections.length > 1}
+													<Button
+														id={`move-section--1-${section.id}`}
+														variant="ghost"
+														size="icon"
+														disabled={sIndex === 0}
+														onclick={() => moveSection(section.id, -1)}
+														aria-label={$t('ux.editor.moveSectionUp')}
+														title={$t('ux.editor.moveSectionUp')}
+													>
+														<ChevronUp class="h-4 w-4" />
+													</Button>
+													<Button
+														id={`move-section-1-${section.id}`}
+														variant="ghost"
+														size="icon"
+														disabled={sIndex === quiz.sections.length - 1}
+														onclick={() => moveSection(section.id, 1)}
+														aria-label={$t('ux.editor.moveSectionDown')}
+														title={$t('ux.editor.moveSectionDown')}
+													>
+														<ChevronDown class="h-4 w-4" />
+													</Button>
+												{/if}
+												<Button variant="ghost" size="icon" onclick={() => openEditSectionDialog(section)} title={$t('quizDetail.edit.section.title')} aria-label={$t('quizDetail.edit.section.title')}>
 													<Pencil class="h-4 w-4" />
 												</Button>
 												<Button
@@ -719,6 +868,7 @@
 													size="icon"
 													onclick={() => openDeleteSectionDialog(section)}
 													title={$t('quizDetail.editor.deleteSection')}
+													aria-label={$t('quizDetail.editor.deleteSection')}
 													class="text-destructive hover:text-destructive"
 												>
 													<Trash2 class="h-4 w-4" />
@@ -776,13 +926,40 @@
 															{/if}
 														</div>
 														{#if canEdit}
-															<div class="flex items-center gap-1 shrink-0">
+															<div class="flex flex-wrap items-center justify-end gap-1 shrink-0">
+																{#if section.questions.length > 1}
+																	<Button
+																		id={`move-question--1-${question.id}`}
+																		variant="ghost"
+																		size="icon"
+																		disabled={qIndex === 0}
+																		onclick={() => moveQuestion(section.id, question.id, -1)}
+																		aria-label={$t('ux.editor.moveQuestionUp')}
+																		title={$t('ux.editor.moveQuestionUp')}
+																	>
+																		<ChevronUp class="h-4 w-4" />
+																	</Button>
+																	<Button
+																		id={`move-question-1-${question.id}`}
+																		variant="ghost"
+																		size="icon"
+																		disabled={qIndex === section.questions.length - 1}
+																		onclick={() => moveQuestion(section.id, question.id, 1)}
+																		aria-label={$t('ux.editor.moveQuestionDown')}
+																		title={$t('ux.editor.moveQuestionDown')}
+																	>
+																		<ChevronDown class="h-4 w-4" />
+																	</Button>
+																{/if}
 																<Button
 																	variant="ghost"
 																	size="icon"
 																	onclick={() => handleRegenerateQuestion(question)}
 																	disabled={!canRegenerate || regeneratingQuestionId === question.id}
 																	title={canRegenerate
+																		? $t('quizDetail.editor.regenerate', { values: { remaining: regenerationsRemaining } })
+																		: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}
+																	aria-label={canRegenerate
 																		? $t('quizDetail.editor.regenerate', { values: { remaining: regenerationsRemaining } })
 																		: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}
 																>
@@ -792,7 +969,7 @@
 																		<RotateCw class="h-4 w-4" />
 																	{/if}
 																</Button>
-																<Button variant="ghost" size="icon" onclick={() => openEditQuestionDialog(question)} title={$t('quizDetail.edit.question.title')}>
+																<Button variant="ghost" size="icon" onclick={() => openEditQuestionDialog(question)} title={$t('quizDetail.edit.question.title')} aria-label={$t('quizDetail.edit.question.title')}>
 																	<Pencil class="h-4 w-4" />
 																</Button>
 																<Button
@@ -800,6 +977,7 @@
 																	size="icon"
 																	onclick={() => openDeleteQuestionDialog(section.id, question)}
 																	title={$t('quizDetail.editor.deleteQuestion')}
+																	aria-label={$t('quizDetail.editor.deleteQuestion')}
 																	class="text-destructive hover:text-destructive"
 																>
 																	<Trash2 class="h-4 w-4" />
@@ -854,15 +1032,10 @@
 				{$t('quizzes.shareDialog.description')}
 			</Dialog.Description>
 		</Dialog.Header>
-		<div class="flex items-center gap-2">
-			<Input value={shareUrl} readonly class="flex-1" aria-label={$t('common.copyUrl')} />
-			<Button variant="outline" size="icon" onclick={copyShareUrl} aria-label={$t('common.copyUrl')}>
-				<Copy class="h-4 w-4" />
-			</Button>
-		</div>
+		<ShareLinkPanel url={shareUrl} title={quiz?.title} />
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (shareDialogOpen = false)}>{$t('common.close')}</Button>
-			<Button href={`/quiz/${quiz?.id}`} target="_blank">
+			<Button href={`/quiz/${quiz?.id}?preview=1`} target="_blank">
 				<Eye class="mr-2 h-4 w-4" />
 				{$t('common.preview')}
 			</Button>

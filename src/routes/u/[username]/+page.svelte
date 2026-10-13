@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { page } from '$app/state';
 	import { t, locale } from '$lib/i18n';
 	import { getPublicProfile } from '$lib/api/users';
 	import type { PublicProfile } from '$lib/types/api';
@@ -14,11 +13,17 @@
 	import { formatRelativeTime } from '$lib/utils/relative-time';
 	import { Music, Calendar, Play, Trophy, UserX } from '@lucide/svelte';
 
-	let profile = $state<PublicProfile | null>(null);
-	let isLoading = $state(true);
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
+
+	// Server-rendered when the API is reachable; otherwise fetched client-side.
+	let clientProfile = $state<PublicProfile | null>(null);
+	const profile = $derived(data.profile ?? clientProfile);
+	let isLoading = $state(false);
 	let notFound = $state(false);
 
-	const username = $derived(page.params.username ?? '');
+	const username = $derived(data.username);
 
 	async function loadProfile() {
 		if (!username) {
@@ -30,14 +35,16 @@
 		notFound = false;
 		const result = await getPublicProfile(username);
 		if (result.success) {
-			profile = result.data;
+			clientProfile = result.data;
 		} else {
 			notFound = true;
 		}
 		isLoading = false;
 	}
 
-	onMount(loadProfile);
+	onMount(() => {
+		if (!data.profile) loadProfile();
+	});
 
 	const SITE_URL = 'https://www.quizlas.se';
 
@@ -81,7 +88,7 @@
 <div class="flex min-h-screen flex-col">
 	<Navbar />
 
-	<main class="flex-1">
+	<main id="main-content" class="flex-1">
 		<div class="container py-8 md:py-12">
 			{#if isLoading}
 				<div class="space-y-6">
@@ -127,7 +134,9 @@
 									{#if quiz.coverImageThumbUrl}
 										<img
 											src={quiz.coverImageThumbUrl}
-											alt={quiz.title}
+											alt=""
+											width="400"
+											height="225"
 											class="h-full w-full object-cover"
 											loading="lazy"
 										/>

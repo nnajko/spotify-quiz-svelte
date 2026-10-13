@@ -1,5 +1,8 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { safeRedirect, rememberPendingEmail } from '$lib/utils/redirect';
+	import { Gift } from '@lucide/svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import { trackSignUp } from '$lib/analytics';
@@ -11,6 +14,12 @@
 	import { SEO } from '$lib/components/seo';
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
+	import GoogleSignInButton from '$lib/components/app/GoogleSignInButton.svelte';
+
+	const redirectTo = $derived(safeRedirect(page.url.searchParams.get('redirectTo')));
+	const loginHref = $derived(
+		page.url.searchParams.get('redirectTo') ? `/login?redirectTo=${encodeURIComponent(redirectTo)}` : '/login'
+	);
 
 	let email = $state('');
 	let firstName = $state('');
@@ -39,6 +48,7 @@
 		isSubmitting = true;
 
 		const success = await auth.register({ email, firstName, lastName, password, website: honeypot });
+		if (success) rememberPendingEmail(email);
 
 		if (success) {
 			trackSignUp();
@@ -59,7 +69,7 @@
 
 <div class="flex min-h-screen flex-col">
 	<Navbar />
-	<main class="flex flex-1 items-center justify-center px-4 py-8">
+	<main id="main-content" class="flex flex-1 items-center justify-center px-4 py-8">
 		<Card.Root class="w-full max-w-md">
 			<Card.Header class="space-y-1 text-center">
 				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
@@ -67,6 +77,10 @@
 				</div>
 				<Card.Title class="text-2xl font-bold">{$t('auth.register.title')}</Card.Title>
 				<Card.Description>{$t('auth.register.description')}</Card.Description>
+				<p class="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
+					<Gift class="h-4 w-4" aria-hidden="true" />
+					{$t('ux.register.freeQuiz')}
+				</p>
 			</Card.Header>
 			<Card.Content>
 				<form onsubmit={handleSubmit} class="space-y-4">
@@ -158,11 +172,21 @@
 						{/if}
 					</Button>
 				</form>
+
+				<div class="mt-6">
+					<GoogleSignInButton
+						context="signup"
+						onSuccess={() => {
+							trackSignUp();
+							goto(redirectTo);
+						}}
+					/>
+				</div>
 			</Card.Content>
 			<Card.Footer class="flex justify-center">
 				<p class="text-sm text-muted-foreground">
 					{$t('auth.register.hasAccount')}
-					<a href="/login" class="font-medium text-primary hover:underline">{$t('auth.register.signIn')}</a>
+					<a href={loginHref} class="font-medium text-primary hover:underline">{$t('auth.register.signIn')}</a>
 				</p>
 			</Card.Footer>
 		</Card.Root>

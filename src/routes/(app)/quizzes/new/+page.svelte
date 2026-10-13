@@ -6,6 +6,7 @@
 	import { generateQuiz } from '$lib/api/quizzes';
 	import { getPlaylistPreview } from '$lib/api/playlists';
 	import { credits } from '$lib/stores/credits.svelte';
+	import { generations } from '$lib/stores/generations.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as Alert from '$lib/components/ui/alert';
@@ -31,7 +32,8 @@
 		ShoppingCart
 	} from '@lucide/svelte';
 
-	const MAX_SONGS = 25;
+	// Per-user song cap: 10 for free-tier users, 25 once they've paid (from the credits API).
+	const maxSongs = $derived(credits.maxSongs);
 	const MIN_SONGS = 2;
 
 	let playlistUrl = $state('');
@@ -48,17 +50,29 @@
 
 	const PLAYLIST_PATTERN = /(?:https?:\/\/(?:open|play)\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)?([a-zA-Z0-9]{22})/i;
 	const isValidUrl = $derived(PLAYLIST_PATTERN.test(playlistUrl.trim()));
+	// Only complain once something has been typed or pasted
+	const showInvalidUrl = $derived(playlistUrl.trim().length > 0 && !isValidUrl);
+
+	// Multi-playlist quiz: up to 2 extra playlists, each becomes its own round (the song budget is
+	// split between them on the server). Only the first playlist is previewed/customizable.
+	const MAX_PLAYLISTS = 3;
+	let extraPlaylistUrls = $state<string[]>([]);
+	const validExtraUrls = $derived(
+		extraPlaylistUrls.map((url) => url.trim()).filter((url) => PLAYLIST_PATTERN.test(url))
+	);
 	const isRateLimited = $derived(!credits.canGenerate && credits.hasCredits);
+	// Free-tier users get a smaller cap; show them an upsell toward the larger paid quizzes.
+	const isFreeTier = $derived(credits.maxSongs < 25);
 
 	const tooFewSongs = $derived(preview !== null && preview.trackCount < MIN_SONGS);
-	const willSampleRandomly = $derived(preview !== null && preview.trackCount > MAX_SONGS);
-	const hasFewSongs = $derived(preview !== null && preview.trackCount < MAX_SONGS && !tooFewSongs);
+	const willSampleRandomly = $derived(preview !== null && preview.trackCount > maxSongs);
+	const hasFewSongs = $derived(preview !== null && preview.trackCount < maxSongs && !tooFewSongs);
 
 	const songsInQuiz = $derived(
 		customizing
 			? selectedIds.size
 			: preview
-			? Math.min(preview.trackCount, MAX_SONGS)
+			? Math.min(preview.trackCount, maxSongs)
 			: 0
 	);
 
@@ -72,7 +86,7 @@
 	});
 
 	const customSelectionInvalid = $derived(
-		customizing && (selectedIds.size < MIN_SONGS || selectedIds.size > MAX_SONGS)
+		customizing && (selectedIds.size < MIN_SONGS || selectedIds.size > maxSongs)
 	);
 
 	onMount(() => {
@@ -111,9 +125,9 @@
 	function toggleCustomize() {
 		customizing = !customizing;
 		if (customizing && preview && selectedIds.size === 0) {
-			// Seed selection to match the default-flow behavior: random sample of up to 25.
-			// (For playlists with <=25 songs the random pick is just all of them.)
-			shuffle25();
+			// Seed selection to match the default-flow behavior: random sample up to the cap.
+			// (For playlists at or under the cap the random pick is just all of them.)
+			shuffleSongs();
 		}
 	}
 
@@ -126,21 +140,21 @@
 
 	function selectAll() {
 		if (!preview) return;
-		selectedIds = new Set(preview.tracks.slice(0, MAX_SONGS).map((t) => t.identifier));
+		selectedIds = new Set(preview.tracks.slice(0, maxSongs).map((t) => t.identifier));
 	}
 
 	function deselectAll() {
 		selectedIds = new Set();
 	}
 
-	function shuffle25() {
+	function shuffleSongs() {
 		if (!preview) return;
 		const all = [...preview.tracks];
 		for (let i = all.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1));
 			[all[i], all[j]] = [all[j], all[i]];
 		}
-		selectedIds = new Set(all.slice(0, Math.min(MAX_SONGS, all.length)).map((t) => t.identifier));
+		selectedIds = new Set(all.slice(0, Math.min(maxSongs, all.length)).map((t) => t.identifier));
 	}
 
 	async function startGeneration() {
@@ -165,7 +179,9 @@
 		try {
 			const request = customizing
 				? { spotifyTrackIds: Array.from(selectedIds) }
-				: { playlistUrl: playlistUrl.trim() };
+				: validExtraUrls.length > 0
+					? { playlistUrls: [playlistUrl.trim(), ...validExtraUrls] }
+					: { playlistUrl: playlistUrl.trim() };
 			const generateResult = await generateQuiz(request);
 
 			if (generateResult.success) {
@@ -174,6 +190,7 @@
 					description: $t('quizCreate.toast.startedDescription')
 				});
 				credits.fetch();
+				generations.kick();
 				goto('/quizzes');
 				return;
 			} else {
@@ -213,19 +230,78 @@
 					<ListMusic class="h-10 w-10 text-green-500" />
 				</div>
 
-				<div class="space-y-2">
+				<form
+					id="playlist-form"
+					class="space-y-2"
+					onsubmit={(e) => {
+						e.preventDefault();
+						if (isValidUrl && !isLoadingPreview) loadPreview();
+					}}
+				>
 					<Label for="playlist-url">{$t('quizCreate.playlistInput.label')}</Label>
 					<Input
 						id="playlist-url"
 						type="url"
 						placeholder={$t('quizCreate.playlistInput.placeholder')}
 						bind:value={playlistUrl}
+						aria-invalid={showInvalidUrl}
+						aria-describedby={showInvalidUrl ? 'playlist-url-error playlist-url-hint' : 'playlist-url-hint'}
 						autofocus
 					/>
-					<p class="text-xs text-muted-foreground">
-						{$t('quizCreate.playlistInput.hint')}
+					{#if showInvalidUrl}
+						<p id="playlist-url-error" class="text-sm text-destructive">
+							{$t('quizCreate.generate.invalidUrl')}
+						</p>
+					{/if}
+					<p id="playlist-url-hint" class="text-xs text-muted-foreground">
+						{$t('quizCreate.playlistInput.hint', { values: { count: maxSongs } })}
 					</p>
-				</div>
+
+					{#each extraPlaylistUrls as _, index (index)}
+						{@const invalid = extraPlaylistUrls[index].trim().length > 0 && !PLAYLIST_PATTERN.test(extraPlaylistUrls[index].trim())}
+						<div class="space-y-1 pt-2">
+							<Label for="playlist-url-{index + 2}">
+								{$t('multiPlaylist.playlistLabel', { values: { number: index + 2 } })}
+							</Label>
+							<div class="flex gap-2">
+								<Input
+									id="playlist-url-{index + 2}"
+									type="url"
+									placeholder={$t('quizCreate.playlistInput.placeholder')}
+									bind:value={extraPlaylistUrls[index]}
+									aria-invalid={invalid}
+								/>
+								<Button
+									type="button"
+									variant="ghost"
+									size="icon"
+									aria-label={$t('multiPlaylist.removePlaylist', { values: { number: index + 2 } })}
+									onclick={() => (extraPlaylistUrls = extraPlaylistUrls.filter((_, i) => i !== index))}
+								>
+									×
+								</Button>
+							</div>
+							{#if invalid}
+								<p class="text-sm text-destructive">{$t('quizCreate.generate.invalidUrl')}</p>
+							{/if}
+						</div>
+					{/each}
+					{#if extraPlaylistUrls.length < MAX_PLAYLISTS - 1}
+						<Button
+							type="button"
+							variant="link"
+							class="h-auto px-0 text-sm"
+							onclick={() => (extraPlaylistUrls = [...extraPlaylistUrls, ''])}
+						>
+							+ {$t('multiPlaylist.addPlaylist')}
+						</Button>
+					{/if}
+					{#if extraPlaylistUrls.length > 0}
+						<p class="text-xs text-muted-foreground">
+							{$t('multiPlaylist.hint', { values: { max: MAX_PLAYLISTS } })}
+						</p>
+					{/if}
+				</form>
 
 				<Alert.Root>
 					<Lightbulb class="h-4 w-4" />
@@ -266,9 +342,23 @@
 						</Alert.Description>
 					</Alert.Root>
 				{/if}
+
+				{#if isFreeTier && credits.hasCredits}
+					<Alert.Root>
+						<Sparkles class="h-4 w-4" />
+						<Alert.Title>{$t('quizCreate.tierNote.freeTitle', { values: { count: maxSongs } })}</Alert.Title>
+						<Alert.Description>
+							<p class="mb-3">{$t('quizCreate.tierNote.freeBody')}</p>
+							<Button href="/credits" size="sm" variant="outline">
+								<ShoppingCart class="mr-2 h-4 w-4" />
+								{$t('quizCreate.credits.buyCredits')}
+							</Button>
+						</Alert.Description>
+					</Alert.Root>
+				{/if}
 			</Card.Content>
 			<Card.Footer class="justify-end">
-				<Button onclick={loadPreview} disabled={!isValidUrl || isLoadingPreview}>
+				<Button type="submit" form="playlist-form" disabled={!isValidUrl || isLoadingPreview}>
 					{#if isLoadingPreview}
 						<Loader2 class="mr-2 h-4 w-4 animate-spin" />
 						{$t('quizCreate.preview.loading')}
@@ -306,9 +396,9 @@
 				{:else if willSampleRandomly}
 					<Alert.Root>
 						<Lightbulb class="h-4 w-4" />
-						<Alert.Title>{$t('quizCreate.confirm.sampling.title', { values: { sample: MAX_SONGS } })}</Alert.Title>
+						<Alert.Title>{$t('quizCreate.confirm.sampling.title', { values: { sample: maxSongs } })}</Alert.Title>
 						<Alert.Description>
-							{$t('quizCreate.confirm.sampling.description', { values: { total: preview.trackCount, sample: MAX_SONGS } })}
+							{$t('quizCreate.confirm.sampling.description', { values: { total: preview.trackCount, sample: maxSongs } })}
 						</Alert.Description>
 					</Alert.Root>
 				{/if}
@@ -356,11 +446,11 @@
 								<div class="flex flex-wrap items-center justify-between gap-2">
 									<span class="text-sm font-medium">
 										{$t('quizCreate.customize.selectedCount', {
-											values: { selected: selectedIds.size, max: MAX_SONGS }
+											values: { selected: selectedIds.size, max: maxSongs }
 										})}
 									</span>
 									<div class="flex flex-wrap gap-1">
-										<Button variant="outline" size="sm" onclick={shuffle25}>
+										<Button variant="outline" size="sm" onclick={shuffleSongs}>
 											<Shuffle class="mr-1 h-3 w-3" />
 											{$t('quizCreate.customize.random')}
 										</Button>
@@ -401,12 +491,12 @@
 									{/if}
 								</div>
 
-								{#if selectedIds.size > MAX_SONGS}
+								{#if selectedIds.size > maxSongs}
 									<Alert.Root variant="destructive">
 										<AlertTriangle class="h-4 w-4" />
 										<Alert.Description>
 											{$t('quizCreate.customize.tooMany', {
-												values: { selected: selectedIds.size, max: MAX_SONGS }
+												values: { selected: selectedIds.size, max: maxSongs }
 											})}
 										</Alert.Description>
 									</Alert.Root>

@@ -18,6 +18,8 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
 	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
+	import Leaderboard from '$lib/components/app/Leaderboard.svelte';
+	import { submitQuizScore, type QuizScoreResult } from '$lib/api/leaderboard';
 	import {
 		Trophy,
 		CheckCircle,
@@ -25,11 +27,12 @@
 		AlertCircle,
 		RotateCcw,
 		Share2,
-		Home,
 		Disc3,
 		Star,
-		Music
+		Music,
+		Sparkles
 	} from '@lucide/svelte';
+	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from 'svelte-sonner';
 
 	// State
@@ -37,6 +40,8 @@
 	let answers = $state<Record<string, QuestionAnswer>>({});
 	let decisiveAnswer = $state<string | null>(null);
 	let isLoading = $state(true);
+	let scoreResult = $state<QuizScoreResult | null>(null);
+	let leaderboardRefresh = $state(0);
 
 	const quizId = $derived(page.params.quizId);
 
@@ -85,9 +90,34 @@
 		if (result.success) {
 			quiz = result.data;
 			trackQuizComplete(id, 'solo', percentage);
+			if (result.data.publicationStatus === 'Approved' && storedAnswers) {
+				void submitScore(id, storedAnswers);
+			}
 		}
 		isLoading = false;
 	});
+
+	// The server re-scores the raw answers for the leaderboard. Each finished play is submitted
+	// once: reloading the results page doesn't count as another play.
+	async function submitScore(id: string, storedAnswers: string) {
+		const submittedKey = `quiz_score_submitted_${id}`;
+		try {
+			if (sessionStorage.getItem(submittedKey) === storedAnswers) return;
+		} catch {
+			// Storage unavailable - submitting again is harmless (best score is kept).
+		}
+
+		const result = await submitQuizScore(id, answers);
+		if (!result.success) return;
+
+		scoreResult = result.data;
+		leaderboardRefresh += 1;
+		try {
+			sessionStorage.setItem(submittedKey, storedAnswers);
+		} catch {
+			// Ignore.
+		}
+	}
 
 	function getGrade(): { emoji: string; messageKey: string; color: string } {
 		if (percentage >= 90) return { emoji: '🏆', messageKey: 'results.grades.outstanding', color: 'text-yellow-500' };
@@ -154,6 +184,14 @@
 						<div class="text-6xl mb-4">{grade.emoji}</div>
 						<Card.Title class="text-3xl {grade.color}">{$t(grade.messageKey)}</Card.Title>
 						<Card.Description class="text-lg">{quiz.title}</Card.Description>
+						{#if quiz.ownerUsername && quiz.ownerDisplayName}
+							<p class="text-sm text-muted-foreground">
+								{$t('ux.quizPage.createdBy')}
+								<a href={`/u/${encodeURIComponent(quiz.ownerUsername)}`} class="font-medium text-primary hover:underline">
+									{quiz.ownerDisplayName}
+								</a>
+							</p>
+						{/if}
 					</Card.Header>
 					<Card.Content class="text-center">
 						<div class="text-5xl font-bold mb-2">
@@ -184,6 +222,10 @@
 						</div>
 					</Card.Content>
 				</Card.Root>
+
+				{#if quiz.publicationStatus === 'Approved'}
+					<Leaderboard quizId={quiz.id} myResult={scoreResult} refreshKey={leaderboardRefresh} />
+				{/if}
 
 				<!-- Answers Review -->
 				<Card.Root>
@@ -231,9 +273,13 @@
 														{userAnswerData?.answer || $t('results.review.noAnswer')}
 													</span>
 													{#if answerCorrect}
-														<CheckCircle class="inline-block h-3.5 w-3.5 text-green-500 ml-1" />
+														<span class="ml-1 inline-flex items-center gap-0.5 text-xs font-medium text-green-700 dark:text-green-400">
+															<CheckCircle class="inline-block h-3.5 w-3.5" aria-hidden="true" />{$t('ux.results.correct')}
+														</span>
 													{:else}
-														<XCircle class="inline-block h-3.5 w-3.5 text-red-500 ml-1" />
+														<span class="ml-1 inline-flex items-center gap-0.5 text-xs font-medium text-red-700 dark:text-red-400">
+															<XCircle class="inline-block h-3.5 w-3.5" aria-hidden="true" />{$t('ux.results.wrong')}
+														</span>
 													{/if}
 												</div>
 												{#if !answerCorrect}
@@ -249,9 +295,13 @@
 														{userAnswerData?.artist || $t('results.review.noAnswer')}
 													</span>
 													{#if artistCorrect}
-														<CheckCircle class="inline-block h-3.5 w-3.5 text-green-500 ml-1" />
+														<span class="ml-1 inline-flex items-center gap-0.5 text-xs font-medium text-green-700 dark:text-green-400">
+															<CheckCircle class="inline-block h-3.5 w-3.5" aria-hidden="true" />{$t('ux.results.correct')}
+														</span>
 													{:else}
-														<XCircle class="inline-block h-3.5 w-3.5 text-red-500 ml-1" />
+														<span class="ml-1 inline-flex items-center gap-0.5 text-xs font-medium text-red-700 dark:text-red-400">
+															<XCircle class="inline-block h-3.5 w-3.5" aria-hidden="true" />{$t('ux.results.wrong')}
+														</span>
 													{/if}
 												</div>
 												{#if !artistCorrect && song}
@@ -328,13 +378,13 @@
 				<!-- CTA -->
 				<Card.Root class="bg-muted/50">
 					<Card.Content class="flex flex-col items-center py-8">
-						<h3 class="font-semibold text-lg mb-2">{$t('results.cta.title')}</h3>
+						<h3 class="font-semibold text-lg mb-2">{$t('ux.results.ctaTitle')}</h3>
 						<p class="text-muted-foreground text-center mb-4">
-							{$t('results.cta.description')}
+							{$t('ux.results.ctaDescription')}
 						</p>
-						<Button href="/">
-							<Home class="mr-2 h-4 w-4" />
-							{$t('common.getStarted')}
+						<Button href={auth.isAuthenticated ? '/quizzes/new' : '/register'} size="lg">
+							<Sparkles class="mr-2 h-4 w-4" aria-hidden="true" />
+							{$t('ux.results.ctaButton')}
 						</Button>
 					</Card.Content>
 				</Card.Root>

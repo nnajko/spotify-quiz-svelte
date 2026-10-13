@@ -38,7 +38,7 @@
 
 <Navbar />
 
-<main class="container max-w-4xl py-12">
+<main id="main-content" class="container max-w-4xl py-12">
 	<header class="mb-10">
 		<h1 class="text-4xl font-bold tracking-tight">{$t('guide.title')}</h1>
 		<p class="mt-3 text-lg text-muted-foreground">{$t('guide.subtitle')}</p>

@@ -1,77 +1,93 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
-	import { page } from '$app/state';
-	import { getPublicQuiz } from '$lib/api/quizzes';
+	import { getPublicQuiz, remixQuiz } from '$lib/api/quizzes';
 	import { getQuizRating, rateQuiz } from '$lib/api/ratings';
 	import { getQuizFavorite, favoriteQuiz, unfavoriteQuiz } from '$lib/api/favorites';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
+	import { loginUrl } from '$lib/utils/redirect';
+	import { toQuizOverview, type QuizOverview } from '$lib/utils/quiz-overview';
 	import { toast } from 'svelte-sonner';
-	import type { Quiz, QuizRating, QuizFavorite } from '$lib/types/api';
+	import type { QuizRating, QuizFavorite } from '$lib/types/api';
 	import StarRating from '$lib/components/app/StarRating.svelte';
 	import FavoriteButton from '$lib/components/app/FavoriteButton.svelte';
+	import ErrorState, { errorKindFromCode, type ErrorKind } from '$lib/components/app/ErrorState.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
-	import {
-		Music,
-		Gamepad2,
-		Monitor,
-		AlertCircle,
-		Users,
-		User
-	} from '@lucide/svelte';
+	import { Music, Users, User, GitFork, Play } from '@lucide/svelte';
 	import { SEO, JsonLd } from '$lib/components/seo';
+	import Leaderboard from '$lib/components/app/Leaderboard.svelte';
+	import type { PageProps } from './$types';
 
 	const SITE_URL = 'https://www.quizlas.se';
 
-	// State
-	let quiz = $state<Quiz | null>(null);
-	let isLoading = $state(true);
-	let error = $state<string | null>(null);
+	let { data }: PageProps = $props();
+
+	// Approved quizzes arrive server-rendered. Anything else (an owner's draft, or the API
+	// being unreachable during SSR) is fetched client-side with the user's token.
+	let clientQuiz = $state<QuizOverview | null>(null);
+	let isLoading = $state(false);
+	let errorKind = $state<ErrorKind | null>(null);
+	let errorMessage = $state<string | null>(null);
+
+	const quiz = $derived(data.quiz ?? clientQuiz);
+	const isServerRendered = $derived(!!data.quiz);
+
 	let rating = $state<QuizRating | null>(null);
 	let isSavingRating = $state(false);
 	let favorite = $state<QuizFavorite | null>(null);
 	let isTogglingFavorite = $state(false);
+	let isRemixing = $state(false);
 
-	const canRate = $derived(
-		!!auth.user && !!quiz && quiz.ownerId !== auth.user.id
-	);
+	const canRate = $derived(!!auth.user && !!quiz && quiz.ownerId !== auth.user.id);
+	const totalQuestions = $derived(quiz?.sections.reduce((sum, s) => sum + s.questionCount, 0) ?? 0);
+	const playHref = $derived(quiz ? `/play/${quiz.id}?start=1` : '#');
+	const hostHref = $derived(quiz ? `/host/${quiz.id}` : '#');
 
-	const quizId = $derived(page.params.quizId);
-	const totalQuestions = $derived(
-		quiz?.sections.reduce((sum, s) => sum + s.questions.length, 0) ?? 0
-	);
-
-	// Dynamic OG image URL for this quiz
 	const ogImageUrl = $derived(
 		quiz
 			? `${SITE_URL}/og?title=${encodeURIComponent(quiz.title)}&description=${encodeURIComponent(quiz.description || '')}&type=quiz${quiz.coverImageUrl ? `&image=${encodeURIComponent(quiz.coverImageUrl)}` : ''}`
-			: `${SITE_URL}/og-image.png`
+			: `${SITE_URL}/og-image.jpg`
 	);
 
-	// Quiz structured data for SEO. We attach aggregateRating only when we have ≥3 votes
-	// and the rating fetch has resolved — otherwise Google's rich-results validator rejects
-	// the schema (zero ratingValue / ratingCount). Threshold matches the UI display rule.
+	const seoDescription = $derived.by(() => {
+		const text = quiz?.description?.trim() || $t('seo.quiz.defaultDescription');
+		return text.length > 155 ? `${text.slice(0, 154).trimEnd()}…` : text;
+	});
+
+	// Quiz structured data. aggregateRating only with ≥3 votes, matching the UI rule, so
+	// Google's validator doesn't reject zero ratings.
 	const quizSchema = $derived.by(() => {
-		if (!quiz) return null;
-		const base: Record<string, unknown> = {
+		if (!quiz || quiz.publicationStatus !== 'Approved') return null;
+		const url = `${SITE_URL}/quiz/${quiz.id}`;
+		const schema: Record<string, unknown> = {
 			'@type': 'Quiz',
 			name: quiz.title,
 			description: quiz.description,
+			url,
+			inLanguage: 'sv',
+			isAccessibleForFree: true,
 			numberOfQuestions: totalQuestions,
 			educationalLevel: 'beginner',
-			about: {
-				'@type': 'Thing',
-				name: 'Music Trivia'
-			}
+			about: { '@type': 'Thing', name: 'Musik' }
 		};
+		if (quiz.coverImageUrl) schema.image = quiz.coverImageUrl;
+		if (quiz.createdAt) schema.dateCreated = quiz.createdAt;
+		if (quiz.updatedAt) schema.dateModified = quiz.updatedAt;
+		if (quiz.ownerUsername && quiz.ownerDisplayName) {
+			schema.author = {
+				'@type': 'Person',
+				name: quiz.ownerDisplayName,
+				url: `${SITE_URL}/u/${encodeURIComponent(quiz.ownerUsername)}`
+			};
+		}
 		if (rating && rating.average !== null && rating.count >= 3) {
-			base.aggregateRating = {
+			schema.aggregateRating = {
 				'@type': 'AggregateRating',
 				ratingValue: rating.average.toFixed(2),
 				ratingCount: rating.count,
@@ -79,39 +95,52 @@
 				worstRating: 1
 			};
 		}
-		return base;
+		return schema;
 	});
 
-	onMount(async () => {
-		await loadQuiz();
+	const breadcrumbSchema = $derived.by(() => {
+		if (!quiz || quiz.publicationStatus !== 'Approved') return null;
+		return {
+			'@type': 'BreadcrumbList',
+			itemListElement: [
+				{ '@type': 'ListItem', position: 1, name: $t('ux.quizPage.breadcrumbHome'), item: SITE_URL },
+				{ '@type': 'ListItem', position: 2, name: $t('ux.quizPage.breadcrumbExplore'), item: `${SITE_URL}/explore` },
+				{ '@type': 'ListItem', position: 3, name: quiz.title, item: `${SITE_URL}/quiz/${quiz.id}` }
+			]
+		};
 	});
 
-	async function loadQuiz() {
-		isLoading = true;
-		error = null;
-
-		const id = page.params.quizId;
-		if (!id) {
-			error = $t('quiz.notFound.title');
-			isLoading = false;
-			return;
-		}
-
-		const result = await getPublicQuiz(id);
-		if (result.success) {
-			quiz = result.data;
-			// Fetch rating + favorite state in the background. Anonymous users get count-only
-			// for both; logged-in users also see their own selections.
-			getQuizRating(id).then((r) => {
-				if (r.success) rating = r.data;
-			});
-			getQuizFavorite(id).then((r) => {
-				if (r.success) favorite = r.data;
-			});
+	onMount(() => {
+		if (data.quiz) {
+			loadSocial(data.quiz.id);
 		} else {
-			error = translateError(result.error);
+			loadClientSide();
 		}
+	});
 
+	function loadSocial(id: string) {
+		// Anonymous users get counts only; logged-in users also see their own selections.
+		getQuizRating(id).then((r) => {
+			if (r.success) rating = r.data;
+		});
+		getQuizFavorite(id).then((r) => {
+			if (r.success) favorite = r.data;
+		});
+	}
+
+	async function loadClientSide() {
+		isLoading = true;
+		errorKind = null;
+		errorMessage = null;
+
+		const result = await getPublicQuiz(data.quizId);
+		if (result.success) {
+			clientQuiz = toQuizOverview(result.data);
+			loadSocial(result.data.id);
+		} else {
+			errorKind = data.state === 'not-found' ? 'not-found' : errorKindFromCode(result.error.code);
+			errorMessage = errorKind === 'generic' ? translateError(result.error) : null;
+		}
 		isLoading = false;
 	}
 
@@ -122,9 +151,7 @@
 			return;
 		}
 		isTogglingFavorite = true;
-		const result = favorite?.favorited
-			? await unfavoriteQuiz(quiz.id)
-			: await favoriteQuiz(quiz.id);
+		const result = favorite?.favorited ? await unfavoriteQuiz(quiz.id) : await favoriteQuiz(quiz.id);
 		if (result.success) {
 			favorite = result.data;
 		} else {
@@ -145,75 +172,91 @@
 		isSavingRating = false;
 	}
 
-	function playSolo() {
-		goto(`/play/${quizId}`);
-	}
-
-	function hostForGroup() {
-		goto(`/host/${quizId}`);
+	async function handleRemix() {
+		if (!quiz || isRemixing) return;
+		if (!auth.user) {
+			toast.info($t('remix.loginRequired'));
+			goto(loginUrl(`/quiz/${quiz.id}`));
+			return;
+		}
+		isRemixing = true;
+		const result = await remixQuiz(quiz.id);
+		if (result.success) {
+			toast.success($t('remix.success'));
+			goto(`/quizzes/${result.data.id}`);
+		} else {
+			toast.error(translateError(result.error));
+			isRemixing = false;
+		}
 	}
 </script>
 
 {#if quiz}
 	<SEO
-		title={$t('quiz.pageTitle', { values: { title: quiz.title } })}
-		description={quiz.description || $t('seo.quiz.defaultDescription')}
-		url={`/quiz/${quizId}`}
+		title={$t('ux.quizPage.seoTitle', { values: { title: quiz.title } })}
+		description={seoDescription}
+		url={`/quiz/${quiz.id}`}
 		image={ogImageUrl}
+		noindex={!isServerRendered || quiz.publicationStatus !== 'Approved'}
 	/>
 	{#if quizSchema}
 		<JsonLd schema={quizSchema} />
 	{/if}
+	{#if breadcrumbSchema}
+		<JsonLd schema={breadcrumbSchema} />
+	{/if}
 {:else}
 	<SEO
-		title={$t('quiz.pageTitleLoading')}
+		title={errorKind === 'not-found' || data.state === 'not-found' ? $t('quiz.notFound.title') : $t('quiz.pageTitleLoading')}
 		description={$t('seo.quiz.defaultDescription')}
-		url={`/quiz/${quizId}`}
+		url={`/quiz/${data.quizId}`}
+		noindex
 	/>
 {/if}
 
 <div class="min-h-screen bg-background">
-	<!-- Header -->
 	<header class="border-b">
 		<div class="container flex h-14 items-center">
 			<a href="/" class="flex items-center gap-2">
 				<div class="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-					<Music class="h-4 w-4 text-primary-foreground" />
+					<Music class="h-4 w-4 text-primary-foreground" aria-hidden="true" />
 				</div>
 				<span class="font-bold">{$t('common.brand')}</span>
 			</a>
 		</div>
 	</header>
 
-	<main class="container py-8">
-		{#if isLoading}
-			<Card.Root class="max-w-2xl mx-auto">
+	<main id="main-content" class="container py-8 pb-28 md:pb-8">
+		{#if isLoading || (!quiz && !errorKind)}
+			<Card.Root class="mx-auto max-w-2xl">
 				<Card.Header class="text-center">
-					<Skeleton class="h-16 w-16 rounded-full mx-auto mb-4" />
-					<Skeleton class="h-8 w-3/4 mx-auto mb-2" />
-					<Skeleton class="h-4 w-full mx-auto" />
+					<Skeleton class="mx-auto mb-4 h-16 w-16 rounded-full" />
+					<Skeleton class="mx-auto mb-2 h-8 w-3/4" />
+					<Skeleton class="mx-auto h-4 w-full" />
 				</Card.Header>
 				<Card.Content>
 					<Skeleton class="h-32 w-full" />
 				</Card.Content>
 			</Card.Root>
-		{:else if error}
-			<Card.Root class="max-w-2xl mx-auto">
-				<Card.Content class="flex flex-col items-center py-12">
-					<AlertCircle class="h-12 w-12 text-destructive mb-4" />
-					<h2 class="text-xl font-semibold mb-2">{$t('quiz.notFound.title')}</h2>
-					<p class="text-muted-foreground text-center mb-4">{error}</p>
-					<Button href="/">{$t('common.goHome')}</Button>
-				</Card.Content>
-			</Card.Root>
+		{:else if errorKind}
+			<ErrorState
+				kind={errorKind}
+				title={errorKind === 'not-found' ? $t('quiz.notFound.title') : undefined}
+				message={errorKind === 'not-found' ? $t('ux.quizPage.notFoundMessage') : errorMessage}
+				onRetry={loadClientSide}
+				backHref="/explore"
+				backLabel={$t('ux.quizPage.exploreOthers')}
+			/>
 		{:else if quiz}
-			<Card.Root class="max-w-2xl mx-auto overflow-hidden">
-				<!-- Cover Image -->
+			<Card.Root class="mx-auto max-w-2xl overflow-hidden">
 				{#if quiz.coverImageUrl}
 					<div class="relative aspect-[21/9] w-full overflow-hidden bg-muted">
 						<img
 							src={quiz.coverImageUrl}
-							alt={quiz.title}
+							alt=""
+							width="1080"
+							height="463"
+							fetchpriority="high"
 							class="h-full w-full object-cover"
 						/>
 						{#if quiz.coverImageAuthor && quiz.coverImageAuthorUrl}
@@ -236,12 +279,43 @@
 				{/if}
 				<Card.Header class="text-center">
 					{#if !quiz.coverImageUrl}
-						<div class="flex h-16 w-16 items-center justify-center rounded-full bg-primary/20 mx-auto mb-4">
-							<Music class="h-8 w-8 text-primary" />
+						<div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-primary/20">
+							<Music class="h-8 w-8 text-primary" aria-hidden="true" />
 						</div>
 					{/if}
-					<Card.Title class="text-2xl">{quiz.title}</Card.Title>
-					<Card.Description class="text-base">{quiz.description}</Card.Description>
+					<h1 class="text-2xl font-semibold leading-tight tracking-tight">{quiz.title}</h1>
+					{#if quiz.description}
+						<Card.Description class="text-base">{quiz.description}</Card.Description>
+					{/if}
+					{#if quiz.ownerUsername && quiz.ownerDisplayName}
+						<p class="text-sm text-muted-foreground">
+							{$t('ux.quizPage.createdBy')}
+							<a href={`/u/${encodeURIComponent(quiz.ownerUsername)}`} class="font-medium text-primary hover:underline">
+								{quiz.ownerDisplayName}
+							</a>
+						</p>
+					{/if}
+					{#if quiz.originalQuizId && quiz.originalQuizTitle}
+						<p class="text-sm text-muted-foreground">
+							{$t('remix.remixOf')}
+							<a href={`/quiz/${quiz.originalQuizId}`} class="font-medium text-primary hover:underline">
+								{quiz.originalQuizTitle}
+							</a>
+						</p>
+					{/if}
+
+					<!-- Primary actions, above the fold -->
+					<div class="flex flex-col gap-3 pt-4 sm:flex-row sm:justify-center">
+						<Button href={playHref} size="lg" class="h-12 gap-2 text-base">
+							<Play class="h-5 w-5" aria-hidden="true" />
+							{$t('ux.quizPage.playNow')}
+						</Button>
+						<Button href={hostHref} size="lg" variant="outline" class="h-12 gap-2 text-base">
+							<Users class="h-5 w-5" aria-hidden="true" />
+							{$t('ux.quizPage.host')}
+						</Button>
+					</div>
+
 					<div class="flex flex-wrap items-center justify-center gap-3 pt-3">
 						{#if rating}
 							<StarRating
@@ -262,7 +336,7 @@
 						{/if}
 					</div>
 					{#if canRate && rating}
-						<p class="text-xs text-muted-foreground text-center pt-1">
+						<p class="pt-1 text-center text-xs text-muted-foreground">
 							{rating.myStars
 								? $t('rating.youRatedX', { values: { stars: rating.myStars } })
 								: $t('rating.rateThis')}
@@ -270,73 +344,85 @@
 					{/if}
 				</Card.Header>
 				<Card.Content>
-					<!-- Quiz Stats -->
-					<div class="flex justify-center gap-4 mb-8">
-						<Badge variant="secondary" class="text-sm py-1 px-3">
+					<div class="mb-6 flex flex-wrap justify-center gap-2">
+						<Badge variant="secondary" class="px-3 py-1 text-sm">
 							{$t('quizzes.section', { values: { count: quiz.sections.length } })}
 						</Badge>
-						<Badge variant="outline" class="text-sm py-1 px-3">
+						<Badge variant="outline" class="px-3 py-1 text-sm">
 							{$t('quizzes.question', { values: { count: totalQuestions } })}
 						</Badge>
+						{#if quiz.remixCount}
+							<Badge variant="outline" class="px-3 py-1 text-sm">
+								{$t('remix.count', { values: { count: quiz.remixCount } })}
+							</Badge>
+						{/if}
 					</div>
 
 					<Separator class="my-6" />
 
-					<!-- Mode Selection -->
+					<!-- Mode explanation -->
 					<div class="space-y-4">
-						<h3 class="font-semibold text-center text-lg">{$t('quiz.modeSelection.title')}</h3>
-						
-						<div class="grid md:grid-cols-2 gap-4">
-							<!-- Play Solo -->
-							<button
-								type="button"
-								onclick={playSolo}
-								class="flex flex-col items-center gap-4 rounded-xl border-2 p-6 text-center transition-all cursor-pointer hover:border-primary hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+						<h2 class="text-center text-lg font-semibold">{$t('quiz.modeSelection.title')}</h2>
+						<div class="grid gap-4 md:grid-cols-2">
+							<a
+								href={playHref}
+								class="flex flex-col items-center gap-4 rounded-xl border-2 p-6 text-center transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 							>
-								<div class="flex h-16 w-16 items-center justify-center rounded-full bg-blue-500/20">
-									<User class="h-8 w-8 text-blue-500" />
+								<div class="flex h-14 w-14 items-center justify-center rounded-full bg-primary/15">
+									<User class="h-7 w-7 text-primary" aria-hidden="true" />
 								</div>
 								<div>
 									<p class="text-lg font-semibold">{$t('quiz.modeSelection.playSolo.title')}</p>
-									<p class="text-sm text-muted-foreground mt-1">
-										{$t('quiz.modeSelection.playSolo.description')}
-									</p>
+									<p class="mt-1 text-sm text-muted-foreground">{$t('quiz.modeSelection.playSolo.description')}</p>
 								</div>
-							</button>
-
-							<!-- Host for Group -->
-							<button
-								type="button"
-								onclick={hostForGroup}
-								class="flex flex-col items-center gap-4 rounded-xl border-2 p-6 text-center transition-all cursor-pointer hover:border-primary hover:bg-primary/5 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
+							</a>
+							<a
+								href={hostHref}
+								class="flex flex-col items-center gap-4 rounded-xl border-2 p-6 text-center transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
 							>
-								<div class="flex h-16 w-16 items-center justify-center rounded-full bg-purple-500/20">
-									<Users class="h-8 w-8 text-purple-500" />
+								<div class="flex h-14 w-14 items-center justify-center rounded-full bg-primary/15">
+									<Users class="h-7 w-7 text-primary" aria-hidden="true" />
 								</div>
 								<div>
 									<p class="text-lg font-semibold">{$t('quiz.modeSelection.hostGroup.title')}</p>
-									<p class="text-sm text-muted-foreground mt-1">
-										{$t('quiz.modeSelection.hostGroup.description')}
-									</p>
+									<p class="mt-1 text-sm text-muted-foreground">{$t('quiz.modeSelection.hostGroup.description')}</p>
 								</div>
-							</button>
+							</a>
 						</div>
+					</div>
+
+					{#if quiz.publicationStatus === 'Approved'}
+						<div class="mt-6 flex flex-col items-center gap-2 text-center">
+							<Button variant="outline" onclick={handleRemix} disabled={isRemixing} class="gap-2">
+								<GitFork class="h-4 w-4" aria-hidden="true" />
+								{isRemixing ? $t('remix.remixing') : $t('remix.buttonLong')}
+							</Button>
+							<p class="text-xs text-muted-foreground">{$t('remix.description')}</p>
+						</div>
+					{/if}
+
+					<div class="mt-3 text-center">
+						<a
+							href="/quizzes/{quiz.id}/print"
+							class="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+						>
+							{$t('print.printAction')}: {$t('print.answerSheet').toLowerCase()} / {$t('print.hostScript').toLowerCase()}
+						</a>
 					</div>
 
 					<Separator class="my-6" />
 
-					<!-- Sections Preview -->
-					<div class="space-y-4">
-						<h4 class="font-semibold">{$t('play.intro.sections')}</h4>
-						{#each quiz.sections as section, i}
-							<div class="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+					<div class="space-y-3">
+						<h2 class="font-semibold">{$t('play.intro.sections')}</h2>
+						{#each quiz.sections as section, i (section.id)}
+							<div class="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
 								<div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-sm font-medium">
 									{i + 1}
 								</div>
 								<div>
 									<p class="font-medium">{section.title}</p>
 									<p class="text-sm text-muted-foreground">
-										{$t('quizzes.question', { values: { count: section.questions.length } })}
+										{$t('quizzes.question', { values: { count: section.questionCount } })}
 									</p>
 								</div>
 							</div>
@@ -344,6 +430,28 @@
 					</div>
 				</Card.Content>
 			</Card.Root>
+
+			{#if quiz.publicationStatus === 'Approved'}
+				<div class="mx-auto mt-6 max-w-2xl">
+					<Leaderboard quizId={quiz.id} />
+				</div>
+			{/if}
+
+			<!-- Sticky play bar for phones: the shared link's main job is to get people playing -->
+			<div
+				class="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 p-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden"
+			>
+				<div class="flex gap-2">
+					<Button href={playHref} size="lg" class="h-12 flex-1 gap-2 text-base">
+						<Play class="h-5 w-5" aria-hidden="true" />
+						{$t('ux.quizPage.playNow')}
+					</Button>
+					<Button href={hostHref} size="lg" variant="outline" class="h-12 gap-2">
+						<Users class="h-5 w-5" aria-hidden="true" />
+						{$t('ux.quizPage.hostShort')}
+					</Button>
+				</div>
+			</div>
 		{/if}
 	</main>
 </div>

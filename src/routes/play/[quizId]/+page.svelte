@@ -6,6 +6,7 @@
 	import { startQuizPlay, completeQuizPlay } from '$lib/api/play-tracking';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
+	import ErrorState, { errorKindFromCode } from '$lib/components/app/ErrorState.svelte';
 	import { trackQuizStart } from '$lib/analytics';
 	import type { Quiz, Question, Section } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
@@ -37,6 +38,7 @@
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
 	let error = $state<string | null>(null);
+	let errorCode = $state<string | null>(null);
 	let gameState = $state<'intro' | 'section-intro' | 'playing' | 'decisive'>('intro');
 	let currentSectionIndex = $state(0);
 	let currentQuestionIndex = $state(0);
@@ -103,12 +105,31 @@
 					sessionStorage.setItem(`quiz_play_session_${id}`, r.data.sessionId);
 				}
 			});
+			// Coming from the quiz page's "Spela nu" (?start=1): skip the duplicate intro screen.
+			if (page.url.searchParams.get('start') === '1') {
+				startQuiz();
+			}
 		} else {
 		error = translateError(result.error);
+		errorCode = result.error.code;
 	}
 
 	isLoading = false;
 }
+
+	// Focus the first input on mouse/trackpad devices only; on touch devices autofocus opens the
+	// on-screen keyboard and pushes the audio player out of view.
+	$effect(() => {
+		const target =
+			gameState === 'playing' && !showAnswer
+				? 'artist-input'
+				: gameState === 'decisive'
+					? 'decisive-input'
+					: null;
+		void currentQuestionIndex;
+		if (!target || !window.matchMedia('(pointer: fine)').matches) return;
+		queueMicrotask(() => document.getElementById(target)?.focus());
+	});
 
 	function startQuiz() {
 		currentSectionIndex = 0;
@@ -129,7 +150,8 @@
 	}
 
 	function submitAnswer() {
-		if (!currentQuestion || !currentAnswer.trim() || !currentArtistAnswer.trim()) return;
+		// Empty fields are allowed ("skip") and are scored as wrong.
+		if (!currentQuestion) return;
 
 		answers.set(currentQuestion.id, {
 			answer: currentAnswer.trim(),
@@ -204,7 +226,7 @@
 		</div>
 	</header>
 
-	<main class="container py-8">
+	<main id="main-content" class="container py-8">
 		{#if isLoading}
 			<Card.Root class="max-w-2xl mx-auto">
 				<Card.Header>
@@ -216,14 +238,15 @@
 				</Card.Content>
 			</Card.Root>
 		{:else if error}
-			<Card.Root class="max-w-2xl mx-auto">
-				<Card.Content class="flex flex-col items-center py-12">
-					<AlertCircle class="h-12 w-12 text-destructive mb-4" />
-					<h2 class="text-xl font-semibold mb-2">{$t('play.notFound.title')}</h2>
-					<p class="text-muted-foreground text-center mb-4">{error}</p>
-					<Button href="/">{$t('common.goHome')}</Button>
-				</Card.Content>
-			</Card.Root>
+			{@const kind = errorKindFromCode(errorCode ?? 'Quiz.NotFound')}
+			<ErrorState
+				{kind}
+				title={kind === 'not-found' ? $t('play.notFound.title') : undefined}
+				message={kind === 'generic' ? error : null}
+				onRetry={loadQuiz}
+				backHref="/explore"
+				backLabel={$t('ux.quizPage.exploreOthers')}
+			/>
 		{:else if quiz && gameState === 'intro'}
 			<Card.Root class="max-w-2xl mx-auto">
 				<Card.Header class="text-center">
@@ -320,6 +343,7 @@
 										previewUrl={previewUrl}
 										spotifyTrackId={spotifyTrackId ?? undefined}
 										compact={true}
+										hideSpotifyLink={true}
 									/>
 								</div>
 							{/if}
@@ -332,8 +356,7 @@
 										id="artist-input"
 										placeholder={$t('play.game.artistPlaceholder')}
 										bind:value={currentArtistAnswer}
-										onkeydown={(e) => e.key === 'Enter' && currentAnswer.trim() && currentArtistAnswer.trim() && submitAnswer()}
-										autofocus
+										onkeydown={(e) => e.key === 'Enter' && (currentAnswer.trim() || currentArtistAnswer.trim()) && submitAnswer()}
 									/>
 								</div>
 
@@ -344,16 +367,18 @@
 										id="answer-input"
 										placeholder={$t('play.game.answerPlaceholder')}
 										bind:value={currentAnswer}
-										onkeydown={(e) => e.key === 'Enter' && currentAnswer.trim() && currentArtistAnswer.trim() && submitAnswer()}
+										onkeydown={(e) => e.key === 'Enter' && (currentAnswer.trim() || currentArtistAnswer.trim()) && submitAnswer()}
 									/>
 								</div>
 
 								<Button
 									class="w-full"
+									variant={!currentAnswer.trim() && !currentArtistAnswer.trim() ? 'outline' : 'default'}
 									onclick={submitAnswer}
-									disabled={!currentAnswer.trim() || !currentArtistAnswer.trim()}
 								>
-									{$t('play.game.submitAnswer')}
+									{!currentAnswer.trim() && !currentArtistAnswer.trim()
+										? $t('play.game.skipQuestion')
+										: $t('play.game.submitAnswer')}
 								</Button>
 							</div>
 					{:else}
@@ -491,7 +516,6 @@
 									placeholder={$t('play.game.answerPlaceholder')}
 									bind:value={decisiveAnswer}
 									onkeydown={(e) => e.key === 'Enter' && submitDecisiveAnswer()}
-									autofocus
 								/>
 							</div>
 

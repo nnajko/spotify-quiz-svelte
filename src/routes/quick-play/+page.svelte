@@ -2,6 +2,7 @@
 	import { onMount } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
+	import ErrorState, { errorKindFromCode, type ErrorKind } from '$lib/components/app/ErrorState.svelte';
 	import { getRandomQuickSong } from '$lib/api/quick-song';
 	import { isArtistMatch } from '$lib/utils/fuzzy-match';
 	import type { Song } from '$lib/types/api';
@@ -31,6 +32,7 @@
 	let phase = $state<Phase>('loading');
 	let song = $state<Song | null>(null);
 	let loadError = $state<string | null>(null);
+	let loadErrorKind = $state<ErrorKind>('generic');
 
 	let artistInput = $state('');
 	let titleInput = $state('');
@@ -55,6 +57,7 @@
 		artistCorrect = false;
 		titleCorrect = false;
 		loadError = null;
+		loadErrorKind = 'generic';
 
 		const result = await getRandomQuickSong(recentIds);
 		if (result.success) {
@@ -63,6 +66,7 @@
 			phase = 'playing';
 		} else {
 			loadError = translateError(result.error);
+			loadErrorKind = errorKindFromCode(result.error.code);
 			phase = 'error';
 		}
 	}
@@ -110,7 +114,7 @@
 <div class="flex min-h-screen flex-col">
 	<Navbar />
 
-	<main class="flex-1">
+	<main id="main-content" class="flex-1">
 		<div class="container max-w-2xl py-8">
 			<div class="mb-6 text-center">
 				<h1 class="text-3xl font-bold tracking-tight md:text-4xl">{$t('quickPlay.title')}</h1>
@@ -149,11 +153,11 @@
 							<p class="text-sm text-muted-foreground">{$t('quickPlay.loading')}</p>
 						</div>
 					{:else if phase === 'error'}
-						<div class="flex flex-col items-center gap-3 py-12 text-center">
-							<AlertCircle class="h-12 w-12 text-destructive" />
-							<p class="text-sm text-muted-foreground">{loadError}</p>
-							<Button onclick={loadNextSong} variant="outline">{$t('common.tryAgain')}</Button>
-						</div>
+						<ErrorState
+							kind={loadErrorKind}
+							message={loadErrorKind === 'generic' ? loadError : null}
+							onRetry={loadNextSong}
+						/>
 					{:else if song}
 						<!-- Preview, no track info revealed -->
 						<div class="mb-6">

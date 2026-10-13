@@ -14,6 +14,13 @@
 	import CookieConsent from '$lib/components/app/CookieConsent.svelte';
 	import SiteBanner from '$lib/components/app/SiteBanner.svelte';
 	import { browser } from '$app/environment';
+	import { page } from '$app/state';
+	import { t } from '$lib/i18n';
+
+	// The (app) and admin layouts render their own skip link
+	const hasOwnSkipLink = $derived(
+		!!page.route.id && (page.route.id.startsWith('/(app)') || page.route.id.startsWith('/admin'))
+	);
 
 	// Only gate on i18n loading when language switcher is enabled.
 	// Swedish is loaded synchronously, so $isLoading is false immediately
@@ -61,6 +68,14 @@
 {:else}
 	<ModeWatcher />
 	<Toaster />
+	{#if !hasOwnSkipLink}
+		<a
+			href="#main-content"
+			class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-background focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:underline focus:shadow"
+		>
+			{$t('common.skipToContent')}
+		</a>
+	{/if}
 	<SiteBanner />
 	{@render children()}
 	<CookieConsent />

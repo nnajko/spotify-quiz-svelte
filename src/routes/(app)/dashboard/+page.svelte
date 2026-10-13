@@ -11,11 +11,17 @@
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { HelpCircle, Plus, Sparkles, Coins, Clock, Gift, CreditCard, ShieldCheck, ShoppingCart, Trophy, ExternalLink, AtSign } from '@lucide/svelte';
 	import { getMyUsername } from '$lib/api/users';
+	import { getQuizzes } from '$lib/api/quizzes';
 
 	let savedUsername = $state<string | null>(null);
+	/** null while loading; false shows the "create your first quiz" card first. */
+	let hasQuizzes = $state<boolean | null>(null);
 
 	onMount(async () => {
 		credits.fetch();
+		getQuizzes().then((r) => {
+			hasQuizzes = r.success ? r.data.length > 0 : true;
+		});
 		const result = await getMyUsername();
 		if (result.success) {
 			savedUsername = result.data.username;
@@ -68,6 +74,25 @@
 			{$t('dashboard.description')}
 		</p>
 	</div>
+
+	{#if hasQuizzes === false}
+		<!-- First-run: the welcome credit is waiting, so lead with creating a quiz -->
+		<Card.Root class="mb-8 border-primary/40 bg-primary/5">
+			<Card.Header>
+				<Card.Title class="flex items-center gap-2 text-xl">
+					<Sparkles class="h-5 w-5 text-primary" aria-hidden="true" />
+					{$t('ux.dashboard.firstQuizTitle')}
+				</Card.Title>
+				<Card.Description>{$t('ux.dashboard.firstQuizDescription')}</Card.Description>
+			</Card.Header>
+			<Card.Content>
+				<Button href="/quizzes/new" size="lg" class="gap-2">
+					<Plus class="h-4 w-4" aria-hidden="true" />
+					{$t('ux.dashboard.firstQuizButton')}
+				</Button>
+			</Card.Content>
+		</Card.Root>
+	{/if}
 
 	<!-- Public Profile CTA -->
 	<Card.Root class="mb-8">

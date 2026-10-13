@@ -10,6 +10,9 @@
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
 	import { onMount } from 'svelte';
+	import { goto } from '$app/navigation';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { takePendingEmail } from '$lib/utils/redirect';
 
 	const token = $derived(page.url.searchParams.get('token') ?? '');
 
@@ -17,6 +20,14 @@
 	let isSuccess = $state(false);
 	let errorCode = $state('');
 	let errorMessage = $state('');
+	let pendingEmail = $state<string | null>(null);
+
+	// After verifying, the next step is creating the first quiz (the welcome credit is waiting).
+	const continueHref = $derived(
+		auth.isAuthenticated
+			? '/quizzes/new'
+			: `/login?redirectTo=${encodeURIComponent('/quizzes/new')}${pendingEmail ? `&email=${encodeURIComponent(pendingEmail)}` : ''}`
+	);
 
 	onMount(async () => {
 		if (!token) {
@@ -29,6 +40,9 @@
 
 		if (result.success) {
 			isSuccess = true;
+			pendingEmail = takePendingEmail();
+			// Already signed in on this device: go straight to creating the first quiz
+			if (auth.isAuthenticated) goto('/quizzes/new');
 		} else {
 			errorCode = result.error.code;
 			errorMessage = translateError(result.error);
@@ -46,12 +60,12 @@
 
 <div class="flex min-h-screen flex-col">
 	<Navbar />
-	<main class="flex flex-1 items-center justify-center px-4 py-8">
+	<main id="main-content" class="flex flex-1 items-center justify-center px-4 py-8">
 		<Card.Root class="w-full max-w-md">
 			<Card.Header class="space-y-1 text-center">
 				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
 					{#if isVerifying}
-						<Loader2 class="h-6 w-6 animate-spin text-primary-foreground" />
+						<Loader2 class="h-6 w-6 animate-spin text-primary-foreground motion-reduce:animate-none" aria-hidden="true" />
 					{:else}
 						<ShieldCheck class="h-6 w-6 text-primary-foreground" />
 					{/if}
@@ -64,29 +78,25 @@
 			<Card.Content>
 				{#if isVerifying}
 					<div class="flex justify-center py-4">
-						<Loader2 class="h-8 w-8 animate-spin text-muted-foreground" />
+						<Loader2 class="h-8 w-8 animate-spin text-muted-foreground motion-reduce:animate-none" aria-hidden="true" />
 					</div>
 				{:else if isSuccess}
 					<div class="space-y-4">
 						<div class="rounded-md bg-primary/10 p-4 text-sm text-primary">
 							{$t('auth.verifyEmail.success')}
 						</div>
-						<a href="/login" class="block">
-							<Button class="w-full">
-								{$t('auth.verifyEmail.loginLink')}
-							</Button>
-						</a>
+						<Button href={continueHref} class="w-full">
+							{auth.isAuthenticated ? $t('ux.verify.createFirstQuiz') : $t('ux.verify.loginToStart')}
+						</Button>
 					</div>
 				{:else if errorCode === 'User.AlreadyVerified'}
 					<div class="space-y-4">
 						<div class="rounded-md bg-primary/10 p-4 text-sm text-primary">
 							{$t('auth.verifyEmail.alreadyVerified')}
 						</div>
-						<a href="/login" class="block">
-							<Button class="w-full">
-								{$t('auth.verifyEmail.loginLink')}
-							</Button>
-						</a>
+						<Button href={continueHref} class="w-full">
+							{auth.isAuthenticated ? $t('ux.verify.createFirstQuiz') : $t('ux.verify.loginToStart')}
+						</Button>
 					</div>
 				{:else}
 					<div class="space-y-4">
@@ -99,11 +109,9 @@
 								{errorMessage || $t('auth.verifyEmail.invalidToken')}
 							{/if}
 						</div>
-						<a href="/check-email" class="block">
-							<Button variant="outline" class="w-full">
-								{$t('auth.verifyEmail.requestNewLink')}
-							</Button>
-						</a>
+						<Button href="/check-email" variant="outline" class="w-full">
+							{$t('auth.verifyEmail.requestNewLink')}
+						</Button>
 					</div>
 				{/if}
 			</Card.Content>

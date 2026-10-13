@@ -1,9 +1,11 @@
 <script lang="ts">
+	import ShareLinkPanel from '$lib/components/app/ShareLinkPanel.svelte';
 	import { onMount, onDestroy } from 'svelte';
-	import { getQuizzes, deleteQuiz, getPendingQuizzes } from '$lib/api/quizzes';
+	import { getQuizzes, deleteQuiz } from '$lib/api/quizzes';
+	import { generations, phaseStep, ESTIMATED_GENERATION_SECONDS } from '$lib/stores/generations.svelte';
 	import { t, locale } from '$lib/i18n';
 	import { formatTime } from '$lib/utils/date-format';
-	import type { Quiz, PendingQuiz } from '$lib/types/api';
+	import type { Quiz } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as Dialog from '$lib/components/ui/dialog';
@@ -28,7 +30,7 @@
 	} from '@lucide/svelte';
 
 	let quizzes = $state<Quiz[]>([]);
-	let pendingQuizzes = $state<PendingQuiz[]>([]);
+	const pendingQuizzes = $derived(generations.pending);
 	let isLoading = $state(true);
 	let searchQuery = $state('');
 	let deleteDialogOpen = $state(false);
@@ -36,7 +38,6 @@
 	let quizToDelete = $state<Quiz | null>(null);
 	let quizToShare = $state<Quiz | null>(null);
 	let isDeleting = $state(false);
-	let pollInterval: ReturnType<typeof setInterval> | null = null;
 
 	const filteredQuizzes = $derived(
 		quizzes.filter(
@@ -50,63 +51,32 @@
 		quizToShare ? `${window.location.origin}/quiz/${quizToShare.id}` : ''
 	);
 
-	onMount(async () => {
-		await loadQuizzes();
-		await loadPendingQuizzes();
-		startPolling();
+	// Generation polling lives in the shared store (it also drives the navbar badge and the
+	// "quiz ready" toast). Here we just refresh the list in the background when one finishes.
+	let unsubscribe: (() => void) | null = null;
+
+	onMount(() => {
+		loadQuizzes();
+		generations.start();
+		unsubscribe = generations.onFinished(() => loadQuizzes({ background: true }));
 	});
 
-	onDestroy(() => {
-		stopPolling();
-	});
+	onDestroy(() => unsubscribe?.());
 
-	function startPolling() {
-		// Poll every 5 seconds while there are pending quizzes
-		pollInterval = setInterval(async () => {
-			const previousPendingCount = pendingQuizzes.length;
-			await loadPendingQuizzes();
-			
-			// If a pending quiz completed, refresh the quizzes list
-			if (previousPendingCount > 0 && pendingQuizzes.length < previousPendingCount) {
-				await loadQuizzes();
-			}
-			
-			// Stop polling if no more pending quizzes
-			if (pendingQuizzes.length === 0 && pollInterval) {
-				stopPolling();
-			}
-		}, 5000);
-	}
-
-	function stopPolling() {
-		if (pollInterval) {
-			clearInterval(pollInterval);
-			pollInterval = null;
-		}
-	}
-
-	async function loadQuizzes() {
-		isLoading = true;
+	async function loadQuizzes({ background = false }: { background?: boolean } = {}) {
+		// Background refreshes keep the current list visible instead of flashing skeletons
+		if (!background) isLoading = true;
 		const result = await getQuizzes();
 		if (result.success) {
 			quizzes = result.data;
-		} else {
+		} else if (!background) {
 			toast.error($t('quizzes.toast.loadError'), { description: translateError(result.error) });
 		}
 		isLoading = false;
 	}
 
-	async function loadPendingQuizzes() {
-		const result = await getPendingQuizzes();
-		if (result.success) {
-			const hadPending = pendingQuizzes.length > 0;
-			pendingQuizzes = result.data;
-			
-			// Start polling if we now have pending quizzes and weren't polling
-			if (pendingQuizzes.length > 0 && !pollInterval) {
-				startPolling();
-			}
-		}
+	function elapsedSeconds(startedAt: string): number {
+		return Math.max(0, Math.round((Date.now() - new Date(startedAt).getTime()) / 1000));
 	}
 
 	function openDeleteDialog(quiz: Quiz) {
@@ -189,7 +159,7 @@
 					<Card.Root class="border-dashed border-2 bg-muted/30">
 						<Card.Header>
 							<Card.Title class="flex items-center gap-2">
-								<Loader2 class="h-4 w-4 animate-spin text-primary" />
+								<Loader2 class="h-4 w-4 animate-spin text-primary motion-reduce:animate-none" aria-hidden="true" />
 								{#if pending.phase === 'ProcessingSongs'}
 									{$t('quizzes.pending.processingSongs')}
 								{:else if pending.phase === 'GeneratingQuiz'}
@@ -202,7 +172,30 @@
 								{$t('quizzes.pending.description')}
 							</Card.Description>
 						</Card.Header>
-						<Card.Content>
+						<Card.Content class="space-y-3">
+							{@const step = phaseStep(pending.phase)}
+							{@const remaining = Math.max(0, ESTIMATED_GENERATION_SECONDS - elapsedSeconds(pending.startedAt))}
+							<ol class="space-y-1.5 text-sm" aria-label={$t('ux.generation.stepsLabel')}>
+								{#each [1, 2, 3] as n (n)}
+									<li class="flex items-center gap-2 {n === step ? 'font-medium text-foreground' : n < step ? 'text-primary' : 'text-muted-foreground'}">
+										<span
+											class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] {n < step
+												? 'bg-primary text-primary-foreground'
+												: n === step
+													? 'border-2 border-primary'
+													: 'border border-muted-foreground/40'}"
+											aria-hidden="true">{n}</span
+										>
+										{$t(`ux.generation.step${n}`)}
+										{#if n === step}<span class="sr-only">({$t('ux.generation.current')})</span>{/if}
+									</li>
+								{/each}
+							</ol>
+							<p class="text-xs text-muted-foreground">
+								{remaining > 0
+									? $t('ux.generation.estimate', { values: { minutes: Math.max(1, Math.ceil(remaining / 60)) } })
+									: $t('ux.generation.almostDone')}
+							</p>
 							<Badge variant="secondary">
 							{$t('quizzes.pending.startedAt', { 
 								values: { time: formatTime(pending.startedAt, $locale ?? 'sv') } 
@@ -311,7 +304,7 @@
 						</div>
 					</Card.Content>
 					<Card.Footer class="flex flex-wrap gap-2">
-						<Button variant="outline" size="sm" class="flex-1" href={`/quiz/${quiz.id}`}>
+						<Button variant="outline" size="sm" class="flex-1" href={`/quiz/${quiz.id}?preview=1`}>
 							<Play class="mr-2 h-4 w-4" />
 							{$t('quizzes.card.play')}
 						</Button>
@@ -384,12 +377,7 @@
 				{$t('quizzes.shareDialog.description')}
 			</Dialog.Description>
 		</Dialog.Header>
-		<div class="flex items-center gap-2">
-			<Input value={shareUrl} readonly class="flex-1" aria-label={$t('common.copyUrl')} />
-			<Button variant="outline" size="icon" onclick={copyShareUrl} aria-label={$t('common.copyUrl')}>
-				<Copy class="h-4 w-4" />
-			</Button>
-		</div>
+		<ShareLinkPanel url={shareUrl} title={quizToShare?.title} />
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (shareDialogOpen = false)}>
 				{$t('common.close')}

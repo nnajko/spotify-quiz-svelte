@@ -2,13 +2,15 @@
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
+	import { goto } from '$app/navigation';
 	import { getMyFavorites, unfavoriteQuiz } from '$lib/api/favorites';
+	import { remixQuiz } from '$lib/api/quizzes';
 	import type { PublicQuizSummary } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { Bookmark, Calendar, Music, Play, Loader2 } from '@lucide/svelte';
+	import { Bookmark, Calendar, Music, Play, Loader2, GitFork } from '@lucide/svelte';
 	import { formatRelativeTime } from '$lib/utils/relative-time';
 	import { toast } from 'svelte-sonner';
 	import StarRating from '$lib/components/app/StarRating.svelte';
@@ -21,6 +23,7 @@
 	let totalCount = $state(0);
 	let isLoadingMore = $state(false);
 	let removingId = $state<string | null>(null);
+	let remixingId = $state<string | null>(null);
 
 	const PAGE_SIZE = 12;
 
@@ -54,6 +57,19 @@
 			toast.error(translateError(result.error));
 		}
 		removingId = null;
+	}
+
+	async function remix(quiz: PublicQuizSummary) {
+		if (remixingId) return;
+		remixingId = quiz.id;
+		const result = await remixQuiz(quiz.id);
+		if (result.success) {
+			toast.success($t('remix.success'));
+			goto(`/quizzes/${result.data.id}`);
+		} else {
+			toast.error(translateError(result.error));
+			remixingId = null;
+		}
 	}
 
 	onMount(() => {
@@ -157,6 +173,20 @@
 						<Button href="/quiz/{quiz.id}" class="flex-1">
 							<Play class="mr-2 h-4 w-4" />
 							{$t('explore.playNow')}
+						</Button>
+						<Button
+							variant="outline"
+							size="icon"
+							onclick={() => remix(quiz)}
+							disabled={remixingId === quiz.id}
+							aria-label={$t('remix.buttonLong')}
+							title={$t('remix.buttonLong')}
+						>
+							{#if remixingId === quiz.id}
+								<Loader2 class="h-4 w-4 animate-spin motion-reduce:animate-none" />
+							{:else}
+								<GitFork class="h-4 w-4" />
+							{/if}
 						</Button>
 						<Button
 							variant="outline"

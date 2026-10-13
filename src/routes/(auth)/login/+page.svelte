@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { goto } from '$app/navigation';
+	import { page } from '$app/state';
+	import { safeRedirect } from '$lib/utils/redirect';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import { trackLogin } from '$lib/analytics';
@@ -12,8 +14,17 @@
 	import { SEO } from '$lib/components/seo';
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
+	import GoogleSignInButton from '$lib/components/app/GoogleSignInButton.svelte';
 
-	let email = $state('');
+	const redirectTo = $derived(safeRedirect(page.url.searchParams.get('redirectTo')));
+	const registerHref = $derived(
+		page.url.searchParams.get('redirectTo')
+			? `/register?redirectTo=${encodeURIComponent(redirectTo)}`
+			: '/register'
+	);
+
+	// Prefilled after email verification (see verify-email page)
+	let email = $state(page.url.searchParams.get('email') ?? '');
 	let password = $state('');
 	let isSubmitting = $state(false);
 	let isResendingVerification = $state(false);
@@ -31,7 +42,7 @@
 
 		if (success) {
 			trackLogin();
-			goto('/dashboard');
+			goto(redirectTo);
 		}
 
 		isSubmitting = false;
@@ -56,7 +67,7 @@
 
 <div class="flex min-h-screen flex-col">
 	<Navbar />
-	<main class="flex flex-1 items-center justify-center px-4 py-8">
+	<main id="main-content" class="flex flex-1 items-center justify-center px-4 py-8">
 		<Card.Root class="w-full max-w-md">
 			<Card.Header class="space-y-1 text-center">
 				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
@@ -135,11 +146,21 @@
 						{/if}
 					</Button>
 				</form>
+
+				<div class="mt-6">
+					<GoogleSignInButton
+						context="signin"
+						onSuccess={() => {
+							trackLogin();
+							goto(redirectTo);
+						}}
+					/>
+				</div>
 			</Card.Content>
 			<Card.Footer class="flex justify-center">
 				<p class="text-sm text-muted-foreground">
 					{$t('auth.login.noAccount')}
-					<a href="/register" class="font-medium text-primary hover:underline">{$t('auth.login.signUp')}</a>
+					<a href={registerHref} class="font-medium text-primary hover:underline">{$t('auth.login.signUp')}</a>
 				</p>
 			</Card.Footer>
 		</Card.Root>
