@@ -121,7 +121,11 @@ const sv: LegalDocumentContent = {
 				{ p: 'Vi delar bara uppgifter med leverantörer som behövs för att driva tjänsten:' },
 				{
 					dl: [
-						['Hetzner Online GmbH', 'Servrar, databas, e-postserver och loggar. Data lagras i Finland (EU).'],
+						['Hetzner Online GmbH', 'Servrar, databas och loggar. Data lagras i Finland (EU).'],
+						[
+							'Brevo',
+							'Skickar våra e-postmeddelanden, till exempel bekräftelse av e-postadress, lösenordsåterställning och orderbekräftelser. Brevo behandlar din e-postadress, ditt namn och innehållet i meddelandet. Brevo är ett franskt företag och lagrar uppgifterna inom EU.'
+						],
 						[
 							'Cloudflare',
 							'All trafik till webbplatsen går via Cloudflare, som skyddar mot attacker och snabbar upp sidan. Cloudflare behandlar därför din IP-adress och tekniska uppgifter om anropen.'
@@ -370,7 +374,11 @@ const en: LegalDocumentContent = {
 				{ p: 'We only share data with providers needed to run the service:' },
 				{
 					dl: [
-						['Hetzner Online GmbH', 'Servers, database, mail server and logs. Data is stored in Finland (EU).'],
+						['Hetzner Online GmbH', 'Servers, database and logs. Data is stored in Finland (EU).'],
+						[
+							'Brevo',
+							'Sends our emails, for example email confirmation, password resets and order confirmations. Brevo processes your email address, your name and the content of the message. Brevo is a French company and stores the data within the EU.'
+						],
 						[
 							'Cloudflare',
 							'All traffic to the site passes through Cloudflare, which protects against attacks and speeds up the site. Cloudflare therefore processes your IP address and technical data about the requests.'
