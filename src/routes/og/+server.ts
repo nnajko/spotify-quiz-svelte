@@ -147,14 +147,23 @@ export const GET: RequestHandler = async ({ url }) => {
 											justifyContent: 'center'
 										},
 										children: [
+											// Lucide "music" icon as SVG: the bundled Inter font has no ♪ glyph
 											{
-												type: 'span',
+												type: 'svg',
 												props: {
-													style: {
-														fontSize: '32px',
-														color: BG_COLOR
-													},
-													children: '♪'
+													width: 34,
+													height: 34,
+													viewBox: '0 0 24 24',
+													fill: 'none',
+													stroke: BG_COLOR,
+													strokeWidth: 2.25,
+													strokeLinecap: 'round',
+													strokeLinejoin: 'round',
+													children: [
+														{ type: 'path', props: { d: 'M9 18V5l12-2v13' } },
+														{ type: 'circle', props: { cx: 6, cy: 18, r: 3 } },
+														{ type: 'circle', props: { cx: 18, cy: 16, r: 3 } }
+													]
 												}
 											}
 										]

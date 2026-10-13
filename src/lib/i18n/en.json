@@ -2255,7 +2255,14 @@
 			"score": "{score} of {total} fully right"
 		},
 		"share": "Share result",
-		"shareText": "Quizlas #{number} {squares} {score}/{total}",
+		"shareText": "Quizlas #{number} {squares} {score}/{total} – can you beat me?",
+		"shared": {
+			"title": "I got {score}/{total} on Daily Song Challenge #{number} – can you beat me?",
+			"ogTitle": "{score}/{total} on Daily Song Challenge #{number}",
+			"description": "Five songs, the same for everyone. Guess the artist and title and see if you can beat the score.",
+			"banner": "Your friend got {score} out of {total} on #{number} – can you beat it?",
+			"olderDay": "That challenge has ended. Play today's, #{number}, below."
+		},
 		"copied": "Result copied!",
 		"nextIn": "Next challenge in {time}",
 		"nextAvailable": "A new challenge is out – reload the page!",

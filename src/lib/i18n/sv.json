@@ -2255,7 +2255,14 @@
 			"score": "{score} av {total} helt rätt"
 		},
 		"share": "Dela resultat",
-		"shareText": "Quizlas #{number} {squares} {score}/{total}",
+		"shareText": "Quizlas #{number} {squares} {score}/{total} – kan du slå mig?",
+		"shared": {
+			"title": "Jag fick {score}/{total} på Dagens låtutmaning #{number} – kan du slå mig?",
+			"ogTitle": "{score}/{total} på Dagens låtutmaning #{number}",
+			"description": "Fem låtar, samma för alla. Gissa artist och titel och se om du kan slå resultatet.",
+			"banner": "Din vän fick {score} av {total} på #{number} – kan du slå det?",
+			"olderDay": "Den utmaningen är avslutad. Spela dagens, #{number}, nedan."
+		},
 		"copied": "Resultatet är kopierat!",
 		"nextIn": "Nästa utmaning om {time}",
 		"nextAvailable": "En ny utmaning finns nu – ladda om sidan!",

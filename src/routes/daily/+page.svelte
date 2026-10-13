@@ -47,7 +47,10 @@
 
 	type Phase = 'loading' | 'error' | 'intro' | 'playing' | 'revealed' | 'done';
 
-	const SHARE_URL = 'quizlas.se/daily';
+	const SHARE_URL = 'https://www.quizlas.se/daily';
+
+	let { data } = $props();
+	const shared = $derived(data.shared);
 
 	let phase = $state<Phase>('loading');
 	let loadError = $state<string | null>(null);
@@ -158,11 +161,12 @@
 		const text = $t('daily.shareText', {
 			values: { number: challenge.number, squares, score: progress.score, total: SONG_COUNT }
 		});
-		const url = `https://www.${SHARE_URL}`;
+		// The link carries the result so link previews on social media show the player's squares.
+		const url = `${SHARE_URL}?n=${challenge.number}&r=${marks}`;
 
 		if (navigator.share) {
 			try {
-				await navigator.share({ text: `${text} ${SHARE_URL}`, url });
+				await navigator.share({ text, url });
 				return;
 			} catch {
 				// Cancelled or not allowed - fall back to the clipboard.
@@ -170,7 +174,7 @@
 		}
 
 		try {
-			await navigator.clipboard.writeText(`${text} ${SHARE_URL}`);
+			await navigator.clipboard.writeText(`${text}\n${url}`);
 			toast.success($t('daily.copied'));
 		} catch {
 			toast.error($t('daily.error.guess'));
@@ -208,10 +212,16 @@
 </script>
 
 <SEO
-	title={challenge ? $t('daily.pageTitle', { values: { number: challenge.number } }) : $t('daily.seoTitle')}
-	description={$t('daily.seoDescription')}
+	title={shared
+		? $t('daily.shared.title', { values: { score: shared.score, total: SONG_COUNT, number: shared.number } })
+		: challenge
+			? $t('daily.pageTitle', { values: { number: challenge.number } })
+			: $t('daily.seoTitle')}
+	description={shared ? $t('daily.shared.description') : $t('daily.seoDescription')}
 	url="/daily"
-	image={`/og?type=daily&title=${encodeURIComponent($t('daily.title'))}&description=${encodeURIComponent($t('daily.subtitle'))}`}
+	image={shared
+		? `/og?type=daily&marks=${shared.marks}&title=${encodeURIComponent($t('daily.shared.ogTitle', { values: { score: shared.score, total: SONG_COUNT, number: shared.number } }))}&description=${encodeURIComponent($t('daily.shared.description'))}`
+		: `/og?type=daily&title=${encodeURIComponent($t('daily.title'))}&description=${encodeURIComponent($t('daily.subtitle'))}`}
 />
 
 <div class="flex min-h-screen flex-col">
@@ -229,6 +239,19 @@
 				<h1 class="text-3xl font-bold tracking-tight md:text-4xl">{$t('daily.title')}</h1>
 				<p class="mt-2 text-muted-foreground">{$t('daily.subtitle')}</p>
 			</div>
+
+			{#if shared}
+				<div class="mb-6 rounded-lg border border-primary/30 bg-primary/5 p-4 text-center text-sm" role="status">
+					<p class="font-medium">
+						{$t('daily.shared.banner', { values: { score: shared.score, total: SONG_COUNT, number: shared.number } })}
+					</p>
+					{#if challenge && challenge.number !== shared.number}
+						<p class="mt-1 text-muted-foreground">
+							{$t('daily.shared.olderDay', { values: { number: challenge.number } })}
+						</p>
+					{/if}
+				</div>
+			{/if}
 
 			<!-- One square per song; filled in as songs are answered. -->
 			{#if challenge}
