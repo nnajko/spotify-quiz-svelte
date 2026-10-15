@@ -1,8 +1,7 @@
 <script lang="ts">
-	import PageNav from '$lib/components/app/PageNav.svelte';
-	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { formatDateTime } from '$lib/utils/date-format';
+	import { formatRelativeTime } from '$lib/utils/relative-time';
 	import { translateError } from '$lib/utils/translate-error';
 	import {
 		getAdminQuizReports,
@@ -13,46 +12,56 @@
 		type QuizReportReason,
 		type QuizReportStatus
 	} from '$lib/api/reports';
+	import { adminBadges } from '$lib/stores/admin-badges.svelte';
+	import PageHeader from '$lib/components/admin/PageHeader.svelte';
+	import StatusDot from '$lib/components/admin/StatusDot.svelte';
+	import { createUrlQuery } from '$lib/components/admin/url-query';
+	import { DataTable, DataTableFacet, DataTableSearch, type AdminColumn } from '$lib/components/admin/data-table';
+	import { renderSnippet } from '$lib/components/ui/data-table';
+	import * as Tabs from '$lib/components/ui/tabs';
+	import * as Sheet from '$lib/components/ui/sheet';
 	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Skeleton } from '$lib/components/ui/skeleton';
-	import * as Card from '$lib/components/ui/card';
 	import { toast } from 'svelte-sonner';
-	import { Flag, Check, X, ExternalLink } from '@lucide/svelte';
+	import { Check, ExternalLink, PanelRight, X } from '@lucide/svelte';
 
 	const STATUSES: QuizReportStatus[] = ['Open', 'Resolved', 'Dismissed'];
 
-	let status = $state<QuizReportStatus | ''>('Open');
-	let reason = $state<QuizReportReason | ''>('');
-	let page = $state(1);
-	let data = $state<AdminQuizReportsResponse | null>(null);
-	let isLoading = $state(true);
-	let loadError = $state<string | null>(null);
-	let busyId = $state<string | null>(null);
+	const query = createUrlQuery({ page: '1', pageSize: '20', status: 'Open', reason: '', search: '', report: '' });
 
-	const fmt = (value: string) => formatDateTime(value, $locale ?? 'sv');
+	const params = $derived({
+		page: query.getNumber('page'),
+		pageSize: Math.min(100, query.getNumber('pageSize')),
+		// "all" in the URL means no status filter
+		status: (STATUSES.includes(query.get('status') as QuizReportStatus) ? query.get('status') : '') as QuizReportStatus | '',
+		reason: (QUIZ_REPORT_REASONS.includes(query.get('reason') as QuizReportReason) ? query.get('reason') : '') as
+			| QuizReportReason
+			| '',
+		search: query.get('search')
+	});
+
+	let data = $state<AdminQuizReportsResponse | null>(null);
+	let loading = $state(true);
+	let busyId = $state<string | null>(null);
+	let requestId = 0;
 
 	async function load() {
-		isLoading = true;
-		loadError = null;
-		const result = await getAdminQuizReports({ status, reason, page, pageSize: 20 });
-		if (result.success) {
-			data = result.data;
-		} else {
-			loadError = translateError(result.error);
-		}
-		isLoading = false;
+		const id = ++requestId;
+		loading = true;
+		const result = await getAdminQuizReports(params);
+		if (id !== requestId) return;
+		if (result.success) data = result.data;
+		else toast.error(translateError(result.error));
+		loading = false;
 	}
 
-	function onFilterChange() {
-		page = 1;
+	const listKey = $derived(JSON.stringify(params));
+	$effect(() => {
+		void listKey;
 		void load();
-	}
+	});
 
-	function goToPage(next: number) {
-		page = next;
-		void load();
-	}
+	const lang = $derived($locale ?? 'sv');
+	const openReport = $derived(data?.items.find((r) => r.id === query.get('report')) ?? null);
 
 	async function close(report: AdminQuizReport, action: 'resolve' | 'dismiss') {
 		busyId = report.id;
@@ -60,166 +69,207 @@
 		busyId = null;
 		if (result.success) {
 			toast.success(action === 'resolve' ? $t('admin.reports.resolvedToast') : $t('admin.reports.dismissedToast'));
+			if (query.get('report') === report.id) query.set({ report: '', page: params.page }, { replace: true });
+			void adminBadges.refresh();
 			await load();
 		} else {
 			toast.error(translateError(result.error));
 		}
 	}
 
-	function statusVariant(value: QuizReportStatus): 'default' | 'secondary' | 'outline' {
-		if (value === 'Open') return 'default';
-		if (value === 'Resolved') return 'secondary';
-		return 'outline';
-	}
+	const statusTone = { Open: 'warning', Resolved: 'success', Dismissed: 'neutral' } as const;
 
-	onMount(load);
+	const columns: AdminColumn<AdminQuizReport>[] = $derived([
+		{
+			id: 'report',
+			meta: { label: $t('admin.reports.table.report') },
+			enableHiding: false,
+			cell: ({ row }) => renderSnippet(reportCell, row.original)
+		},
+		{
+			id: 'reason',
+			meta: { label: $t('admin.reports.filters.reason') },
+			cell: ({ row }) => renderSnippet(reasonCell, row.original)
+		},
+		{
+			id: 'comment',
+			meta: { label: $t('admin.reports.table.comment') },
+			cell: ({ row }) => renderSnippet(commentCell, row.original)
+		},
+		{
+			id: 'created',
+			meta: { label: $t('admin.reports.table.reported') },
+			cell: ({ row }) => renderSnippet(dateCell, row.original)
+		},
+		{
+			id: 'actions',
+			meta: { label: '', class: 'text-right' },
+			enableHiding: false,
+			cell: ({ row }) => renderSnippet(actionsCell, row.original)
+		}
+	]);
 </script>
 
-<svelte:head>
-	<title>{$t('admin.reports.pageTitle')}</title>
-</svelte:head>
+<PageHeader title={$t('admin.reports.title')} description={$t('admin.reports.description')} />
 
-<div class="container max-w-5xl space-y-6 py-8">
-	<div class="flex items-start gap-3">
-		<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10">
-			<Flag class="h-5 w-5 text-primary" aria-hidden="true" />
+<Tabs.Root
+	value={params.status || 'all'}
+	onValueChange={(value) => query.set({ status: value })}
+	class="mb-4"
+>
+	<Tabs.List>
+		{#each STATUSES as status (status)}
+			<Tabs.Trigger value={status} class="gap-1.5">
+				{$t(`admin.reports.statusTab.${status}`)}
+				{#if status === 'Open' && adminBadges.counts.openReports > 0}
+					<span class="rounded-full bg-primary/15 px-1.5 text-xs font-semibold text-primary tabular-nums">{adminBadges.counts.openReports}</span>
+				{/if}
+			</Tabs.Trigger>
+		{/each}
+		<Tabs.Trigger value="all">{$t('admin.reports.filters.all')}</Tabs.Trigger>
+	</Tabs.List>
+</Tabs.Root>
+
+<DataTable
+	{columns}
+	data={data?.items ?? []}
+	getRowId={(r) => r.id}
+	total={data?.totalCount ?? 0}
+	page={params.page}
+	pageSize={params.pageSize}
+	{loading}
+	onPageChange={(p) => query.set({ page: p })}
+	onPageSizeChange={(size) => query.set({ pageSize: size })}
+	onRowClick={(r) => query.set({ report: r.id, page: params.page })}
+	activeRowId={query.get('report') || null}
+	emptyTitle={params.status === 'Open' ? $t('admin.reports.emptyOpen') : $t('admin.reports.empty')}
+	emptyDescription={params.status === 'Open' ? $t('admin.reports.emptyOpenDescription') : undefined}
+	storageKey="reports"
+>
+	{#snippet toolbar()}
+		<DataTableSearch
+			value={params.search}
+			placeholder={$t('admin.reports.searchPlaceholder')}
+			onSearch={(search) => query.set({ search }, { replace: true })}
+		/>
+		<DataTableFacet
+			title={$t('admin.reports.filters.reason')}
+			value={params.reason}
+			options={QUIZ_REPORT_REASONS.map((r) => ({ value: r, label: $t(`reports.reasons.${r}.label`) }))}
+			onChange={(reason) => query.set({ reason })}
+		/>
+	{/snippet}
+
+	{#snippet mobileRow(report: AdminQuizReport)}
+		<div class="space-y-1.5">
+			<div class="flex items-center gap-2">
+				<StatusDot tone={statusTone[report.status]}>{$t(`admin.reports.status.${report.status}`)}</StatusDot>
+				<span class="text-xs text-muted-foreground">{$t(`reports.reasons.${report.reason}.label`)}</span>
+				<span class="ml-auto text-xs text-muted-foreground">{formatRelativeTime(report.createdAt, lang)}</span>
+			</div>
+			<p class="truncate text-sm font-medium">{report.quizTitle}</p>
+			{#if report.comment}<p class="line-clamp-2 text-sm text-muted-foreground">”{report.comment}”</p>{/if}
 		</div>
-		<div>
-			<h1 class="text-2xl font-bold">{$t('admin.reports.title')}</h1>
-			<p class="text-sm text-muted-foreground">{$t('admin.reports.description')}</p>
-		</div>
+	{/snippet}
+</DataTable>
+
+<Sheet.Root open={!!openReport} onOpenChange={(open) => !open && query.set({ report: '', page: params.page }, { replace: true })}>
+	<Sheet.Content class="w-full sm:max-w-lg">
+		{#if openReport}
+			<Sheet.Header>
+				<div class="flex flex-wrap items-center gap-2 pr-6">
+					<StatusDot tone={statusTone[openReport.status]}>{$t(`admin.reports.status.${openReport.status}`)}</StatusDot>
+					<StatusDot>{$t(`reports.reasons.${openReport.reason}.label`)}</StatusDot>
+				</div>
+				<Sheet.Title class="text-lg">{openReport.quizTitle}</Sheet.Title>
+				<Sheet.Description>
+					{formatDateTime(openReport.createdAt, lang)} ·
+					{openReport.reportedByLoggedInUser ? $t('admin.reports.loggedIn') : $t('admin.reports.anonymous')}
+				</Sheet.Description>
+			</Sheet.Header>
+			<div class="flex-1 space-y-4 overflow-y-auto px-4">
+				{#if openReport.questionId}
+					<div class="rounded-lg border bg-muted/40 p-4 text-sm">
+						{#if openReport.songTitle}
+							<p class="mb-1 text-xs text-muted-foreground">{openReport.songArtist} – {openReport.songTitle}</p>
+						{/if}
+						<p class="font-medium">{openReport.questionText ?? $t('admin.reports.questionDeleted')}</p>
+						{#if openReport.questionAnswer}
+							<p class="mt-2 text-muted-foreground">
+								{$t('admin.reports.answer')} <span class="font-medium text-foreground">{openReport.questionAnswer}</span>
+							</p>
+						{/if}
+					</div>
+				{:else}
+					<p class="text-sm text-muted-foreground">{$t('admin.reports.wholeQuiz')}</p>
+				{/if}
+				{#if openReport.comment}
+					<blockquote class="border-l-2 border-primary/50 pl-3 text-sm">”{openReport.comment}”</blockquote>
+				{/if}
+				<div class="flex flex-wrap gap-2">
+					<Button size="sm" variant="outline" href={`/admin/quizzes?quiz=${openReport.quizId}`}>
+						<PanelRight class="size-4" aria-hidden="true" />{$t('admin.reports.openQuiz')}
+					</Button>
+					<Button size="sm" variant="ghost" href={`/quizzes/${openReport.quizId}`}>
+						<ExternalLink class="size-4" aria-hidden="true" />{$t('admin.reports.openEditor')}
+					</Button>
+				</div>
+				{#if openReport.resolvedAt}
+					<p class="text-xs text-muted-foreground">
+						{$t('admin.reports.handledAt', { values: { date: formatDateTime(openReport.resolvedAt, lang) } })}
+					</p>
+				{/if}
+			</div>
+			{#if openReport.status === 'Open'}
+				{@const report = openReport}
+				<Sheet.Footer class="flex-row justify-end gap-2 border-t">
+					<Button variant="outline" disabled={busyId === report.id} onclick={() => close(report, 'dismiss')}>
+						<X class="size-4" aria-hidden="true" />{$t('admin.reports.dismiss')}
+					</Button>
+					<Button disabled={busyId === report.id} onclick={() => close(report, 'resolve')}>
+						<Check class="size-4" aria-hidden="true" />{$t('admin.reports.resolve')}
+					</Button>
+				</Sheet.Footer>
+			{/if}
+		{/if}
+	</Sheet.Content>
+</Sheet.Root>
+
+{#snippet reportCell(report: AdminQuizReport)}
+	<div class="min-w-0 max-w-sm">
+		<p class="truncate font-medium">{report.quizTitle}</p>
+		<p class="truncate text-xs text-muted-foreground">
+			{report.questionId ? (report.questionText ?? $t('admin.reports.questionDeleted')) : $t('admin.reports.wholeQuiz')}
+		</p>
 	</div>
+{/snippet}
 
-	<div class="flex flex-wrap items-end gap-4">
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium">{$t('admin.reports.filters.status')}</span>
-			<select
-				class="h-9 rounded-md border bg-background px-3 text-sm"
-				bind:value={status}
-				onchange={onFilterChange}
-			>
-				<option value="">{$t('admin.reports.filters.all')}</option>
-				{#each STATUSES as option (option)}
-					<option value={option}>{$t(`admin.reports.status.${option}`)}</option>
-				{/each}
-			</select>
-		</label>
-		<label class="flex flex-col gap-1 text-sm">
-			<span class="font-medium">{$t('admin.reports.filters.reason')}</span>
-			<select
-				class="h-9 rounded-md border bg-background px-3 text-sm"
-				bind:value={reason}
-				onchange={onFilterChange}
-			>
-				<option value="">{$t('admin.reports.filters.all')}</option>
-				{#each QUIZ_REPORT_REASONS as option (option)}
-					<option value={option}>{$t(`reports.reasons.${option}.label`)}</option>
-				{/each}
-			</select>
-		</label>
-		{#if data}
-			<p class="pb-2 text-sm text-muted-foreground" aria-live="polite">
-				{$t('admin.reports.total', { values: { count: data.totalCount } })}
-			</p>
+{#snippet reasonCell(report: AdminQuizReport)}
+	<div class="flex flex-col items-start gap-1">
+		<span class="whitespace-nowrap">{$t(`reports.reasons.${report.reason}.label`)}</span>
+		{#if !params.status}
+			<StatusDot tone={statusTone[report.status]}>{$t(`admin.reports.status.${report.status}`)}</StatusDot>
 		{/if}
 	</div>
+{/snippet}
 
-	{#if isLoading && !data}
-		<div class="space-y-3">
-			{#each [1, 2, 3] as i (i)}
-				<Skeleton class="h-32 w-full" />
-			{/each}
+{#snippet commentCell(report: AdminQuizReport)}
+	<p class="line-clamp-2 max-w-xs text-muted-foreground">{report.comment ?? '–'}</p>
+{/snippet}
+
+{#snippet dateCell(report: AdminQuizReport)}
+	<span class="whitespace-nowrap text-muted-foreground">{formatRelativeTime(report.createdAt, lang)}</span>
+{/snippet}
+
+{#snippet actionsCell(report: AdminQuizReport)}
+	{#if report.status === 'Open'}
+		<div class="flex justify-end gap-1">
+			<Button size="sm" variant="ghost" class="h-8" disabled={busyId === report.id} onclick={() => close(report, 'dismiss')}>
+				{$t('admin.reports.dismiss')}
+			</Button>
+			<Button size="sm" variant="outline" class="h-8" disabled={busyId === report.id} onclick={() => close(report, 'resolve')}>
+				<Check class="size-4" aria-hidden="true" />{$t('admin.reports.resolve')}
+			</Button>
 		</div>
-	{:else if loadError}
-		<Card.Root>
-			<Card.Content class="flex flex-col items-center gap-3 py-8 text-center">
-				<p class="text-sm text-muted-foreground">{loadError}</p>
-				<Button variant="outline" onclick={load}>{$t('admin.reports.retry')}</Button>
-			</Card.Content>
-		</Card.Root>
-	{:else if data && data.items.length === 0}
-		<Card.Root>
-			<Card.Content class="py-10 text-center text-sm text-muted-foreground">{$t('admin.reports.empty')}</Card.Content>
-		</Card.Root>
-	{:else if data}
-		<ul class="space-y-3">
-			{#each data.items as report (report.id)}
-				<li>
-					<Card.Root>
-						<Card.Content class="space-y-3 pt-6">
-							<div class="flex flex-wrap items-center gap-2">
-								<Badge variant={statusVariant(report.status)}>{$t(`admin.reports.status.${report.status}`)}</Badge>
-								<Badge variant="outline">{$t(`reports.reasons.${report.reason}.label`)}</Badge>
-								<span class="text-xs text-muted-foreground">{fmt(report.createdAt)}</span>
-								<span class="text-xs text-muted-foreground">
-									· {report.reportedByLoggedInUser ? $t('admin.reports.loggedIn') : $t('admin.reports.anonymous')}
-								</span>
-							</div>
-
-							<div>
-								<a
-									href="/quizzes/{report.quizId}"
-									class="inline-flex items-center gap-1 font-semibold hover:text-primary hover:underline"
-								>
-									{report.quizTitle}
-									<ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
-								</a>
-								<span class="ml-2 text-xs text-muted-foreground">{report.quizPublicationStatus}</span>
-							</div>
-
-							{#if report.questionId}
-								<div class="rounded-md bg-muted/50 p-3 text-sm">
-									<p class="font-medium">{report.questionText ?? $t('admin.reports.questionDeleted')}</p>
-									{#if report.questionAnswer}
-										<p class="mt-1 text-muted-foreground">
-											{$t('admin.reports.answer')} <span class="font-medium text-foreground">{report.questionAnswer}</span>
-										</p>
-									{/if}
-									{#if report.songTitle}
-										<p class="mt-1 text-xs text-muted-foreground">{report.songArtist} – {report.songTitle}</p>
-									{/if}
-								</div>
-							{:else}
-								<p class="text-sm text-muted-foreground">{$t('admin.reports.wholeQuiz')}</p>
-							{/if}
-
-							{#if report.comment}
-								<p class="border-l-2 border-primary/40 pl-3 text-sm">”{report.comment}”</p>
-							{/if}
-
-							{#if report.status === 'Open'}
-								<div class="flex flex-wrap gap-2">
-									<Button size="sm" class="gap-1.5" disabled={busyId === report.id} onclick={() => close(report, 'resolve')}>
-										<Check class="h-4 w-4" aria-hidden="true" />
-										{$t('admin.reports.resolve')}
-									</Button>
-									<Button
-										size="sm"
-										variant="outline"
-										class="gap-1.5"
-										disabled={busyId === report.id}
-										onclick={() => close(report, 'dismiss')}
-									>
-										<X class="h-4 w-4" aria-hidden="true" />
-										{$t('admin.reports.dismiss')}
-									</Button>
-								</div>
-							{:else if report.resolvedAt}
-								<p class="text-xs text-muted-foreground">{$t('admin.reports.handledAt', { values: { date: fmt(report.resolvedAt) } })}</p>
-							{/if}
-						</Card.Content>
-					</Card.Root>
-				</li>
-			{/each}
-		</ul>
-
-		{#if data.totalPages > 1}
-			<PageNav
-				page={data.page}
-				totalPages={data.totalPages}
-				label={$t('admin.reports.pagination')}
-				onPageChange={goToPage}
-			/>
-		{/if}
 	{/if}
-</div>
+{/snippet}

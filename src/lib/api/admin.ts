@@ -24,6 +24,14 @@ import type {
 	CoverImageDto,
 	BackfillStatus
 } from '$lib/types/api';
+import type {
+	AdminBadges,
+	AdminStats,
+	AdminUserDetail,
+	AdminUserListItem,
+	AdminUsersParams,
+	PagedResult
+} from '$lib/types/admin';
 
 /**
  * Grant a credit to a user (admin only)
@@ -106,11 +114,13 @@ export async function getUsers(): Promise<Result<User[]>> {
  */
 export async function getContactMessages(
 	page: number = 1,
-	pageSize: number = 20
+	pageSize: number = 20,
+	filters: { status?: 'all' | 'unread' | 'read'; search?: string } = {}
 ): Promise<Result<ContactMessagesResponse>> {
-	return api.get<ContactMessagesResponse>(
-		`/api/admin/contact-messages?page=${page}&pageSize=${pageSize}`
-	);
+	const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+	if (filters.status && filters.status !== 'all') query.set('status', filters.status);
+	if (filters.search) query.set('search', filters.search);
+	return api.get<ContactMessagesResponse>(`/api/admin/contact-messages?${query}`);
 }
 
 /**
@@ -188,6 +198,8 @@ export async function getAllQuizzes(
 	searchParams.set('pageSize', String(params.pageSize ?? 20));
 	if (params.search) searchParams.set('search', params.search);
 	if (params.status) searchParams.set('status', params.status);
+	if (params.sort) searchParams.set('sort', params.sort);
+	if (params.dir) searchParams.set('dir', params.dir);
 	return api.get<AllQuizzesResponse>(`/api/admin/quizzes?${searchParams.toString()}`);
 }
 
@@ -206,4 +218,36 @@ export async function updateUser(
 	data: UpdateUserRequest
 ): Promise<Result<User>> {
 	return api.put<User>(`/api/users/${userId}`, data);
+}
+
+/** Sidebar badge counts: pending review, open reports, unread messages and flagged quizzes. */
+export async function getAdminBadges(): Promise<Result<AdminBadges>> {
+	return api.get<AdminBadges>('/api/admin/badges');
+}
+
+/** Dashboard totals, period comparison and daily series for the last `days` days. */
+export async function getAdminStats(days = 30): Promise<Result<AdminStats>> {
+	return api.get<AdminStats>(`/api/admin/stats?days=${days}`);
+}
+
+/** Paged, searchable and sortable user list. */
+export async function getAdminUsers(
+	params: AdminUsersParams = {}
+): Promise<Result<PagedResult<AdminUserListItem>>> {
+	const searchParams = new URLSearchParams();
+	searchParams.set('page', String(params.page ?? 1));
+	searchParams.set('pageSize', String(params.pageSize ?? 20));
+	if (params.search) searchParams.set('search', params.search);
+	if (params.role) searchParams.set('role', params.role);
+	if (params.verified !== undefined && params.verified !== null) {
+		searchParams.set('verified', String(params.verified));
+	}
+	if (params.sort) searchParams.set('sort', params.sort);
+	if (params.dir) searchParams.set('dir', params.dir);
+	return api.get<PagedResult<AdminUserListItem>>(`/api/admin/users?${searchParams.toString()}`);
+}
+
+/** One user with their quizzes and credit transactions. */
+export async function getAdminUser(id: string): Promise<Result<AdminUserDetail>> {
+	return api.get<AdminUserDetail>(`/api/admin/users/${encodeURIComponent(id)}`);
 }

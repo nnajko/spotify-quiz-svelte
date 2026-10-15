@@ -208,7 +208,7 @@ src/
 ## Design and UI
 
 - **Theme**: brand-green tokens for light and dark mode in `src/routes/layout.css` (AA contrast in light mode, Spotify-style dark mode). Use the tokens (`text-primary`, `bg-primary`, …) rather than fixed colours.
-- **Components**: shadcn-svelte (`src/lib/components/ui`), added with the CLI version matching bits-ui. `layout.css` maps the newer components' `data-open`/`data-checked` variants to the `data-state` attributes bits-ui 2.15 emits.
+- **Components**: shadcn-svelte (`src/lib/components/ui`), added with the CLI version matching bits-ui. `layout.css` maps the newer components' `data-open`/`data-checked` variants to the `data-state` attributes bits-ui emits.
 - **Patterns**: `ResponsiveDialog` (dialog on desktop, bottom drawer on phones), `Tip` (tooltips instead of `title`), the `confirm` store with `ConfirmDialogHost` (instead of `window.confirm`), `ErrorState`, `PageNav` (pagination with real links).
 - **Accessibility**: skip links, reduced-motion support, labelled icon buttons, text next to colour cues.
 

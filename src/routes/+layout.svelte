@@ -78,7 +78,10 @@
 			{$t('common.skipToContent')}
 		</a>
 	{/if}
-	<SiteBanner />
+	<!-- The admin backoffice has its own full-height shell -->
+	{#if !page.route.id?.startsWith('/admin')}
+		<SiteBanner />
+	{/if}
 	<Tooltip.Provider delayDuration={300}>
 		{@render children()}
 	</Tooltip.Provider>

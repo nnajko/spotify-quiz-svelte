@@ -16,7 +16,7 @@ Swedish is the default language and the only server-rendered one.
 
 - **SvelteKit 2** + **Svelte 5 runes** (`$state`, `$derived`, `$effect`, `$props`) – no legacy reactive syntax
 - **Tailwind CSS v4** – theme tokens in `src/routes/layout.css` (no `tailwind.config.*`)
-- **shadcn-svelte** on **bits-ui 2.15** – components in `src/lib/components/ui`
+- **shadcn-svelte** on **bits-ui 2.19** – components in `src/lib/components/ui`
 - **svelte-i18n** – `src/lib/i18n/sv.json` (default) and `en.json`
 - **@microsoft/signalr** – live games and remote (`src/lib/live`)
 - **@sveltejs/adapter-node**, Vite 7, TypeScript
@@ -73,6 +73,7 @@ Use the shared building blocks instead of hand-rolling:
 | Pagination with crawlable links | `PageNav` |
 | Radio cards / toggles | shadcn `RadioGroup` / `ToggleGroup` |
 | Progress | shadcn `Progress` |
+| Admin page | `PageHeader`, `DataTable` (server-side, URL-synced) and a `Sheet` for details – see `src/lib/components/admin` |
 
 Use theme tokens (`bg-primary`, `text-primary`, `text-muted-foreground`, …), never hard-coded greens. `layout.css` maps the newer shadcn `data-open:`/`data-checked:` variants to bits-ui's `data-state` attributes – keep that block when updating components. Add components with the shadcn-svelte CLI version that matches bits-ui.
 

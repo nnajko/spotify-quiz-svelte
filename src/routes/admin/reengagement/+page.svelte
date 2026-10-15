@@ -23,7 +23,8 @@
 	import * as Table from '$lib/components/ui/table';
 	import * as Tabs from '$lib/components/ui/tabs';
 	import { toast } from 'svelte-sonner';
-	import { MailCheck, RefreshCw, Send, Loader2, FlaskConical } from '@lucide/svelte';
+	import PageHeader from '$lib/components/admin/PageHeader.svelte';
+	import { RefreshCw, Send, Loader2, FlaskConical } from '@lucide/svelte';
 
 	const STATUS_POLL_MS = 30_000;
 
@@ -133,21 +134,9 @@
 	onDestroy(() => clearInterval(pollTimer));
 </script>
 
-<svelte:head>
-	<title>{$t('admin.reengagement.pageTitle')}</title>
-</svelte:head>
+<PageHeader title={$t('admin.reengagement.title')} description={$t('admin.reengagement.description')} />
 
-<div class="container max-w-5xl space-y-6 py-8">
-	<div class="flex items-start gap-3">
-		<div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-primary/10">
-			<MailCheck class="h-5 w-5 text-primary" aria-hidden="true" />
-		</div>
-		<div>
-			<h1 class="text-2xl font-bold">{$t('admin.reengagement.title')}</h1>
-			<p class="text-muted-foreground">{$t('admin.reengagement.description')}</p>
-		</div>
-	</div>
-
+<div class="max-w-5xl space-y-4">
 	<!-- Recipients -->
 	<Card.Root>
 		<Card.Header>

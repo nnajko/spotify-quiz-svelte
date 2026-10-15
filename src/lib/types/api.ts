@@ -451,6 +451,14 @@ export interface AdminQuizSummary {
 	questionCount: number;
 	createdAt: string;
 	coverImageThumbUrl?: string | null;
+	coverImageUrl?: string | null;
+	ownerDisplayName?: string | null;
+	songCount?: number;
+	plays?: number;
+	averageRating?: number | null;
+	ratingCount?: number;
+	openReports?: number;
+	quizStyle?: string | null;
 }
 
 export interface AllQuizzesResponse {
@@ -468,6 +476,8 @@ export interface GetAllQuizzesParams {
 	pageSize?: number;
 	search?: string;
 	status?: PublicationStatus;
+	sort?: 'createdOnUtc' | 'title' | 'plays' | 'rating';
+	dir?: 'asc' | 'desc';
 }
 
 // Cover Image (regeneration result)

@@ -59,6 +59,9 @@
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
+  /* Attention states (e.g. waiting for review), used by admin status badges */
+  --warning: oklch(0.75 0.16 70);
+  --info: oklch(0.58 0.14 250);
   --sidebar: oklch(0.98 0.004 150);
   --sidebar-foreground: oklch(0.18 0.015 155);
   --sidebar-primary: oklch(0.53 0.145 152);
@@ -94,6 +97,8 @@
   --chart-3: oklch(0.769 0.188 70.08);
   --chart-4: oklch(0.627 0.265 303.9);
   --chart-5: oklch(0.645 0.246 16.439);
+  --warning: oklch(0.8 0.15 75);
+  --info: oklch(0.74 0.12 250);
   --sidebar: oklch(0.2 0.005 150);
   --sidebar-foreground: oklch(0.97 0.004 150);
   --sidebar-primary: oklch(0.73 0.18 150);
@@ -132,6 +137,8 @@
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-warning: var(--warning);
+  --color-info: var(--info);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);

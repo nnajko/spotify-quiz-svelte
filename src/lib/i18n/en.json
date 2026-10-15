@@ -1171,63 +1171,55 @@
 	},
 	"admin": {
 		"nav": {
-			"title": "Admin",
-			"dashboard": "Dashboard",
-			"reengagement": "Re-engagement",
-			"daily": "Daily challenge",
-			"backToApp": "Back to App",
-			"reports": "Reports"
+			"title": "Admin"
 		},
 		"dashboard": {
-			"pageTitle": "Admin Dashboard - Quizlas",
-			"title": "Admin Dashboard",
-			"description": "Manage users, quizzes, and system operations.",
-			"quickLinks": "Quick Links",
-			"links": {
-				"reengagement": {
-					"title": "Re-engage unverified users",
-					"description": "Email users whose confirmation email never arrived"
-				},
-				"moderation": {
-					"title": "AI moderation",
-					"description": "Automatic quiz reviews, shadow results and the word list"
-				},
-				"users": {
-					"title": "User Management",
-					"description": "Manage users, roles, and credits"
-				},
-				"quizzes": {
-					"title": "Quiz Management",
-					"description": "All quizzes, approvals, and moderation"
-				},
-				"songs": {
-					"title": "Song Management",
-					"description": "Manage songs from Spotify"
-				},
-				"questions": {
-					"title": "Question Management",
-					"description": "Manage quiz questions"
-				},
-				"sections": {
-					"title": "Section Management",
-					"description": "Manage quiz sections"
-				},
-				"messages": {
-					"title": "Contact Messages",
-					"description": "View contact form submissions"
-				},
-				"banners": {
-					"title": "Banners",
-					"description": "Manage site-wide announcement banners"
-				},
-				"reports": {
-					"title": "Reports",
-					"description": "Errors and inappropriate content reported by players"
-				}
-			}
+			"title": "Overview",
+			"description": "How Quizlas is doing and what is waiting for you.",
+			"period": "Period",
+			"days": "{days} days",
+			"kpis": "Key figures",
+			"loadError": "Could not load the statistics.",
+			"vsPrevious": "compared with the previous period",
+			"kpi": {
+				"signups": "New users",
+				"signupsHint": "{total} in total · {verified} verified",
+				"quizzes": "Quizzes created",
+				"quizzesHint": "{total} in total · {published} public",
+				"plays": "Games played",
+				"playsHint": "{today} played today's daily challenge",
+				"revenue": "Revenue",
+				"revenueHint": "{credits} credits bought in total"
+			},
+			"series": {
+				"plays": "Games played",
+				"dailyPlayers": "Daily challenge",
+				"signups": "New users",
+				"quizzesCreated": "Quizzes created"
+			},
+			"activity": {
+				"title": "Activity",
+				"description": "Games played and daily challenge players, last {days} days"
+			},
+			"growth": {
+				"title": "Growth",
+				"description": "New users and quizzes created per day"
+			},
+			"todo": {
+				"title": "To do",
+				"description": "Things waiting for an admin",
+				"doneTitle": "All caught up",
+				"doneDescription": "No quizzes to review, reports or unread messages.",
+				"pendingReview": "{count, plural, one {# quiz waiting for review} other {# quizzes waiting for review}}",
+				"openReports": "{count, plural, one {# open report} other {# open reports}}",
+				"unreadMessages": "{count, plural, one {# unread message} other {# unread messages}}",
+				"moderationFlagged": "{count, plural, one {# quiz flagged by AI moderation} other {# quizzes flagged by AI moderation}}"
+			},
+			"recentUsers": "New users",
+			"recentQuizzes": "Latest quizzes",
+			"showAll": "Show all"
 		},
 		"moderation": {
-			"pageTitle": "AI moderation - Admin - Quizlas",
 			"title": "AI moderation",
 			"description": "Every quiz submitted for approval is checked automatically: structure, a word list for swearing, slurs and hate codes, and an AI review of the meaning.",
 			"loadError": "Could not load moderation data",
@@ -1258,7 +1250,8 @@
 				"agreement": "Agreement with you",
 				"agreementDetail": "{agreements} of {compared} decisions",
 				"agreementEmpty": "No admin decisions to compare with yet.",
-				"deferred": "{count} reviews were left for you to decide"
+				"deferred": "{count} reviews were left for you to decide",
+				"agreementHelp": "How often the AI would have made the same decision as you"
 			},
 			"disagreements": {
 				"title": "Disagreements",
@@ -1363,7 +1356,6 @@
 			}
 		},
 		"reengagement": {
-			"pageTitle": "Re-engage unverified users - Admin - Quizlas",
 			"title": "Re-engage unverified users",
 			"description": "Send an apology email with a fresh confirmation link and a free bonus credit to users who signed up while email was broken.",
 			"recipients": {
@@ -1433,7 +1425,6 @@
 			"loadError": "Couldn't load recipients"
 		},
 		"banners": {
-			"pageTitle": "Banners - Admin - Quizlas",
 			"title": "Banners",
 			"description": "Marketing and announcement banners shown above the site navbar. Only one can be active at a time.",
 			"create": "New banner",
@@ -1469,10 +1460,12 @@
 				"deleteError": "Couldn't delete banner",
 				"activated": "Banner activated",
 				"deactivated": "Banner deactivated"
-			}
+			},
+			"livePreview": "What visitors see right now",
+			"noneActive": "No banner is shown to visitors.",
+			"emptyDescription": "A banner is shown at the top of the whole site, e.g. for news or service information."
 		},
 		"users": {
-			"pageTitle": "Users - Admin - Quizlas",
 			"title": "Users",
 			"description": "Manage user accounts and credits.",
 			"searchPlaceholder": "Search users...",
@@ -1483,24 +1476,22 @@
 				"lastSeen": "Last seen",
 				"neverSeen": "Never",
 				"credits": "Credits",
-				"actions": "Actions"
+				"status": "Status",
+				"quizzes": "Quizzes",
+				"created": "Signed up"
 			},
 			"roles": {
 				"user": "User",
 				"admin": "Admin"
 			},
-			"manageCredits": "Credits",
 			"empty": "No users found",
 			"noResults": "No users match your search",
 			"creditsModal": {
-				"title": "Manage Credits",
-				"description": "Adjust credits for {name}",
 				"mode": "Adjustment Mode",
 				"setTo": "Set to value",
 				"adjustBy": "Adjust by amount",
 				"newValue": "New credit value",
 				"adjustment": "Amount to add/remove",
-				"adjustHint": "Use positive numbers to add, negative to remove",
 				"current": "Current",
 				"new": "New"
 			},
@@ -1512,13 +1503,10 @@
 			},
 			"roleModal": {
 				"title": "Change User Role",
-				"description": "Change the role for {name}",
-				"currentRole": "Current role",
 				"selectRole": "Select new role",
 				"adminWarning": "Warning: Promoting this user to Admin will give them full access to the admin panel, including the ability to manage other users.",
 				"confirm": "Change Role"
 			},
-			"clickToChangeRole": "Click to change role",
 			"cannotChangeOwnRole": "You cannot change your own role",
 			"createUser": "Create User",
 			"createModal": {
@@ -1527,16 +1515,12 @@
 				"emailLabel": "Email",
 				"emailPlaceholder": "user@example.com",
 				"firstNameLabel": "First Name",
-				"firstNamePlaceholder": "John",
 				"lastNameLabel": "Last Name",
-				"lastNamePlaceholder": "Doe",
 				"passwordLabel": "Password",
 				"passwordPlaceholder": "Enter a password",
 				"submit": "Create User"
 			},
 			"editModal": {
-				"title": "Edit User",
-				"description": "Edit profile for {email}",
 				"firstNameLabel": "First Name",
 				"lastNameLabel": "Last Name"
 			},
@@ -1548,221 +1532,97 @@
 				"deleteError": "Failed to delete user",
 				"roleChanged": "{name} is now {role}",
 				"roleChangeError": "Failed to change role",
-				"cannotChangeOwnRole": "You cannot change your own role",
 				"userCreated": "{name} has been created",
 				"createError": "Failed to create user",
 				"userUpdated": "{name} has been updated",
-				"updateError": "Failed to update user"
+				"updateError": "Failed to update user",
+				"granted": "{count, plural, one {# user got a credit} other {# users got a credit}}"
+			},
+			"verified": "Verified",
+			"unverified": "Not verified",
+			"openDetails": "Show details",
+			"copyEmail": "Copy email",
+			"emailCopied": "Email address copied",
+			"emailsCopied": "{count, plural, one {# email address copied} other {# email addresses copied}}",
+			"copyFailed": "Could not copy",
+			"mobileSummary": "{quizzes, plural, one {# quiz} other {# quizzes}} · {credits, plural, one {# credit} other {# credits}}",
+			"provider": {
+				"email": "Email",
+				"google": "Google",
+				"both": "Email + Google"
+			},
+			"bulk": {
+				"copyEmails": "Copy emails",
+				"grantCredit": "Give 1 credit"
+			},
+			"sheet": {
+				"loading": "Loading user…",
+				"credits": "Credits",
+				"name": "Name",
+				"quizzes": "Quizzes ({count})",
+				"noQuizzes": "Hasn't created any quizzes.",
+				"history": "Credit history",
+				"noHistory": "No transactions yet."
 			}
 		},
 		"songs": {
-			"pageTitle": "Songs - Admin - Quizlas",
-			"title": "Songs",
-			"description": "Manage songs imported from Spotify.",
-			"searchPlaceholder": "Search songs...",
-			"addSong": "Add Song",
 			"backfillButton": "Backfill previews",
 			"backfillStarted": "Backfill started in the background",
 			"backfillProgress": "Backfilling... {processed}/{total}",
 			"backfillDone": "Backfill complete: {updated} updated, {noMatch} with no match",
-			"backfillError": "Backfill failed",
-			"count": "{count, plural, one {# song} other {# songs}}",
-			"empty": "No songs yet",
-			"noResults": "No songs match your search",
-			"table": {
-				"title": "Title",
-				"artist": "Artist",
-				"album": "Album",
-				"year": "Year",
-				"preview": "Preview",
-				"previewYes": "Has preview",
-				"previewNo": "Missing preview",
-				"spotifyId": "Spotify ID",
-				"actions": "Actions"
-			},
-			"missingPreviewFilter": "{count, plural, =0 {All songs have previews} one {# missing preview} other {# missing previews}}",
-			"addModal": {
-				"title": "Add Song",
-				"description": "Add a song from Spotify by its track ID.",
-				"spotifyIdLabel": "Spotify Track ID",
-				"spotifyIdPlaceholder": "e.g. 4cOdK2wGLETKBW3PvgPWqT",
-				"spotifyIdHint": "You can find this in the Spotify track URL after /track/",
-				"submit": "Add Song"
-			},
-			"editModal": {
-				"title": "Edit Song",
-				"description": "Editing song with Spotify ID: {spotifyId}",
-				"titleLabel": "Title",
-				"artistLabel": "Artist",
-				"albumLabel": "Album",
-				"yearLabel": "Year",
-				"previewUrlLabel": "Preview URL (optional override)",
-				"previewUrlPlaceholder": "https://example.com/preview.mp3",
-				"previewUrlHelp": "Manually paste a preview URL if Spotify and iTunes don't have one. Leave blank to keep the auto-detected preview (or have no preview)."
-			},
-			"deleteModal": {
-				"title": "Delete Song",
-				"description": "Are you sure you want to delete \"{title}\" by {artist}?",
-				"warning": "This will also affect any questions linked to this song.",
-				"confirm": "Delete Song"
-			},
-			"toast": {
-				"loadError": "Failed to load songs",
-				"added": "\"{title}\" has been added",
-				"addError": "Failed to add song",
-				"updated": "\"{title}\" has been updated",
-				"updateError": "Failed to update song",
-				"deleted": "\"{title}\" has been deleted",
-				"deleteError": "Failed to delete song"
-			}
-		},
-		"questions": {
-			"pageTitle": "Questions - Admin - Quizlas",
-			"title": "Questions",
-			"description": "Manage quiz questions.",
-			"searchPlaceholder": "Search questions...",
-			"addQuestion": "Add Question",
-			"count": "{count, plural, one {# question} other {# questions}}",
-			"empty": "No questions yet",
-			"noResults": "No questions match your search",
-			"table": {
-				"question": "Question",
-				"answer": "Answer",
-				"song": "Song",
-				"actions": "Actions"
-			},
-			"createModal": {
-				"title": "Create Question",
-				"description": "Create a new question linked to a song.",
-				"songLabel": "Song",
-				"songSearchPlaceholder": "Search for a song...",
-				"questionLabel": "Question",
-				"questionPlaceholder": "Enter the question text...",
-				"answerLabel": "Answer",
-				"answerPlaceholder": "Enter the correct answer...",
-				"submit": "Create Question",
-				"noSongsFound": "No songs match your search."
-			},
-			"editModal": {
-				"title": "Edit Question",
-				"description": "Editing question for {song}",
-				"questionLabel": "Question",
-				"answerLabel": "Answer"
-			},
-			"deleteModal": {
-				"title": "Delete Question",
-				"description": "Are you sure you want to delete this question: \"{question}\"?",
-				"warning": "This action cannot be undone.",
-				"confirm": "Delete Question"
-			},
-			"toast": {
-				"loadError": "Failed to load questions",
-				"created": "Question has been created",
-				"createError": "Failed to create question",
-				"updated": "Question has been updated",
-				"updateError": "Failed to update question",
-				"deleted": "Question has been deleted",
-				"deleteError": "Failed to delete question"
-			}
-		},
-		"sections": {
-			"pageTitle": "Sections - Admin - Quizlas",
-			"title": "Sections",
-			"description": "Manage quiz sections.",
-			"searchPlaceholder": "Search sections...",
-			"addSection": "Add Section",
-			"count": "{count, plural, one {# section} other {# sections}}",
-			"empty": "No sections yet",
-			"noResults": "No sections match your search",
-			"table": {
-				"title": "Title",
-				"description": "Description",
-				"questions": "Questions",
-				"actions": "Actions"
-			},
-			"createModal": {
-				"title": "Create Section",
-				"description": "Create a new quiz section.",
-				"titleLabel": "Title",
-				"titlePlaceholder": "e.g. Rock Classics",
-				"descriptionLabel": "Description",
-				"descriptionPlaceholder": "Describe the section theme...",
-				"submit": "Create Section"
-			},
-			"editModal": {
-				"title": "Edit Section",
-				"description": "Update section details.",
-				"titleLabel": "Title",
-				"descriptionLabel": "Description"
-			},
-			"deleteModal": {
-				"title": "Delete Section",
-				"description": "Are you sure you want to delete \"{title}\"? It contains {questions, plural, one {# question} other {# questions}}.",
-				"warning": "This action cannot be undone.",
-				"confirm": "Delete Section"
-			},
-			"toast": {
-				"loadError": "Failed to load sections",
-				"created": "\"{title}\" has been created",
-				"createError": "Failed to create section",
-				"updated": "\"{title}\" has been updated",
-				"updateError": "Failed to update section",
-				"deleted": "\"{title}\" has been deleted",
-				"deleteError": "Failed to delete section"
-			}
+			"backfillError": "Backfill failed"
 		},
 		"quizzes": {
-			"pageTitle": "Quizzes - Admin - Quizlas",
-			"title": "Quizzes",
-			"description": "Manage all quizzes across all users and statuses.",
-			"searchPlaceholder": "Search quizzes by title, description, or owner...",
+			"title": "All quizzes",
+			"description": "Search, review and manage every quiz.",
+			"searchPlaceholder": "Search quizzes…",
 			"empty": "No quizzes found",
 			"noResults": "No quizzes match your filters",
-			"showing": "Showing {from}-{to} of {total} quizzes",
 			"filter": {
 				"all": "All",
 				"draft": "Draft",
 				"pendingApproval": "Pending",
 				"approved": "Approved",
-				"rejected": "Rejected"
+				"rejected": "Rejected",
+				"PendingApproval": "In review",
+				"Approved": "Public",
+				"Draft": "Private",
+				"Rejected": "Not approved"
 			},
 			"status": {
-				"Draft": "Draft",
-				"PendingApproval": "Pending Approval",
-				"Approved": "Approved",
-				"Rejected": "Rejected"
+				"Draft": "Private",
+				"PendingApproval": "In review",
+				"Approved": "Public",
+				"Rejected": "Not approved"
 			},
 			"table": {
 				"title": "Quiz",
-				"owner": "Owner",
 				"status": "Status",
-				"sections": "Sections",
-				"questions": "Questions",
 				"created": "Created",
-				"actions": "Actions"
+				"songs": "Songs",
+				"plays": "Plays",
+				"rating": "Rating",
+				"reports": "Reports",
+				"style": "Style"
 			},
 			"actions": {
-				"preview": "Preview quiz",
-				"approve": "Approve quiz",
-				"reject": "Reject quiz",
-				"unpublish": "Unpublish quiz",
-				"edit": "Edit quiz",
-				"delete": "Delete quiz"
+				"preview": "View quiz page",
+				"approve": "Approve",
+				"reject": "Decline",
+				"unpublish": "Unpublish",
+				"delete": "Delete",
+				"details": "Show details",
+				"openEditor": "Open in editor"
 			},
 			"editModal": {
-				"title": "Edit Quiz",
-				"description": "Update quiz details.",
 				"titleLabel": "Title",
 				"descriptionLabel": "Description",
 				"decisiveQuestionLabel": "Decisive Question",
 				"decisiveAnswerLabel": "Decisive Answer",
 				"coverImage": "Cover Image",
-				"noCoverImage": "No image",
 				"regenerateCoverImage": "Regenerate"
 			},
 			"rejectModal": {
-				"title": "Reject Quiz",
-				"description": "Reject \"{title}\" and provide a reason.",
 				"reasonLabel": "Rejection Reason",
 				"reasonPlaceholder": "Explain why this quiz is being rejected...",
 				"confirm": "Reject Quiz"
@@ -1773,7 +1633,6 @@
 				"warning": "This will permanently delete the quiz and all its sections and questions.",
 				"confirm": "Delete Quiz"
 			},
-			"pagination": "Page {current} of {total} ({count} total)",
 			"toast": {
 				"loadError": "Failed to load quizzes",
 				"approved": "\"{title}\" has been approved",
@@ -1787,19 +1646,39 @@
 				"deleted": "\"{title}\" has been deleted",
 				"deleteError": "Failed to delete quiz",
 				"coverImageRegenerated": "Cover image regenerated",
-				"coverImageRegenerateError": "Failed to regenerate cover image"
+				"coverImageRegenerateError": "Failed to regenerate cover image",
+				"approvedMany": "{count, plural, one {# quiz approved} other {# quizzes approved}}"
+			},
+			"reviewTitle": "Review",
+			"reviewDescription": "Quizzes users want to make public. Approve or decline – the AI assessment is shown as support.",
+			"reviewEmpty": "Nothing to review",
+			"reviewEmptyDescription": "Every submitted quiz has been handled.",
+			"systemOwner": "Quizlas",
+			"bulk": {
+				"approve": "Approve selected"
+			},
+			"unpublishConfirm": {
+				"title": "Unpublish “{title}”?",
+				"description": "The quiz becomes private again and disappears from Explore. The owner can submit it again."
+			},
+			"sheet": {
+				"loading": "Loading quiz…",
+				"content": "Content",
+				"details": "Details",
+				"aiReview": "AI assessment",
+				"rejectionReason": "Reason for declining",
+				"songCount": "{count, plural, one {# song} other {# songs}}",
+				"missingPreviews": "{count, plural, one {# song has no audio preview} other {# songs have no audio preview}}",
+				"noPreview": "No audio preview"
 			}
 		},
 		"messages": {
-			"pageTitle": "Contact Messages - Admin - Quizlas",
 			"title": "Contact Messages",
 			"description": "View and manage contact form submissions.",
 			"table": {
 				"email": "Email",
 				"message": "Message",
-				"status": "Status",
-				"receivedAt": "Received",
-				"actions": "Actions"
+				"receivedAt": "Received"
 			},
 			"status": {
 				"read": "Read",
@@ -1809,7 +1688,8 @@
 			"markRead": "Mark as read",
 			"deleteDialog": {
 				"title": "Delete Message",
-				"description": "Are you sure you want to delete this message from {email}? This action cannot be undone."
+				"description": "Are you sure you want to delete this message from {email}? This action cannot be undone.",
+				"titleMany": "Delete {count} messages?"
 			},
 			"toast": {
 				"loadError": "Failed to load messages",
@@ -1818,16 +1698,19 @@
 				"deleted": "Message deleted",
 				"deleteError": "Failed to delete message"
 			},
-			"pagination": {
-				"showing": "Showing {start}-{end} of {total}"
+			"searchPlaceholder": "Search email or text…",
+			"reply": "Reply",
+			"replySubject": "Reply from Quizlas",
+			"tabs": {
+				"all": "All",
+				"unread": "Unread",
+				"read": "Read"
 			}
 		},
 		"reports": {
-			"pageTitle": "Reports | Admin",
 			"title": "Player reports",
 			"description": "Questions and quizzes that players have reported as wrong or inappropriate.",
 			"filters": {
-				"status": "Status",
 				"reason": "Reason",
 				"all": "All"
 			},
@@ -1836,9 +1719,7 @@
 				"Resolved": "Fixed",
 				"Dismissed": "Dismissed"
 			},
-			"total": "{count, plural, one {# report} other {# reports}}",
 			"empty": "No reports match the filter.",
-			"retry": "Try again",
 			"loggedIn": "logged-in player",
 			"anonymous": "anonymous player",
 			"wholeQuiz": "About the whole quiz",
@@ -1849,8 +1730,95 @@
 			"resolvedToast": "The report is marked as fixed",
 			"dismissedToast": "The report was dismissed",
 			"handledAt": "Handled {date}",
-			"pagination": "Pages",
-			"openBadge": "{count, plural, one {# open report} other {# open reports}}"
+			"searchPlaceholder": "Search quiz or comment…",
+			"openQuiz": "Show the quiz",
+			"openEditor": "Open in editor",
+			"emptyOpen": "No open reports",
+			"emptyOpenDescription": "Players haven't reported anything that's waiting for you.",
+			"statusTab": {
+				"Open": "Open",
+				"Resolved": "Resolved",
+				"Dismissed": "Dismissed"
+			},
+			"table": {
+				"report": "Quiz and question",
+				"comment": "Comment",
+				"reported": "Reported"
+			}
+		},
+		"shell": {
+			"subtitle": "Backoffice",
+			"toSite": "Back to site",
+			"toggleSidebar": "Show or hide the menu",
+			"theme": "Theme",
+			"account": "Account",
+			"badgeLabel": "{count} to handle",
+			"groups": {
+				"overview": "Overview",
+				"content": "Content",
+				"people": "Users",
+				"communication": "Communication",
+				"system": "System"
+			},
+			"nav": {
+				"dashboard": "Overview",
+				"quizzes": "All quizzes",
+				"review": "Review",
+				"reports": "Reports",
+				"daily": "Daily challenge",
+				"banners": "Banners",
+				"users": "Users",
+				"messages": "Messages",
+				"reengagement": "Re-engagement",
+				"moderation": "AI moderation",
+				"terms": "Word list",
+				"tools": "Tools"
+			},
+			"command": {
+				"title": "Search admin",
+				"description": "Jump to a page or search for users and quizzes",
+				"placeholder": "Search pages, users or quizzes…",
+				"button": "Search…",
+				"open": "Open search",
+				"pages": "Pages",
+				"users": "Users",
+				"quizzes": "Quizzes",
+				"empty": "No results.",
+				"searching": "Searching…"
+			}
+		},
+		"table": {
+			"columns": "Columns",
+			"showColumns": "Show columns",
+			"range": "{from}–{to} of {total}",
+			"rowsPerPage": "Rows per page",
+			"pageOf": "Page {page} of {total}",
+			"firstPage": "First page",
+			"previousPage": "Previous page",
+			"nextPage": "Next page",
+			"lastPage": "Last page",
+			"selectAll": "Select all on this page",
+			"selectRow": "Select row",
+			"selected": "{count} selected",
+			"bulkRegion": "Actions for selected rows",
+			"emptyTitle": "Nothing to show",
+			"emptyDescription": "There is nothing here yet.",
+			"tryOtherFilters": "Try another search or remove the filters.",
+			"clearSearch": "Clear search",
+			"clearFilter": "Clear filter",
+			"reset": "Reset",
+			"rowActions": "Actions for {name}"
+		},
+		"tools": {
+			"title": "Tools",
+			"description": "Maintenance jobs that run in the background.",
+			"previews": {
+				"title": "Song audio previews",
+				"description": "Looks up 30-second previews for songs that lack one. Run it if many quizzes show “No preview”.",
+				"lastRun": "Last run:",
+				"completed": "Done",
+				"failed": "Failed"
+			}
 		}
 	},
 	"cookies": {

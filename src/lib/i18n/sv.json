@@ -1171,63 +1171,55 @@
 	},
 	"admin": {
 		"nav": {
-			"title": "Admin",
-			"dashboard": "Kontrollpanel",
-			"reengagement": "Återaktivering",
-			"daily": "Dagens utmaning",
-			"backToApp": "Tillbaka till appen",
-			"reports": "Rapporter"
+			"title": "Admin"
 		},
 		"dashboard": {
-			"pageTitle": "Admin-kontrollpanel - Quizlas",
-			"title": "Admin-kontrollpanel",
-			"description": "Hantera användare, quiz och systemoperationer.",
-			"quickLinks": "Snabblänkar",
-			"links": {
-				"reengagement": {
-					"title": "Återaktivera overifierade användare",
-					"description": "Mejla användare vars bekräftelsemejl aldrig kom fram"
-				},
-				"moderation": {
-					"title": "AI-moderering",
-					"description": "Automatisk granskning av quiz, skuggresultat och ordlistan"
-				},
-				"users": {
-					"title": "Användarhantering",
-					"description": "Hantera användare, roller och krediter"
-				},
-				"quizzes": {
-					"title": "Quizhantering",
-					"description": "Alla quiz, godkännanden och moderering"
-				},
-				"songs": {
-					"title": "Låthantering",
-					"description": "Hantera låtar från Spotify"
-				},
-				"questions": {
-					"title": "Frågehantering",
-					"description": "Hantera quizfrågor"
-				},
-				"sections": {
-					"title": "Sektionshantering",
-					"description": "Hantera quizsektioner"
-				},
-				"messages": {
-					"title": "Kontaktmeddelanden",
-					"description": "Visa kontaktformulär"
-				},
-				"banners": {
-					"title": "Banners",
-					"description": "Hantera webbplatsbanners"
-				},
-				"reports": {
-					"title": "Rapporter",
-					"description": "Fel och olämpligt innehåll som spelare har rapporterat"
-				}
-			}
+			"title": "Översikt",
+			"description": "Hur Quizlas går just nu och vad som väntar på dig.",
+			"period": "Period",
+			"days": "{days} dagar",
+			"kpis": "Nyckeltal",
+			"loadError": "Det gick inte att hämta statistiken.",
+			"vsPrevious": "jämfört med föregående period",
+			"kpi": {
+				"signups": "Nya användare",
+				"signupsHint": "{total} totalt · {verified} verifierade",
+				"quizzes": "Skapade quiz",
+				"quizzesHint": "{total} totalt · {published} publika",
+				"plays": "Spelade omgångar",
+				"playsHint": "{today} har spelat Dagens utmaning idag",
+				"revenue": "Intäkter",
+				"revenueHint": "{credits} krediter köpta totalt"
+			},
+			"series": {
+				"plays": "Spelade omgångar",
+				"dailyPlayers": "Dagens utmaning",
+				"signups": "Nya användare",
+				"quizzesCreated": "Skapade quiz"
+			},
+			"activity": {
+				"title": "Aktivitet",
+				"description": "Spelade omgångar och spelare i Dagens utmaning, senaste {days} dagarna"
+			},
+			"growth": {
+				"title": "Tillväxt",
+				"description": "Nya användare och skapade quiz per dag"
+			},
+			"todo": {
+				"title": "Att göra",
+				"description": "Saker som väntar på en admin",
+				"doneTitle": "Allt är hanterat",
+				"doneDescription": "Inga quiz att granska, rapporter eller olästa meddelanden.",
+				"pendingReview": "{count, plural, one {# quiz väntar på granskning} other {# quiz väntar på granskning}}",
+				"openReports": "{count, plural, one {# öppen rapport} other {# öppna rapporter}}",
+				"unreadMessages": "{count, plural, one {# oläst meddelande} other {# olästa meddelanden}}",
+				"moderationFlagged": "{count, plural, one {# quiz flaggat av AI-modereringen} other {# quiz flaggade av AI-modereringen}}"
+			},
+			"recentUsers": "Nya användare",
+			"recentQuizzes": "Senaste quiz",
+			"showAll": "Visa alla"
 		},
 		"moderation": {
-			"pageTitle": "AI-moderering - Admin - Quizlas",
 			"title": "AI-moderering",
 			"description": "Varje quiz som skickas in för godkännande kontrolleras automatiskt: struktur, en ordlista med svordomar, glåpord och hatkoder, samt en AI-granskning av innebörden.",
 			"loadError": "Kunde inte ladda modereringsdata",
@@ -1258,7 +1250,8 @@
 				"agreement": "Överensstämmelse med dig",
 				"agreementDetail": "{agreements} av {compared} beslut",
 				"agreementEmpty": "Det finns inga beslut från dig att jämföra med ännu.",
-				"deferred": "{count} granskningar lämnades till dig att avgöra"
+				"deferred": "{count} granskningar lämnades till dig att avgöra",
+				"agreementHelp": "Hur ofta AI:n hade fattat samma beslut som du"
 			},
 			"disagreements": {
 				"title": "Oenigheter",
@@ -1363,7 +1356,6 @@
 			}
 		},
 		"reengagement": {
-			"pageTitle": "Återaktivera overifierade användare - Admin - Quizlas",
 			"title": "Återaktivera overifierade användare",
 			"description": "Skicka ett ursäktsmejl med en ny bekräftelselänk och en gratis bonuskredit till användare som registrerade sig medan e-posten inte fungerade.",
 			"recipients": {
@@ -1433,7 +1425,6 @@
 			"loadError": "Kunde inte hämta mottagare"
 		},
 		"banners": {
-			"pageTitle": "Banners - Admin - Quizlas",
 			"title": "Banners",
 			"description": "Marknads- och meddelandebanners som visas ovanför sidans navigering. Endast en kan vara aktiv åt gången.",
 			"create": "Ny banner",
@@ -1469,10 +1460,12 @@
 				"deleteError": "Kunde inte ta bort banner",
 				"activated": "Banner aktiverad",
 				"deactivated": "Banner avaktiverad"
-			}
+			},
+			"livePreview": "Så ser det ut just nu",
+			"noneActive": "Ingen banner visas för besökarna.",
+			"emptyDescription": "En banner visas överst på hela sajten, t.ex. för nyheter eller driftinformation."
 		},
 		"users": {
-			"pageTitle": "Användare - Admin - Quizlas",
 			"title": "Användare",
 			"description": "Hantera användarkonton och krediter.",
 			"searchPlaceholder": "Sök användare...",
@@ -1483,24 +1476,22 @@
 				"lastSeen": "Senast aktiv",
 				"neverSeen": "Aldrig",
 				"credits": "Krediter",
-				"actions": "Åtgärder"
+				"status": "Status",
+				"quizzes": "Quiz",
+				"created": "Registrerad"
 			},
 			"roles": {
 				"user": "Användare",
 				"admin": "Admin"
 			},
-			"manageCredits": "Krediter",
 			"empty": "Inga användare hittades",
 			"noResults": "Inga användare matchar din sökning",
 			"creditsModal": {
-				"title": "Hantera krediter",
-				"description": "Justera krediter för {name}",
 				"mode": "Justeringsläge",
 				"setTo": "Sätt till värde",
 				"adjustBy": "Justera med antal",
 				"newValue": "Nytt kreditvärde",
 				"adjustment": "Antal att lägga till/ta bort",
-				"adjustHint": "Använd positiva tal för att lägga till, negativa för att ta bort",
 				"current": "Nuvarande",
 				"new": "Ny"
 			},
@@ -1512,13 +1503,10 @@
 			},
 			"roleModal": {
 				"title": "Ändra användarroll",
-				"description": "Ändra roll för {name}",
-				"currentRole": "Nuvarande roll",
 				"selectRole": "Välj ny roll",
 				"adminWarning": "Varning: Att befordra denna användare till Admin ger dem full tillgång till adminpanelen, inklusive möjligheten att hantera andra användare.",
 				"confirm": "Ändra roll"
 			},
-			"clickToChangeRole": "Klicka för att ändra roll",
 			"cannotChangeOwnRole": "Du kan inte ändra din egen roll",
 			"createUser": "Skapa användare",
 			"createModal": {
@@ -1527,16 +1515,12 @@
 				"emailLabel": "E-post",
 				"emailPlaceholder": "anvandare@exempel.se",
 				"firstNameLabel": "Förnamn",
-				"firstNamePlaceholder": "Anna",
 				"lastNameLabel": "Efternamn",
-				"lastNamePlaceholder": "Andersson",
 				"passwordLabel": "Lösenord",
 				"passwordPlaceholder": "Ange ett lösenord",
 				"submit": "Skapa användare"
 			},
 			"editModal": {
-				"title": "Redigera användare",
-				"description": "Redigera profil för {email}",
 				"firstNameLabel": "Förnamn",
 				"lastNameLabel": "Efternamn"
 			},
@@ -1548,221 +1532,97 @@
 				"deleteError": "Kunde inte radera användare",
 				"roleChanged": "{name} är nu {role}",
 				"roleChangeError": "Kunde inte ändra roll",
-				"cannotChangeOwnRole": "Du kan inte ändra din egen roll",
 				"userCreated": "{name} har skapats",
 				"createError": "Kunde inte skapa användare",
 				"userUpdated": "{name} har uppdaterats",
-				"updateError": "Kunde inte uppdatera användare"
+				"updateError": "Kunde inte uppdatera användare",
+				"granted": "{count, plural, one {# användare fick en kredit} other {# användare fick en kredit}}"
+			},
+			"verified": "Verifierad",
+			"unverified": "Ej verifierad",
+			"openDetails": "Visa detaljer",
+			"copyEmail": "Kopiera e-post",
+			"emailCopied": "E-postadressen är kopierad",
+			"emailsCopied": "{count, plural, one {# e-postadress kopierad} other {# e-postadresser kopierade}}",
+			"copyFailed": "Det gick inte att kopiera",
+			"mobileSummary": "{quizzes} quiz · {credits, plural, one {# kredit} other {# krediter}}",
+			"provider": {
+				"email": "E-post",
+				"google": "Google",
+				"both": "E-post + Google"
+			},
+			"bulk": {
+				"copyEmails": "Kopiera e-post",
+				"grantCredit": "Ge 1 kredit"
+			},
+			"sheet": {
+				"loading": "Laddar användare…",
+				"credits": "Krediter",
+				"name": "Namn",
+				"quizzes": "Quiz ({count})",
+				"noQuizzes": "Har inte skapat några quiz.",
+				"history": "Kredithistorik",
+				"noHistory": "Inga transaktioner ännu."
 			}
 		},
 		"songs": {
-			"pageTitle": "Låtar - Admin - Quizlas",
-			"title": "Låtar",
-			"description": "Hantera låtar importerade från Spotify.",
-			"searchPlaceholder": "Sök låtar...",
-			"addSong": "Lägg till låt",
 			"backfillButton": "Hämta smakprover",
 			"backfillStarted": "Hämtningen kör i bakgrunden",
 			"backfillProgress": "Hämtar... {processed}/{total}",
 			"backfillDone": "Hämtning klar: {updated} uppdaterade, {noMatch} utan matchning",
-			"backfillError": "Hämtningen misslyckades",
-			"count": "{count, plural, one {# låt} other {# låtar}}",
-			"empty": "Inga låtar ännu",
-			"noResults": "Inga låtar matchar din sökning",
-			"table": {
-				"title": "Titel",
-				"artist": "Artist",
-				"album": "Album",
-				"year": "År",
-				"preview": "Smakprov",
-				"previewYes": "Har smakprov",
-				"previewNo": "Saknar smakprov",
-				"spotifyId": "Spotify-ID",
-				"actions": "Åtgärder"
-			},
-			"missingPreviewFilter": "{count, plural, =0 {Alla låtar har smakprov} one {# saknar smakprov} other {# saknar smakprov}}",
-			"addModal": {
-				"title": "Lägg till låt",
-				"description": "Lägg till en låt från Spotify med dess spår-ID.",
-				"spotifyIdLabel": "Spotify spår-ID",
-				"spotifyIdPlaceholder": "t.ex. 4cOdK2wGLETKBW3PvgPWqT",
-				"spotifyIdHint": "Du hittar detta i Spotify-spårets URL efter /track/",
-				"submit": "Lägg till låt"
-			},
-			"editModal": {
-				"title": "Redigera låt",
-				"description": "Redigerar låt med Spotify-ID: {spotifyId}",
-				"titleLabel": "Titel",
-				"artistLabel": "Artist",
-				"albumLabel": "Album",
-				"yearLabel": "År",
-				"previewUrlLabel": "URL till smakprov (manuell)",
-				"previewUrlPlaceholder": "https://example.com/preview.mp3",
-				"previewUrlHelp": "Klistra in en URL till ett smakprov manuellt om varken Spotify eller iTunes har ett. Lämna tomt för att behålla det automatiskt hittade smakprovet (eller inget smakprov alls)."
-			},
-			"deleteModal": {
-				"title": "Radera låt",
-				"description": "Är du säker på att du vill radera \"{title}\" av {artist}?",
-				"warning": "Detta påverkar även frågor kopplade till denna låt.",
-				"confirm": "Radera låt"
-			},
-			"toast": {
-				"loadError": "Kunde inte ladda låtar",
-				"added": "\"{title}\" har lagts till",
-				"addError": "Kunde inte lägga till låt",
-				"updated": "\"{title}\" har uppdaterats",
-				"updateError": "Kunde inte uppdatera låt",
-				"deleted": "\"{title}\" har raderats",
-				"deleteError": "Kunde inte radera låt"
-			}
-		},
-		"questions": {
-			"pageTitle": "Frågor - Admin - Quizlas",
-			"title": "Frågor",
-			"description": "Hantera quizfrågor.",
-			"searchPlaceholder": "Sök frågor...",
-			"addQuestion": "Lägg till fråga",
-			"count": "{count, plural, one {# fråga} other {# frågor}}",
-			"empty": "Inga frågor ännu",
-			"noResults": "Inga frågor matchar din sökning",
-			"table": {
-				"question": "Fråga",
-				"answer": "Svar",
-				"song": "Låt",
-				"actions": "Åtgärder"
-			},
-			"createModal": {
-				"title": "Skapa fråga",
-				"description": "Skapa en ny fråga kopplad till en låt.",
-				"songLabel": "Låt",
-				"songSearchPlaceholder": "Sök efter en låt...",
-				"questionLabel": "Fråga",
-				"questionPlaceholder": "Ange frågetexten...",
-				"answerLabel": "Svar",
-				"answerPlaceholder": "Ange det korrekta svaret...",
-				"submit": "Skapa fråga",
-				"noSongsFound": "Inga låtar matchar sökningen."
-			},
-			"editModal": {
-				"title": "Redigera fråga",
-				"description": "Redigerar fråga för {song}",
-				"questionLabel": "Fråga",
-				"answerLabel": "Svar"
-			},
-			"deleteModal": {
-				"title": "Radera fråga",
-				"description": "Är du säker på att du vill radera denna fråga: \"{question}\"?",
-				"warning": "Denna åtgärd kan inte ångras.",
-				"confirm": "Radera fråga"
-			},
-			"toast": {
-				"loadError": "Kunde inte ladda frågor",
-				"created": "Fråga har skapats",
-				"createError": "Kunde inte skapa fråga",
-				"updated": "Fråga har uppdaterats",
-				"updateError": "Kunde inte uppdatera fråga",
-				"deleted": "Fråga har raderats",
-				"deleteError": "Kunde inte radera fråga"
-			}
-		},
-		"sections": {
-			"pageTitle": "Sektioner - Admin - Quizlas",
-			"title": "Sektioner",
-			"description": "Hantera quizsektioner.",
-			"searchPlaceholder": "Sök sektioner...",
-			"addSection": "Lägg till sektion",
-			"count": "{count, plural, one {# sektion} other {# sektioner}}",
-			"empty": "Inga sektioner ännu",
-			"noResults": "Inga sektioner matchar din sökning",
-			"table": {
-				"title": "Titel",
-				"description": "Beskrivning",
-				"questions": "Frågor",
-				"actions": "Åtgärder"
-			},
-			"createModal": {
-				"title": "Skapa sektion",
-				"description": "Skapa en ny quizsektion.",
-				"titleLabel": "Titel",
-				"titlePlaceholder": "t.ex. Rockklassiker",
-				"descriptionLabel": "Beskrivning",
-				"descriptionPlaceholder": "Beskriv sektionens tema...",
-				"submit": "Skapa sektion"
-			},
-			"editModal": {
-				"title": "Redigera sektion",
-				"description": "Uppdatera sektionens detaljer.",
-				"titleLabel": "Titel",
-				"descriptionLabel": "Beskrivning"
-			},
-			"deleteModal": {
-				"title": "Radera sektion",
-				"description": "Är du säker på att du vill radera \"{title}\"? Den innehåller {questions, plural, one {# fråga} other {# frågor}}.",
-				"warning": "Denna åtgärd kan inte ångras.",
-				"confirm": "Radera sektion"
-			},
-			"toast": {
-				"loadError": "Kunde inte ladda sektioner",
-				"created": "\"{title}\" har skapats",
-				"createError": "Kunde inte skapa sektion",
-				"updated": "\"{title}\" har uppdaterats",
-				"updateError": "Kunde inte uppdatera sektion",
-				"deleted": "\"{title}\" har raderats",
-				"deleteError": "Kunde inte radera sektion"
-			}
+			"backfillError": "Hämtningen misslyckades"
 		},
 		"quizzes": {
-			"pageTitle": "Quiz - Admin - Quizlas",
-			"title": "Quiz",
-			"description": "Hantera alla quiz från alla användare och statusar.",
-			"searchPlaceholder": "Sök quiz efter titel, beskrivning eller ägare...",
+			"title": "Alla quiz",
+			"description": "Sök, granska och hantera alla quiz.",
+			"searchPlaceholder": "Sök quiz…",
 			"empty": "Inga quiz hittades",
 			"noResults": "Inga quiz matchar dina filter",
-			"showing": "Visar {from}-{to} av {total} quiz",
 			"filter": {
 				"all": "Alla",
 				"draft": "Utkast",
 				"pendingApproval": "Väntande",
 				"approved": "Godkända",
-				"rejected": "Avvisade"
+				"rejected": "Avvisade",
+				"PendingApproval": "Granskas",
+				"Approved": "Publika",
+				"Draft": "Privata",
+				"Rejected": "Inte godkända"
 			},
 			"status": {
-				"Draft": "Utkast",
-				"PendingApproval": "Väntar på godkännande",
-				"Approved": "Godkänt",
-				"Rejected": "Avvisat"
+				"Draft": "Privat",
+				"PendingApproval": "Granskas",
+				"Approved": "Publik",
+				"Rejected": "Inte godkänt"
 			},
 			"table": {
 				"title": "Quiz",
-				"owner": "Ägare",
 				"status": "Status",
-				"sections": "Sektioner",
-				"questions": "Frågor",
 				"created": "Skapad",
-				"actions": "Åtgärder"
+				"songs": "Låtar",
+				"plays": "Spelningar",
+				"rating": "Betyg",
+				"reports": "Rapporter",
+				"style": "Stil"
 			},
 			"actions": {
-				"preview": "Förhandsgranska quiz",
-				"approve": "Godkänn quiz",
-				"reject": "Avvisa quiz",
-				"unpublish": "Avpublicera quiz",
-				"edit": "Redigera quiz",
-				"delete": "Radera quiz"
+				"preview": "Visa quizsidan",
+				"approve": "Godkänn",
+				"reject": "Neka",
+				"unpublish": "Avpublicera",
+				"delete": "Radera",
+				"details": "Visa detaljer",
+				"openEditor": "Öppna i redigeraren"
 			},
 			"editModal": {
-				"title": "Redigera quiz",
-				"description": "Uppdatera quizdetaljer.",
 				"titleLabel": "Titel",
 				"descriptionLabel": "Beskrivning",
 				"decisiveQuestionLabel": "Avgörande fråga",
 				"decisiveAnswerLabel": "Avgörande svar",
 				"coverImage": "Omslagsbild",
-				"noCoverImage": "Ingen bild",
 				"regenerateCoverImage": "Generera om"
 			},
 			"rejectModal": {
-				"title": "Avvisa quiz",
-				"description": "Avvisa \"{title}\" och ange en anledning.",
 				"reasonLabel": "Anledning till avvisning",
 				"reasonPlaceholder": "Förklara varför detta quiz avvisas...",
 				"confirm": "Avvisa quiz"
@@ -1773,7 +1633,6 @@
 				"warning": "Detta kommer permanent radera quizet och alla dess sektioner och frågor.",
 				"confirm": "Radera quiz"
 			},
-			"pagination": "Sida {current} av {total} ({count} totalt)",
 			"toast": {
 				"loadError": "Kunde inte ladda quiz",
 				"approved": "\"{title}\" har godkänts",
@@ -1787,19 +1646,39 @@
 				"deleted": "\"{title}\" har raderats",
 				"deleteError": "Kunde inte radera quiz",
 				"coverImageRegenerated": "Omslagsbild har genererats om",
-				"coverImageRegenerateError": "Kunde inte generera om omslagsbild"
+				"coverImageRegenerateError": "Kunde inte generera om omslagsbild",
+				"approvedMany": "{count, plural, one {# quiz godkänt} other {# quiz godkända}}"
+			},
+			"reviewTitle": "Granskning",
+			"reviewDescription": "Quiz som användare vill göra publika. Godkänn eller neka – AI-bedömningen visas som stöd.",
+			"reviewEmpty": "Inget att granska",
+			"reviewEmptyDescription": "Alla inskickade quiz är hanterade.",
+			"systemOwner": "Quizlas",
+			"bulk": {
+				"approve": "Godkänn markerade"
+			},
+			"unpublishConfirm": {
+				"title": "Avpublicera ”{title}”?",
+				"description": "Quizet blir privat igen och försvinner från Utforska. Ägaren kan skicka in det på nytt."
+			},
+			"sheet": {
+				"loading": "Laddar quiz…",
+				"content": "Innehåll",
+				"details": "Detaljer",
+				"aiReview": "AI-bedömning",
+				"rejectionReason": "Anledning till nej",
+				"songCount": "{count, plural, one {# låt} other {# låtar}}",
+				"missingPreviews": "{count, plural, one {# låt saknar ljudklipp} other {# låtar saknar ljudklipp}}",
+				"noPreview": "Saknar ljudklipp"
 			}
 		},
 		"messages": {
-			"pageTitle": "Kontaktmeddelanden - Admin - Quizlas",
 			"title": "Kontaktmeddelanden",
 			"description": "Visa och hantera kontaktformulär.",
 			"table": {
 				"email": "E-post",
 				"message": "Meddelande",
-				"status": "Status",
-				"receivedAt": "Mottaget",
-				"actions": "Åtgärder"
+				"receivedAt": "Mottaget"
 			},
 			"status": {
 				"read": "Läst",
@@ -1809,7 +1688,8 @@
 			"markRead": "Markera som läst",
 			"deleteDialog": {
 				"title": "Radera meddelande",
-				"description": "Är du säker på att du vill radera detta meddelande från {email}? Denna åtgärd kan inte ångras."
+				"description": "Är du säker på att du vill radera detta meddelande från {email}? Denna åtgärd kan inte ångras.",
+				"titleMany": "Radera {count} meddelanden?"
 			},
 			"toast": {
 				"loadError": "Kunde inte ladda meddelanden",
@@ -1818,16 +1698,19 @@
 				"deleted": "Meddelande raderat",
 				"deleteError": "Kunde inte radera meddelande"
 			},
-			"pagination": {
-				"showing": "Visar {start}-{end} av {total}"
+			"searchPlaceholder": "Sök e-post eller text…",
+			"reply": "Svara",
+			"replySubject": "Svar från Quizlas",
+			"tabs": {
+				"all": "Alla",
+				"unread": "Olästa",
+				"read": "Lästa"
 			}
 		},
 		"reports": {
-			"pageTitle": "Rapporter | Admin",
 			"title": "Rapporter från spelare",
 			"description": "Frågor och quiz som spelare har rapporterat som felaktiga eller olämpliga.",
 			"filters": {
-				"status": "Status",
 				"reason": "Anledning",
 				"all": "Alla"
 			},
@@ -1836,9 +1719,7 @@
 				"Resolved": "Åtgärdad",
 				"Dismissed": "Avfärdad"
 			},
-			"total": "{count, plural, one {# rapport} other {# rapporter}}",
 			"empty": "Inga rapporter matchar filtret.",
-			"retry": "Försök igen",
 			"loggedIn": "inloggad spelare",
 			"anonymous": "anonym spelare",
 			"wholeQuiz": "Gäller hela quizet",
@@ -1849,8 +1730,95 @@
 			"resolvedToast": "Rapporten är markerad som åtgärdad",
 			"dismissedToast": "Rapporten är avfärdad",
 			"handledAt": "Hanterad {date}",
-			"pagination": "Sidor",
-			"openBadge": "{count, plural, one {# öppen rapport} other {# öppna rapporter}}"
+			"searchPlaceholder": "Sök quiz eller kommentar…",
+			"openQuiz": "Visa quizet",
+			"openEditor": "Öppna i redigeraren",
+			"emptyOpen": "Inga öppna rapporter",
+			"emptyOpenDescription": "Spelarna har inte rapporterat något som väntar på dig.",
+			"statusTab": {
+				"Open": "Öppna",
+				"Resolved": "Åtgärdade",
+				"Dismissed": "Avfärdade"
+			},
+			"table": {
+				"report": "Quiz och fråga",
+				"comment": "Kommentar",
+				"reported": "Rapporterad"
+			}
+		},
+		"shell": {
+			"subtitle": "Backoffice",
+			"toSite": "Till sajten",
+			"toggleSidebar": "Visa eller dölj menyn",
+			"theme": "Tema",
+			"account": "Konto",
+			"badgeLabel": "{count} att hantera",
+			"groups": {
+				"overview": "Översikt",
+				"content": "Innehåll",
+				"people": "Användare",
+				"communication": "Kommunikation",
+				"system": "System"
+			},
+			"nav": {
+				"dashboard": "Översikt",
+				"quizzes": "Alla quiz",
+				"review": "Granskning",
+				"reports": "Rapporter",
+				"daily": "Dagens utmaning",
+				"banners": "Banners",
+				"users": "Användare",
+				"messages": "Meddelanden",
+				"reengagement": "Återaktivering",
+				"moderation": "AI-moderering",
+				"terms": "Ordlista",
+				"tools": "Verktyg"
+			},
+			"command": {
+				"title": "Sök i admin",
+				"description": "Hoppa till en sida eller sök efter användare och quiz",
+				"placeholder": "Sök sida, användare eller quiz…",
+				"button": "Sök…",
+				"open": "Öppna sökningen",
+				"pages": "Sidor",
+				"users": "Användare",
+				"quizzes": "Quiz",
+				"empty": "Inga träffar.",
+				"searching": "Söker…"
+			}
+		},
+		"table": {
+			"columns": "Kolumner",
+			"showColumns": "Visa kolumner",
+			"range": "{from}–{to} av {total}",
+			"rowsPerPage": "Rader per sida",
+			"pageOf": "Sida {page} av {total}",
+			"firstPage": "Första sidan",
+			"previousPage": "Föregående sida",
+			"nextPage": "Nästa sida",
+			"lastPage": "Sista sidan",
+			"selectAll": "Markera alla på sidan",
+			"selectRow": "Markera raden",
+			"selected": "{count, plural, one {# markerad} other {# markerade}}",
+			"bulkRegion": "Åtgärder för markerade rader",
+			"emptyTitle": "Inget att visa",
+			"emptyDescription": "Det finns inget här ännu.",
+			"tryOtherFilters": "Prova en annan sökning eller ta bort filtren.",
+			"clearSearch": "Rensa sökningen",
+			"clearFilter": "Rensa filter",
+			"reset": "Rensa",
+			"rowActions": "Åtgärder för {name}"
+		},
+		"tools": {
+			"title": "Verktyg",
+			"description": "Underhållsjobb som körs i bakgrunden.",
+			"previews": {
+				"title": "Ljudklipp för låtar",
+				"description": "Letar upp 30-sekundersklipp för låtar som saknar ett. Kör det om många quiz visar ”Inget smakprov”.",
+				"lastRun": "Senaste körning:",
+				"completed": "Klar",
+				"failed": "Misslyckades"
+			}
 		}
 	},
 	"cookies": {

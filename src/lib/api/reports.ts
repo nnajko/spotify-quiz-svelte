@@ -79,12 +79,15 @@ export function resolveQuizReports(quizId: string, questionId: string | null): P
 export function getAdminQuizReports(params: {
 	status?: QuizReportStatus | '';
 	reason?: QuizReportReason | '';
+	/** Matches quiz title or comment */
+	search?: string;
 	page?: number;
 	pageSize?: number;
 }): Promise<Result<AdminQuizReportsResponse>> {
 	const query = new URLSearchParams();
 	if (params.status) query.set('status', params.status);
 	if (params.reason) query.set('reason', params.reason);
+	if (params.search) query.set('search', params.search);
 	query.set('page', String(params.page ?? 1));
 	query.set('pageSize', String(params.pageSize ?? 20));
 	return api.get<AdminQuizReportsResponse>(`/api/admin/reports?${query}`);

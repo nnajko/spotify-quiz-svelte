@@ -1,302 +1,245 @@
 <script lang="ts">
-	import PageNav from '$lib/components/app/PageNav.svelte';
-	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { formatDateTime } from '$lib/utils/date-format';
-	import {
-		getContactMessages,
-		markContactMessageRead,
-		deleteContactMessage
-	} from '$lib/api/admin';
-	import type { ContactMessage } from '$lib/types/api';
+	import { formatRelativeTime } from '$lib/utils/relative-time';
+	import { getContactMessages, markContactMessageRead, deleteContactMessage } from '$lib/api/admin';
+	import type { ContactMessage, ContactMessagesResponse } from '$lib/types/api';
+	import { askConfirm } from '$lib/stores/confirm.svelte';
+	import { adminBadges } from '$lib/stores/admin-badges.svelte';
+	import PageHeader from '$lib/components/admin/PageHeader.svelte';
+	import { createUrlQuery } from '$lib/components/admin/url-query';
+	import { DataTable, DataTableSearch, type AdminColumn } from '$lib/components/admin/data-table';
+	import { renderSnippet } from '$lib/components/ui/data-table';
+	import * as Tabs from '$lib/components/ui/tabs';
+	import * as Sheet from '$lib/components/ui/sheet';
 	import { Button } from '$lib/components/ui/button';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Skeleton } from '$lib/components/ui/skeleton';
-	import {
-		Table,
-		TableBody,
-		TableCell,
-		TableHead,
-		TableHeader,
-		TableRow
-	} from '$lib/components/ui/table';
-	import * as Dialog from '$lib/components/ui/dialog';
 	import { toast } from 'svelte-sonner';
-	import {
-		Loader2,
-		Trash2,
-		CheckCircle,
-		ChevronDown,
-		ChevronRight,
-		Mail,
-		MailOpen
-	} from '@lucide/svelte';
+	import { CheckCheck, Copy, Mail, Reply, Trash2 } from '@lucide/svelte';
 
-	let messages = $state<ContactMessage[]>([]);
-	let isLoading = $state(true);
-	let currentPage = $state(1);
-	let totalPages = $state(1);
-	let totalCount = $state(0);
-	let pageSize = 20;
+	type MessageStatus = 'all' | 'unread' | 'read';
 
-	let expandedMessageId = $state<string | null>(null);
-	let markingReadFor = $state<string | null>(null);
-	let deletingMessageId = $state<string | null>(null);
-	let messageToDelete = $state<ContactMessage | null>(null);
+	const query = createUrlQuery({ page: '1', pageSize: '20', status: 'all', search: '', message: '' });
 
-	async function loadMessages(page: number = 1) {
-		isLoading = true;
-		const result = await getContactMessages(page, pageSize);
+	const params = $derived({
+		page: query.getNumber('page'),
+		pageSize: Math.min(100, query.getNumber('pageSize')),
+		status: (['all', 'unread', 'read'].includes(query.get('status')) ? query.get('status') : 'all') as MessageStatus,
+		search: query.get('search')
+	});
 
-		if (result.success) {
-			messages = result.data.items;
-			currentPage = result.data.page;
-			totalPages = result.data.totalPages;
-			totalCount = result.data.totalCount;
-		} else {
-			toast.error($t('admin.messages.toast.loadError'));
-		}
+	let data = $state<ContactMessagesResponse | null>(null);
+	let loading = $state(true);
+	let requestId = 0;
 
-		isLoading = false;
+	async function load() {
+		const id = ++requestId;
+		loading = true;
+		const result = await getContactMessages(params.page, params.pageSize, {
+			status: params.status,
+			search: params.search
+		});
+		if (id !== requestId) return;
+		if (result.success) data = result.data;
+		else toast.error($t('admin.messages.toast.loadError'));
+		loading = false;
 	}
 
-	async function handleMarkRead(message: ContactMessage) {
-		if (message.isRead) return;
+	const listKey = $derived(JSON.stringify(params));
+	$effect(() => {
+		void listKey;
+		void load();
+	});
 
-		markingReadFor = message.id;
-		const result = await markContactMessageRead(message.id);
+	const lang = $derived($locale ?? 'sv');
+	const openMessage = $derived(data?.items.find((m) => m.id === query.get('message')) ?? null);
 
-		if (result.success) {
-			// Update local state
-			const index = messages.findIndex((m) => m.id === message.id);
-			if (index !== -1) {
-				messages[index] = { ...messages[index], isRead: true, readAt: new Date().toISOString() };
+	// Opening an unread message marks it as read
+	$effect(() => {
+		const message = openMessage;
+		if (message && !message.isRead) void markRead([message], true);
+	});
+
+	async function markRead(messages: ContactMessage[], silent = false) {
+		const unread = messages.filter((m) => !m.isRead);
+		for (const message of unread) {
+			const result = await markContactMessageRead(message.id);
+			if (result.success && data) {
+				data.items = data.items.map((m) =>
+					m.id === message.id ? { ...m, isRead: true, readAt: new Date().toISOString() } : m
+				);
+			} else if (!result.success) {
+				toast.error($t('admin.messages.toast.markReadError'));
 			}
-			toast.success($t('admin.messages.toast.markedRead'));
-		} else {
-			toast.error($t('admin.messages.toast.markReadError'));
 		}
-
-		markingReadFor = null;
-	}
-
-	async function handleDelete() {
-		if (!messageToDelete) return;
-
-		deletingMessageId = messageToDelete.id;
-		const result = await deleteContactMessage(messageToDelete.id);
-
-		if (result.success) {
-			messages = messages.filter((m) => m.id !== messageToDelete!.id);
-			totalCount -= 1;
-			toast.success($t('admin.messages.toast.deleted'));
-			// If page is now empty and not first page, go to previous page
-			if (messages.length === 0 && currentPage > 1) {
-				loadMessages(currentPage - 1);
-			}
-		} else {
-			toast.error($t('admin.messages.toast.deleteError'));
+		if (unread.length > 0) {
+			void adminBadges.refresh();
+			if (!silent) toast.success($t('admin.messages.toast.markedRead'));
 		}
-
-		deletingMessageId = null;
-		messageToDelete = null;
 	}
 
-	function toggleExpand(messageId: string) {
-		expandedMessageId = expandedMessageId === messageId ? null : messageId;
+	async function remove(messages: ContactMessage[]) {
+		const ok = await askConfirm({
+			title:
+				messages.length === 1
+					? $t('admin.messages.deleteDialog.title')
+					: $t('admin.messages.deleteDialog.titleMany', { values: { count: messages.length } }),
+			description:
+				messages.length === 1
+					? $t('admin.messages.deleteDialog.description', { values: { email: messages[0].email } })
+					: undefined,
+			confirmLabel: $t('common.delete'),
+			destructive: true
+		});
+		if (!ok) return;
+		let failed = 0;
+		for (const message of messages) {
+			const result = await deleteContactMessage(message.id);
+			if (!result.success) failed++;
+		}
+		if (failed === 0) toast.success($t('admin.messages.toast.deleted'));
+		else toast.error($t('admin.messages.toast.deleteError'));
+		if (messages.some((m) => m.id === query.get('message'))) {
+			query.set({ message: '', page: params.page }, { replace: true });
+		}
+		void adminBadges.refresh();
+		await load();
 	}
 
-	function formatDateSafe(dateString: string | null | undefined): string {
-		if (!dateString) return '-';
-		const date = new Date(dateString);
-		if (isNaN(date.getTime())) return '-';
-		return formatDateTime(dateString, $locale ?? 'sv');
+	async function copyEmail(email: string) {
+		try {
+			await navigator.clipboard.writeText(email);
+			toast.success($t('admin.users.emailCopied'));
+		} catch {
+			toast.error($t('admin.users.copyFailed'));
+		}
 	}
 
-	function truncateMessage(message: string, maxLength: number = 80): string {
-		if (message.length <= maxLength) return message;
-		return message.substring(0, maxLength) + '...';
-	}
-
-	function getShowingRange(): { start: number; end: number } {
-		const start = (currentPage - 1) * pageSize + 1;
-		const end = Math.min(currentPage * pageSize, totalCount);
-		return { start, end };
-	}
-
-	onMount(() => loadMessages());
+	const columns: AdminColumn<ContactMessage>[] = $derived([
+		{
+			id: 'from',
+			meta: { label: $t('admin.messages.table.email') },
+			enableHiding: false,
+			cell: ({ row }) => renderSnippet(fromCell, row.original)
+		},
+		{
+			id: 'message',
+			meta: { label: $t('admin.messages.table.message') },
+			cell: ({ row }) => renderSnippet(messageCell, row.original)
+		},
+		{
+			id: 'received',
+			meta: { label: $t('admin.messages.table.receivedAt'), class: 'text-right' },
+			cell: ({ row }) => renderSnippet(dateCell, row.original)
+		}
+	]);
 </script>
 
-<svelte:head>
-	<title>{$t('admin.messages.pageTitle')}</title>
-</svelte:head>
+<PageHeader title={$t('admin.messages.title')} description={$t('admin.messages.description')} />
 
-<div class="container py-8">
-	<div class="mb-8">
-		<h1 class="text-3xl font-bold tracking-tight">{$t('admin.messages.title')}</h1>
-		<p class="text-muted-foreground">{$t('admin.messages.description')}</p>
-	</div>
+<Tabs.Root value={params.status} onValueChange={(status) => query.set({ status })} class="mb-4">
+	<Tabs.List>
+		<Tabs.Trigger value="all">{$t('admin.messages.tabs.all')}</Tabs.Trigger>
+		<Tabs.Trigger value="unread" class="gap-1.5">
+			{$t('admin.messages.tabs.unread')}
+			{#if adminBadges.counts.unreadMessages > 0}
+				<span class="rounded-full bg-primary/15 px-1.5 text-xs font-semibold text-primary tabular-nums">{adminBadges.counts.unreadMessages}</span>
+			{/if}
+		</Tabs.Trigger>
+		<Tabs.Trigger value="read">{$t('admin.messages.tabs.read')}</Tabs.Trigger>
+	</Tabs.List>
+</Tabs.Root>
 
-	<!-- Messages Table -->
-	{#if isLoading}
-		<div class="space-y-2">
-			{#each Array(5) as _}
-				<Skeleton class="h-16 w-full" />
-			{/each}
-		</div>
-	{:else if messages.length === 0}
-		<div class="py-12 text-center">
-			<Mail class="mx-auto h-12 w-12 text-muted-foreground/50" />
-			<p class="mt-4 text-muted-foreground">{$t('admin.messages.empty')}</p>
-		</div>
-	{:else}
-		<div class="rounded-md border">
-			<Table>
-				<TableHeader>
-					<TableRow>
-						<TableHead class="w-8"></TableHead>
-						<TableHead>{$t('admin.messages.table.email')}</TableHead>
-						<TableHead class="hidden md:table-cell">{$t('admin.messages.table.message')}</TableHead>
-						<TableHead>{$t('admin.messages.table.status')}</TableHead>
-						<TableHead class="hidden sm:table-cell">{$t('admin.messages.table.receivedAt')}</TableHead>
-						<TableHead class="text-right">{$t('admin.messages.table.actions')}</TableHead>
-					</TableRow>
-				</TableHeader>
-				<TableBody>
-					{#each messages as message (message.id)}
-						<TableRow class={!message.isRead ? 'bg-muted/30' : ''}>
-							<TableCell class="p-2">
-							<Button
-								variant="ghost"
-								size="icon"
-								class="h-8 w-8"
-								onclick={() => toggleExpand(message.id)}
-								aria-label={expandedMessageId === message.id ? $t('common.collapseMessage') : $t('common.expandMessage')}
-							>
-								{#if expandedMessageId === message.id}
-									<ChevronDown class="h-4 w-4" />
-								{:else}
-									<ChevronRight class="h-4 w-4" />
-								{/if}
-							</Button>
-							</TableCell>
-							<TableCell class="font-medium">
-								<div class="flex items-center gap-2">
-									{#if message.isRead}
-										<MailOpen class="h-4 w-4 text-muted-foreground" />
-									{:else}
-										<Mail class="h-4 w-4 text-primary" />
-									{/if}
-									<span class={!message.isRead ? 'font-semibold' : ''}>{message.email}</span>
-								</div>
-							</TableCell>
-							<TableCell class="hidden max-w-md md:table-cell">
-								<span class="text-sm text-muted-foreground">
-									{truncateMessage(message.message)}
-								</span>
-							</TableCell>
-							<TableCell>
-								<Badge variant={message.isRead ? 'secondary' : 'default'}>
-									{message.isRead ? $t('admin.messages.status.read') : $t('admin.messages.status.unread')}
-								</Badge>
-							</TableCell>
-							<TableCell class="hidden text-sm text-muted-foreground sm:table-cell">
-								{formatDateSafe(message.created)}
-							</TableCell>
-							<TableCell class="text-right">
-								<div class="flex items-center justify-end gap-2">
-									{#if !message.isRead}
-										<Button
-											variant="outline"
-											size="sm"
-											onclick={() => handleMarkRead(message)}
-											disabled={markingReadFor === message.id}
-										>
-											{#if markingReadFor === message.id}
-												<Loader2 class="h-4 w-4 animate-spin" />
-											{:else}
-												<CheckCircle class="h-4 w-4" />
-											{/if}
-											<span class="sr-only sm:not-sr-only sm:ml-2">{$t('admin.messages.markRead')}</span>
-										</Button>
-									{/if}
-									<Button
-										variant="outline"
-										size="sm"
-										class="text-destructive hover:bg-destructive hover:text-destructive-foreground"
-										onclick={() => (messageToDelete = message)}
-									>
-										<Trash2 class="h-4 w-4" />
-										<span class="sr-only">{$t('common.delete')}</span>
-									</Button>
-								</div>
-							</TableCell>
-						</TableRow>
-						{#if expandedMessageId === message.id}
-							<TableRow>
-								<TableCell colspan={6} class="bg-muted/20 p-4">
-									<div class="space-y-3">
-										<div class="sm:hidden">
-											<span class="text-xs font-medium text-muted-foreground">{$t('admin.messages.table.receivedAt')}:</span>
-											<span class="ml-2 text-sm">{formatDateSafe(message.created)}</span>
-										</div>
-										<div>
-											<span class="text-xs font-medium text-muted-foreground">{$t('admin.messages.table.message')}:</span>
-											<p class="mt-1 whitespace-pre-wrap text-sm">{message.message}</p>
-										</div>
-									</div>
-								</TableCell>
-							</TableRow>
-						{/if}
-					{/each}
-				</TableBody>
-			</Table>
-		</div>
+<DataTable
+	{columns}
+	data={data?.items ?? []}
+	getRowId={(m) => m.id}
+	total={data?.totalCount ?? 0}
+	page={params.page}
+	pageSize={params.pageSize}
+	{loading}
+	onPageChange={(p) => query.set({ page: p })}
+	onPageSizeChange={(size) => query.set({ pageSize: size })}
+	onRowClick={(m) => query.set({ message: m.id, page: params.page })}
+	activeRowId={query.get('message') || null}
+	selectable
+	emptyTitle={$t('admin.messages.empty')}
+	storageKey="messages"
+>
+	{#snippet toolbar()}
+		<DataTableSearch
+			value={params.search}
+			placeholder={$t('admin.messages.searchPlaceholder')}
+			onSearch={(search) => query.set({ search }, { replace: true })}
+		/>
+	{/snippet}
 
-		<!-- Pagination -->
-		{#if totalPages > 1}
-			{@const range = getShowingRange()}
-			<div class="mt-4 flex flex-col items-center justify-between gap-3 sm:flex-row">
-				<p class="text-sm text-muted-foreground">
-					{$t('admin.messages.pagination.showing', { values: { start: range.start, end: range.end, total: totalCount } })}
-				</p>
-				<PageNav
-					class="mx-0 w-auto"
-					page={currentPage}
-					{totalPages}
-					disabled={isLoading}
-					onPageChange={(next) => loadMessages(next)}
-				/>
+	{#snippet bulkActions({ rows, clear })}
+		<Button size="sm" variant="outline" onclick={async () => { await markRead(rows); clear(); }}>
+			<CheckCheck class="size-4" aria-hidden="true" />{$t('admin.messages.markRead')}
+		</Button>
+		<Button size="sm" variant="destructive" onclick={async () => { await remove(rows); clear(); }}>
+			<Trash2 class="size-4" aria-hidden="true" />{$t('common.delete')}
+		</Button>
+	{/snippet}
+
+	{#snippet mobileRow(message: ContactMessage)}
+		<div class="space-y-1">
+			<div class="flex items-center gap-2">
+				{#if !message.isRead}<span class="size-2 rounded-full bg-primary" aria-label={$t('admin.messages.status.unread')}></span>{/if}
+				<span class="truncate text-sm {message.isRead ? '' : 'font-semibold'}">{message.email}</span>
+				<span class="ml-auto shrink-0 text-xs text-muted-foreground">{formatRelativeTime(message.created, lang)}</span>
 			</div>
-		{/if}
-	{/if}
-</div>
+			<p class="line-clamp-2 text-sm text-muted-foreground">{message.message}</p>
+		</div>
+	{/snippet}
+</DataTable>
 
-<!-- Delete Confirmation Dialog -->
-<Dialog.Root open={messageToDelete !== null} onOpenChange={(open) => !open && (messageToDelete = null)}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>{$t('admin.messages.deleteDialog.title')}</Dialog.Title>
-			<Dialog.Description>
-				{$t('admin.messages.deleteDialog.description', { values: { email: messageToDelete?.email ?? '' } })}
-			</Dialog.Description>
-		</Dialog.Header>
-		<Dialog.Footer>
-			<Button variant="outline" onclick={() => (messageToDelete = null)} disabled={deletingMessageId !== null}>
-				{$t('common.cancel')}
-			</Button>
-			<Button
-				variant="destructive"
-				onclick={handleDelete}
-				disabled={deletingMessageId !== null}
-			>
-				{#if deletingMessageId}
-					<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-					{$t('common.deleting')}
-				{:else}
-					{$t('common.delete')}
-				{/if}
-			</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
+<Sheet.Root
+	open={!!openMessage}
+	onOpenChange={(open) => !open && query.set({ message: '', page: params.page }, { replace: true })}
+>
+	<Sheet.Content class="w-full sm:max-w-lg">
+		{#if openMessage}
+			{@const message = openMessage}
+			<Sheet.Header>
+				<Sheet.Title class="flex items-center gap-2 pr-6">
+					<Mail class="size-4 text-muted-foreground" aria-hidden="true" />
+					<span class="truncate">{message.email}</span>
+				</Sheet.Title>
+				<Sheet.Description>{formatDateTime(message.created, lang)}</Sheet.Description>
+			</Sheet.Header>
+			<div class="flex-1 overflow-y-auto px-4">
+				<p class="text-sm leading-relaxed whitespace-pre-wrap">{message.message}</p>
+			</div>
+			<Sheet.Footer class="flex-row flex-wrap justify-end gap-2 border-t">
+				<Button variant="ghost" class="mr-auto text-destructive hover:text-destructive" onclick={() => remove([message])}>
+					<Trash2 class="size-4" aria-hidden="true" />{$t('common.delete')}
+				</Button>
+				<Button variant="outline" onclick={() => copyEmail(message.email)}>
+					<Copy class="size-4" aria-hidden="true" />{$t('admin.users.copyEmail')}
+				</Button>
+				<Button href={`mailto:${message.email}?subject=${encodeURIComponent($t('admin.messages.replySubject'))}`}>
+					<Reply class="size-4" aria-hidden="true" />{$t('admin.messages.reply')}
+				</Button>
+			</Sheet.Footer>
+		{/if}
+	</Sheet.Content>
+</Sheet.Root>
+
+{#snippet fromCell(message: ContactMessage)}
+	<div class="flex items-center gap-2">
+		<span
+			class="size-2 shrink-0 rounded-full {message.isRead ? 'bg-transparent' : 'bg-primary'}"
+			aria-label={message.isRead ? $t('admin.messages.status.read') : $t('admin.messages.status.unread')}
+		></span>
+		<span class="truncate {message.isRead ? '' : 'font-semibold'}">{message.email}</span>
+	</div>
+{/snippet}
+
+{#snippet messageCell(message: ContactMessage)}
+	<p class="line-clamp-1 max-w-xl {message.isRead ? 'text-muted-foreground' : ''}">{message.message}</p>
+{/snippet}
+
+{#snippet dateCell(message: ContactMessage)}
+	<span class="whitespace-nowrap text-muted-foreground">{formatRelativeTime(message.created, lang)}</span>
+{/snippet}
