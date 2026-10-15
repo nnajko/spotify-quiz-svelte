@@ -1,6 +1,5 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import QRCode from 'qrcode';
 	import { t } from '$lib/i18n';
 	import { toast } from 'svelte-sonner';
 	import { Button } from '$lib/components/ui/button';
@@ -30,7 +29,9 @@
 		if (!showQr || !url) return;
 		let cancelled = false;
 		// Dark modules on a white quiet zone scan reliably in both themes
-		QRCode.toDataURL(url, { margin: 2, width: 384, errorCorrectionLevel: 'M' })
+		// Loaded on demand: only needed in the browser, and keeps qrcode out of the initial bundle
+		import('qrcode')
+			.then(({ default: QRCode }) => QRCode.toDataURL(url, { margin: 2, width: 384, errorCorrectionLevel: 'M' }))
 			.then((value) => {
 				if (!cancelled) qrDataUrl = value;
 			})

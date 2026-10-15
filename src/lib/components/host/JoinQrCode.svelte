@@ -1,5 +1,4 @@
 <script lang="ts">
-	import QRCode from 'qrcode';
 	import { t } from '$lib/i18n';
 
 	interface Props {
@@ -17,7 +16,9 @@
 		const target = url;
 		let cancelled = false;
 		// Dark modules on a white quiet zone scan reliably in both themes
-		QRCode.toDataURL(target, { margin: 2, width: 512, errorCorrectionLevel: 'M' })
+		// Loaded on demand: only needed in the browser, and keeps qrcode out of the initial bundle
+		import('qrcode')
+			.then(({ default: QRCode }) => QRCode.toDataURL(target, { margin: 2, width: 512, errorCorrectionLevel: 'M' }))
 			.then((value) => {
 				if (!cancelled) dataUrl = value;
 			})

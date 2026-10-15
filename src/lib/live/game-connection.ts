@@ -1,6 +1,6 @@
 import { env } from '$env/dynamic/public';
 import {
-	HubConnection,
+	type HubConnection,
 	HubConnectionBuilder,
 	HubConnectionState,
 	LogLevel
