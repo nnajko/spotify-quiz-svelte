@@ -2,7 +2,7 @@
 	import Tip from '$lib/components/app/Tip.svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
-	import { onMount, type Component } from 'svelte';
+	import { untrack, type Component } from 'svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { credits } from '$lib/stores/credits.svelte';
 	import { generations } from '$lib/stores/generations.svelte';
@@ -85,24 +85,18 @@
 		}`;
 	}
 
-	// Fetch credits when user is authenticated
-	onMount(() => {
-		if (auth.isAuthenticated) {
-			credits.fetch();
-		}
-	});
-
-	// Re-fetch when auth state changes
+	// Credits for the badge: fetched once and then only when older than a minute, so moving between
+	// pages (the navbar is rendered per page) doesn't refetch every time.
 	$effect(() => {
 		if (auth.isAuthenticated) {
-			credits.refreshIfStale();
+			untrack(() => credits.refreshIfStale());
 		}
 	});
 
 	// Track background quiz generations on every app page (badge + "quiz ready" toast)
 	$effect(() => {
 		if (auth.isAuthenticated) {
-			generations.start();
+			untrack(() => generations.start());
 		} else {
 			generations.stop();
 		}

@@ -29,7 +29,7 @@
 	// in production (Swedish-only mode), allowing SSR to render real content.
 	const showLoading = $derived(enableLanguageSwitcher && $isLoading);
 
-	let { children } = $props();
+	let { children, data } = $props();
 
 	// Organization structured data for SEO
 	const organizationSchema = {
@@ -80,7 +80,7 @@
 	{/if}
 	<!-- The admin backoffice has its own full-height shell -->
 	{#if !page.route.id?.startsWith('/admin')}
-		<SiteBanner />
+		<SiteBanner banner={data.banner} />
 	{/if}
 	<Tooltip.Provider delayDuration={300}>
 		{@render children()}

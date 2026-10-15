@@ -16,6 +16,15 @@
 		<meta name="theme-color" content="#121212" />
 		<meta name="msapplication-TileColor" content="#1DB954" />
 
+		<script>
+			// Hide a banner the visitor already dismissed before first paint (see SiteBanner.svelte).
+			try {
+				var dismissedBanner = localStorage.getItem('banner_dismissed');
+				if (dismissedBanner && /^[0-9a-f-]{36}$/i.test(dismissedBanner)) {
+					document.write('<style>[data-banner-id="' + dismissedBanner + '"]{display:none}</style>');
+				}
+			} catch (e) {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

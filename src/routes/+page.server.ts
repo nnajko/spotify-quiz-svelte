@@ -1,22 +1,20 @@
 import { env } from '$env/dynamic/public';
+import { apiGet } from '$lib/server/api';
 import type { PageServerLoad } from './$types';
 import type { PublicQuizSummary, PublicQuizzesResponse, Quiz } from '$lib/types/api';
 import type { DemoQuizData, DemoQuestion } from '$lib/components/app/demo-quiz';
 import { activeSeasons, seasonYear } from '$lib/seasons';
 
-const API_URL = env.PUBLIC_API_URL || 'http://localhost:8080';
 const DEMO_QUESTION_COUNT = 3;
 /** How many candidate quizzes to open before giving up on finding one with enough previews. */
 const MAX_CANDIDATES = 4;
+/** Lists and quizzes behind the landing page are the same for everyone; a short cache is plenty. */
+const LIST_CACHE_MS = 60_000;
+/** The chosen demo changes rarely; recompute it every few minutes. */
+const DEMO_CACHE_MS = 5 * 60_000;
 
-async function getJson<T>(fetchFn: typeof fetch, url: string): Promise<T | null> {
-	try {
-		const response = await fetchFn(url);
-		return response.ok ? ((await response.json()) as T) : null;
-	} catch {
-		return null;
-	}
-}
+let demoCache: { value: DemoQuizData | null; expires: number } | null = null;
+let demoInFlight: Promise<DemoQuizData | null> | null = null;
 
 /**
  * Trims a published quiz to what the landing demo needs: three questions whose songs have a
@@ -41,22 +39,29 @@ function toDemo(quiz: Quiz): DemoQuizData | null {
 
 /**
  * Picks the quiz for the landing demo: PUBLIC_DEMO_QUIZ_ID when set, otherwise the best-rated
- * published quiz (then the newest ones) that has at least three songs with previews.
+ * published quiz (then the newest ones) that has at least three songs with previews. Candidates
+ * are fetched in parallel; the first usable one in priority order wins.
  */
-async function loadDemo(fetchFn: typeof fetch, latest: PublicQuizSummary[]): Promise<DemoQuizData | null> {
+async function computeDemo(): Promise<DemoQuizData | null> {
+	const [latest, topRated] = await Promise.all([
+		apiGet<PublicQuizzesResponse>('/api/quizzes/public?page=1&pageSize=3', { cacheMs: LIST_CACHE_MS }),
+		apiGet<PublicQuizzesResponse>(`/api/quizzes/public?page=1&pageSize=${MAX_CANDIDATES}&sort=top_rated`, {
+			cacheMs: LIST_CACHE_MS
+		})
+	]);
+
 	const candidateIds: string[] = [];
 	if (env.PUBLIC_DEMO_QUIZ_ID) candidateIds.push(env.PUBLIC_DEMO_QUIZ_ID);
-
-	const topRated = await getJson<PublicQuizzesResponse>(
-		fetchFn,
-		`${API_URL}/api/quizzes/public?page=1&pageSize=${MAX_CANDIDATES}&sort=top_rated`
-	);
-	for (const quiz of [...(topRated?.items ?? []), ...latest]) {
+	for (const quiz of [...(topRated.data?.items ?? []), ...(latest.data?.items ?? [])] as PublicQuizSummary[]) {
 		if (!candidateIds.includes(quiz.id)) candidateIds.push(quiz.id);
 	}
 
-	for (const id of candidateIds.slice(0, MAX_CANDIDATES)) {
-		const quiz = await getJson<Quiz>(fetchFn, `${API_URL}/api/quizzes/${encodeURIComponent(id)}/public`);
+	const quizzes = await Promise.all(
+		candidateIds
+			.slice(0, MAX_CANDIDATES)
+			.map((id) => apiGet<Quiz>(`/api/quizzes/${encodeURIComponent(id)}/public`, { cacheMs: LIST_CACHE_MS }))
+	);
+	for (const { data: quiz } of quizzes) {
 		if (!quiz?.isPublic) continue;
 		const demo = toDemo(quiz);
 		if (demo) return demo;
@@ -64,7 +69,22 @@ async function loadDemo(fetchFn: typeof fetch, latest: PublicQuizSummary[]): Pro
 	return null;
 }
 
-export const load: PageServerLoad = async ({ fetch, setHeaders }) => {
+/** The demo is the same for every visitor, so it's computed at most every few minutes. */
+async function loadDemo(): Promise<DemoQuizData | null> {
+	if (demoCache && demoCache.expires > Date.now()) return demoCache.value;
+	demoInFlight ??= computeDemo()
+		.then((value) => {
+			// No demo (API down or no suitable quiz): retry sooner.
+			demoCache = { value, expires: Date.now() + (value ? DEMO_CACHE_MS : 30_000) };
+			return value;
+		})
+		.finally(() => {
+			demoInFlight = null;
+		});
+	return demoInFlight;
+}
+
+export const load: PageServerLoad = async ({ setHeaders }) => {
 	// Landing is identical for every visitor — let the CDN / browser serve it. s-maxage=60
 	// keeps the homepage fresh enough that newly-approved quizzes appear within a minute,
 	// while stale-while-revalidate=600 means we keep serving stale HTML for up to 10 min
@@ -74,8 +94,7 @@ export const load: PageServerLoad = async ({ fetch, setHeaders }) => {
 		'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600'
 	});
 
-	const latest = await getJson<PublicQuizzesResponse>(fetch, `${API_URL}/api/quizzes/public?page=1&pageSize=3`);
-	const demo = await loadDemo(fetch, latest?.items ?? []);
+	const demo = await loadDemo();
 
 	// Promote the season that's running (first in calendar order), computed here so the server
 	// and client render the same strip.

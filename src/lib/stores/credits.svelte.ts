@@ -20,8 +20,18 @@ const minutesUntilNextGeneration = $derived(() => {
 	return Math.max(0, Math.ceil(diff / 60000));
 });
 
+// One request at a time: pages and the navbar may ask at the same moment.
+let inFlight: Promise<boolean> | null = null;
+
 // Fetch user credits from API
-async function fetchCredits(): Promise<boolean> {
+function fetchCredits(): Promise<boolean> {
+	inFlight ??= doFetchCredits().finally(() => {
+		inFlight = null;
+	});
+	return inFlight;
+}
+
+async function doFetchCredits(): Promise<boolean> {
 	isLoading = true;
 	error = null;
 

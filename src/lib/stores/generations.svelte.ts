@@ -17,6 +17,9 @@ let pending = $state<PendingQuiz[]>([]);
 let hasLoaded = $state(false);
 let timer: ReturnType<typeof setTimeout> | null = null;
 let polling = false;
+/** When start() last loaded the state; navigating between pages re-runs start() via the navbar. */
+let lastStartedAt = 0;
+const START_STALE_MS = 30_000;
 const listeners = new Set<() => void>();
 
 /** Rough total generation time used for the progress estimate. */
@@ -89,6 +92,9 @@ export const generations = {
 	},
 	/** Loads the current state and keeps polling while anything is pending. */
 	async start() {
+		// Polling already keeps the state fresh; otherwise reload at most every 30 s.
+		if (polling || (hasLoaded && Date.now() - lastStartedAt < START_STALE_MS)) return;
+		lastStartedAt = Date.now();
 		await refresh();
 		if (pending.length > 0 && !polling) {
 			polling = true;
@@ -106,6 +112,7 @@ export const generations = {
 		timer = null;
 		pending = [];
 		hasLoaded = false;
+		lastStartedAt = 0;
 	},
 	/** Called when a generation finishes; returns an unsubscribe function. */
 	onFinished(listener: () => void): () => void {

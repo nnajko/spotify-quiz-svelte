@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cardCover } from '$lib/utils/cover-image';
 	import { t } from '$lib/i18n';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
@@ -26,7 +27,7 @@
 		<a href="/quiz/{quiz.id}" class="absolute inset-0" tabindex="-1" aria-hidden="true"></a>
 		{#if quiz.coverImageThumbUrl}
 			<img
-				src={quiz.coverImageThumbUrl}
+				{...cardCover(quiz.coverImageThumbUrl)}
 				alt={quiz.title}
 				width="400"
 				height="225"

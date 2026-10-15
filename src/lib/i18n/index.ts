@@ -68,3 +68,19 @@ function getLocale(): string {
 }
 
 export { locale, t, waitLocale, setLocale, getLocale };
+
+/**
+ * The backoffice texts (`admin.*`) live in admin.<locale>.json so public pages don't ship them.
+ * The admin layout awaits this before rendering; svelte-i18n deep-merges them into the dictionary.
+ */
+let adminMessages: Promise<void> | null = null;
+export function loadAdminMessages(): Promise<void> {
+	adminMessages ??= Promise.all([
+		import('./admin.sv.json'),
+		enableLanguageSwitcher ? import('./admin.en.json') : Promise.resolve(null)
+	]).then(([adminSv, adminEn]) => {
+		addMessages('sv', adminSv.default);
+		if (adminEn) addMessages('en', adminEn.default);
+	});
+	return adminMessages;
+}

@@ -203,7 +203,8 @@ src/
 │   │   ├── admin/              # Admin navbar, moderation review summary
 │   │   └── seo/                # SEO meta tags and JSON-LD
 │   ├── legal/                  # Privacy policy and terms (sv/en) and seller details (business.ts)
-│   ├── i18n/                   # sv.json (default), en.json
+│   ├── i18n/                   # sv.json (default), en.json; admin.sv.json/admin.en.json (backoffice, loaded by the admin layout)
+│   ├── server/                 # SSR API helper (internal URL, timeouts, shared cache) and LRU
 │   ├── analytics/              # Google Analytics with consent and withdrawal
 │   ├── types/                  # API and live-game types
 │   └── utils/                  # Fuzzy matching, redirects, JSON-LD escaping, quiz duration, …
@@ -255,6 +256,7 @@ Swedish is the default and the only server-rendered language. With `PUBLIC_ENABL
 | Variable | Description | Required |
 |----------|-------------|----------|
 | `PUBLIC_API_URL` | Backend API base URL (also used for the SignalR hub at `/hubs/game`) | Yes |
+| `API_INTERNAL_URL` | API address for server-side rendering only, e.g. `http://api:8080` or `http://127.0.0.1:8080` on the same host, so SSR calls don't go out through Cloudflare. Falls back to `PUBLIC_API_URL` | No |
 | `PUBLIC_GA_MEASUREMENT_ID` | Google Analytics 4 ID | No |
 | `PUBLIC_ENABLE_LANGUAGE_SWITCHER` | Show the sv/en switcher | No |
 

@@ -2,13 +2,6 @@ import { api } from './client';
 import type { Result, Banner, CreateBannerRequest, UpdateBannerRequest } from '$lib/types/api';
 
 /**
- * Public: returns the currently active banner, or null if none is active.
- */
-export async function getActiveBanner(): Promise<Result<Banner | null>> {
-	return api.get<Banner | null>('/api/banners/active');
-}
-
-/**
  * Admin: list all banners (most recently created and the active one first).
  */
 export async function getAllBanners(): Promise<Result<Banner[]>> {

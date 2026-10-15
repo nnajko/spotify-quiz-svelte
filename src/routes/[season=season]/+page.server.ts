@@ -1,28 +1,24 @@
 import { error } from '@sveltejs/kit';
-import { env } from '$env/dynamic/public';
+import { apiGet } from '$lib/server/api';
 import type { PageServerLoad } from './$types';
 import type { PublicQuizSummary } from '$lib/types/api';
 import { getSeason } from '$lib/seasons';
 
-const API_URL = env.PUBLIC_API_URL || 'http://localhost:8080';
+const SEASON_CACHE_MS = 60_000;
 
 /**
  * Evergreen season page (/julquiz, /midsommarquiz …): copy from i18n plus the curated quizzes
  * from the backoffice. Rendered on the server for crawlers; the list may be empty off-season.
  */
-export const load: PageServerLoad = async ({ params, fetch, setHeaders }) => {
+export const load: PageServerLoad = async ({ params, setHeaders }) => {
 	const season = getSeason(params.season);
 	if (!season) error(404, 'Not found');
 
-	let quizzes: PublicQuizSummary[] = [];
-	let loadFailed = false;
-	try {
-		const response = await fetch(`${API_URL}/api/seasons/${encodeURIComponent(season.slug)}/quizzes`);
-		if (response.ok) quizzes = (await response.json()) as PublicQuizSummary[];
-		else loadFailed = true;
-	} catch {
-		loadFailed = true;
-	}
+	const response = await apiGet<PublicQuizSummary[]>(`/api/seasons/${encodeURIComponent(season.slug)}/quizzes`, {
+		cacheMs: SEASON_CACHE_MS
+	});
+	const loadFailed = !response.ok;
+	const quizzes = response.data ?? [];
 
 	// Same for every visitor, like the landing page.
 	if (!loadFailed) {

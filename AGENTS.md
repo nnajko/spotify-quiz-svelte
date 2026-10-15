@@ -17,7 +17,7 @@ Swedish is the default language and the only server-rendered one.
 - **SvelteKit 2** + **Svelte 5 runes** (`$state`, `$derived`, `$effect`, `$props`) – no legacy reactive syntax
 - **Tailwind CSS v4** – theme tokens in `src/routes/layout.css` (no `tailwind.config.*`)
 - **shadcn-svelte** on **bits-ui 2.19** – components in `src/lib/components/ui`
-- **svelte-i18n** – `src/lib/i18n/sv.json` (default) and `en.json`
+- **svelte-i18n** – `src/lib/i18n/sv.json` (default) and `en.json`; backoffice texts (`admin.*`) in `admin.sv.json`/`admin.en.json`, loaded by `admin/+layout.ts` (only `admin.nav.title` stays in the main files for the navbar)
 - **@microsoft/signalr** – live games and remote (`src/lib/live`)
 - **@sveltejs/adapter-node**, Vite 7, TypeScript
 
@@ -85,6 +85,14 @@ Use theme tokens (`bg-primary`, `text-primary`, `text-muted-foreground`, …), n
 - Seasons (`src/lib/seasons.ts`, texts under `seasons.<slug>`): add a season there and in the backend's `SeasonCatalog`. Compute "active season" in server loads (landing, explore) so SSR and hydration agree.
 - Unpublished quizzes: link owners/admins to `/quiz/{id}?preview=1`; plain `/quiz/{id}` returns 404 for drafts.
 - `hooks.server.ts` adds `X-Robots-Tag: noindex` for private routes – add new private route prefixes there.
+
+### Server-side data and caching
+
+- SSR loads call the API through `apiGet()` in `src/lib/server/api.ts`: it uses `API_INTERNAL_URL` when set, always has a timeout, never throws, and can cache **anonymous** responses in-process (`cacheMs`). Only cache data that is identical for every visitor (public lists, published quizzes, seasons, profiles, the banner); never pass auth or cache `?preview=1`.
+- Public pages also send `s-maxage`/`stale-while-revalidate` for Cloudflare; private ones send `private, no-store` or nothing.
+- The site banner is server-rendered from the root `+layout.server.ts`; a dismissed banner is hidden before paint by the inline script in `app.html`.
+- `/og` keeps rendered PNGs in an LRU keyed by the validated inputs; the sitemap is rebuilt at most every 10 minutes.
+- Load heavy, rarely used UI lazily (see `ReportDialog` → `ReportDialogContent`).
 
 ### SEO and security
 

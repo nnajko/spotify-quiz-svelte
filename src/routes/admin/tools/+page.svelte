@@ -6,6 +6,7 @@
 	import { translateError } from '$lib/utils/translate-error';
 	import { formatDateTime } from '$lib/utils/date-format';
 	import PageHeader from '$lib/components/admin/PageHeader.svelte';
+	import YearRecheckCard from './YearRecheckCard.svelte';
 	import StatusDot from '$lib/components/admin/StatusDot.svelte';
 	import * as Card from '$lib/components/ui/card';
 	import { Button } from '$lib/components/ui/button';
@@ -117,4 +118,6 @@
 			</Button>
 		</Card.Footer>
 	</Card.Root>
+
+	<YearRecheckCard />
 </div>

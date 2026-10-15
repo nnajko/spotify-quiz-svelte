@@ -94,6 +94,14 @@ export interface BackfillStatus {
 	errorMessage?: string | null;
 }
 
+/** Song year re-check: job status plus how many songs still wait for a check. */
+export interface SongYearRecheckStatus {
+	job: BackfillStatus;
+	pendingSongs: number;
+	reliableSongs: number;
+	totalSongs: number;
+}
+
 export interface Banner {
 	id: string;
 	text: string;

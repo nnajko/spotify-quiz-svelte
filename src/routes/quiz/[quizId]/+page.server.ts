@@ -1,25 +1,32 @@
 import { error } from '@sveltejs/kit';
-import { env } from '$env/dynamic/public';
+import { apiGet } from '$lib/server/api';
 import type { PageServerLoad } from './$types';
 import type { Quiz } from '$lib/types/api';
 import { toQuizOverview, type QuizOverview } from '$lib/utils/quiz-overview';
 
-const API_URL = env.PUBLIC_API_URL || 'http://localhost:8080';
+/** Published quizzes are the same for everyone; the API caches them too, this saves the round trip. */
+const QUIZ_CACHE_MS = 60_000;
+const QUIZ_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export type QuizPageLoadState = 'ok' | 'not-found' | 'unavailable';
 
-export const load: PageServerLoad = async ({ params, url, fetch, setHeaders }) => {
+export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
 	let quiz: QuizOverview | null = null;
 	let state: QuizPageLoadState = 'unavailable';
 
-	try {
-		// Anonymous request: only approved quizzes come back. Owners viewing their own draft
-		// get "not-found" here and the page retries client-side with their token.
-		const response = await fetch(`${API_URL}/api/quizzes/${encodeURIComponent(params.quizId)}/public`);
-		if (response.ok) {
-			const full: Quiz = await response.json();
-			if (full.publicationStatus === 'Approved') {
-				quiz = toQuizOverview(full);
+	// Anonymous request: only approved quizzes come back. Owners viewing their own draft
+	// get "not-found" here and the page retries client-side with their token. Malformed ids
+	// never reach the API (or the cache).
+	if (!QUIZ_ID.test(params.quizId)) {
+		state = 'not-found';
+	} else {
+		const response = await apiGet<Quiz>(`/api/quizzes/${params.quizId.toLowerCase()}/public`, {
+			// Previews of drafts must always ask the API.
+			cacheMs: url.searchParams.get('preview') === '1' ? undefined : QUIZ_CACHE_MS
+		});
+		if (response.ok && response.data) {
+			if (response.data.publicationStatus === 'Approved') {
+				quiz = toQuizOverview(response.data);
 				state = 'ok';
 			} else {
 				state = 'not-found';
@@ -27,8 +34,6 @@ export const load: PageServerLoad = async ({ params, url, fetch, setHeaders }) =
 		} else if (response.status === 404 || response.status === 400) {
 			state = 'not-found';
 		}
-	} catch {
-		state = 'unavailable';
 	}
 
 	// Public URLs get a real 404 so search engines drop missing/unpublished quizzes. Owners open

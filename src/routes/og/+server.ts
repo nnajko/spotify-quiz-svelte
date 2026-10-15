@@ -3,11 +3,18 @@ import { Resvg } from '@resvg/resvg-js';
 import { read } from '$app/server';
 import interRegularUrl from '$lib/server/fonts/inter-regular.woff?url';
 import interBoldUrl from '$lib/server/fonts/inter-bold.woff?url';
-import { env } from '$env/dynamic/public';
+import { apiGet } from '$lib/server/api';
+import { TtlLru } from '$lib/server/lru';
 import { parseGameResult, svOrdinal, type GameResult } from '$lib/utils/game-result';
 import type { RequestHandler } from './$types';
 
-const API_URL = env.PUBLIC_API_URL || 'http://localhost:8080';
+/**
+ * Rendered PNGs keyed by the normalized inputs (type, capped title/description, allow-listed
+ * image, validated marks/result). Rendering with satori + resvg is the expensive part, so repeat
+ * requests for the same card (crawlers, chat previews) are served from memory.
+ */
+const OG_CACHE_MS = 60 * 60_000;
+const pngCache = new TtlLru<Uint8Array>(200);
 
 const SITE_NAME = 'Quizlas';
 
@@ -53,15 +60,12 @@ function truncate(value: string, max: number): string {
 }
 
 /** Title of a published quiz, or null. Keeps the request short so a slow API can't stall previews. */
-async function publishedQuizTitle(fetchFn: typeof fetch, quizId: string): Promise<string | null> {
-	try {
-		const response = await fetchFn(`${API_URL}/api/quizzes/${quizId}/public`, { signal: AbortSignal.timeout(2500) });
-		if (!response.ok) return null;
-		const quiz: { title?: string; publicationStatus?: string } = await response.json();
-		return quiz.publicationStatus === 'Approved' && quiz.title ? quiz.title : null;
-	} catch {
-		return null;
-	}
+async function publishedQuizTitle(quizId: string): Promise<string | null> {
+	const { data: quiz } = await apiGet<{ title?: string; publicationStatus?: string }>(
+		`/api/quizzes/${quizId}/public`,
+		{ cacheMs: 60_000 }
+	);
+	return quiz?.publicationStatus === 'Approved' && quiz.title ? quiz.title : null;
 }
 
 /** Quiz-night result card text, built only from validated numbers (never from caller text). */
@@ -74,10 +78,17 @@ function gameResultTitle(result: GameResult | null): string {
 		: `Jag kom ${place} av ${result.total} på quizkväll`;
 }
 
-export const GET: RequestHandler = async ({ url, fetch }) => {
-	const type = url.searchParams.get('type') || 'default'; // 'default' | 'quiz' | 'profile' | 'daily' | 'game'
+const PNG_HEADERS = {
+	'Content-Type': 'image/png',
+	'Cache-Control': 'public, max-age=86400, s-maxage=604800' // Cache for 1 day, CDN for 1 week
+};
+
+export const GET: RequestHandler = async ({ url }) => {
+	// Only the types that render differently; anything else is the default card.
+	const requestedType = url.searchParams.get('type') ?? '';
+	const type = ['quiz', 'daily', 'game'].includes(requestedType) ? requestedType : 'default';
 	const gameResult = type === 'game' ? parseGameResult(url.searchParams) : null;
-	const gameQuizTitle = gameResult?.quizId ? await publishedQuizTitle(fetch, gameResult.quizId) : null;
+	const gameQuizTitle = gameResult?.quizId ? await publishedQuizTitle(gameResult.quizId) : null;
 
 	const title =
 		type === 'game' ? gameResultTitle(gameResult) : truncate(url.searchParams.get('title') || SITE_NAME, 120);
@@ -98,6 +109,14 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 		N: '#E5484D',
 		_: '#3A3A3A'
 	};
+
+	// Everything that changes the picture, after validation and capping, so arbitrary query strings
+	// can't create distinct entries beyond what they'd render anyway.
+	const cacheKey = JSON.stringify([type, title, description, image, type === 'daily' ? dailyMarks : '', highlightedStep]);
+	const cachedPng = pngCache.get(cacheKey);
+	if (cachedPng) {
+		return new Response(cachedPng.slice(), { headers: PNG_HEADERS });
+	}
 
 	const fonts = await loadFonts();
 	const fontData = fonts.regular;
@@ -345,12 +364,8 @@ export const GET: RequestHandler = async ({ url, fetch }) => {
 		}
 	});
 	const pngData = resvg.render();
-	const pngBuffer = pngData.asPng();
+	const png = new Uint8Array(pngData.asPng());
+	pngCache.set(cacheKey, png, OG_CACHE_MS);
 
-	return new Response(new Uint8Array(pngBuffer), {
-		headers: {
-			'Content-Type': 'image/png',
-			'Cache-Control': 'public, max-age=86400, s-maxage=604800' // Cache for 1 day, CDN for 1 week
-		}
-	});
+	return new Response(png.slice(), { headers: PNG_HEADERS });
 };

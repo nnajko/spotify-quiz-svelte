@@ -1,9 +1,10 @@
-import { env } from '$env/dynamic/public';
+import { apiGet } from '$lib/server/api';
 import type { RequestHandler } from './$types';
 import { SEASON_SLUGS } from '$lib/seasons';
 
 const SITE_URL = 'https://www.quizlas.se';
-const API_URL = env.PUBLIC_API_URL || 'http://localhost:8080';
+/** The whole sitemap is rebuilt at most this often per server process (it fans out to every list page). */
+const SITEMAP_CACHE_MS = 10 * 60_000;
 
 /** The public listing API clamps pageSize to 50. */
 const PAGE_SIZE = 50;
@@ -44,18 +45,17 @@ const staticPages = [
 	{ path: '/terms', priority: '0.3', changefreq: 'yearly' }
 ];
 
+let sitemapCache: { xml: string; expires: number } | null = null;
+
 async function fetchPage(page: number): Promise<PublicQuizzesResponse | null> {
-	try {
-		const response = await fetch(`${API_URL}/api/quizzes/public?page=${page}&pageSize=${PAGE_SIZE}`);
-		if (!response.ok) {
-			console.error(`Sitemap: failed to fetch public quizzes page ${page}: ${response.status}`);
-			return null;
-		}
-		return (await response.json()) as PublicQuizzesResponse;
-	} catch (error) {
-		console.error(`Sitemap: error fetching public quizzes page ${page}:`, error);
+	const response = await apiGet<PublicQuizzesResponse>(`/api/quizzes/public?page=${page}&pageSize=${PAGE_SIZE}`, {
+		timeoutMs: 10_000
+	});
+	if (!response.ok) {
+		console.error(`Sitemap: failed to fetch public quizzes page ${page}: ${response.status || 'unreachable'}`);
 		return null;
 	}
+	return response.data;
 }
 
 async function fetchAllPublicQuizzes(): Promise<PublicQuizSummary[]> {
@@ -105,7 +105,7 @@ function urlEntry(path: string, changefreq: string, priority: string, lastmod?: 
 	return xml;
 }
 
-export const GET: RequestHandler = async () => {
+async function buildSitemap(): Promise<{ xml: string; complete: boolean }> {
 	const publicQuizzes = await fetchAllPublicQuizzes();
 
 	let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
@@ -134,6 +134,18 @@ export const GET: RequestHandler = async () => {
 	}
 
 	xml += '</urlset>';
+
+	return { xml, complete: publicQuizzes.length > 0 };
+}
+
+export const GET: RequestHandler = async () => {
+	let xml = sitemapCache && sitemapCache.expires > Date.now() ? sitemapCache.xml : null;
+	if (!xml) {
+		const built = await buildSitemap();
+		xml = built.xml;
+		// Don't keep a sitemap without quizzes (API down) around for long.
+		sitemapCache = { xml, expires: Date.now() + (built.complete ? SITEMAP_CACHE_MS : 30_000) };
+	}
 
 	return new Response(xml, {
 		headers: {

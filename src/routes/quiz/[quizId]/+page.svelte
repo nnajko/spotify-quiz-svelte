@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { heroCover } from '$lib/utils/cover-image';
 	import { estimateGuestMinutes, estimateSoloMinutes } from '$lib/utils/quiz-duration';
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
@@ -277,7 +278,7 @@
 				{#if quiz.coverImageUrl}
 					<div class="relative aspect-[21/9] w-full overflow-hidden bg-muted">
 						<img
-							src={quiz.coverImageUrl}
+							{...heroCover(quiz.coverImageUrl)}
 							alt=""
 							width="1080"
 							height="463"

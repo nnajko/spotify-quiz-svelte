@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { cardCover } from '$lib/utils/cover-image';
 	import { estimateSoloMinutes } from '$lib/utils/quiz-duration';
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
@@ -134,7 +135,7 @@
 								<div class="relative aspect-[16/9] w-full overflow-hidden bg-muted">
 									{#if quiz.coverImageThumbUrl}
 										<img
-											src={quiz.coverImageThumbUrl}
+											{...cardCover(quiz.coverImageThumbUrl)}
 											alt=""
 											width="400"
 											height="225"

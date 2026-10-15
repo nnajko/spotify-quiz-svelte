@@ -15,16 +15,33 @@ class AdminBadgesStore {
 		if (result.success) this.counts = result.data;
 	}
 
+	#lastRefresh = 0;
+
+	// Hidden tabs don't poll; coming back refreshes right away if the counts are stale.
+	#onVisibilityChange = () => {
+		if (!document.hidden && Date.now() - this.#lastRefresh >= POLL_MS) void this.#poll();
+	};
+
+	async #poll(): Promise<void> {
+		if (document.hidden) return;
+		this.#lastRefresh = Date.now();
+		await this.refresh();
+	}
+
 	/** Start polling; returns a stop function suitable for onMount. */
 	start(): () => void {
 		this.#subscribers++;
 		if (this.#subscribers === 1) {
-			void this.refresh();
-			this.#timer = setInterval(() => void this.refresh(), POLL_MS);
+			void this.#poll();
+			this.#timer = setInterval(() => void this.#poll(), POLL_MS);
+			document.addEventListener('visibilitychange', this.#onVisibilityChange);
 		}
 		return () => {
 			this.#subscribers--;
-			if (this.#subscribers === 0) clearInterval(this.#timer);
+			if (this.#subscribers === 0) {
+				clearInterval(this.#timer);
+				document.removeEventListener('visibilitychange', this.#onVisibilityChange);
+			}
 		};
 	}
 }

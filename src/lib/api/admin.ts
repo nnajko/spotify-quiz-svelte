@@ -22,7 +22,8 @@ import type {
 	QuizRejection,
 	RejectQuizRequest,
 	CoverImageDto,
-	BackfillStatus
+	BackfillStatus,
+	SongYearRecheckStatus
 } from '$lib/types/api';
 import type {
 	AdminBadges,
@@ -53,6 +54,17 @@ export async function startBackfillSongPreviews(): Promise<Result<BackfillStatus
  */
 export async function getBackfillSongPreviewsStatus(): Promise<Result<BackfillStatus>> {
 	return api.get<BackfillStatus>('/api/admin/songs/backfill-previews/status');
+}
+
+/**
+ * Re-check song release years with the current rules (only reliable years get "Gissa året").
+ */
+export async function startSongYearRecheck(): Promise<Result<BackfillStatus>> {
+	return api.post<BackfillStatus>('/api/admin/songs/recheck-years');
+}
+
+export async function getSongYearRecheckStatus(): Promise<Result<SongYearRecheckStatus>> {
+	return api.get<SongYearRecheckStatus>('/api/admin/songs/recheck-years/status');
 }
 
 /**

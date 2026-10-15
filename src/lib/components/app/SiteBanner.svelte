@@ -1,24 +1,24 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { getActiveBanner } from '$lib/api/banners';
 	import { t } from '$lib/i18n';
 	import type { Banner } from '$lib/types/api';
 	import { Megaphone, X } from '@lucide/svelte';
 
+	// Server-rendered from the root layout. A dismissed banner is hidden before first paint by the
+	// inline script in app.html (same storage key), then removed here after hydration, so the
+	// server and client render the same markup and nothing shifts.
+	let { banner }: { banner: Banner | null } = $props();
+
 	const STORAGE_KEY = 'banner_dismissed';
 
-	let banner = $state<Banner | null>(null);
 	let dismissed = $state(false);
 
-	onMount(async () => {
-		const result = await getActiveBanner();
-		if (!result.success || !result.data) return;
-
-		const dismissedId = typeof localStorage !== 'undefined' ? localStorage.getItem(STORAGE_KEY) : null;
-		if (dismissedId === result.data.id) {
-			dismissed = true;
+	onMount(() => {
+		try {
+			dismissed = !!banner && localStorage.getItem(STORAGE_KEY) === banner.id;
+		} catch {
+			// storage unavailable (private mode): keep showing it
 		}
-		banner = result.data;
 	});
 
 	function dismiss() {
@@ -35,6 +35,7 @@
 {#if banner && !dismissed}
 	<div
 		class="relative border-b bg-primary px-12 py-2 text-sm text-primary-foreground"
+		data-banner-id={banner.id}
 		role="region"
 		aria-label="Site announcement"
 	>
