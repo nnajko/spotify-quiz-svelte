@@ -2,6 +2,7 @@
 	import { t } from '$lib/i18n';
 	import { Input } from '$lib/components/ui/input';
 	import { Search, X } from '@lucide/svelte';
+	import { untrack } from 'svelte';
 
 	interface Props {
 		value: string;
@@ -15,9 +16,13 @@
 	let text = $state('');
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
-	// Follow outside changes (back button, reset) without clobbering what is being typed
+	// Follow outside changes (back button, reset) without clobbering what is being typed. Only
+	// `value` is tracked: reading `text` here would re-run this on every keystroke and wipe the input.
 	$effect.pre(() => {
-		if (value !== text.trim()) text = value;
+		const next = value;
+		untrack(() => {
+			if (next !== text.trim()) text = next;
+		});
 	});
 
 	function onInput() {
