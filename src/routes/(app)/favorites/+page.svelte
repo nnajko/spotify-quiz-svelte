@@ -1,7 +1,6 @@
 <script lang="ts">
-	import Tip from '$lib/components/app/Tip.svelte';
 	import { onMount } from 'svelte';
-	import { t, locale } from '$lib/i18n';
+	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
 	import { goto } from '$app/navigation';
 	import { getMyFavorites, unfavoriteQuiz } from '$lib/api/favorites';
@@ -11,8 +10,9 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { Bookmark, Calendar, Music, Play, Loader2, GitFork } from '@lucide/svelte';
-	import { formatRelativeTime } from '$lib/utils/relative-time';
+	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import { Bookmark, Music, Play, Loader2, GitFork, Tv, Ellipsis, Eye } from '@lucide/svelte';
+	import { estimateSoloMinutes } from '$lib/utils/quiz-duration';
 	import { toast } from 'svelte-sonner';
 	import StarRating from '$lib/components/app/StarRating.svelte';
 
@@ -114,7 +114,7 @@
 		</p>
 		<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 			{#each quizzes as quiz (quiz.id)}
-				<Card.Root class="flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
+				<Card.Root class="flex flex-col overflow-hidden pt-0 transition-shadow hover:shadow-lg">
 					<div class="relative aspect-[16/9] w-full overflow-hidden bg-muted">
 						{#if quiz.coverImageThumbUrl}
 							<img
@@ -143,62 +143,61 @@
 						{/if}
 					</Card.Header>
 					<Card.Content class="flex-1">
-						<div class="flex flex-wrap gap-2 text-sm text-muted-foreground">
-							<span>{$t('explore.sections', { values: { count: quiz.sectionCount } })}</span>
-							<span>-</span>
-							<span>{$t('explore.questions', { values: { count: quiz.questionCount } })}</span>
-						</div>
-						{#if quiz.tags && quiz.tags.length > 0}
-							<div class="mt-2 flex flex-wrap gap-1">
-								{#each quiz.tags as tag (tag.id)}
-									<Badge variant="secondary" class="text-[10px]">{tag.name}</Badge>
-								{/each}
-							</div>
-						{/if}
-						<div class="mt-3 flex items-center justify-between">
-							<p class="text-xs text-muted-foreground">
-								{#if quiz.creatorUsername}
-									{$t('explore.byPrefix')}
-									<a class="underline hover:text-foreground" href="/u/{quiz.creatorUsername}">{quiz.creatorName}</a>
-								{:else}
-									{$t('explore.by', { values: { creator: quiz.creatorName } })}
-								{/if}
-							</p>
-							<Badge variant="outline" class="gap-1 text-xs">
-								<Calendar class="h-3 w-3" />
-								{formatRelativeTime(quiz.createdAt, $locale ?? 'en')}
+						<div class="flex flex-wrap items-center gap-2">
+							<Badge variant="outline">
+								{$t('ux.quizPage.songs', { values: { count: quiz.questionCount } })}
 							</Badge>
+							{#if quiz.questionCount > 0}
+								<Badge variant="outline">
+									{$t('quizLength.soloShort', { values: { solo: estimateSoloMinutes(quiz.questionCount) } })}
+								</Badge>
+							{/if}
 						</div>
+						<p class="mt-3 text-xs text-muted-foreground">
+							{#if quiz.creatorUsername}
+								{$t('explore.byPrefix')}
+								<a class="underline hover:text-foreground" href="/u/{quiz.creatorUsername}">{quiz.creatorName}</a>
+							{:else}
+								{$t('explore.by', { values: { creator: quiz.creatorName } })}
+							{/if}
+						</p>
 					</Card.Content>
 					<Card.Footer class="flex gap-2">
-						<Button href="/quiz/{quiz.id}" class="flex-1">
-							<Play class="mr-2 h-4 w-4" />
-							{$t('explore.playNow')}
+						<Button size="sm" class="flex-1 gap-1.5 px-2" href={`/play/${quiz.id}?start=1`}>
+							<Play class="h-4 w-4" aria-hidden="true" />
+							{$t('ux.quizPage.playSolo')}
 						</Button>
-						<Tip content={$t('remix.buttonLong')}>
-							<Button
-								variant="outline"
-								size="icon"
-								onclick={() => remix(quiz)}
-								disabled={remixingId === quiz.id}
-								aria-label={$t('remix.buttonLong')}
-							>
-								{#if remixingId === quiz.id}
-									<Loader2 class="h-4 w-4 animate-spin motion-reduce:animate-none" />
-								{:else}
-									<GitFork class="h-4 w-4" />
-								{/if}
-							</Button>
-						</Tip>
-						<Button
-							variant="outline"
-							size="icon"
-							onclick={() => remove(quiz)}
-							disabled={removingId === quiz.id}
-							aria-label={$t('favorites.remove')}
-						>
-							<Bookmark class="h-4 w-4 fill-current" />
+						<Button variant="outline" size="sm" class="flex-1 gap-1.5 px-2" href={`/host/${quiz.id}`}>
+							<Tv class="h-4 w-4" aria-hidden="true" />
+							{$t('ux.quizPage.host')}
 						</Button>
+						<DropdownMenu.Root>
+							<DropdownMenu.Trigger>
+								{#snippet child({ props })}
+									<Button {...props} variant="outline" size="icon" class="size-8 shrink-0" aria-label={$t('quizzes.card.more')}>
+										{#if remixingId === quiz.id || removingId === quiz.id}
+											<Loader2 class="h-4 w-4 animate-spin motion-reduce:animate-none" />
+										{:else}
+											<Ellipsis class="h-4 w-4" />
+										{/if}
+									</Button>
+								{/snippet}
+							</DropdownMenu.Trigger>
+							<DropdownMenu.Content align="end" class="w-52">
+								<DropdownMenu.Item>
+									{#snippet child({ props })}
+										<a href={`/quiz/${quiz.id}`} {...props}><Eye aria-hidden="true" />{$t('quizzes.card.publicPage')}</a>
+									{/snippet}
+								</DropdownMenu.Item>
+								<DropdownMenu.Item onclick={() => remix(quiz)} disabled={remixingId !== null}>
+									<GitFork aria-hidden="true" />{$t('remix.buttonLong')}
+								</DropdownMenu.Item>
+								<DropdownMenu.Separator />
+								<DropdownMenu.Item onclick={() => remove(quiz)} disabled={removingId !== null}>
+									<Bookmark aria-hidden="true" />{$t('favorites.remove')}
+								</DropdownMenu.Item>
+							</DropdownMenu.Content>
+						</DropdownMenu.Root>
 					</Card.Footer>
 				</Card.Root>
 			{/each}

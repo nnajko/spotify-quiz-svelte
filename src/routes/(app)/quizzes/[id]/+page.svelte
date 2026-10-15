@@ -14,10 +14,9 @@
 	} from '$lib/api/sections';
 	import { updateQuestion, deleteQuestion, regenerateQuestion, replaceQuestionSong } from '$lib/api/questions';
 	import { getQuizReports, resolveQuizReports, type QuestionReportGroup, type QuizReportSummary } from '$lib/api/reports';
-	import { getTags } from '$lib/api/tags';
 	import { t } from '$lib/i18n';
 	import { auth } from '$lib/stores/auth.svelte';
-	import type { Quiz, PublicationStatus, Section, Question, Tag } from '$lib/types/api';
+	import type { Quiz, PublicationStatus, Section, Question } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as Dialog from '$lib/components/ui/dialog';
@@ -28,6 +27,9 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
 	import * as Tabs from '$lib/components/ui/tabs';
+	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import QuizStatusBadge from '$lib/components/app/QuizStatusBadge.svelte';
+	import { estimateSoloMinutes } from '$lib/utils/quiz-duration';
 
 	import { toast } from 'svelte-sonner';
 	import { translateError } from '$lib/utils/translate-error';
@@ -35,7 +37,6 @@
 		ArrowLeft,
 		Share2,
 		Trash2,
-		Copy,
 		Eye,
 		Trophy,
 		Music,
@@ -46,13 +47,11 @@
 		ExternalLink,
 		Clock,
 		Ban,
-		Send,
 		Undo2,
 		Pencil,
-		Plus,
 		RotateCw,
 		GripVertical,
-		BarChart3, ChevronUp, ChevronDown, Printer, Flag, CheckCheck, Shuffle, VolumeX } from '@lucide/svelte';
+		BarChart3, ChevronUp, ChevronDown, Printer, Flag, CheckCheck, Shuffle, VolumeX, Play, Tv, Ellipsis } from '@lucide/svelte';
 
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
@@ -105,11 +104,6 @@
 	let editQuizForm = $state({ title: '', description: '', decisiveQuestion: '', decisiveAnswer: '' });
 	let editSectionForm = $state({ id: '', title: '', description: '' });
 	let editQuestionForm = $state({ id: '', question: '', answer: '' });
-
-	// Tag picker state for the edit-quiz dialog
-	let availableTags = $state<Tag[]>([]);
-	let editQuizSelectedTagIds = $state<Set<string>>(new Set());
-	const MAX_TAGS = 8;
 
 	const quizId = $derived(page.params.id);
 	const shareUrl = $derived(
@@ -188,11 +182,6 @@
 		deleteDialogOpen = false;
 	}
 
-	async function copyShareUrl() {
-		await navigator.clipboard.writeText(shareUrl);
-		toast.success($t('quizzes.toast.linkCopied'));
-	}
-
 	async function handleSubmitForApproval() {
 		if (!quiz) return;
 		isSubmitting = true;
@@ -225,26 +214,8 @@
 		isWithdrawing = false;
 	}
 
-	function getStatusBadgeVariant(status: PublicationStatus): 'default' | 'secondary' | 'outline' | 'destructive' {
-		switch (status) {
-			case 'Approved': return 'default';
-			case 'PendingApproval': return 'secondary';
-			case 'Rejected': return 'destructive';
-			default: return 'outline';
-		}
-	}
-
-	function getStatusIcon(status: PublicationStatus) {
-		switch (status) {
-			case 'Approved': return Globe;
-			case 'PendingApproval': return Clock;
-			case 'Rejected': return Ban;
-			default: return Lock;
-		}
-	}
-
 	// Edit Quiz
-	async function openEditQuizDialog() {
+	function openEditQuizDialog() {
 		if (!quiz) return;
 		editQuizForm = {
 			title: quiz.title,
@@ -252,26 +223,7 @@
 			decisiveQuestion: quiz.decisiveQuestion || '',
 			decisiveAnswer: quiz.decisiveAnswer || ''
 		};
-		editQuizSelectedTagIds = new Set(quiz.tags?.map((t) => t.id) ?? []);
 		editQuizDialogOpen = true;
-
-		// Lazy-load tags only when the user actually opens the editor.
-		if (availableTags.length === 0) {
-			const result = await getTags();
-			if (result.success) {
-				availableTags = result.data;
-			}
-		}
-	}
-
-	function toggleEditQuizTag(tagId: string) {
-		const next = new Set(editQuizSelectedTagIds);
-		if (next.has(tagId)) {
-			next.delete(tagId);
-		} else if (next.size < MAX_TAGS) {
-			next.add(tagId);
-		}
-		editQuizSelectedTagIds = next;
 	}
 
 	async function handleUpdateQuiz() {
@@ -282,8 +234,7 @@
 			title: editQuizForm.title,
 			description: editQuizForm.description,
 			decisiveQuestion: editQuizForm.decisiveQuestion,
-			decisiveAnswer: editQuizForm.decisiveAnswer,
-			tagIds: Array.from(editQuizSelectedTagIds)
+			decisiveAnswer: editQuizForm.decisiveAnswer
 		});
 
 		if (result.success) {
@@ -291,7 +242,6 @@
 			quiz.description = result.data.description;
 			quiz.decisiveQuestion = result.data.decisiveQuestion;
 			quiz.decisiveAnswer = result.data.decisiveAnswer;
-			quiz.tags = result.data.tags;
 			toast.success($t('quizDetail.toast.quizUpdated'));
 			editQuizDialogOpen = false;
 			void refreshStatusAfterEdit();
@@ -711,129 +661,144 @@
 				{$t('quizDetail.backButton')}
 			</Button>
 
-			<div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-				<div>
-					<div class="flex items-center gap-2">
-						<h1 class="text-3xl font-bold tracking-tight">{quiz.title}</h1>
-						{#if canEdit}
-							<Tip content={$t('quizDetail.edit.quiz.title')}>
-								<Button variant="ghost" size="icon" onclick={openEditQuizDialog} aria-label={$t('quizDetail.edit.quiz.title')}>
-									<Pencil class="h-4 w-4" />
-								</Button>
-							</Tip>
-						{/if}
-					</div>
-					<p class="text-muted-foreground mt-1">{quiz.description}</p>
-					{#if quiz.originalQuizId && quiz.originalQuizTitle}
-						<p class="text-sm text-muted-foreground mt-1">
-							{$t('remix.remixOf')}
-							<a href={`/quiz/${quiz.originalQuizId}`} class="font-medium text-primary hover:underline">
-								{quiz.originalQuizTitle}
-							</a>
-						</p>
+			<div>
+				<div class="flex items-center gap-2">
+					<h1 class="text-3xl font-bold tracking-tight">{quiz.title}</h1>
+					{#if canEdit}
+						<Tip content={$t('quizDetail.edit.quiz.title')}>
+							<Button variant="ghost" size="icon" onclick={openEditQuizDialog} aria-label={$t('quizDetail.edit.quiz.title')}>
+								<Pencil class="h-4 w-4" />
+							</Button>
+						</Tip>
 					{/if}
-					<div class="flex flex-wrap gap-2 mt-3">
-						<Badge variant="secondary">
-							{$t('quizzes.section', { values: { count: quiz.sections.length } })}
-						</Badge>
+				</div>
+				<p class="text-muted-foreground mt-1">{quiz.description}</p>
+				{#if quiz.originalQuizId && quiz.originalQuizTitle}
+					<p class="text-sm text-muted-foreground mt-1">
+						{$t('remix.remixOf')}
+						<a href={`/quiz/${quiz.originalQuizId}`} class="font-medium text-primary hover:underline">
+							{quiz.originalQuizTitle}
+						</a>
+					</p>
+				{/if}
+				<div class="flex flex-wrap items-center gap-2 mt-3">
+					<QuizStatusBadge status={quiz.publicationStatus} />
+					<Badge variant="outline">
+						{$t('ux.quizPage.songs', { values: { count: totalQuestions } })}
+					</Badge>
+					{#if totalQuestions > 0}
 						<Badge variant="outline">
-							{$t('quizzes.question', { values: { count: totalQuestions } })}
+							{$t('quizLength.soloShort', { values: { solo: estimateSoloMinutes(totalQuestions) } })}
 						</Badge>
-						{#if quiz.style}
-							<Badge variant="outline">{$t(`quizStyle.${quiz.style.toLowerCase()}.name`)}</Badge>
+					{/if}
+					{#if quiz.style}
+						<Badge variant="outline">{$t(`quizStyle.${quiz.style.toLowerCase()}.name`)}</Badge>
+					{/if}
+				</div>
+			</div>
+
+			<!-- The two ways to play lead; everything else lives in one menu -->
+			<div class="mt-5 flex gap-2">
+				<Button class="flex-1 gap-1.5 sm:flex-none" href={`/play/${quiz.id}?start=1`}>
+					<Play class="h-4 w-4" aria-hidden="true" />
+					{$t('ux.quizPage.playSolo')}
+				</Button>
+				<Button variant="outline" class="flex-1 gap-1.5 sm:flex-none" href={`/host/${quiz.id}`}>
+					<Tv class="h-4 w-4" aria-hidden="true" />
+					{$t('ux.quizPage.host')}
+				</Button>
+				<DropdownMenu.Root>
+					<DropdownMenu.Trigger>
+						{#snippet child({ props })}
+							<Button {...props} variant="outline" size="icon" class="shrink-0" aria-label={$t('quizzes.card.more')}>
+								<Ellipsis class="h-4 w-4" />
+							</Button>
+						{/snippet}
+					</DropdownMenu.Trigger>
+					<DropdownMenu.Content align="end" class="w-52">
+						<DropdownMenu.Item onclick={() => (shareDialogOpen = true)}>
+							<Share2 aria-hidden="true" />{$t('common.share')}
+						</DropdownMenu.Item>
+						<DropdownMenu.Item>
+							{#snippet child({ props })}
+								<a href={`/quiz/${quiz?.id}?preview=1`} target="_blank" {...props}><Eye aria-hidden="true" />{$t('quizzes.card.publicPage')}</a>
+							{/snippet}
+						</DropdownMenu.Item>
+						{#if isApproved}
+							<DropdownMenu.Item>
+								{#snippet child({ props })}
+									<a href={`/quizzes/${quiz?.id}/analytics`} {...props}><BarChart3 aria-hidden="true" />{$t('quizDetail.actions.analytics')}</a>
+								{/snippet}
+							</DropdownMenu.Item>
 						{/if}
-						<Badge variant={getStatusBadgeVariant(quiz.publicationStatus)}>
-							{#if isDraft}
-								<Lock class="mr-1 h-3 w-3" />
-								{$t('quizDetail.publicationStatus.draft')}
-							{:else if isPending}
-								<Clock class="mr-1 h-3 w-3" />
-								{$t('quizDetail.publicationStatus.pendingApproval')}
-							{:else if isApproved}
-								<Globe class="mr-1 h-3 w-3" />
-								{$t('quizDetail.publicationStatus.approved')}
-							{:else if isRejected}
-								<Ban class="mr-1 h-3 w-3" />
-								{$t('quizDetail.publicationStatus.rejected')}
-							{/if}
-						</Badge>
-					</div>
-				</div>
-				<div class="flex flex-wrap gap-2">
-					<!-- Submit/Withdraw actions based on status -->
-					{#if isDraft}
-						<Button
-							variant="default"
-							onclick={handleSubmitForApproval}
-							disabled={isSubmitting}
-						>
-							{#if isSubmitting}
-								<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-								{$t('quizDetail.actions.submitting')}
-							{:else}
-								<Send class="mr-2 h-4 w-4" />
-								{$t('quizDetail.actions.submitForApproval')}
-							{/if}
-						</Button>
-					{:else if isPending}
-						<Button
-							variant="outline"
-							onclick={handleWithdrawSubmission}
-							disabled={isWithdrawing}
-						>
-							{#if isWithdrawing}
-								<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-								{$t('quizDetail.actions.withdrawing')}
-							{:else}
-								<Undo2 class="mr-2 h-4 w-4" />
-								{$t('quizDetail.actions.withdrawSubmission')}
-							{/if}
-						</Button>
-					{/if}
-					<Button variant="outline" onclick={() => (shareDialogOpen = true)}>
-						<Share2 class="mr-2 h-4 w-4" />
-						{$t('common.share')}
-					</Button>
-					{#if isApproved}
-						<Button variant="outline" href="/quizzes/{quiz.id}/analytics">
-							<BarChart3 class="mr-2 h-4 w-4" />
-							{$t('quizDetail.actions.analytics')}
-						</Button>
-					{/if}
-					<Button variant="outline" href="/quizzes/{quiz.id}/print">
-						<Printer class="mr-2 h-4 w-4" />
-						{$t('print.printAction')}
-					</Button>
-					<Button href={`/quiz/${quiz.id}?preview=1`} target="_blank">
-						<Eye class="mr-2 h-4 w-4" />
-						{$t('common.preview')}
-					</Button>
-					<Button variant="destructive" onclick={() => (deleteDialogOpen = true)}>
-						<Trash2 class="mr-2 h-4 w-4" />
-						{$t('common.delete')}
-					</Button>
-				</div>
+						<DropdownMenu.Item>
+							{#snippet child({ props })}
+								<a href={`/quizzes/${quiz?.id}/print`} {...props}><Printer aria-hidden="true" />{$t('print.printAction')}</a>
+							{/snippet}
+						</DropdownMenu.Item>
+						<DropdownMenu.Separator />
+						<DropdownMenu.Item variant="destructive" onclick={() => (deleteDialogOpen = true)}>
+							<Trash2 aria-hidden="true" />{$t('common.delete')}
+						</DropdownMenu.Item>
+					</DropdownMenu.Content>
+				</DropdownMenu.Root>
 			</div>
 		</div>
 
-		{#if isPending && !auth.isAdmin}
-			<div role="status" class="mb-6 flex flex-col gap-3 rounded-lg border bg-muted/40 p-4 sm:flex-row sm:items-center sm:justify-between">
+		<!-- Who can see the quiz, in one line, with the one action that changes it -->
+		{#if !auth.isAdmin || isDraft || isPending}
+			<div
+				role="status"
+				class="mb-6 flex flex-col gap-3 rounded-lg border p-4 sm:flex-row sm:items-center sm:justify-between {isApproved
+					? 'border-primary/30 bg-primary/5'
+					: 'bg-muted/40'}"
+			>
 				<div class="flex items-start gap-3">
-					<Lock class="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-					<div>
-						<p class="font-medium">{$t('ux.editor.lockedTitle')}</p>
-						<p class="text-sm text-muted-foreground">{$t('ux.editor.lockedPending')}</p>
+					{#if isApproved}
+						<Globe class="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
+					{:else if isPending}
+						<Clock class="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+					{:else if isRejected}
+						<Ban class="mt-0.5 h-5 w-5 shrink-0 text-destructive" aria-hidden="true" />
+					{:else}
+						<Lock class="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+					{/if}
+					<div class="text-sm">
+						{#if isDraft}
+							<p class="font-medium">{$t('quizDetail.publicationStatus.draftDescription')}</p>
+							<p class="text-muted-foreground">{$t('quizDetail.publish.draftHint')}</p>
+						{:else if isPending}
+							<p class="font-medium">{$t('ux.editor.lockedTitle')}</p>
+							<p class="text-muted-foreground">{$t('ux.editor.lockedPending')}</p>
+						{:else if isApproved}
+							<p class="font-medium">{$t('quizDetail.publicationStatus.approvedDescription')}</p>
+							<p class="text-muted-foreground">{$t('ux.editor.approvedEditNotice')}</p>
+						{:else}
+							<p class="font-medium">{$t('quizDetail.publicationStatus.rejectedDescription')}</p>
+						{/if}
 					</div>
 				</div>
-				<Button variant="outline" onclick={handleWithdrawSubmission} disabled={isWithdrawing} class="shrink-0">
-					<Undo2 class="mr-2 h-4 w-4" aria-hidden="true" />
-					{$t('ux.editor.withdrawToEdit')}
-				</Button>
-			</div>
-		{:else if isApproved && !auth.isAdmin}
-			<div role="note" class="mb-6 flex items-start gap-3 rounded-lg border border-primary/30 bg-primary/5 p-4">
-				<Globe class="mt-0.5 h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
-				<p class="text-sm">{$t('ux.editor.approvedEditNotice')}</p>
+				{#if isDraft}
+					<Button onclick={handleSubmitForApproval} disabled={isSubmitting} class="shrink-0">
+						{#if isSubmitting}
+							<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+							{$t('quizDetail.actions.submitting')}
+						{:else}
+							<Globe class="mr-2 h-4 w-4" aria-hidden="true" />
+							{$t('quizDetail.actions.submitForApproval')}
+						{/if}
+					</Button>
+				{:else if isPending}
+					<Button variant="outline" onclick={handleWithdrawSubmission} disabled={isWithdrawing} class="shrink-0">
+						{#if isWithdrawing}
+							<Loader2 class="mr-2 h-4 w-4 animate-spin" />
+							{$t('quizDetail.actions.withdrawing')}
+						{:else}
+							<Undo2 class="mr-2 h-4 w-4" aria-hidden="true" />
+							{$t('quizDetail.actions.withdrawSubmission')}
+						{/if}
+					</Button>
+				{/if}
 			</div>
 		{/if}
 
@@ -1293,27 +1258,6 @@
 					placeholder={$t('quizDetail.edit.form.decisiveAnswerPlaceholder')}
 				/>
 			</div>
-			{#if availableTags.length > 0}
-				<Separator />
-				<div class="grid gap-2">
-					<Label>{$t('quizDetail.edit.form.tagsLabel', { values: { selected: editQuizSelectedTagIds.size, max: MAX_TAGS } })}</Label>
-					<div class="flex flex-wrap gap-2">
-						{#each availableTags as tag (tag.id)}
-							{@const selected = editQuizSelectedTagIds.has(tag.id)}
-							<button
-								type="button"
-								onclick={() => toggleEditQuizTag(tag.id)}
-								disabled={!selected && editQuizSelectedTagIds.size >= MAX_TAGS}
-								class="rounded-full border px-3 py-1 text-xs transition-colors {selected
-									? 'border-primary bg-primary text-primary-foreground'
-									: 'border-input bg-card hover:bg-muted disabled:opacity-50'}"
-							>
-								{tag.name}
-							</button>
-						{/each}
-					</div>
-				</div>
-			{/if}
 		</div>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (editQuizDialogOpen = false)} disabled={isUpdating}>

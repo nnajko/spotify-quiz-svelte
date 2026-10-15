@@ -8,19 +8,25 @@
 		createHref: string;
 		/** Draws the eye to one door, e.g. "create" for a signed-in user without quizzes. */
 		highlight?: 'solo' | 'create' | 'host';
+		/** Where "host" leads: a signed-in user with quizzes picks one of their own. */
+		hostHref?: string;
+		/** Leaves out a door that something else on the page already offers. */
+		omit?: 'solo' | 'create' | 'host';
 	}
 
-	let { createHref, highlight }: Props = $props();
+	let { createHref, highlight, hostHref = '/explore', omit }: Props = $props();
 
-	const doors = $derived([
-		{ key: 'solo', icon: Headphones, href: '/explore' },
-		{ key: 'create', icon: Wand, href: createHref },
-		{ key: 'host', icon: Tv, href: '/explore' }
-	] as const);
+	const doors = $derived(
+		[
+			{ key: 'solo', icon: Headphones, href: '/explore' },
+			{ key: 'create', icon: Wand, href: createHref },
+			{ key: 'host', icon: Tv, href: hostHref }
+		].filter((door) => door.key !== omit) as { key: 'solo' | 'create' | 'host'; icon: typeof Tv; href: string }[]
+	);
 </script>
 
 <!-- The three ways to use Quizlas: play, create, host. Headings carry the search terms. -->
-<div class="grid gap-4 md:grid-cols-3">
+<div class="grid gap-4 {doors.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'}">
 	{#each doors as door (door.key)}
 		{@const primary = highlight === door.key}
 		<article

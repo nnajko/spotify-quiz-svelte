@@ -75,27 +75,6 @@ async function fetchAllPublicQuizzes(): Promise<PublicQuizSummary[]> {
 	return quizzes;
 }
 
-interface CollectionSummary {
-	slug: string;
-	quizCount: number;
-}
-
-/** Featured themed collections (server-rendered at /explore/{slug}); empty ones are skipped. */
-async function fetchCollections(): Promise<CollectionSummary[]> {
-	try {
-		const response = await fetch(`${API_URL}/api/collections`);
-		if (!response.ok) {
-			console.error(`Sitemap: failed to fetch collections: ${response.status}`);
-			return [];
-		}
-		const collections = (await response.json()) as CollectionSummary[];
-		return collections.filter((c) => c.quizCount > 0);
-	} catch (error) {
-		console.error('Sitemap: error fetching collections:', error);
-		return [];
-	}
-}
-
 function lastModified(quiz: PublicQuizSummary): string {
 	return quiz.publishedAt ?? quiz.createdAt;
 }
@@ -124,17 +103,13 @@ function urlEntry(path: string, changefreq: string, priority: string, lastmod?: 
 }
 
 export const GET: RequestHandler = async () => {
-	const [publicQuizzes, collections] = await Promise.all([fetchAllPublicQuizzes(), fetchCollections()]);
+	const publicQuizzes = await fetchAllPublicQuizzes();
 
 	let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
 	xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
 
 	for (const page of staticPages) {
 		xml += urlEntry(page.path, page.changefreq, page.priority);
-	}
-
-	for (const collection of collections) {
-		xml += urlEntry(`/explore/${encodeURIComponent(collection.slug)}`, 'weekly', '0.7');
 	}
 
 	// Public quiz pages; a profile's lastmod is its newest published quiz.

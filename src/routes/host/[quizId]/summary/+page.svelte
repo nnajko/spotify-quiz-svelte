@@ -136,9 +136,6 @@
 							<Badge variant="secondary" class="text-sm py-1 px-3">
 								{$t('host.summary.totalQuestions', { values: { count: totalQuestions } })}
 							</Badge>
-							<Badge variant="outline" class="text-sm py-1 px-3">
-								{$t('quizzes.section', { values: { count: quiz.sections.length } })}
-							</Badge>
 						</div>
 
 						<div class="flex justify-center gap-4">

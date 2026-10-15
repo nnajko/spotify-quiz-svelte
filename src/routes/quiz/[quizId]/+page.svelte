@@ -18,9 +18,9 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { Badge } from '$lib/components/ui/badge';
 	import { Separator } from '$lib/components/ui/separator';
-	import { Music, Users, User, GitFork, Play } from '@lucide/svelte';
+	import { fly } from 'svelte/transition';
+	import { Music, Tv, GitFork, Play, Printer } from '@lucide/svelte';
 	import { SEO, JsonLd } from '$lib/components/seo';
 	import Leaderboard from '$lib/components/app/Leaderboard.svelte';
 	import ReportDialog from '$lib/components/app/ReportDialog.svelte';
@@ -48,8 +48,27 @@
 
 	const canRate = $derived(!!auth.user && !!quiz && quiz.ownerId !== auth.user.id);
 	const totalQuestions = $derived(quiz?.sections.reduce((sum, s) => sum + s.questionCount, 0) ?? 0);
+	const lengthSummary = $derived(
+		totalQuestions > 0
+			? `${$t('ux.quizPage.songs', { values: { count: totalQuestions } })} · ${$t('quizLength.playTime', {
+					values: { solo: estimateSoloMinutes(totalQuestions), guests: estimateGuestMinutes(totalQuestions) }
+				})}`
+			: ''
+	);
 	const playHref = $derived(quiz ? `/play/${quiz.id}?start=1` : '#');
 	const hostHref = $derived(quiz ? `/host/${quiz.id}` : '#');
+
+	// The phone bar only repeats the main buttons once they've scrolled out of view.
+	let primaryActions = $state<HTMLElement | null>(null);
+	let primaryActionsVisible = $state(true);
+	$effect(() => {
+		if (!primaryActions || typeof IntersectionObserver === 'undefined') return;
+		const observer = new IntersectionObserver(([entry]) => {
+			primaryActionsVisible = entry.isIntersecting;
+		});
+		observer.observe(primaryActions);
+		return () => observer.disconnect();
+	});
 
 	const ogImageUrl = $derived(
 		quiz
@@ -310,16 +329,24 @@
 						</p>
 					{/if}
 
-					<!-- Primary actions, above the fold -->
-					<div class="flex flex-col gap-3 pt-4 sm:flex-row sm:justify-center">
-						<Button href={playHref} size="lg" class="h-12 gap-2 text-base">
-							<Play class="h-5 w-5" aria-hidden="true" />
-							{$t('ux.quizPage.playNow')}
-						</Button>
-						<Button href={hostHref} size="lg" variant="outline" class="h-12 gap-2 text-base">
-							<Users class="h-5 w-5" aria-hidden="true" />
-							{$t('ux.quizPage.host')}
-						</Button>
+					<p class="text-sm text-muted-foreground">{lengthSummary}</p>
+
+					<!-- The one place to choose how to play -->
+					<div bind:this={primaryActions} class="grid gap-3 pt-4 sm:grid-cols-2">
+						<div class="flex flex-col gap-1">
+							<Button href={playHref} size="lg" class="h-12 gap-2 text-base">
+								<Play class="h-5 w-5" aria-hidden="true" />
+								{$t('ux.quizPage.playSolo')}
+							</Button>
+							<p class="text-xs text-muted-foreground">{$t('ux.quizPage.playSoloHint')}</p>
+						</div>
+						<div class="flex flex-col gap-1">
+							<Button href={hostHref} size="lg" variant="outline" class="h-12 gap-2 text-base">
+								<Tv class="h-5 w-5" aria-hidden="true" />
+								{$t('ux.quizPage.host')}
+							</Button>
+							<p class="text-xs text-muted-foreground">{$t('ux.quizPage.hostHint')}</p>
+						</div>
 					</div>
 
 					<div class="flex flex-wrap items-center justify-center gap-3 pt-3">
@@ -350,101 +377,52 @@
 					{/if}
 				</Card.Header>
 				<Card.Content>
-					<div class="mb-6 flex flex-wrap justify-center gap-2">
-						<Badge variant="secondary" class="px-3 py-1 text-sm">
-							{$t('quizzes.section', { values: { count: quiz.sections.length } })}
-						</Badge>
-						<Badge variant="outline" class="px-3 py-1 text-sm">
-							{$t('quizzes.question', { values: { count: totalQuestions } })}
-						</Badge>
-						{#if quiz.remixCount}
-							<Badge variant="outline" class="px-3 py-1 text-sm">
-								{$t('remix.count', { values: { count: quiz.remixCount } })}
-							</Badge>
-						{/if}
-					</div>
-					{#if totalQuestions > 0}
-						<p class="-mt-3 mb-6 text-center text-sm text-muted-foreground">
-							{$t('quizLength.playTime', {
-								values: { solo: estimateSoloMinutes(totalQuestions), guests: estimateGuestMinutes(totalQuestions) }
-							})}
-						</p>
-					{/if}
-
-					<Separator class="my-6" />
-
-					<!-- Mode explanation -->
-					<div class="space-y-4">
-						<h2 class="text-center text-lg font-semibold">{$t('quiz.modeSelection.title')}</h2>
-						<div class="grid gap-4 md:grid-cols-2">
-							<a
-								href={playHref}
-								class="flex flex-col items-center gap-4 rounded-xl border-2 p-6 text-center transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+					<!-- Secondary actions stay small so the two main choices stand out -->
+					<div class="flex flex-wrap items-center justify-center gap-1">
+						{#if quiz.publicationStatus === 'Approved'}
+							<Button
+								variant="ghost"
+								size="sm"
+								onclick={handleRemix}
+								disabled={isRemixing}
+								class="h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
 							>
-								<div class="flex h-14 w-14 items-center justify-center rounded-full bg-primary/15">
-									<User class="h-7 w-7 text-primary" aria-hidden="true" />
-								</div>
-								<div>
-									<p class="text-lg font-semibold">{$t('quiz.modeSelection.playSolo.title')}</p>
-									<p class="mt-1 text-sm text-muted-foreground">{$t('quiz.modeSelection.playSolo.description')}</p>
-								</div>
-							</a>
-							<a
-								href={hostHref}
-								class="flex flex-col items-center gap-4 rounded-xl border-2 p-6 text-center transition-colors hover:border-primary hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-							>
-								<div class="flex h-14 w-14 items-center justify-center rounded-full bg-primary/15">
-									<Users class="h-7 w-7 text-primary" aria-hidden="true" />
-								</div>
-								<div>
-									<p class="text-lg font-semibold">{$t('quiz.modeSelection.hostGroup.title')}</p>
-									<p class="mt-1 text-sm text-muted-foreground">{$t('quiz.modeSelection.hostGroup.description')}</p>
-								</div>
-							</a>
-						</div>
-					</div>
-
-					{#if quiz.publicationStatus === 'Approved'}
-						<div class="mt-6 flex flex-col items-center gap-2 text-center">
-							<Button variant="outline" onclick={handleRemix} disabled={isRemixing} class="gap-2">
-								<GitFork class="h-4 w-4" aria-hidden="true" />
+								<GitFork class="h-3.5 w-3.5" aria-hidden="true" />
 								{isRemixing ? $t('remix.remixing') : $t('remix.buttonLong')}
 							</Button>
-							<p class="text-xs text-muted-foreground">{$t('remix.description')}</p>
-						</div>
-					{/if}
-
-					<div class="mt-3 text-center">
-						<a
+						{/if}
+						<Button
 							href="/quizzes/{quiz.id}/print"
-							class="text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
+							variant="ghost"
+							size="sm"
+							class="h-8 gap-1.5 px-2 text-xs text-muted-foreground hover:text-foreground"
 						>
-							{$t('print.printAction')}: {$t('print.answerSheet').toLowerCase()} / {$t('print.hostScript').toLowerCase()}
-						</a>
-					</div>
-
-					<div class="mt-1 flex justify-center">
+							<Printer class="h-3.5 w-3.5" aria-hidden="true" />
+							{$t('ux.quizPage.print')}
+						</Button>
 						<ReportDialog quizId={quiz.id} />
 					</div>
 
-					<Separator class="my-6" />
+					{#if quiz.sections.length > 1}
+						<Separator class="my-6" />
 
-					<div class="space-y-3">
-						<h2 class="font-semibold">{$t('play.intro.sections')}</h2>
-						{#each quiz.sections as section, i (section.id)}
-							<div class="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
-								<div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-sm font-medium">
-									{i + 1}
+						<div class="space-y-3">
+							<h2 class="font-semibold">{$t('play.intro.sections')}</h2>
+							{#each quiz.sections as section, i (section.id)}
+								<div class="flex items-center gap-3 rounded-lg bg-muted/50 p-3">
+									<div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-sm font-medium">
+										{i + 1}
+									</div>
+									<div>
+										<p class="font-medium">{section.title}</p>
+										<p class="text-sm text-muted-foreground">
+											{$t('ux.quizPage.songs', { values: { count: section.questionCount } })}
+										</p>
+									</div>
 								</div>
-								<div>
-									<p class="font-medium">{section.title}</p>
-									<p class="text-sm text-muted-foreground">
-										{$t('quizzes.question', { values: { count: section.questionCount } })}
-									</p>
-								</div>
-							</div>
-						{/each}
-					</div>
+							{/each}
+						</div>
+					{/if}
 				</Card.Content>
 			</Card.Root>
 
@@ -454,21 +432,24 @@
 				</div>
 			{/if}
 
-			<!-- Sticky play bar for phones: the shared link's main job is to get people playing -->
-			<div
-				class="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 p-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden"
-			>
-				<div class="flex gap-2">
-					<Button href={playHref} size="lg" class="h-12 flex-1 gap-2 text-base">
-						<Play class="h-5 w-5" aria-hidden="true" />
-						{$t('ux.quizPage.playNow')}
-					</Button>
-					<Button href={hostHref} size="lg" variant="outline" class="h-12 gap-2">
-						<Users class="h-5 w-5" aria-hidden="true" />
-						{$t('ux.quizPage.hostShort')}
-					</Button>
+			<!-- Phones: repeat the two choices only once the main buttons have scrolled away -->
+			{#if !primaryActionsVisible}
+				<div
+					transition:fly={{ y: 80, duration: 200 }}
+					class="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 p-3 backdrop-blur supports-[backdrop-filter]:bg-background/80 md:hidden"
+				>
+					<div class="flex gap-2">
+						<Button href={playHref} size="lg" class="h-12 flex-1 gap-2 px-3 text-base">
+							<Play class="h-5 w-5" aria-hidden="true" />
+							{$t('ux.quizPage.playSolo')}
+						</Button>
+						<Button href={hostHref} size="lg" variant="outline" class="h-12 flex-1 gap-2 px-3 text-base">
+							<Tv class="h-5 w-5" aria-hidden="true" />
+							{$t('ux.quizPage.host')}
+						</Button>
+					</div>
 				</div>
-			</div>
+			{/if}
 		{/if}
 	</main>
 </div>

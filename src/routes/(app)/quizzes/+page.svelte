@@ -1,6 +1,5 @@
 <script lang="ts">
 	import ResponsiveDialog from '$lib/components/app/ResponsiveDialog.svelte';
-	import Tip from '$lib/components/app/Tip.svelte';
 	import { estimateGuestMinutes, estimateSoloMinutes } from '$lib/utils/quiz-duration';
 	import ShareLinkPanel from '$lib/components/app/ShareLinkPanel.svelte';
 	import { onMount, onDestroy } from 'svelte';
@@ -11,7 +10,10 @@
 	import type { Quiz } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
-	import * as Dialog from '$lib/components/ui/dialog';
+	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
+	import QuizStatusBadge from '$lib/components/app/QuizStatusBadge.svelte';
+	import { askConfirm } from '$lib/stores/confirm.svelte';
+	import { goto } from '$app/navigation';
 	import { Input } from '$lib/components/ui/input';
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
@@ -24,23 +26,21 @@
 		Trash2,
 		Share2,
 		Eye,
-		Copy,
 		Pencil,
 		Loader2,
 		Play,
 		Music,
-		BarChart3
+		BarChart3,
+		Tv,
+		Ellipsis
 	} from '@lucide/svelte';
 
 	let quizzes = $state<Quiz[]>([]);
 	const pendingQuizzes = $derived(generations.pending);
 	let isLoading = $state(true);
 	let searchQuery = $state('');
-	let deleteDialogOpen = $state(false);
 	let shareDialogOpen = $state(false);
-	let quizToDelete = $state<Quiz | null>(null);
 	let quizToShare = $state<Quiz | null>(null);
-	let isDeleting = $state(false);
 
 	const filteredQuizzes = $derived(
 		quizzes.filter(
@@ -82,36 +82,32 @@
 		return Math.max(0, Math.round((Date.now() - new Date(startedAt).getTime()) / 1000));
 	}
 
-	function openDeleteDialog(quiz: Quiz) {
-		quizToDelete = quiz;
-		deleteDialogOpen = true;
-	}
-
-	function openShareDialog(quiz: Quiz) {
+	// Only public quizzes have a link others can open; private ones get the review explanation
+	// on the quiz's "what next" screen.
+	function share(quiz: Quiz) {
+		if (quiz.publicationStatus !== 'Approved') {
+			goto(`/quizzes/${quiz.id}/ready?share=1`);
+			return;
+		}
 		quizToShare = quiz;
 		shareDialogOpen = true;
 	}
 
-	async function confirmDelete() {
-		if (!quizToDelete) return;
-		isDeleting = true;
-
-		const result = await deleteQuiz(quizToDelete.id);
+	async function remove(quiz: Quiz) {
+		const confirmed = await askConfirm({
+			title: $t('quizzes.deleteDialog.title'),
+			description: $t('quizzes.deleteDialog.description', { values: { title: quiz.title } }),
+			confirmLabel: $t('common.delete'),
+			destructive: true
+		});
+		if (!confirmed) return;
+		const result = await deleteQuiz(quiz.id);
 		if (result.success) {
-			quizzes = quizzes.filter((q) => q.id !== quizToDelete!.id);
+			quizzes = quizzes.filter((q) => q.id !== quiz.id);
 			toast.success($t('quizzes.toast.deleted'));
-			deleteDialogOpen = false;
 		} else {
 			toast.error($t('quizzes.toast.deleteError'), { description: translateError(result.error) });
 		}
-
-		isDeleting = false;
-		quizToDelete = null;
-	}
-
-	async function copyShareUrl() {
-		await navigator.clipboard.writeText(shareUrl);
-		toast.success($t('quizzes.toast.linkCopied'));
 	}
 
 	function getTotalQuestions(quiz: Quiz): number {
@@ -258,7 +254,7 @@
 	{:else}
 		<div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
 			{#each filteredQuizzes as quiz (quiz.id)}
-				<Card.Root class="flex flex-col overflow-hidden">
+				<Card.Root class="flex flex-col overflow-hidden pt-0">
 					<!-- Cover Image Thumbnail -->
 					<div class="relative aspect-[16/9] w-full overflow-hidden bg-muted">
 						{#if quiz.coverImageThumbUrl}
@@ -297,12 +293,10 @@
 						</Card.Description>
 					</Card.Header>
 					<Card.Content class="flex-1">
-						<div class="flex flex-wrap gap-2">
-							<Badge variant="secondary">
-								{$t('quizzes.section', { values: { count: quiz.sections.length } })}
-							</Badge>
+						<div class="flex flex-wrap items-center gap-2">
+							<QuizStatusBadge status={quiz.publicationStatus} />
 							<Badge variant="outline">
-								{$t('quizzes.question', { values: { count: getTotalQuestions(quiz) } })}
+								{$t('ux.quizPage.songs', { values: { count: getTotalQuestions(quiz) } })}
 							</Badge>
 							{#if getTotalQuestions(quiz) > 0}
 								<Badge variant="outline">
@@ -314,38 +308,51 @@
 							{/if}
 						</div>
 					</Card.Content>
-					<Card.Footer class="flex flex-wrap gap-2">
-						<Button variant="outline" size="sm" class="flex-1" href={`/quiz/${quiz.id}?preview=1`}>
-							<Play class="mr-2 h-4 w-4" />
-							{$t('quizzes.card.play')}
+					<Card.Footer class="flex gap-2">
+						<Button size="sm" class="flex-1 gap-1.5 px-2" href={`/play/${quiz.id}?start=1`}>
+							<Play class="h-4 w-4" aria-hidden="true" />
+							{$t('ux.quizPage.playSolo')}
 						</Button>
-						<Button variant="outline" size="sm" class="flex-1" href={`/quizzes/${quiz.id}`}>
-							<Eye class="mr-2 h-4 w-4" />
-							{$t('common.view')}
+						<Button variant="outline" size="sm" class="flex-1 gap-1.5 px-2" href={`/host/${quiz.id}`}>
+							<Tv class="h-4 w-4" aria-hidden="true" />
+							{$t('ux.quizPage.host')}
 						</Button>
-						{#if quiz.publicationStatus === 'Approved'}
-							<Tip content={$t('quizDetail.actions.analytics')}>
-								<Button
-									variant="outline"
-									size="icon"
-									href={`/quizzes/${quiz.id}/analytics`}
-									aria-label={$t('quizDetail.actions.analytics')}
-								>
-									<BarChart3 class="h-4 w-4" />
-								</Button>
-							</Tip>
-						{/if}
-						<Button variant="outline" size="icon" onclick={() => openShareDialog(quiz)} aria-label={$t('common.shareButton')}>
-							<Share2 class="h-4 w-4" />
-						</Button>
-						<Button
-							variant="outline"
-							size="icon"
-							onclick={() => openDeleteDialog(quiz)}
-							aria-label={$t('common.deleteButton')}
-						>
-							<Trash2 class="h-4 w-4 text-destructive" />
-						</Button>
+						<!-- Everything else lives in one menu so the two ways to play stand out -->
+						<DropdownMenu.Root>
+							<DropdownMenu.Trigger>
+								{#snippet child({ props })}
+									<Button {...props} variant="outline" size="icon" class="size-8 shrink-0" aria-label={$t('quizzes.card.more')}>
+										<Ellipsis class="h-4 w-4" />
+									</Button>
+								{/snippet}
+							</DropdownMenu.Trigger>
+							<DropdownMenu.Content align="end" class="w-48">
+								<DropdownMenu.Item>
+									{#snippet child({ props })}
+										<a href={`/quizzes/${quiz.id}`} {...props}><Pencil aria-hidden="true" />{$t('quizzes.card.edit')}</a>
+									{/snippet}
+								</DropdownMenu.Item>
+								<DropdownMenu.Item onclick={() => share(quiz)}>
+									<Share2 aria-hidden="true" />{$t('common.shareButton')}
+								</DropdownMenu.Item>
+								<DropdownMenu.Item>
+									{#snippet child({ props })}
+										<a href={`/quiz/${quiz.id}?preview=1`} {...props}><Eye aria-hidden="true" />{$t('quizzes.card.publicPage')}</a>
+									{/snippet}
+								</DropdownMenu.Item>
+								{#if quiz.publicationStatus === 'Approved'}
+									<DropdownMenu.Item>
+										{#snippet child({ props })}
+											<a href={`/quizzes/${quiz.id}/analytics`} {...props}><BarChart3 aria-hidden="true" />{$t('quizDetail.actions.analytics')}</a>
+										{/snippet}
+									</DropdownMenu.Item>
+								{/if}
+								<DropdownMenu.Separator />
+								<DropdownMenu.Item variant="destructive" onclick={() => remove(quiz)}>
+									<Trash2 aria-hidden="true" />{$t('common.deleteButton')}
+								</DropdownMenu.Item>
+							</DropdownMenu.Content>
+						</DropdownMenu.Root>
 					</Card.Footer>
 				</Card.Root>
 			{/each}
@@ -355,30 +362,6 @@
 		</p>
 	{/if}
 </div>
-
-<!-- Delete Confirmation Dialog -->
-<Dialog.Root bind:open={deleteDialogOpen}>
-	<Dialog.Content>
-		<Dialog.Header>
-			<Dialog.Title>{$t('quizzes.deleteDialog.title')}</Dialog.Title>
-			<Dialog.Description>
-				{$t('quizzes.deleteDialog.description', { values: { title: quizToDelete?.title } })}
-			</Dialog.Description>
-		</Dialog.Header>
-		<Dialog.Footer>
-			<Button variant="outline" onclick={() => (deleteDialogOpen = false)} disabled={isDeleting}>
-				{$t('common.cancel')}
-			</Button>
-			<Button variant="destructive" onclick={confirmDelete} disabled={isDeleting}>
-				{#if isDeleting}
-					{$t('common.deleting')}
-				{:else}
-					{$t('common.delete')}
-				{/if}
-			</Button>
-		</Dialog.Footer>
-	</Dialog.Content>
-</Dialog.Root>
 
 <!-- Share Dialog -->
 <ResponsiveDialog

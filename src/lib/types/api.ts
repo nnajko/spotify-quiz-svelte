@@ -116,25 +116,6 @@ export interface UpdateBannerRequest {
 	linkLabel?: string | null;
 }
 
-export interface Tag {
-	id: string;
-	slug: string;
-	name: string;
-	isActive: boolean;
-}
-
-export interface CreateTagRequest {
-	slug: string;
-	name: string;
-	isActive: boolean;
-}
-
-export interface UpdateTagRequest {
-	slug: string;
-	name: string;
-	isActive: boolean;
-}
-
 export interface PublicProfile {
 	username: string;
 	displayName: string;
@@ -153,7 +134,6 @@ export interface PublicQuizSummaryListItem {
 	coverImageThumbUrl?: string | null;
 	coverImageAuthor?: string | null;
 	coverImageAuthorUrl?: string | null;
-	tags: Tag[];
 }
 
 // Song
@@ -246,7 +226,6 @@ export interface Quiz {
 	coverImageAuthorUrl?: string | null;
 	regenerationsUsed?: number;
 	regenerationCap?: number;
-	tags?: Tag[];
 	ratingAverage?: number | null;
 	ratingCount?: number;
 	favoriteCount?: number;
@@ -284,7 +263,6 @@ export interface PublicQuizSummary {
 	coverImageThumbUrl?: string | null;
 	coverImageAuthor?: string | null;
 	coverImageAuthorUrl?: string | null;
-	tags?: Tag[];
 	ratingAverage?: number | null;
 	ratingCount?: number;
 	favoriteCount?: number;
@@ -306,7 +284,6 @@ export interface GetPublicQuizzesParams {
 	page?: number;
 	pageSize?: number;
 	search?: string;
-	tagIds?: string[];
 	sort?: PublicQuizSort;
 }
 
@@ -459,8 +436,6 @@ export interface UpdateQuizRequest {
 	description: string;
 	decisiveQuestion: string;
 	decisiveAnswer: string;
-	/** When set, replaces the quiz's tag set with these tag IDs. Pass undefined to leave unchanged. */
-	tagIds?: string[];
 }
 
 // Admin Quiz Summary (all quizzes listing)

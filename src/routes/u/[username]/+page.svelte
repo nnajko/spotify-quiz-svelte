@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { estimateSoloMinutes } from '$lib/utils/quiz-duration';
 	import { onMount } from 'svelte';
 	import { t, locale } from '$lib/i18n';
 	import { getPublicProfile } from '$lib/api/users';
@@ -129,7 +130,7 @@
 				{:else}
 					<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
 						{#each profile.quizzes as quiz (quiz.id)}
-							<Card.Root class="flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
+							<Card.Root class="flex flex-col overflow-hidden pt-0 transition-shadow hover:shadow-lg">
 								<div class="relative aspect-[16/9] w-full overflow-hidden bg-muted">
 									{#if quiz.coverImageThumbUrl}
 										<img
@@ -151,18 +152,12 @@
 									<Card.Description class="line-clamp-2">{quiz.description}</Card.Description>
 								</Card.Header>
 								<Card.Content class="flex-1">
-									<div class="flex flex-wrap gap-2 text-sm text-muted-foreground">
-										<span>{$t('explore.sections', { values: { count: quiz.sectionCount } })}</span>
-										<span>-</span>
-										<span>{$t('explore.questions', { values: { count: quiz.questionCount } })}</span>
-									</div>
-									{#if quiz.tags && quiz.tags.length > 0}
-										<div class="mt-2 flex flex-wrap gap-1">
-											{#each quiz.tags as tag (tag.id)}
-												<Badge variant="secondary" class="text-[10px]">{tag.name}</Badge>
-											{/each}
-										</div>
-									{/if}
+									<p class="text-sm text-muted-foreground">
+										{$t('ux.quizPage.songs', { values: { count: quiz.questionCount } })}
+										{#if quiz.questionCount > 0}
+											· {$t('quizLength.soloShort', { values: { solo: estimateSoloMinutes(quiz.questionCount) } })}
+										{/if}
+									</p>
 									<div class="mt-3 flex justify-end">
 										<Badge variant="outline" class="gap-1 text-xs">
 											<Calendar class="h-3 w-3" />
@@ -173,7 +168,7 @@
 								<Card.Footer>
 									<Button href="/quiz/{quiz.id}" class="w-full">
 										<Play class="mr-2 h-4 w-4" />
-										{$t('explore.playNow')}
+										{$t('explore.play')}
 									</Button>
 								</Card.Footer>
 							</Card.Root>

@@ -82,9 +82,12 @@
 			"notFoundMessage": "Quizet finns inte eller är inte publicerat längre.",
 			"exploreOthers": "Utforska andra quiz",
 			"createdBy": "Skapat av",
-			"playNow": "Spela nu",
-			"host": "Var värd för en grupp",
-			"hostShort": "Var värd"
+			"host": "Kör quizkväll",
+			"playSolo": "Spela själv",
+			"playSoloHint": "Direkt här i webbläsaren, en låt i taget.",
+			"hostHint": "Visa på TV:n – alla svarar i mobilen.",
+			"songs": "{count, plural, one {# låt} other {# låtar}}",
+			"print": "Skriv ut"
 		},
 		"results": {
 			"correct": "Rätt",
@@ -106,9 +109,6 @@
 			"failedTitle": "Quizet kunde inte skapas",
 			"failedDescription": "Något gick fel under genereringen. Krediten har lämnats tillbaka – försök gärna igen.",
 			"stepsLabel": "Förlopp",
-			"step1": "Hämtar låtar",
-			"step2": "Skriver frågor",
-			"step3": "Klart",
 			"current": "pågår",
 			"estimate": "Cirka {minutes} min kvar",
 			"almostDone": "Nästan klart…"
@@ -128,11 +128,10 @@
 			"undone": "Den tidigare frågan är återställd.",
 			"lockedTitle": "Quizet granskas",
 			"lockedPending": "Du kan inte redigera quizet medan det granskas. Dra tillbaka det för att göra ändringar och skicka sedan in det igen.",
-			"withdrawToEdit": "Dra tillbaka och redigera",
 			"approvedEditNotice": "Quizet är publicerat. Om du ändrar innehållet skickas det för ny granskning och döljs tills det har godkänts igen.",
 			"regenRemaining": "Omgenereringar kvar: {count}",
-			"moveSectionUp": "Flytta delen uppåt",
-			"moveSectionDown": "Flytta delen nedåt",
+			"moveSectionUp": "Flytta omgången uppåt",
+			"moveSectionDown": "Flytta omgången nedåt",
 			"moveQuestionUp": "Flytta frågan uppåt",
 			"moveQuestionDown": "Flytta frågan nedåt"
 		},
@@ -145,27 +144,6 @@
 			"hideQr": "Dölj QR-kod",
 			"qrAlt": "QR-kod som öppnar quizet",
 			"qrHint": "Skanna med mobilkameran för att öppna quizet."
-		},
-		"landing": {
-			"tryDaily": "Prova dagens utmaning",
-			"demoTitle": "Så ser ett musikquiz ut",
-			"demoDescription": "Du lyssnar på ett 30-sekundersklipp, gissar artisten och svarar på en fråga om låten. Spela själv, eller låt alla svara i mobilen när du är värd.",
-			"demoPoint1": "Frågor om artister, album, årtal och låttexter",
-			"demoPoint2": "Rättning direkt – stavfel i artistnamn är okej",
-			"demoPoint3": "Fungerar på mobil, dator och tv-skärm",
-			"demoSection": "Del 1 · 80-talshits",
-			"demoProgress": "Fråga 3 av 10",
-			"demoArtistLabel": "Vem är artisten?",
-			"demoArtistValue": "Roxette",
-			"demoQuestion": "Vilket år släpptes låten?",
-			"demoAnswerPlaceholder": "Skriv ditt svar…",
-			"demoCaption": "Exempel på en fråga i Quizlas",
-			"forEveryoneTitle": "Låtquiz och musikfrågor för alla",
-			"forEveryoneBody": "Oavsett om du vill testa dina musikkunskaper på bussen eller hålla ett pubquiz med vänner finns det något att spela – helt gratis, utan konto.",
-			"exploreLinkTitle": "Utforska färdiga musikquiz",
-			"exploreLinkBody": "Spela quiz som andra har skapat – från 80-talshits till dagens topplistor.",
-			"dailyLinkTitle": "Dagens utmaning",
-			"dailyLinkBody": "Fem låtar, samma för alla. Gissa artist och titel och jämför ditt resultat."
 		}
 	},
 	"live": {
@@ -196,7 +174,6 @@
 			"listen": "Lyssna på låten från värdens högtalare",
 			"artistLabel": "Vem framför låten?",
 			"artistPlaceholder": "Artist",
-			"answerLabel": "Ditt svar",
 			"answerPlaceholder": "Svar",
 			"submit": "Skicka svar",
 			"submitting": "Skickar…",
@@ -205,9 +182,7 @@
 			"answeredWaiting": "Vänta på att värden visar facit.",
 			"correct": "Rätt",
 			"wrong": "Fel",
-			"yourAnswer": "Ditt svar",
 			"noAnswer": "Inget svar",
-			"correctAnswer": "Rätt svar",
 			"artist": "Artist",
 			"answer": "Svar",
 			"points": "+{points} poäng",
@@ -236,7 +211,6 @@
 			"singleDescription": "Visa frågorna på en skärm. Alla skriver svar på papper.",
 			"phoneTitle": "Med mobiler",
 			"phoneDescription": "Alla svarar på sina mobiler och poängen räknas automatiskt.",
-			"phoneBadge": "Mobilspel",
 			"phoneLoginRequired": "Logga in för att starta ett mobilspel.",
 			"login": "Logga in",
 			"teamMode": "Spela i lag",
@@ -245,12 +219,10 @@
 			"teamNameLabel": "Namn på lag {number}",
 			"addTeam": "Lägg till lag",
 			"removeTeam": "Ta bort {team}",
-			"createGame": "Skapa spel",
 			"creating": "Skapar spel…",
 			"joinAt": "Gå till {url}",
 			"orScan": "eller skanna QR-koden",
 			"qrAlt": "QR-kod för att gå med i spelet",
-			"code": "Kod",
 			"playersJoined": "{count, plural, =0 {Inga spelare ännu} one {# spelare} other {# spelare}}",
 			"waitingForPlayers": "Väntar på spelare…",
 			"start": "Starta quizet",
@@ -295,8 +267,7 @@
 			"backToSummary": "Visa alla svar",
 			"artistLabel": "Artist",
 			"questionLabel": "Fråga",
-			"revealedArtist": "Artist",
-			"revealedAnswer": "Svar"
+			"revealedArtist": "Artist"
 		},
 		"errors": {
 			"notFound": "Hittade inget spel med den koden.",
@@ -324,23 +295,17 @@
 	},
 	"common": {
 		"brand": "Quizlas",
-		"loading": "Laddar...",
 		"cancel": "Avbryt",
 		"delete": "Radera",
 		"deleting": "Raderar...",
 		"save": "Spara",
 		"close": "Stäng",
-		"back": "Tillbaka",
-		"next": "Nästa",
-		"view": "Visa",
 		"preview": "Förhandsgranska",
 		"share": "Dela",
 		"search": "Sök",
 		"goHome": "Gå till startsidan",
-		"goBack": "Gå tillbaka",
 		"tryAgain": "Försök igen",
 		"getStarted": "Kom igång",
-		"learnMore": "Läs mer",
 		"photoBy": "Foto av ",
 		"onUnsplash": " på Unsplash",
 		"skipToContent": "Hoppa till huvudinnehåll",
@@ -350,7 +315,6 @@
 		"expandMessage": "Expandera meddelande",
 		"collapseMessage": "Dölj meddelande",
 		"searchQuizzes": "Sök quiz",
-		"searchTracks": "Sök låtar",
 		"userMenu": "Användarmeny",
 		"unreadMessages": "{count} olästa meddelanden",
 		"confirm": "Bekräfta",
@@ -364,9 +328,7 @@
 		}
 	},
 	"nav": {
-		"dashboard": "Kontrollpanel",
-		"songs": "Låtar",
-		"quizzes": "Quiz",
+		"dashboard": "Översikt",
 		"favorites": "Favoriter",
 		"explore": "Utforska",
 		"quickPlay": "Snabbspel",
@@ -393,13 +355,11 @@
 		},
 		"credits": {
 			"label": "krediter",
-			"tooltip": "Dina krediter för generering"
+			"tooltip": "1 kredit = 1 nytt quiz"
 		}
 	},
 	"language": {
-		"label": "Språk",
-		"en": "English",
-		"sv": "Svenska"
+		"label": "Språk"
 	},
 	"landing": {
 		"pageTitle": "Musikquiz av din spellista – quizkväll eller spela själv",
@@ -444,8 +404,7 @@
 					"answer": "Absolut! Dela ditt musikquiz med en länk. Dina vänner behöver inget konto för att spela – perfekt inför quizkvällen eller festen."
 				}
 			]
-		},
-		"footer": "Skapad av Niklas Blomqvist"
+		}
 	},
 	"home": {
 		"seoDescription": "Skapa ett musikquiz eller låtquiz av vilken spellista som helst. Kör quizkväll där alla svarar i mobilen – eller spela själv. Gratis att testa.",
@@ -571,7 +530,6 @@
 			"submitting": "Återställer...",
 			"success": "Ditt lösenord har återställts.",
 			"loginLink": "Gå till inloggning",
-			"invalidToken": "Denna återställningslänk är ogiltig eller har gått ut.",
 			"requestNewLink": "Begär en ny återställningslänk",
 			"errors": {
 				"passwordMismatch": "Lösenorden matchar inte",
@@ -616,10 +574,8 @@
 		"verifyEmail": {
 			"pageTitle": "Verifiera e-post - Quizlas",
 			"title": "E-postverifiering",
-			"description": "Verifierar din e-postadress",
 			"verifying": "Verifierar din e-postadress...",
 			"success": "Din e-post har verifierats! Du kan nu logga in.",
-			"loginLink": "Gå till inloggning",
 			"invalidToken": "Denna verifieringslänk är ogiltig. Begär en ny.",
 			"expiredToken": "Denna verifieringslänk har gått ut. Begär en ny.",
 			"requestNewLink": "Begär en ny verifieringslänk",
@@ -627,14 +583,10 @@
 		}
 	},
 	"dashboard": {
-		"pageTitle": "Kontrollpanel - Quizlas",
+		"pageTitle": "Översikt - Quizlas",
 		"greeting": "Välkommen tillbaka, {firstName}!",
-		"description": "Skapa fantastiska musikquiz med AI-genererade frågor.",
 		"credits": {
 			"title": "Dina krediter",
-			"available": "{count, plural, one {# kredit} other {# krediter}} tillgängliga",
-			"noCredits": "Inga krediter tillgängliga",
-			"expiresAt": "Går ut {date}",
 			"grantedAt": "{date}",
 			"source": {
 				"registration_bonus": "Välkomstbonus",
@@ -643,7 +595,8 @@
 				"refund": "Återbetald"
 			},
 			"rateLimit": "Nästa generering tillgänglig om {minutes} minuter",
-			"buyMore": "Skaffa fler krediter"
+			"buyMore": "Skaffa fler krediter",
+			"explainer": "1 kredit = 1 nytt quiz. Att spela är alltid gratis."
 		},
 		"profileLink": {
 			"title": "Offentlig profil",
@@ -652,29 +605,12 @@
 			"descriptionSet": "Din offentliga profil finns på /u/{username}.",
 			"descriptionUnset": "Välj ett användarnamn i inställningarna för att publicera en offentlig profil med dina godkända quiz."
 		},
-		"gettingStarted": {
-			"title": "Kom igång",
-			"description": "Följ dessa steg för att skapa ditt första quiz",
-			"steps": {
-				"connect": {
-					"title": "Hitta en Spotify-spellista",
-					"description": "Välj valfri publik Spotify-spellista med låtar du vill skapa ett quiz på."
-				},
-				"select": {
-					"title": "Klistra in spellistans länk",
-					"description": "Öppna Spotify, kopiera delningslänken till spellistan, och klistra in den på sidan för nytt quiz."
-				},
-				"generate": {
-					"title": "Generera frågor",
-					"description": "Vår AI skapar engagerande frågor om varje låt."
-				},
-				"share": {
-					"title": "Dela och spela",
-					"description": "Få en delbar länk och låt dina vänner testa sin musikkunskap!"
-				}
-			},
-			"button": "Skapa ditt första quiz",
-			"guideButton": "Läs hela guiden"
+		"recent": {
+			"title": "Dina senaste quiz",
+			"all": "Alla mina quiz"
+		},
+		"firstSteps": {
+			"guide": "Läs guiden"
 		},
 		"deleteAccount": {
 			"title": "Riskzon",
@@ -688,7 +624,7 @@
 				"item1": "Din profil och kontoinformation",
 				"item2": "Alla quiz du har skapat",
 				"item3": "Eventuella kvarvarande krediter",
-				"item4": "Din Spotify-anslutningsdata",
+				"item4": "Dina favoriter, betyg och spelresultat",
 				"confirm": "Ja, radera mitt konto"
 			},
 			"toast": {
@@ -698,14 +634,14 @@
 		}
 	},
 	"quizzes": {
-		"pageTitle": "Quiz - Quizlas",
-		"title": "Quiz",
-		"description": "Skapa och hantera dina musikquiz.",
+		"pageTitle": "Mina quiz - Quizlas",
+		"title": "Mina quiz",
+		"description": "Spela själv, kör quizkväll eller ändra dina quiz.",
 		"createButton": "Skapa quiz",
 		"searchPlaceholder": "Sök quiz...",
 		"empty": {
 			"title": "Inga quiz ännu",
-			"description": "Skapa ditt första quiz genom att importera en Spotify-spellista och låta AI generera frågor.",
+			"description": "Klistra in en länk till en Spotify-spellista så gör vi ett musikquiz av den på ett par minuter.",
 			"button": "Skapa ditt första quiz"
 		},
 		"noResults": {
@@ -722,8 +658,6 @@
 			"refundNotice": "Om genereringen misslyckas återbetalas din kredit automatiskt — det kan ta upp till 30 minuter."
 		},
 		"count": "{current} av {total} quiz",
-		"section": "{count, plural, one {# sektion} other {# sektioner}}",
-		"question": "{count, plural, one {# fråga} other {# frågor}}",
 		"deleteDialog": {
 			"title": "Radera quiz",
 			"description": "Är du säker på att du vill radera \"{title}\"? Denna åtgärd kan inte ångras."
@@ -739,13 +673,13 @@
 			"linkCopied": "Länk kopierad till urklipp"
 		},
 		"card": {
-			"play": "Spela"
+			"more": "Fler val",
+			"edit": "Redigera frågorna",
+			"publicPage": "Visa quizsidan"
 		}
 	},
 	"quizCreate": {
 		"pageTitle": "Skapa quiz - Quizlas",
-		"title": "Skapa nytt quiz",
-		"description": "Klistra in en länk till en publik Spotify-spellista så genererar AI:n quizfrågor om låtarna.",
 		"credits": {
 			"required": "1 kredit krävs",
 			"available": "{count} kredit(er) tillgängliga",
@@ -760,17 +694,12 @@
 			"freeBody": "Köp krediter för att skapa större quiz med upp till 25 låtar."
 		},
 		"playlistInput": {
-			"title": "Välj en Spotify-spellista",
-			"description": "Klistra in en länk till en publik Spotify-spellista. Vi hämtar låtarna och genererar ett quiz från dem.",
-			"label": "Spotify-spellistans URL",
 			"placeholder": "https://open.spotify.com/playlist/...",
-			"hint": "Upp till {count} slumpmässiga låtar från spellistan används för quizet.",
 			"ownedHint": "Spotifys egna spellistor (t.ex. Topplistan, Discover Weekly och Daily Mix) fungerar inte – kopiera låtarna till en egen spellista.",
 			"publicTipTitle": "Tips: spellistan måste vara publik",
 			"publicTipBody": "Om din spellista är privat kan du tillfälligt göra den publik i Spotify (högerklicka → Dela → Gör offentlig), generera quizet och sedan ändra tillbaka."
 		},
 		"preview": {
-			"continue": "Fortsätt",
 			"loading": "Läser spellistan...",
 			"error": "Kunde inte läsa spellistan"
 		},
@@ -787,14 +716,7 @@
 			"minimum": "Välj minst {min} låtar"
 		},
 		"confirm": {
-			"title": "Ser det bra ut?",
-			"description": "Vi hittade {count, plural, one {# låt} other {# låtar}} i den här spellistan.",
-			"sampleHeading": "Förhandsgranskning",
-			"showSample": "Visa första låtarna",
-			"hideSample": "Dölj första låtarna",
 			"andMore": "...och {count} till",
-			"back": "Tillbaka",
-			"generate": "Generera quiz ({count} låtar)",
 			"few": {
 				"title": "Kort spellista",
 				"description": "Bara {count, plural, one {# låt hittades} other {# låtar hittades}}. Ditt quiz blir kort — det funkar fortfarande, men en större spellista ger ett längre spel."
@@ -802,26 +724,13 @@
 			"tooFew": {
 				"title": "För få låtar",
 				"description": "Bara {count, plural, one {# låt hittades} other {# låtar hittades}}. Vi behöver minst {min} låtar för att generera ett quiz. Välj en annan spellista eller lägg till fler låtar."
-			},
-			"sampling": {
-				"title": "Vi väljer {sample} slumpmässiga låtar",
-				"description": "Den här spellistan har {total} låtar. För att hålla quizet en lagom längd väljer vi slumpmässigt {sample} av dem."
 			}
 		},
 		"generate": {
-			"buttonSimple": "Generera quiz",
-			"loadingTitle": "Genererar ditt quiz",
-			"doneTitle": "Generering startad",
-			"goToQuizzes": "Gå till quiz",
 			"invalidUrl": "Det ser inte ut som en giltig Spotify-spellistlänk."
-		},
-		"progress": {
-			"generating": "Genererar quiz med AI...",
-			"done": "Generering startad!"
 		},
 		"toast": {
 			"started": "Generering startad",
-			"startedDescription": "Ditt quiz genereras. Detta kan ta några minuter.",
 			"generateError": "Kunde inte generera quiz",
 			"error": "Ett fel uppstod vid generering"
 		}
@@ -837,41 +746,29 @@
 		},
 		"answer": "Svar:",
 		"sections": {
-			"title": "Sektioner",
-			"empty": "Inga sektioner i detta quiz ännu.",
-			"tab": "Sektion {number}: {title}",
-			"noQuestions": "Inga frågor i denna sektion."
-		},
-		"visibility": {
-			"label": "Synlighet",
-			"public": "Publikt",
-			"private": "Privat",
-			"publicDescription": "Vem som helst kan hitta och spela detta quiz",
-			"privateDescription": "Endast du och personer med länken har åtkomst",
-			"makePublic": "Gör publikt",
-			"makePrivate": "Gör privat",
-			"updating": "Uppdaterar...",
-			"updated": "Quizets synlighet uppdaterad",
-			"updateError": "Kunde inte uppdatera synlighet"
+			"title": "Omgångar",
+			"empty": "Inga omgångar i detta quiz ännu.",
+			"tab": "Omgång {number}: {title}",
+			"noQuestions": "Inga frågor i den här omgången."
 		},
 		"publicationStatus": {
 			"label": "Status",
-			"draft": "Utkast",
-			"pendingApproval": "Väntar på godkännande",
-			"approved": "Publicerat",
-			"rejected": "Avvisat",
-			"draftDescription": "Detta quiz är privat",
-			"pendingDescription": "Väntar på admin-granskning",
-			"approvedDescription": "Synligt för alla",
-			"rejectedDescription": "Kan inte publiceras"
+			"draft": "Privat",
+			"pendingApproval": "Granskas",
+			"approved": "Publik",
+			"rejected": "Inte godkänt",
+			"draftDescription": "Bara du kan se och spela quizet",
+			"pendingDescription": "Vi granskar quizet innan det blir publikt",
+			"approvedDescription": "Alla med länken kan spela – och det syns under Utforska",
+			"rejectedDescription": "Quizet kan inte bli publikt"
 		},
 		"actions": {
-			"submitForApproval": "Skicka för godkännande",
-			"withdrawSubmission": "Dra tillbaka inskickning",
+			"submitForApproval": "Gör publik",
+			"withdrawSubmission": "Avbryt granskningen",
 			"submitting": "Skickar...",
 			"withdrawing": "Drar tillbaka...",
-			"submitted": "Quiz skickat för godkännande",
-			"withdrawn": "Inskickning tillbakadragen",
+			"submitted": "Skickat för granskning – quizet blir publikt när det är godkänt",
+			"withdrawn": "Granskningen avbruten",
 			"submitError": "Kunde inte skicka quiz",
 			"withdrawError": "Kunde inte dra tillbaka inskickning",
 			"analytics": "Statistik"
@@ -891,8 +788,8 @@
 				"description": "Uppdatera quizets detaljer"
 			},
 			"section": {
-				"title": "Redigera sektion",
-				"description": "Uppdatera sektionens detaljer"
+				"title": "Redigera omgång",
+				"description": "Uppdatera omgångens detaljer"
 			},
 			"question": {
 				"title": "Redigera fråga",
@@ -910,62 +807,41 @@
 				"question": "Fråga",
 				"questionPlaceholder": "Ange frågan",
 				"answer": "Svar",
-				"answerPlaceholder": "Ange svaret",
-				"sectionTitle": "Sektionens titel",
-				"sectionDescription": "Sektionens beskrivning",
-				"tagsLabel": "Taggar ({selected}/{max})"
+				"answerPlaceholder": "Ange svaret"
 			},
 			"save": "Spara ändringar",
-			"saving": "Sparar...",
-			"disabled": "Redigering är inaktiverad medan quizet väntar på godkännande eller är publicerat"
+			"saving": "Sparar..."
 		},
 		"editor": {
-			"addSection": "Lägg till sektion",
-			"addQuestion": "Lägg till fråga",
-			"deleteSection": "Ta bort sektion",
+			"deleteSection": "Ta bort omgång",
 			"deleteQuestion": "Ta bort fråga",
 			"regenerate": "Generera om ({remaining} kvar)",
 			"regenLimitTooltip": "Du har använt alla {cap} omgenereringar för det här quizet",
-			"regenCounter": "Omgens: {used}/{cap}",
 			"regenTooltip": "Antal gratis omgenereringar du använt på det här quizet (max {cap})",
-			"addSectionDialog": {
-				"title": "Lägg till en sektion",
-				"description": "Sektioner grupperar relaterade frågor i ditt quiz.",
-				"create": "Skapa sektion"
-			},
 			"deleteSectionDialog": {
-				"title": "Ta bort den här sektionen?",
+				"title": "Ta bort den här omgången?",
 				"description": "Detta tar permanent bort \"{title}\" och alla dess frågor från quizet."
-			},
-			"addQuestionDialog": {
-				"title": "Lägg till en fråga",
-				"description": "Klistra in en Spotify-låtlänk så skriver AI:n en fråga som passar i den här sektionen.",
-				"urlLabel": "Spotify-låtlänk",
-				"hint": "Öppna Spotify, hitta en låt, klicka ⋯ → Dela → Kopiera länk till låt.",
-				"create": "Generera fråga"
 			},
 			"deleteQuestionDialog": {
 				"title": "Ta bort den här frågan?",
-				"description": "Detta tar permanent bort frågan från sektionen."
+				"description": "Detta tar permanent bort frågan från omgången."
 			}
 		},
 		"toast": {
 			"quizUpdated": "Quiz uppdaterat",
-			"sectionUpdated": "Sektion uppdaterad",
+			"sectionUpdated": "Omgång uppdaterad",
 			"questionUpdated": "Fråga uppdaterad",
 			"updateError": "Kunde inte uppdatera",
-			"sectionAdded": "Sektion tillagd",
-			"addSectionError": "Kunde inte lägga till sektion",
-			"sectionDeleted": "Sektion borttagen",
-			"deleteSectionError": "Kunde inte ta bort sektion",
-			"questionAdded": "Fråga tillagd",
-			"addQuestionError": "Kunde inte lägga till fråga",
+			"sectionDeleted": "Omgång borttagen",
+			"deleteSectionError": "Kunde inte ta bort omgång",
 			"questionDeleted": "Fråga borttagen",
 			"deleteQuestionError": "Kunde inte ta bort fråga",
 			"regenerated": "Fråga genererad om",
 			"regenerateError": "Kunde inte generera om frågan",
-			"reorderError": "Kunde inte spara ny ordning",
-			"invalidTrackUrl": "Det ser inte ut som en giltig Spotify-låtlänk"
+			"reorderError": "Kunde inte spara ny ordning"
+		},
+		"publish": {
+			"draftHint": "Gör det publikt så kan alla hitta och spela det under Utforska. Vi granskar det först."
 		}
 	},
 	"songs": {
@@ -973,27 +849,13 @@
 		"title": "Låtar",
 		"description": "Hantera dina importerade låtar och deras frågor.",
 		"searchPlaceholder": "Sök låtar...",
-		"empty": {
-			"title": "Inga låtar ännu",
-			"description": "Importera låtar från Spotify för att komma igång. Skapa ett quiz för att automatiskt importera låtar från en spellista.",
-			"button": "Skapa ett quiz"
-		},
-		"noResults": {
-			"title": "Inga resultat hittades",
-			"description": "Försök med en annan sökterm."
-		},
 		"table": {
 			"title": "Titel",
 			"artist": "Artist",
 			"album": "Album",
 			"year": "År"
 		},
-		"openInSpotify": "Öppna i Spotify",
 		"count": "{current} av {total} låtar",
-		"deleteDialog": {
-			"title": "Radera låt",
-			"description": "Är du säker på att du vill radera \"{title}\" av {artist}? Detta raderar även alla tillhörande frågor."
-		},
 		"toast": {
 			"loadError": "Kunde inte ladda låtar",
 			"deleted": "Låt raderad",
@@ -1005,17 +867,6 @@
 		"pageTitleLoading": "Laddar quiz - Quizlas",
 		"notFound": {
 			"title": "Quiz hittades inte"
-		},
-		"modeSelection": {
-			"title": "Hur vill du spela?",
-			"playSolo": {
-				"title": "Spela ensam",
-				"description": "Svara på frågor själv och testa din musikkunskap"
-			},
-			"hostGroup": {
-				"title": "Var värd för grupp",
-				"description": "Styr quizet för deltagare i rummet"
-			}
 		}
 	},
 	"play": {
@@ -1025,14 +876,7 @@
 			"title": "Quiz hittades inte"
 		},
 		"intro": {
-			"spotify": {
-				"label": "Lyssna på Spotify",
-				"connected": "Ansluten - hör låtarna medan du spelar!",
-				"notConnected": "Anslut för att höra låtar under quizet (Premium krävs)",
-				"connectButton": "Anslut",
-				"connectedBadge": "Ansluten"
-			},
-			"sections": "Sektioner",
+			"sections": "Omgångar",
 			"startButton": "Starta quiz"
 		},
 		"sectionIntro": {
@@ -1043,7 +887,7 @@
 		"game": {
 			"questionOf": "Fråga {current} av {total}",
 			"complete": "{percent}% klart",
-			"section": "Sektion {number}: {title}",
+			"section": "Omgång {number}: {title}",
 			"answerPlaceholder": "Skriv ditt svar...",
 			"artistLabel": "Vem är artisten / bandet?",
 			"artistPlaceholder": "Artist eller bandnamn...",
@@ -1055,7 +899,6 @@
 			"correctAnswer": "Rätt svar:",
 			"yourArtist": "Din artist:",
 			"correctArtist": "Rätt artist:",
-			"seeResults": "Se resultat",
 			"nextQuestion": "Nästa fråga"
 		},
 		"decisive": {
@@ -1090,7 +933,7 @@
 		"review": {
 			"title": "Granska svar",
 			"description": "Se hur det gick på varje fråga",
-			"section": "Sektion {number}",
+			"section": "Omgång {number}",
 			"yourAnswer": "Ditt svar:",
 			"noAnswer": "(inget svar)",
 			"correctAnswer": "Rätt svar:",
@@ -1121,7 +964,7 @@
 			"title": "Quiz hittades inte"
 		},
 		"intro": {
-			"title": "Var värd för quiz",
+			"title": "Kör quizkväll",
 			"description": "Styr quizet för din grupp. Deltagarna skriver svar på papper.",
 			"playbackOption": "Hur vill du spela låtar?",
 			"spotifyPremium": {
@@ -1132,7 +975,7 @@
 				"title": "Använd Spotify-länkar",
 				"description": "Öppna låtar i Spotify-appen på din enhet"
 			},
-			"sections": "Sektioner",
+			"sections": "Omgångar",
 			"startButton": "Starta som värd",
 			"spotify": {
 				"label": "Spotify-anslutning",
@@ -1149,7 +992,7 @@
 		},
 		"game": {
 			"questionOf": "Fråga {current} av {total}",
-			"section": "Sektion {number}: {title}",
+			"section": "Omgång {number}: {title}",
 			"revealAnswer": "Visa svar",
 			"nextQuestion": "Nästa fråga",
 			"finishQuiz": "Avsluta quiz",
@@ -1189,7 +1032,7 @@
 			"artist": "Artist",
 			"song": "Låt",
 			"play": "Spela",
-			"hostAgain": "Var värd igen",
+			"hostAgain": "Kör igen",
 			"backToQuiz": "Tillbaka till quiz",
 			"shareQuiz": "Dela quiz",
 			"export": "Exportera svar",
@@ -1200,24 +1043,6 @@
 		}
 	},
 	"spotify": {
-		"callback": {
-			"pageTitle": "Ansluter till Spotify - Quizlas",
-			"connecting": {
-				"title": "Ansluter till Spotify",
-				"description": "Vänta medan vi slutför auktoriseringen..."
-			},
-			"success": {
-				"title": "Ansluten!",
-				"description": "Spotify ansluten. Omdirigerar..."
-			},
-			"error": {
-				"title": "Anslutningen misslyckades",
-				"accessDenied": "Du nekade åtkomst till Spotify. Försök igen.",
-				"generic": "Spotify-auktorisering misslyckades: {error}",
-				"noCode": "Ingen auktoriseringskod mottagen från Spotify.",
-				"failed": "Kunde inte slutföra Spotify-auktorisering. Försök igen."
-			}
-		},
 		"player": {
 			"pause": "Pausa",
 			"playSong": "Spela smakprov",
@@ -1226,27 +1051,14 @@
 			"openInSpotify": "Öppna i Spotify",
 			"noPreview": "Inget smakprov tillgängligt",
 			"noTrack": "Ingen låt vald"
-		},
-		"errors": {
-			"sdkLoad": "Kunde inte ladda Spotify SDK",
-			"noToken": "Ingen Spotify-token tillgänglig. Anslut ditt Spotify-konto.",
-			"playerName": "Quizlas Player",
-			"initialization": "Initieringsfel: {message}",
-			"authentication": "Autentiseringsfel: {message}. Återanslut ditt Spotify-konto.",
-			"account": "Kontofel: {message}. Spotify Premium krävs.",
-			"playback": "Uppspelningsfel: {message}",
-			"connect": "Kunde inte ansluta till Spotify",
-			"initPlayer": "Kunde inte initiera Spotify-spelaren",
-			"notReady": "Spelaren är inte redo. Anslut ditt Spotify-konto.",
-			"playTrack": "Kunde inte spela låt"
 		}
 	},
 	"credits": {
 		"buy": {
 			"pageTitle": "Köp krediter - Quizlas",
 			"title": "Köp krediter",
-			"subtitle": "Köp krediter för att generera fler quiz",
-			"backToDashboard": "Tillbaka till kontrollpanelen",
+			"subtitle": "1 kredit = 1 nytt quiz. Att spela är alltid gratis.",
+			"backToDashboard": "Tillbaka till översikten",
 			"currentBalance": "{count, plural, one {# kredit} other {# krediter}} tillgängliga",
 			"bestValue": "Mest lönsam",
 			"savePercent": "Spara {percent}%",
@@ -1273,7 +1085,7 @@
 			"description": "Dina krediter har lagts till på ditt konto.",
 			"newBalance": "Ditt nya saldo",
 			"createQuiz": "Skapa ett quiz",
-			"backToDashboard": "Tillbaka till kontrollpanelen"
+			"backToDashboard": "Tillbaka till översikten"
 		},
 		"cancel": {
 			"pageTitle": "Betalning avbruten - Quizlas",
@@ -1281,7 +1093,7 @@
 			"description": "Din betalning avbröts. Inga debiteringar gjordes.",
 			"noCharge": "Om du upplevde problem, försök igen eller kontakta support.",
 			"tryAgain": "Försök igen",
-			"backToDashboard": "Tillbaka till kontrollpanelen"
+			"backToDashboard": "Tillbaka till översikten"
 		}
 	},
 	"settings": {
@@ -1337,13 +1149,6 @@
 			}
 		}
 	},
-	"api": {
-		"errors": {
-			"sessionExpired": "Sessionen har gått ut. Logga in igen.",
-			"requestFailed": "Begäran misslyckades med status {status}",
-			"networkError": "Nätverksfel uppstod"
-		}
-	},
 	"contact": {
 		"pageTitle": "Kontakta oss - Quizlas",
 		"title": "Hör av dig",
@@ -1362,10 +1167,6 @@
 		"nav": {
 			"title": "Admin",
 			"dashboard": "Kontrollpanel",
-			"users": "Användare",
-			"messages": "Meddelanden",
-			"approvals": "Godkännanden",
-			"pendingQuizzes": "Pågående quiz",
 			"reengagement": "Återaktivering",
 			"daily": "Dagens utmaning",
 			"backToApp": "Tillbaka till appen",
@@ -1375,15 +1176,6 @@
 			"pageTitle": "Admin-kontrollpanel - Quizlas",
 			"title": "Admin-kontrollpanel",
 			"description": "Hantera användare, quiz och systemoperationer.",
-			"stats": {
-				"totalUsers": "Totalt antal användare",
-				"pendingJobs": "Pågående jobb",
-				"pendingApprovals": "Väntar på godkännande",
-				"publicQuizzes": "Publika quiz",
-				"unreadMessages": "Olästa meddelanden"
-			},
-			"needsAttention": "!",
-			"new": "Ny",
 			"quickLinks": "Snabblänkar",
 			"links": {
 				"reengagement": {
@@ -1422,47 +1214,10 @@
 					"title": "Banners",
 					"description": "Hantera webbplatsbanners"
 				},
-				"tags": {
-					"title": "Taggar",
-					"description": "Hantera taxonomin som används för att filtrera /explore"
-				},
 				"reports": {
 					"title": "Rapporter",
 					"description": "Fel och olämpligt innehåll som spelare har rapporterat"
 				}
-			}
-		},
-		"tags": {
-			"pageTitle": "Taggar - Admin - Quizlas",
-			"title": "Taggar",
-			"description": "Kurerad taxonomi. Skapare väljer från den här listan när de märker sina quiz; besökare filtrerar /explore efter dem.",
-			"create": "Ny tagg",
-			"empty": "Inga taggar ännu — skapa en för att börja kategorisera quiz.",
-			"inactive": "Dold",
-			"field": {
-				"name": "Visningsnamn",
-				"slug": "Slug (URL-säker)",
-				"slugHint": "Bara små bokstäver, siffror och bindestreck. Används i filter-URL:er.",
-				"isActive": "Aktiv (synlig för skapare och på /explore)"
-			},
-			"createDialog": {
-				"title": "Skapa en tagg",
-				"description": "Taggar är admin-kurerade. Skapare kan välja upp till 8 aktiva taggar per quiz."
-			},
-			"editDialog": {
-				"title": "Redigera tagg"
-			},
-			"deleteDialog": {
-				"title": "Ta bort den här taggen?",
-				"description": "Detta tar permanent bort \"{name}\" och lossar den från alla quiz som använder den."
-			},
-			"toast": {
-				"created": "Tagg skapad",
-				"createError": "Kunde inte skapa tagg",
-				"updated": "Tagg uppdaterad",
-				"updateError": "Kunde inte uppdatera tagg",
-				"deleted": "Tagg borttagen",
-				"deleteError": "Kunde inte ta bort tagg"
 			}
 		},
 		"moderation": {
@@ -1549,7 +1304,6 @@
 				"UntrustedCoverImage": "Omslagsbild från okänd källa"
 			},
 			"review": {
-				"title": "AI-granskning",
 				"notReviewed": "Inte granskat ännu",
 				"confidence": "{value} % säker",
 				"reason": "Motivering",
@@ -1730,8 +1484,6 @@
 				"admin": "Admin"
 			},
 			"manageCredits": "Krediter",
-			"grantCredit": "Ge kredit",
-			"grantingCredit": "Ger...",
 			"empty": "Inga användare hittades",
 			"noResults": "Inga användare matchar din sökning",
 			"creditsModal": {
@@ -1784,7 +1536,6 @@
 			},
 			"toast": {
 				"loadError": "Kunde inte ladda användare",
-				"creditGranted": "Kredit given till {name}",
 				"creditError": "Kunde inte justera krediter",
 				"creditsAdjusted": "{name} har nu {credits} krediter",
 				"userDeleted": "{name} har raderats",
@@ -2049,9 +1800,7 @@
 				"unread": "Oläst"
 			},
 			"empty": "Inga kontaktmeddelanden",
-			"noResults": "Inga meddelanden matchar din sökning",
 			"markRead": "Markera som läst",
-			"markingRead": "Markerar...",
 			"deleteDialog": {
 				"title": "Radera meddelande",
 				"description": "Är du säker på att du vill radera detta meddelande från {email}? Denna åtgärd kan inte ångras."
@@ -2064,9 +1813,6 @@
 				"deleteError": "Kunde inte radera meddelande"
 			},
 			"pagination": {
-				"previous": "Föregående",
-				"next": "Nästa",
-				"page": "Sida {current} av {total}",
 				"showing": "Visar {start}-{end} av {total}"
 			}
 		},
@@ -2098,8 +1844,6 @@
 			"dismissedToast": "Rapporten är avfärdad",
 			"handledAt": "Hanterad {date}",
 			"pagination": "Sidor",
-			"previous": "Föregående sida",
-			"next": "Nästa sida",
 			"openBadge": "{count, plural, one {# öppen rapport} other {# öppna rapporter}}"
 		}
 	},
@@ -2113,9 +1857,6 @@
 		}
 	},
 	"seo": {
-		"landing": {
-			"description": "Skapa gratis musikquiz från dina Spotify-spellistor. AI genererar frågor automatiskt — perfekt för fester, pubquiz eller att testa din musikkunskap med vänner."
-		},
 		"login": {
 			"description": "Logga in på Quizlas för att skapa och hantera dina musikquiz."
 		},
@@ -2154,44 +1895,6 @@
 			"description": "Verifiera din e-postadress för ditt Quizlas-konto."
 		}
 	},
-	"collections": {
-		"exploreHeading": "Teman",
-		"pageTitle": "{title} – musikquiz",
-		"pageNumber": "sida {page}",
-		"fallbackDescription": "Spela musikquiz på temat {title} gratis på Quizlas.",
-		"breadcrumbHome": "Hem",
-		"breadcrumbLabel": "Brödsmulor",
-		"empty": "Det finns inga quiz i det här temat ännu.",
-		"backToExplore": "Tillbaka till alla quiz",
-		"pagination": "Sidnavigering",
-		"previousPage": "Föregående sida",
-		"nextPage": "Nästa sida",
-		"admin": {
-			"pageTitle": "Teman - Admin",
-			"title": "Teman",
-			"description": "Gör en tagg till ett utvalt tema med en egen sida under /explore/taggens-slug. Temasidor renderas på servern och syns i sökmotorer, så skriv en riktig introduktion (cirka 100–200 ord) på båda språken.",
-			"manageTags": "Hantera taggar",
-			"loadError": "Kunde inte ladda teman.",
-			"retry": "Försök igen",
-			"noTags": "Det finns inga taggar ännu. Skapa en tagg först.",
-			"featuredCount": "{count, plural, one {# utvalt tema} other {# utvalda teman}}",
-			"featured": "Tema",
-			"inactive": "Inaktiv",
-			"view": "Visa",
-			"edit": "Redigera",
-			"editTitle": "Tema: {name}",
-			"editDescription": "Adressen blir taggens slug. Inaktiva taggar visas aldrig som tema.",
-			"isCollection": "Visa som utvalt tema",
-			"isCollectionHint": "Temat visas på Utforska och får en egen sida som listar taggens godkända quiz.",
-			"titleSv": "Titel (svenska)",
-			"titleEn": "Titel (engelska)",
-			"introSv": "Introduktion (svenska)",
-			"introEn": "Introduktion (engelska)",
-			"wordCount": "{count, plural, one {# ord} other {# ord}} (rekommenderat 100–200)",
-			"sortOrder": "Sorteringsordning",
-			"saved": "Temat har sparats"
-		}
-	},
 	"print": {
 		"pageTitle": "Utskrift",
 		"back": "Tillbaka till quizet",
@@ -2220,15 +1923,13 @@
 	},
 	"explore": {
 		"pageTitle": "Gratis musikquiz – spela själv eller på quizkväll",
-		"title": "Utforska",
 		"heading": "Musikquiz att spela gratis",
 		"description": "Spela själv direkt – eller välj ett quiz och kör quizkväll där alla svarar i mobilen.",
+		"pageNumber": "sida {page}",
+		"pagination": "Sidnavigering",
 		"searchPlaceholder": "Sök quiz...",
-		"sections": "{count, plural, one {# sektion} other {# sektioner}}",
-		"questions": "{count, plural, one {# fråga} other {# frågor}}",
 		"by": "av {creator}",
 		"byPrefix": "av",
-		"playNow": "Spela nu",
 		"loadMore": "Ladda fler",
 		"loading": "Laddar quiz...",
 		"empty": "Inga publika quiz tillgängliga ännu",
@@ -2236,16 +1937,12 @@
 		"loadError": "Kunde inte ladda quiz",
 		"quizzesAvailable": "{count, plural, one {# quiz} other {# quiz}} tillgängliga",
 		"quizzesFound": "{count, plural, one {# quiz} other {# quiz}} hittade",
-		"tags": {
-			"clear": "Rensa filter",
-			"showMore": "+{count} till",
-			"showLess": "Visa färre"
-		},
 		"sort": {
 			"label": "Sortera efter",
 			"latest": "Senaste",
 			"topRated": "Högst betyg"
-		}
+		},
+		"play": "Spela"
 	},
 	"analytics": {
 		"pageTitle": "Quizstatistik - Quizlas",
@@ -2453,7 +2150,7 @@
 	},
 	"guide": {
 		"pageTitle": "Så funkar Quizlas – musikquiz själv eller på quizkväll",
-		"metaDescription": "Guide till Quizlas: skapa ett musikquiz från en Spotify-spellista, spela själv eller Dagens quiz, var värd med storbildsskärm, låt alla svara i mobilen och styr quizet med mobilen som fjärrkontroll.",
+		"metaDescription": "Guide till Quizlas: skapa ett musikquiz från en Spotify-spellista, spela själv eller Dagens quiz, kör quizkväll på storbildsskärmen, låt alla svara i mobilen och styr quizet med mobilen som fjärrkontroll.",
 		"title": "Så fungerar Quizlas",
 		"subtitle": "Allt du behöver veta för att skapa, spela och leda musikquiz – från första spellistan till fullsatt quizkväll.",
 		"toc": "På den här sidan",
@@ -2481,7 +2178,7 @@
 			},
 			"playSolo": {
 				"title": "Spela själv",
-				"body": "Öppna ett quiz och välj Spela nu. För varje låt svarar du på två saker: vem artisten är och AI:ns fråga. Spela upp det 30 sekunder långa smakprovet medan du tänker.\n\nVet du inte? Lämna fälten tomma och tryck Vet ej – hoppa över. Stavfel gör inget för artistnamn – svaren jämförs med lite tolerans. I slutet ser du din poäng och alla rätta svar."
+				"body": "Öppna ett quiz och välj Spela själv. För varje låt svarar du på två saker: vem artisten är och AI:ns fråga. Spela upp det 30 sekunder långa smakprovet medan du tänker.\n\nVet du inte? Lämna fälten tomma och tryck Vet ej – hoppa över. Stavfel gör inget för artistnamn – svaren jämförs med lite tolerans. I slutet ser du din poäng och alla rätta svar."
 			},
 			"leaderboards": {
 				"title": "Topplistor",
@@ -2492,8 +2189,8 @@
 				"body": "Varje dag finns ett nytt quiz med fem låtar – samma för alla. Gissa artist och låttitel för varje smakprov. Det första svaret gäller, och du ser direkt om du hade rätt.\n\nDu får en rad med gröna och röda rutor som du kan dela med vänner utan att avslöja svaren. Är du inloggad sparas din statistik och din svit av spelade dagar."
 			},
 			"host": {
-				"title": "Var värd på en storbildsskärm",
-				"body": "Välj Var värd på ett quiz och visa sidan på en TV eller projektor. Allt är stort nog att läsas på avstånd, och svaret blir den största texten när du visar det. Fullskärm döljer webbläsaren.\n\nDu styr med tangentbordet: mellanslag spelar och pausar låten, R eller Enter visar svaret, pilarna går framåt och bakåt, S visar poängtavlan och F växlar fullskärm.\n\nVill gästerna hellre skriva på papper? Under Skriv ut finns svarsblad för lagen och ett värdmanus med alla frågor och svar."
+				"title": "Kör quizkväll på en storbildsskärm",
+				"body": "Välj Kör quizkväll på ett quiz och visa sidan på en TV eller projektor. Allt är stort nog att läsas på avstånd, och svaret blir den största texten när du visar det. Fullskärm döljer webbläsaren.\n\nDu styr med tangentbordet: mellanslag spelar och pausar låten, R eller Enter visar svaret, pilarna går framåt och bakåt, S visar poängtavlan och F växlar fullskärm.\n\nVill gästerna hellre skriva på papper? Under Skriv ut finns svarsblad för lagen och ett värdmanus med alla frågor och svar."
 			},
 			"phoneGame": {
 				"title": "Låt alla svara i mobilen",
@@ -2580,15 +2277,12 @@
 		"scriptFailed": "Kunde inte ladda Google-inloggningen. Kontrollera att inget blockerar den och försök igen."
 	},
 	"remix": {
-		"button": "Remixa",
-		"buttonLong": "Remixa till eget quiz",
-		"remixing": "Skapar remix...",
-		"description": "Gör en egen kopia som du kan redigera. Gratis, ingen kredit behövs.",
-		"success": "Remixen är klar! Nu kan du redigera den.",
-		"failed": "Det gick inte att remixa quizet.",
-		"loginRequired": "Logga in för att remixa quizet.",
-		"remixOf": "Remix av",
-		"count": "{count, plural, one {# remix} other {# remixar}}"
+		"button": "Egen version",
+		"buttonLong": "Gör en egen version",
+		"remixing": "Skapar din version…",
+		"success": "Din version är klar – nu kan du ändra frågorna.",
+		"loginRequired": "Logga in för att göra en egen version av quizet.",
+		"remixOf": "Bygger på"
 	},
 	"apiErrors": {
 		"Spotify.PlaylistNotFound": "Spellistan kunde inte hämtas från Spotify. Kontrollera att den är publik och att länken är rätt.",
@@ -2633,8 +2327,8 @@
 		"Quiz.CannotSubmit": "Detta quiz kan inte skickas in för godkännande.",
 		"Question.NotFound": "Fråga med det angivna id:t finns inte.",
 		"Question.NotAuthorized": "Du har inte behörighet att ändra denna fråga.",
-		"Section.NotFound": "Sektion med det angivna id:t finns inte.",
-		"Section.NotAuthorized": "Du har inte behörighet att ändra denna sektion.",
+		"Section.NotFound": "Omgången finns inte.",
+		"Section.NotAuthorized": "Du har inte behörighet att ändra den här omgången.",
 		"Song.NotFound": "Låt med det angivna id:t finns inte.",
 		"Song.AlreadyExists": "En låt med denna identifierare finns redan.",
 		"Song.InvalidIdentifier": "Den angivna Spotify-spåridentifieraren är ogiltig.",
@@ -2832,9 +2526,9 @@
 		"medium": "Mellan",
 		"long": "Lång",
 		"songs": "{count} låtar",
-		"estimate": "Ca {solo} min solo · ca {guests} min med gäster.",
+		"estimate": "Ca {solo} min själv · ca {guests} min som quizkväll.",
 		"locked": "Köp krediter för att låsa upp längre quiz.",
-		"playTime": "Ca {solo} min solo · ca {guests} min med gäster",
+		"playTime": "ca {solo} min själv · ca {guests} min som quizkväll",
 		"soloShort": "ca {solo} min"
 	},
 	"flow": {
@@ -2859,11 +2553,10 @@
 			"pageTitle": "{title} är klart - Quizlas",
 			"pageTitleLoading": "Ditt quiz - Quizlas",
 			"eyebrow": "Ditt quiz är klart!",
-			"duration": "ca {guests} min med gäster · ca {solo} min solo",
 			"question": "Hur vill du spela?",
 			"recommended": "Rekommenderat",
-			"hostTitle": "Kör på TV – alla svarar i mobilen",
-			"hostBody": "Visa quizet på en stor skärm. Gästerna går med via en QR-kod och poängen räknas automatiskt.",
+			"hostTitle": "Kör quizkväll – alla svarar i mobilen",
+			"hostBody": "Visa quizet på TV:n. Gästerna går med via en QR-kod och poängen räknas automatiskt.",
 			"soloTitle": "Spela själv",
 			"soloBody": "Testa quizet direkt, en låt i taget.",
 			"shareTitle": "Dela med vänner",
@@ -2875,7 +2568,9 @@
 			"submitForReview": "Skicka in för granskning",
 			"edit": "Redigera frågorna",
 			"editHint": "Ändra frågor, svar och ordning innan ni spelar.",
-			"backToQuizzes": "Till mina quiz"
+			"backToQuizzes": "Till mina quiz",
+			"eyebrowLater": "Ditt quiz",
+			"pageTitleLater": "{title} – spela eller dela - Quizlas"
 		},
 		"host": {
 			"sizeQuestion": "Hur många är ni?",

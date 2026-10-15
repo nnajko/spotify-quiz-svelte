@@ -14,6 +14,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
+	import { estimateSoloMinutes } from '$lib/utils/quiz-duration';
 	import { Separator } from '$lib/components/ui/separator';
 	import { Progress } from '$lib/components/ui/progress';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog';
@@ -268,33 +269,32 @@
 					<Card.Description class="text-base">{quiz.description}</Card.Description>
 				</Card.Header>
 				<Card.Content>
-					<div class="flex justify-center gap-4 mb-6">
-						<Badge variant="secondary" class="text-sm py-1 px-3">
-							{$t('quizzes.section', { values: { count: quiz.sections.length } })}
-						</Badge>
-						<Badge variant="outline" class="text-sm py-1 px-3">
-							{$t('quizzes.question', { values: { count: totalQuestions } })}
-						</Badge>
-					</div>
+					<p class="text-center text-sm text-muted-foreground">
+						{$t('ux.quizPage.songs', { values: { count: totalQuestions } })} · {$t('quizLength.soloShort', {
+							values: { solo: estimateSoloMinutes(totalQuestions) }
+						})}
+					</p>
 
-					<Separator class="my-6" />
+					{#if quiz.sections.length > 1}
+						<Separator class="my-6" />
 
-					<div class="space-y-4">
-						<h3 class="font-semibold">{$t('play.intro.sections')}</h3>
-						{#each quiz.sections as section, i}
-							<div class="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-								<div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-sm font-medium">
-									{i + 1}
+						<div class="space-y-4">
+							<h3 class="font-semibold">{$t('play.intro.sections')}</h3>
+							{#each quiz.sections as section, i}
+								<div class="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+									<div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/20 text-sm font-medium">
+										{i + 1}
+									</div>
+									<div>
+										<p class="font-medium">{section.title}</p>
+										<p class="text-sm text-muted-foreground">
+											{$t('ux.quizPage.songs', { values: { count: section.questions.length } })}
+										</p>
+									</div>
 								</div>
-								<div>
-									<p class="font-medium">{section.title}</p>
-									<p class="text-sm text-muted-foreground">
-										{$t('quizzes.question', { values: { count: section.questions.length } })}
-									</p>
-								</div>
-							</div>
-						{/each}
-					</div>
+							{/each}
+						</div>
+					{/if}
 				</Card.Content>
 				<Card.Footer class="justify-center">
 					<Button size="lg" onclick={startQuiz}>

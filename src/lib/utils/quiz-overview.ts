@@ -1,4 +1,4 @@
-import type { PublicationStatus, Quiz, Tag } from '$lib/types/api';
+import type { PublicationStatus, Quiz } from '$lib/types/api';
 
 /**
  * What the public quiz landing page (/quiz/[id]) needs. Question texts and answers are
@@ -17,7 +17,6 @@ export interface QuizOverview {
 	coverImageUrl: string | null;
 	coverImageAuthor: string | null;
 	coverImageAuthorUrl: string | null;
-	tags: Tag[];
 	originalQuizId: string | null;
 	originalQuizTitle: string | null;
 	remixCount: number;
@@ -38,7 +37,6 @@ export function toQuizOverview(quiz: Quiz): QuizOverview {
 		coverImageUrl: quiz.coverImageUrl ?? null,
 		coverImageAuthor: quiz.coverImageAuthor ?? null,
 		coverImageAuthorUrl: quiz.coverImageAuthorUrl ?? null,
-		tags: quiz.tags ?? [],
 		originalQuizId: quiz.originalQuizId ?? null,
 		originalQuizTitle: quiz.originalQuizTitle ?? null,
 		remixCount: quiz.remixCount ?? 0,

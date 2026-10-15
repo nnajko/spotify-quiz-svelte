@@ -31,6 +31,12 @@
 	);
 	const isPublished = $derived(quiz?.publicationStatus === 'Approved');
 	const shareUrl = $derived(quiz && typeof window !== 'undefined' ? `${window.location.origin}/quiz/${quiz.id}` : '');
+	// "Ditt quiz är klart!" only right after generation; reopened later (e.g. via Dela) it's just the quiz.
+	const isFresh = $derived.by(() => {
+		if (page.url.searchParams.get('share') === '1') return false;
+		const created = quiz?.createdAt ? Date.parse(quiz.createdAt) : NaN;
+		return Number.isNaN(created) || Date.now() - created < 15 * 60 * 1000;
+	});
 
 	onMount(load);
 
@@ -41,6 +47,8 @@
 		if (result.success) {
 			quiz = result.data;
 			trackFunnel('next_step_view');
+			// "Dela" in the quiz list lands here so drafts get the review explanation.
+			if (page.url.searchParams.get('share') === '1') openShare();
 		} else {
 			errorMessage = translateError(result.error);
 			errorCode = result.error.code;
@@ -68,7 +76,7 @@
 </script>
 
 <svelte:head>
-	<title>{quiz ? $t('flow.ready.pageTitle', { values: { title: quiz.title } }) : $t('flow.ready.pageTitleLoading')}</title>
+	<title>{quiz ? $t(isFresh ? 'flow.ready.pageTitle' : 'flow.ready.pageTitleLater', { values: { title: quiz.title } }) : $t('flow.ready.pageTitleLoading')}</title>
 </svelte:head>
 
 <div class="container max-w-3xl py-8 md:py-12">
@@ -109,7 +117,7 @@
 					</div>
 				{/if}
 				<div class="min-w-0 space-y-2">
-					<p class="text-sm font-semibold uppercase tracking-wider text-primary">{$t('flow.ready.eyebrow')}</p>
+					<p class="text-sm font-semibold uppercase tracking-wider text-primary">{isFresh ? $t('flow.ready.eyebrow') : $t('flow.ready.eyebrowLater')}</p>
 					<h1 class="text-2xl font-bold tracking-tight md:text-3xl">{quiz.title}</h1>
 					<div class="flex flex-wrap justify-center gap-2 sm:justify-start">
 						<Badge variant="secondary">{$t('quizLength.songs', { values: { count: songCount } })}</Badge>
@@ -118,7 +126,7 @@
 						{/if}
 						<Badge variant="outline" class="gap-1">
 							<Clock class="size-3" />
-							{$t('flow.ready.duration', {
+							{$t('quizLength.playTime', {
 								values: { solo: estimateSoloMinutes(songCount), guests: estimateGuestMinutes(songCount) }
 							})}
 						</Badge>

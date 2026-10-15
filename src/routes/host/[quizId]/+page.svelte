@@ -695,8 +695,7 @@
 						<Card.Description class="text-base">{quiz.description}</Card.Description>
 					{/if}
 					<div class="mt-3 flex justify-center gap-2">
-						<Badge variant="secondary">{$t('quizzes.section', { values: { count: quiz.sections.length } })}</Badge>
-						<Badge variant="outline">{$t('quizzes.question', { values: { count: totalQuestions } })}</Badge>
+						<Badge variant="secondary">{$t('ux.quizPage.songs', { values: { count: totalQuestions } })}</Badge>
 					</div>
 				</Card.Header>
 				<Card.Content class="space-y-6">

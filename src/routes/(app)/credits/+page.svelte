@@ -9,11 +9,40 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { Coins, Sparkles, Check, ArrowLeft } from '@lucide/svelte';
+	import { Coins, Sparkles, Check, ArrowLeft, Gift, CreditCard, ShieldCheck } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
-	import type { CreditPackage } from '$lib/types/api';
+	import { formatDate } from '$lib/utils/date-format';
+	import type { CreditInfo, CreditPackage } from '$lib/types/api';
 
 	let packages = $state<CreditPackage[]>([]);
+
+	function getSourceIcon(source: string) {
+		switch (source) {
+			case 'registration_bonus':
+				return Gift;
+			case 'purchase':
+				return CreditCard;
+			case 'admin_grant':
+				return ShieldCheck;
+			default:
+				return Coins;
+		}
+	}
+
+	// One row per source and day ("3 × Köpt, 12 okt") instead of one row per credit.
+	function groupCredits(creditsList: CreditInfo[]) {
+		const groups = new Map<string, { source: string; grantedAt: string; count: number }>();
+		for (const credit of creditsList) {
+			const key = `${credit.source}|${credit.grantedAt.split('T')[0]}`;
+			const existing = groups.get(key);
+			if (existing) {
+				existing.count++;
+			} else {
+				groups.set(key, { source: credit.source, grantedAt: credit.grantedAt, count: 1 });
+			}
+		}
+		return Array.from(groups.values());
+	}
 	let isLoading = $state(true);
 	let purchasingPackageId = $state<string | null>(null);
 	// Consent to immediate delivery / loss of the right of withdrawal (required by the API).
@@ -236,6 +265,32 @@
 				</Card.Root>
 			{/each}
 		</div>
+	{/if}
+
+	<!-- Where the current credits came from (moved here from the dashboard) -->
+	{#if credits.hasCredits}
+		<section class="mx-auto mt-12 max-w-2xl" aria-labelledby="credit-history-title">
+			<h2 id="credit-history-title" class="mb-3 text-lg font-semibold">{$t('dashboard.credits.title')}</h2>
+			<div class="space-y-2">
+				{#each groupCredits(credits.credits) as group (`${group.source}|${group.grantedAt}`)}
+					{@const SourceIcon = getSourceIcon(group.source)}
+					<div class="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
+						<div class="flex items-center gap-3">
+							<div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
+								<SourceIcon class="h-4 w-4 text-primary" aria-hidden="true" />
+							</div>
+							<div>
+								<p class="text-sm font-medium">{$t(`dashboard.credits.source.${group.source}`)}</p>
+								<p class="text-xs text-muted-foreground">
+									{$t('dashboard.credits.grantedAt', { values: { date: formatDate(group.grantedAt, $locale ?? 'sv') } })}
+								</p>
+							</div>
+						</div>
+						<Badge variant="outline">{group.count}</Badge>
+					</div>
+				{/each}
+			</div>
+		</section>
 	{/if}
 
 	<!-- Info Section -->

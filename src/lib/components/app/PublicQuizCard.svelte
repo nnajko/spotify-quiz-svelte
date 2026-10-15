@@ -1,12 +1,11 @@
 <script lang="ts">
-	import { t, locale } from '$lib/i18n';
+	import { t } from '$lib/i18n';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
-	import { Badge } from '$lib/components/ui/badge';
-	import { Play, Calendar, Music } from '@lucide/svelte';
+	import { Play, Music } from '@lucide/svelte';
 	import StarRating from '$lib/components/app/StarRating.svelte';
 	import FavoriteButton from '$lib/components/app/FavoriteButton.svelte';
-	import { formatRelativeTime } from '$lib/utils/relative-time';
+	import { estimateSoloMinutes } from '$lib/utils/quiz-duration';
 	import type { PublicQuizSummary } from '$lib/types/api';
 
 	interface Props {
@@ -20,16 +19,18 @@
 	let { quiz, favorited = false, onToggleFavorite, favoriteDisabled = false }: Props = $props();
 </script>
 
-<Card.Root class="flex flex-col overflow-hidden transition-shadow hover:shadow-lg">
+<Card.Root class="flex flex-col overflow-hidden pt-0 transition-shadow hover:shadow-lg">
 	<!-- Cover Image -->
 	<div class="relative aspect-[16/9] w-full overflow-hidden bg-muted">
+		<!-- The whole cover opens the quiz page, where the player picks solo or quiz night -->
+		<a href="/quiz/{quiz.id}" class="absolute inset-0" tabindex="-1" aria-hidden="true"></a>
 		{#if quiz.coverImageThumbUrl}
 			<img
 				src={quiz.coverImageThumbUrl}
 				alt={quiz.title}
 				width="400"
 				height="225"
-				class="h-full w-full object-cover"
+				class="pointer-events-none h-full w-full object-cover"
 				loading="lazy"
 			/>
 			{#if quiz.coverImageAuthor && quiz.coverImageAuthorUrl}
@@ -49,7 +50,7 @@
 				</div>
 			{/if}
 		{:else}
-			<div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
+			<div class="pointer-events-none flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
 				<Music class="h-10 w-10 text-muted-foreground/50" />
 			</div>
 		{/if}
@@ -75,19 +76,13 @@
 		</div>
 	</Card.Header>
 	<Card.Content class="flex-1">
-		<div class="flex flex-wrap gap-2 text-sm text-muted-foreground">
-			<span>{$t('explore.sections', { values: { count: quiz.sectionCount } })}</span>
-			<span aria-hidden="true">-</span>
-			<span>{$t('explore.questions', { values: { count: quiz.questionCount } })}</span>
-		</div>
-		{#if quiz.tags && quiz.tags.length > 0}
-			<div class="mt-2 flex flex-wrap gap-1">
-				{#each quiz.tags as tag (tag.id)}
-					<Badge variant="secondary" class="text-[10px]">{tag.name}</Badge>
-				{/each}
-			</div>
-		{/if}
-		<div class="mt-3 flex items-center justify-between">
+		<p class="text-sm text-muted-foreground">
+			{$t('ux.quizPage.songs', { values: { count: quiz.questionCount } })}
+			{#if quiz.questionCount > 0}
+				· {$t('quizLength.soloShort', { values: { solo: estimateSoloMinutes(quiz.questionCount) } })}
+			{/if}
+		</p>
+		<div class="mt-2">
 			<p class="text-xs text-muted-foreground">
 				{#if quiz.creatorUsername}
 					{$t('explore.byPrefix')}
@@ -96,16 +91,12 @@
 					{$t('explore.by', { values: { creator: quiz.creatorName } })}
 				{/if}
 			</p>
-			<Badge variant="outline" class="gap-1 text-xs">
-				<Calendar class="h-3 w-3" />
-				{formatRelativeTime(quiz.createdAt, $locale ?? 'sv')}
-			</Badge>
 		</div>
 	</Card.Content>
 	<Card.Footer>
 		<Button href="/quiz/{quiz.id}" class="w-full">
 			<Play class="mr-2 h-4 w-4" />
-			{$t('explore.playNow')}
+			{$t('explore.play')}
 		</Button>
 	</Card.Footer>
 </Card.Root>

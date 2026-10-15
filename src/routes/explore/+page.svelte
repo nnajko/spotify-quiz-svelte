@@ -1,18 +1,17 @@
 <script lang="ts">
 	import PageNav from '$lib/components/app/PageNav.svelte';
-	import { t, locale } from '$lib/i18n';
+	import { t } from '$lib/i18n';
 	import { trackSearch } from '$lib/analytics';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
-	import { Search, Loader2, Layers } from '@lucide/svelte';
+	import { Search, Loader2 } from '@lucide/svelte';
 	import { translateError } from '$lib/utils/translate-error';
 	import ErrorState from '$lib/components/app/ErrorState.svelte';
 	import PublicQuizCard from '$lib/components/app/PublicQuizCard.svelte';
 	import { getPublicQuizzes } from '$lib/api/quizzes';
 	import { getMyFavoriteIds, favoriteQuiz, unfavoriteQuiz } from '$lib/api/favorites';
-	import { collectionTitle } from '$lib/api/collections';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from 'svelte-sonner';
 	import type { PublicQuizSummary, PublicQuizSort } from '$lib/types/api';
@@ -34,26 +33,20 @@
 	let hasMore = $derived(data.hasNextPage);
 	let loadError = $derived<string | null>(data.loadFailed ? '' : null);
 	let searchQuery = $derived(data.search);
-	let activeTagIds = $derived<Set<string>>(new Set(data.tagIds));
 	let sort = $derived<PublicQuizSort>(data.sort);
 	let isLoading = $state(false);
 	let isLoadingMore = $state(false);
 	let favoritedIds = $state<Set<string>>(new Set());
 	let togglingFavoriteId = $state<string | null>(null);
-	let showAllTags = $state(false);
-	const MOBILE_TAG_LIMIT = 8;
 
 	const PAGE_SIZE = 12;
 
-	const availableTags = $derived(data.tags);
-	const collections = $derived(data.collections);
-	const isFiltered = $derived(searchQuery.trim() !== '' || activeTagIds.size > 0 || sort !== 'latest');
+	const isFiltered = $derived(searchQuery.trim() !== '' || sort !== 'latest');
 
 	/** Builds an /explore URL for the current filters, optionally at a given page. */
 	function exploreHref(pageNumber?: number): string {
 		const params = new URLSearchParams();
 		if (searchQuery.trim()) params.set('q', searchQuery.trim());
-		if (activeTagIds.size > 0) params.set('tags', Array.from(activeTagIds).join(','));
 		if (sort !== 'latest') params.set('sort', sort);
 		if (pageNumber && pageNumber > 1) params.set('page', String(pageNumber));
 		const query = params.toString();
@@ -63,24 +56,6 @@
 	// Shallow URL update: keeps filters shareable without re-running the server load.
 	function syncFiltersToUrl() {
 		replaceState(exploreHref(), page.state);
-	}
-
-	function toggleTag(id: string) {
-		const next = new Set(activeTagIds);
-		if (next.has(id)) {
-			next.delete(id);
-		} else {
-			next.add(id);
-		}
-		activeTagIds = next;
-		syncFiltersToUrl();
-		loadQuizzes(1, false);
-	}
-
-	function clearTags() {
-		activeTagIds = new Set();
-		syncFiltersToUrl();
-		loadQuizzes(1, false);
 	}
 
 	async function loadQuizzes(pageNumber = 1, append = false) {
@@ -95,7 +70,6 @@
 			page: pageNumber,
 			pageSize: PAGE_SIZE,
 			search: searchQuery.trim() || undefined,
-			tagIds: activeTagIds.size > 0 ? Array.from(activeTagIds) : undefined,
 			sort
 		});
 
@@ -180,7 +154,7 @@
 
 <SEO
 	title={firstPage > 1 && !isFiltered
-		? `${$t('explore.heading')} – ${$t('collections.pageNumber', { values: { page: firstPage } })}`
+		? `${$t('explore.heading')} – ${$t('explore.pageNumber', { values: { page: firstPage } })}`
 		: $t('explore.pageTitle')}
 	description={$t('seo.explore.description')}
 	url={firstPage > 1 && !isFiltered ? `/explore?page=${firstPage}` : '/explore'}
@@ -211,7 +185,7 @@
 			</div>
 
 			<!-- Search + Sort -->
-			<div class="mb-4 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+			<div class="mb-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
 				<div class="relative w-full max-w-lg">
 					<Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
 					<Input
@@ -236,77 +210,6 @@
 					<option value="top_rated">{$t('explore.sort.topRated')}</option>
 				</select>
 			</div>
-
-			<!-- Themed collections: crawlable links to their own server-rendered pages. -->
-			{#if collections.length > 0}
-				<nav aria-labelledby="explore-collections" class="mb-6">
-					<h2 id="explore-collections" class="mb-3 flex items-center justify-center gap-2 text-sm font-semibold text-muted-foreground">
-						<Layers class="h-4 w-4" />
-						{$t('collections.exploreHeading')}
-					</h2>
-					<ul class="flex flex-wrap justify-center gap-2">
-						{#each collections as collection (collection.tagId)}
-							<li>
-								<a
-									href="/explore/{collection.slug}"
-									class="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-3 py-1.5 text-sm font-medium transition-colors hover:bg-primary/10"
-								>
-									{collectionTitle(collection, $locale)}
-									<span class="text-xs text-muted-foreground">{collection.quizCount}</span>
-								</a>
-							</li>
-						{/each}
-					</ul>
-				</nav>
-			{/if}
-
-			<!-- Tag filter chips. On mobile, collapse to MOBILE_TAG_LIMIT chips with a "+N more"
-				toggle so the long admin-curated list doesn't push quizzes off-screen. Active
-				tags always render so the user can see/clear their current filter. -->
-			{#if availableTags.length > 0}
-				{@const orderedTags = [
-					...availableTags.filter((t) => activeTagIds.has(t.id)),
-					...availableTags.filter((t) => !activeTagIds.has(t.id))
-				]}
-				{@const overflowCount = Math.max(0, orderedTags.length - MOBILE_TAG_LIMIT)}
-				<div class="mb-8 flex flex-wrap items-center justify-center gap-2">
-					{#each orderedTags as tag, i (tag.id)}
-						{@const active = activeTagIds.has(tag.id)}
-						{@const hideOnMobile = !showAllTags && i >= MOBILE_TAG_LIMIT}
-						<button
-							type="button"
-							onclick={() => toggleTag(tag.id)}
-							class="{hideOnMobile
-								? 'hidden md:inline-block'
-								: ''} rounded-full border px-3 py-1 text-xs transition-colors {active
-								? 'border-primary bg-primary text-primary-foreground'
-								: 'border-input bg-card hover:bg-muted'}"
-						>
-							{tag.name}
-						</button>
-					{/each}
-					{#if overflowCount > 0}
-						<button
-							type="button"
-							onclick={() => (showAllTags = !showAllTags)}
-							class="rounded-full border border-dashed border-input bg-card px-3 py-1 text-xs text-muted-foreground hover:bg-muted md:hidden"
-						>
-							{showAllTags
-								? $t('explore.tags.showLess')
-								: $t('explore.tags.showMore', { values: { count: overflowCount } })}
-						</button>
-					{/if}
-					{#if activeTagIds.size > 0}
-						<button
-							type="button"
-							onclick={clearTags}
-							class="rounded-full border border-input bg-card px-3 py-1 text-xs hover:bg-muted"
-						>
-							{$t('explore.tags.clear')}
-						</button>
-					{/if}
-				</div>
-			{/if}
 
 			<!-- Results count -->
 			{#if !isLoading && !loadError && quizzes.length > 0}
@@ -364,7 +267,7 @@
 						page={currentPage}
 						totalPages={Math.ceil(totalCount / PAGE_SIZE)}
 						href={exploreHref}
-						label={$t('collections.pagination')}
+						label={$t('explore.pagination')}
 					/>
 				</div>
 			{/if}

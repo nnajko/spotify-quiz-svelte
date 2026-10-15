@@ -8,7 +8,7 @@ SvelteKit frontend for Quizlas (https://www.quizlas.se), a music-quiz platform:
 
 1. Users paste up to three **public** Spotify playlist links (no Spotify login anywhere in the app), choose a style (Festligt/Klassiskt/Nördigt) and a length (10/15/25), and the backend generates a quiz with Gemini.
 2. Quizzes are played solo, hosted on a big screen, or played live with players on their phones (SignalR) while the host uses a phone remote.
-3. Daily challenge, leaderboards, ratings, favourites, remix, collections, error reports, credits via Stripe, and an admin panel.
+3. Daily challenge, leaderboards, ratings, favourites, remix, error reports, credits via Stripe, and an admin panel.
 
 Swedish is the default language and the only server-rendered one.
 
@@ -80,7 +80,7 @@ Use theme tokens (`bg-primary`, `text-primary`, `text-muted-foreground`, …), n
 
 - `(app)` routes: signed in, `ssr = false`
 - `admin/` routes: Admin role (the API enforces it too)
-- Server-rendered public pages (`+page.server.ts`): landing, explore, collections, quiz, profile, daily. Missing content must return a real `error(404)`.
+- Server-rendered public pages (`+page.server.ts`): landing, explore, quiz, profile, daily. Missing content must return a real `error(404)`.
 - Unpublished quizzes: link owners/admins to `/quiz/{id}?preview=1`; plain `/quiz/{id}` returns 404 for drafts.
 - `hooks.server.ts` adds `X-Robots-Tag: noindex` for private routes – add new private route prefixes there.
 

@@ -2,26 +2,37 @@
 	import { onMount } from 'svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { credits } from '$lib/stores/credits.svelte';
-	import { t, locale } from '$lib/i18n';
-	import { formatDate } from '$lib/utils/date-format';
-	import type { CreditInfo } from '$lib/types/api';
+	import { t } from '$lib/i18n';
+	import type { Quiz } from '$lib/types/api';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { HelpCircle, Plus, Sparkles, Coins, Clock, Gift, CreditCard, ShieldCheck, ShoppingCart, ExternalLink, AtSign } from '@lucide/svelte';
+	import { HelpCircle, Plus, Sparkles, Coins, Clock, ExternalLink, AtSign, Music, Play, Tv, ChevronRight } from '@lucide/svelte';
 	import { getMyUsername } from '$lib/api/users';
 	import { getQuizzes } from '$lib/api/quizzes';
 	import IntentDoors from '$lib/components/app/IntentDoors.svelte';
+	import QuizStatusBadge from '$lib/components/app/QuizStatusBadge.svelte';
+
+	const RECENT_COUNT = 3;
 
 	let savedUsername = $state<string | null>(null);
-	/** null while loading; false shows the "create your first quiz" card first. */
-	let hasQuizzes = $state<boolean | null>(null);
+	/** null while loading; an empty list shows the "create your first quiz" card. */
+	let quizzes = $state<Quiz[] | null>(null);
+	let quizzesFailed = $state(false);
+
+	const recentQuizzes = $derived(
+		[...(quizzes ?? [])]
+			.sort((a, b) => (b.updatedAt ?? b.createdAt ?? '').localeCompare(a.updatedAt ?? a.createdAt ?? ''))
+			.slice(0, RECENT_COUNT)
+	);
 
 	onMount(async () => {
 		credits.fetch();
 		getQuizzes().then((r) => {
-			hasQuizzes = r.success ? r.data.length > 0 : true;
+			// On failure just leave the list out rather than pushing the first-quiz card.
+			if (r.success) quizzes = r.data;
+			else quizzesFailed = true;
 		});
 		const result = await getMyUsername();
 		if (result.success) {
@@ -29,35 +40,8 @@
 		}
 	});
 
-	// Get icon for credit source
-	function getSourceIcon(source: string) {
-		switch (source) {
-			case 'registration_bonus':
-				return Gift;
-			case 'purchase':
-				return CreditCard;
-			case 'admin_grant':
-				return ShieldCheck;
-			default:
-				return Coins;
-		}
-	}
-
-	// Group credits by source and granted date
-	function groupCredits(creditsList: CreditInfo[]) {
-		const groups = new Map<string, { source: string; grantedAt: string; count: number }>();
-		for (const credit of creditsList) {
-			// Normalize grantedAt to date only (YYYY-MM-DD) for grouping
-			const grantedDate = credit.grantedAt.split('T')[0];
-			const key = `${credit.source}|${grantedDate}`;
-			const existing = groups.get(key);
-			if (existing) {
-				existing.count++;
-			} else {
-				groups.set(key, { source: credit.source, grantedAt: credit.grantedAt, count: 1 });
-			}
-		}
-		return Array.from(groups.values());
+	function songCount(quiz: Quiz): number {
+		return quiz.sections.reduce((total, section) => total + section.questions.length, 0);
 	}
 </script>
 
@@ -66,18 +50,12 @@
 </svelte:head>
 
 <div class="container py-8">
-	<!-- Welcome Header -->
-	<div class="mb-8">
-		<h1 class="text-3xl font-bold tracking-tight">
-			{$t('dashboard.greeting', { values: { firstName: auth.user?.firstName } })}
-		</h1>
-		<p class="text-muted-foreground">
-			{$t('dashboard.description')}
-		</p>
-	</div>
+	<h1 class="mb-8 text-3xl font-bold tracking-tight">
+		{$t('dashboard.greeting', { values: { firstName: auth.user?.firstName } })}
+	</h1>
 
-	{#if hasQuizzes === false}
-		<!-- First-run: the welcome credit is waiting, so lead with creating a quiz -->
+	{#if quizzes && quizzes.length === 0}
+		<!-- First run: the welcome credit is waiting, so lead with creating a quiz -->
 		<Card.Root class="mb-8 border-primary/40 bg-primary/5">
 			<Card.Header>
 				<Card.Title class="flex items-center gap-2 text-xl">
@@ -87,167 +65,146 @@
 				<Card.Description>{$t('ux.dashboard.firstQuizDescription')}</Card.Description>
 			</Card.Header>
 			<Card.Content>
+				<ol class="grid gap-3 text-sm sm:grid-cols-3">
+					{#each [1, 2, 3] as n (n)}
+						<li class="flex items-start gap-3">
+							<span
+								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
+								aria-hidden="true">{n}</span
+							>
+							<span>{$t(`dashboard.firstSteps.step${n}`)}</span>
+						</li>
+					{/each}
+				</ol>
+			</Card.Content>
+			<Card.Footer class="flex flex-wrap gap-2">
 				<Button href="/quizzes/new" size="lg" class="gap-2">
 					<Plus class="h-4 w-4" aria-hidden="true" />
 					{$t('ux.dashboard.firstQuizButton')}
 				</Button>
-			</Card.Content>
+				<Button variant="ghost" size="lg" href="/guide" class="gap-2">
+					<HelpCircle class="h-4 w-4" aria-hidden="true" />
+					{$t('dashboard.firstSteps.guide')}
+				</Button>
+			</Card.Footer>
 		</Card.Root>
-	{/if}
-
-	<!-- The three main intents; first-timers are pointed at creating a quiz -->
-	<section class="mb-8" aria-labelledby="doors-title">
-		<h2 id="doors-title" class="mb-4 text-xl font-semibold tracking-tight">{$t('home.dashboardDoorsTitle')}</h2>
-		<IntentDoors createHref="/quizzes/new" highlight={hasQuizzes === false ? 'create' : undefined} />
-	</section>
-
-	<!-- Public Profile CTA -->
-	<Card.Root class="mb-8">
-		<Card.Header class="flex flex-row items-center justify-between space-y-0 pb-2">
-			<Card.Title class="flex items-center gap-2">
-				<AtSign class="h-5 w-5 text-primary" />
-				{$t('dashboard.profileLink.title')}
-			</Card.Title>
-			{#if savedUsername}
-				<Button variant="outline" size="sm" href="/u/{savedUsername}" target="_blank" rel="noopener" class="gap-1">
-					<ExternalLink class="h-4 w-4" />
-					{$t('dashboard.profileLink.view')}
-				</Button>
-			{:else}
-				<Button variant="outline" size="sm" href="/settings">
-					{$t('dashboard.profileLink.claim')}
-				</Button>
-			{/if}
-		</Card.Header>
-		<Card.Content>
-			{#if savedUsername}
-				<p class="text-sm text-muted-foreground">
-					{$t('dashboard.profileLink.descriptionSet', { values: { username: savedUsername } })}
-				</p>
-			{:else}
-				<p class="text-sm text-muted-foreground">
-					{$t('dashboard.profileLink.descriptionUnset')}
-				</p>
-			{/if}
-		</Card.Content>
-	</Card.Root>
-
-	<!-- Credits Section -->
-	<Card.Root class="mb-8">
-		<Card.Header class="flex flex-row items-center justify-between space-y-0 pb-2">
-			<div>
-				<Card.Title class="flex items-center gap-2">
-					<Coins class="h-5 w-5 text-amber-500" />
-					{$t('dashboard.credits.title')}
-				</Card.Title>
+	{:else if !quizzesFailed}
+		<!-- Returning users: their latest quizzes, one tap from playing -->
+		<section class="mb-8" aria-labelledby="recent-title">
+			<div class="mb-4 flex items-baseline justify-between gap-4">
+				<h2 id="recent-title" class="text-xl font-semibold tracking-tight">{$t('dashboard.recent.title')}</h2>
+				<a href="/quizzes" class="inline-flex items-center gap-1 text-sm font-medium text-primary hover:underline">
+					{$t('dashboard.recent.all')}
+					<ChevronRight class="h-4 w-4" aria-hidden="true" />
+				</a>
 			</div>
-			<div class="flex items-center gap-2">
-				{#if credits.isLoading}
-					<Skeleton class="h-6 w-24" />
-				{:else}
-					<Badge variant={credits.hasCredits ? 'default' : 'secondary'} class="text-lg px-3 py-1">
-						{credits.available}
-					</Badge>
-				{/if}
-				<Button href="/credits" variant="outline" size="sm" class="gap-1">
-					<ShoppingCart class="h-4 w-4" />
-					{$t('dashboard.credits.buyMore')}
-				</Button>
-			</div>
-		</Card.Header>
-		<Card.Content>
-			{#if credits.isLoading}
+			{#if quizzes === null}
 				<div class="space-y-3">
-					<Skeleton class="h-4 w-48" />
-					<Skeleton class="h-12 w-full" />
-				</div>
-			{:else if !credits.hasCredits}
-				<p class="text-muted-foreground">
-					{$t('dashboard.credits.noCredits')}
-				</p>
-			{:else}
-				<p class="text-sm text-muted-foreground mb-4">
-					{$t('dashboard.credits.available', { values: { count: credits.available } })}
-				</p>
-
-				{#if !credits.canGenerate && credits.hasCredits}
-					<div class="flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400 mb-4">
-						<Clock class="h-4 w-4" />
-						{$t('dashboard.credits.rateLimit', { values: { minutes: credits.minutesUntilNextGeneration } })}
-					</div>
-				{/if}
-
-				<!-- Credits List -->
-				<div class="space-y-2">
-					{#each groupCredits(credits.credits) as group (`${group.source}|${group.grantedAt}`)}
-						{@const SourceIcon = getSourceIcon(group.source)}
-						<div class="flex items-center justify-between rounded-lg border bg-muted/30 px-3 py-2">
-							<div class="flex items-center gap-3">
-								<div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10">
-									<SourceIcon class="h-4 w-4 text-primary" />
-								</div>
-								<div>
-									<p class="text-sm font-medium">
-										{$t(`dashboard.credits.source.${group.source}`)}
-									</p>
-									<p class="text-xs text-muted-foreground">
-										{$t('dashboard.credits.grantedAt', { values: { date: formatDate(group.grantedAt, $locale ?? 'sv') } })}
-									</p>
-								</div>
-							</div>
-							<Badge variant="outline">{group.count}</Badge>
-						</div>
+					{#each [1, 2] as n (n)}
+						<Skeleton class="h-20 w-full rounded-xl" />
 					{/each}
 				</div>
+			{:else}
+				<ul class="space-y-3">
+					{#each recentQuizzes as quiz (quiz.id)}
+						<li class="flex flex-col gap-3 rounded-xl border bg-card p-3 sm:flex-row sm:items-center">
+							<a href="/quizzes/{quiz.id}/ready" class="flex min-w-0 flex-1 items-center gap-3">
+								{#if quiz.coverImageThumbUrl}
+									<img src={quiz.coverImageThumbUrl} alt="" class="h-14 w-14 shrink-0 rounded-lg object-cover" loading="lazy" />
+								{:else}
+									<div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/10">
+										<Music class="h-6 w-6 text-primary" aria-hidden="true" />
+									</div>
+								{/if}
+								<div class="min-w-0">
+									<p class="truncate font-semibold">{quiz.title}</p>
+									<div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+										<QuizStatusBadge status={quiz.publicationStatus} />
+										<span>{$t('ux.quizPage.songs', { values: { count: songCount(quiz) } })}</span>
+									</div>
+								</div>
+							</a>
+							<div class="flex gap-2">
+								<Button href="/play/{quiz.id}?start=1" size="sm" class="flex-1 gap-1.5 sm:flex-none">
+									<Play class="h-4 w-4" aria-hidden="true" />
+									{$t('ux.quizPage.playSolo')}
+								</Button>
+								<Button href="/host/{quiz.id}" size="sm" variant="outline" class="flex-1 gap-1.5 sm:flex-none">
+									<Tv class="h-4 w-4" aria-hidden="true" />
+									{$t('ux.quizPage.host')}
+								</Button>
+							</div>
+						</li>
+					{/each}
+				</ul>
 			{/if}
-		</Card.Content>
-	</Card.Root>
+		</section>
+	{/if}
 
-	<!-- Getting Started -->
-	<Card.Root>
-		<Card.Header>
-			<Card.Title>{$t('dashboard.gettingStarted.title')}</Card.Title>
-			<Card.Description>{$t('dashboard.gettingStarted.description')}</Card.Description>
-		</Card.Header>
-		<Card.Content>
-			<ol class="ml-4 list-decimal space-y-4 text-sm">
-				<li>
-					<span class="font-medium">{$t('dashboard.gettingStarted.steps.connect.title')}</span>
-					<p class="text-muted-foreground">
-						{$t('dashboard.gettingStarted.steps.connect.description')}
-					</p>
-				</li>
-				<li>
-					<span class="font-medium">{$t('dashboard.gettingStarted.steps.select.title')}</span>
-					<p class="text-muted-foreground">
-						{$t('dashboard.gettingStarted.steps.select.description')}
-					</p>
-				</li>
-				<li>
-					<span class="font-medium">{$t('dashboard.gettingStarted.steps.generate.title')}</span>
-					<p class="text-muted-foreground">
-						{$t('dashboard.gettingStarted.steps.generate.description')}
-					</p>
-				</li>
-				<li>
-					<span class="font-medium">{$t('dashboard.gettingStarted.steps.share.title')}</span>
-					<p class="text-muted-foreground">
-						{$t('dashboard.gettingStarted.steps.share.description')}
-					</p>
-				</li>
-			</ol>
-		</Card.Content>
-		<Card.Footer class="flex flex-wrap gap-2">
-			<Button href="/quizzes/new">
-				<Plus class="mr-2 h-4 w-4" />
-				{$t('dashboard.gettingStarted.button')}
-			</Button>
-			<Button variant="outline" href="/guide">
-				<HelpCircle class="mr-2 h-4 w-4" />
-				{$t('dashboard.gettingStarted.guideButton')}
-			</Button>
-		</Card.Footer>
-	</Card.Root>
+	<!-- The three main intents; a first-timer's "create" is already the card above -->
+	<section class="mb-8" aria-labelledby="doors-title">
+		<h2 id="doors-title" class="mb-4 text-xl font-semibold tracking-tight">{$t('home.dashboardDoorsTitle')}</h2>
+		<IntentDoors
+			createHref="/quizzes/new"
+			hostHref={quizzes && quizzes.length > 0 ? '/quizzes' : '/explore'}
+			omit={quizzes && quizzes.length === 0 ? 'create' : undefined}
+		/>
+	</section>
 
+	<!-- Account basics, kept small -->
+	<div class="grid gap-4 md:grid-cols-2">
+		<Card.Root>
+			<Card.Header class="flex flex-col items-start justify-between gap-3 space-y-0 sm:flex-row sm:items-center">
+				<div class="space-y-1">
+					<Card.Title class="flex items-center gap-2 text-base">
+						<Coins class="h-5 w-5 text-amber-500" aria-hidden="true" />
+						{$t('dashboard.credits.title')}
+						{#if credits.isLoading}
+							<Skeleton class="h-6 w-10" />
+						{:else}
+							<Badge variant={credits.hasCredits ? 'default' : 'secondary'}>{credits.available}</Badge>
+						{/if}
+					</Card.Title>
+					<Card.Description>{$t('dashboard.credits.explainer')}</Card.Description>
+				</div>
+				<Button href="/credits" variant="outline" size="sm" class="shrink-0">
+					{$t('dashboard.credits.buyMore')}
+				</Button>
+			</Card.Header>
+			{#if !credits.isLoading && !credits.canGenerate && credits.hasCredits}
+				<Card.Content>
+					<p class="flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-amber-600 dark:text-amber-400">
+						<Clock class="h-4 w-4" aria-hidden="true" />
+						{$t('dashboard.credits.rateLimit', { values: { minutes: credits.minutesUntilNextGeneration } })}
+					</p>
+				</Card.Content>
+			{/if}
+		</Card.Root>
 
+		<Card.Root>
+			<Card.Header class="flex flex-col items-start justify-between gap-3 space-y-0 sm:flex-row sm:items-center">
+				<div class="space-y-1">
+					<Card.Title class="flex items-center gap-2 text-base">
+						<AtSign class="h-5 w-5 text-primary" aria-hidden="true" />
+						{$t('dashboard.profileLink.title')}
+					</Card.Title>
+					<Card.Description>
+						{savedUsername
+							? $t('dashboard.profileLink.descriptionSet', { values: { username: savedUsername } })
+							: $t('dashboard.profileLink.descriptionUnset')}
+					</Card.Description>
+				</div>
+				{#if savedUsername}
+					<Button variant="outline" size="sm" href="/u/{savedUsername}" target="_blank" rel="noopener" class="shrink-0 gap-1">
+						<ExternalLink class="h-4 w-4" aria-hidden="true" />
+						{$t('dashboard.profileLink.view')}
+					</Button>
+				{:else}
+					<Button variant="outline" size="sm" href="/settings" class="shrink-0">
+						{$t('dashboard.profileLink.claim')}
+					</Button>
+				{/if}
+			</Card.Header>
+		</Card.Root>
+	</div>
 </div>
