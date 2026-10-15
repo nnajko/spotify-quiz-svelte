@@ -2,6 +2,7 @@ export {
 	initGA,
 	trackPageView,
 	trackEvent,
+	trackFunnel,
 	trackLogin,
 	trackSignUp,
 	trackSearch,
@@ -19,3 +20,4 @@ export {
 	revokeAnalytics,
 	OPEN_COOKIE_SETTINGS_EVENT
 } from './gtag';
+export type { FunnelStep } from './gtag';

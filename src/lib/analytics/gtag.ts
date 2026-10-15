@@ -142,6 +142,9 @@ export function trackEvent(
 	eventName: string,
 	params?: Record<string, string | number | boolean>
 ): void {
+	// A page's onMount runs before CookieConsent's (it renders after the page), so start GA here
+	// when consent was already given – otherwise events from a first page load are dropped.
+	if (!initialized) initGA();
 	if (!initialized || !hasConsent()) return;
 
 	window.gtag('event', eventName, params);
@@ -154,6 +157,28 @@ export function trackEvent(
 /**
  * Track a successful login.
  */
+/**
+ * Steps of the main conversion funnel, sent as one GA4 event ("funnel_step") so the whole
+ * journey can be shown as a single funnel exploration in Google Analytics.
+ */
+export type FunnelStep =
+	| 'landing_view'
+	| 'demo_start'
+	| 'demo_complete'
+	| 'signup_start'
+	| 'signup_complete'
+	| 'email_verified'
+	| 'create_start'
+	| 'quiz_generated'
+	| 'next_step_view'
+	| 'play_solo'
+	| 'host_start'
+	| 'share';
+
+export function trackFunnel(step: FunnelStep, params?: Record<string, string | number | boolean>): void {
+	trackEvent('funnel_step', { step, ...params });
+}
+
 export function trackLogin(method = 'email'): void {
 	trackEvent('login', { method });
 }
