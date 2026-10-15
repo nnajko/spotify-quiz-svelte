@@ -180,7 +180,7 @@
 
 <SEO
 	title={firstPage > 1 && !isFiltered
-		? `${$t('explore.title')} – ${$t('collections.pageNumber', { values: { page: firstPage } })}`
+		? `${$t('explore.heading')} – ${$t('collections.pageNumber', { values: { page: firstPage } })}`
 		: $t('explore.pageTitle')}
 	description={$t('seo.explore.description')}
 	url={firstPage > 1 && !isFiltered ? `/explore?page=${firstPage}` : '/explore'}
@@ -203,7 +203,7 @@
 			<!-- Header -->
 			<div class="mb-8 text-center">
 				<h1 class="text-3xl font-bold tracking-tight md:text-4xl">
-					{$t('explore.title')}
+					{$t('explore.heading')}
 				</h1>
 				<p class="mt-2 text-lg text-muted-foreground">
 					{$t('explore.description')}

@@ -2126,13 +2126,14 @@
 			"description": "Kontakta Quizlas. Har du frågor om dina musikquiz, krediter, ditt konto eller dina personuppgifter, eller vill du ge feedback? Skriv till oss här."
 		},
 		"quiz": {
-			"defaultDescription": "Spela detta musikquiz och testa dina kunskaper. Inget konto krävs!"
+			"defaultDescription": "Spela musikquizet själv direkt eller kör det som quizkväll där alla svarar i mobilen. Gratis och inget konto krävs.",
+			"intentSuffix": "Spela själv eller kör quizkväll – alla svarar i mobilen."
 		},
 		"explore": {
-			"description": "Utforska gratis musikquiz skapade av andra: låtquiz, musikfrågor och pubquiz med musik från alla genrer och decennier. Inget konto krävs."
+			"description": "Gratis musikquiz och låtquiz i alla genrer och decennier. Spela själv direkt eller kör quizkväll och pubquiz där alla svarar i mobilen. Inget konto krävs."
 		},
 		"quickPlay": {
-			"description": "Lyssna på ett slumpat 30-sekundersklipp och namnge artist och titel. Bygg en streak. Inget konto krävs."
+			"description": "Spela musikquiz själv: lyssna på ett 30-sekundersklipp, gissa artist och titel och bygg en streak. Gratis och inget konto krävs."
 		},
 		"privacy": {
 			"description": "Så hanterar Quizlas dina personuppgifter: vilka uppgifter vi sparar, varför, hur länge, vilka vi delar med och dina rättigheter enligt GDPR."
@@ -2218,9 +2219,10 @@
 		"hint": "Lägg till upp till {max} spellistor – varje spellista blir en egen omgång."
 	},
 	"explore": {
-		"pageTitle": "Utforska Quiz - Quizlas",
-		"title": "Utforska Quiz",
-		"description": "Bläddra bland alla publika quiz och hitta din nästa utmaning",
+		"pageTitle": "Gratis musikquiz – spela själv eller på quizkväll",
+		"title": "Utforska",
+		"heading": "Musikquiz att spela gratis",
+		"description": "Spela själv direkt – eller välj ett quiz och kör quizkväll där alla svarar i mobilen.",
 		"searchPlaceholder": "Sök quiz...",
 		"sections": "{count, plural, one {# sektion} other {# sektioner}}",
 		"questions": "{count, plural, one {# fråga} other {# frågor}}",
@@ -2262,8 +2264,8 @@
 	},
 	"daily": {
 		"pageTitle": "Dagens låtutmaning #{number} - Quizlas",
-		"seoTitle": "Dagens låtutmaning - Quizlas",
-		"seoDescription": "Fem låtar om dagen, samma för alla. Gissa artist och titel, dela ditt resultat och håll igång din svit.",
+		"seoTitle": "Dagens låtutmaning – dagligt musikquiz",
+		"seoDescription": "Dagligt musikquiz att spela själv: fem låtar, samma för alla. Gissa artist och titel, dela resultatet och utmana dina vänner.",
 		"title": "Dagens låtutmaning",
 		"subtitle": "Fem låtar. Samma för alla. En ny utmaning varje dag.",
 		"number": "#{number}",
@@ -2371,7 +2373,7 @@
 		"rankLabel": "Plats {rank}"
 	},
 	"quickPlay": {
-		"pageTitle": "Snabbspel - Quizlas",
+		"pageTitle": "Snabbspel – spela musikquiz själv",
 		"title": "Snabbspel",
 		"description": "Slumpmässig låt. Namnge artist och titel. Bygg en streak.",
 		"loading": "Laddar en låt...",
@@ -2450,7 +2452,7 @@
 		}
 	},
 	"guide": {
-		"pageTitle": "Så fungerar Quizlas",
+		"pageTitle": "Så funkar Quizlas – musikquiz själv eller på quizkväll",
 		"metaDescription": "Guide till Quizlas: skapa ett musikquiz från en Spotify-spellista, spela själv eller Dagens quiz, var värd med storbildsskärm, låt alla svara i mobilen och styr quizet med mobilen som fjärrkontroll.",
 		"title": "Så fungerar Quizlas",
 		"subtitle": "Allt du behöver veta för att skapa, spela och leda musikquiz – från första spellistan till fullsatt quizkväll.",

@@ -58,8 +58,12 @@
 	);
 
 	const seoDescription = $derived.by(() => {
-		const text = quiz?.description?.trim() || $t('seo.quiz.defaultDescription');
-		return text.length > 155 ? `${text.slice(0, 154).trimEnd()}…` : text;
+		const own = quiz?.description?.trim();
+		if (!own) return $t('seo.quiz.defaultDescription');
+		// Name both ways to play (solo and quiz night) when the quiz's own description leaves room.
+		const withIntent = `${/[.!?…]$/u.test(own) ? own : `${own}.`} ${$t('seo.quiz.intentSuffix')}`;
+		if (withIntent.length <= 155) return withIntent;
+		return own.length > 155 ? `${own.slice(0, 154).trimEnd()}…` : own;
 	});
 
 	// Quiz structured data. aggregateRating only with ≥3 votes, matching the UI rule, so

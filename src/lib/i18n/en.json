@@ -2126,13 +2126,14 @@
 			"description": "Contact Quizlas. Questions about your music quizzes, credits, your account or your personal data, or want to give feedback? Write to us here."
 		},
 		"quiz": {
-			"defaultDescription": "Play this music trivia quiz and test your knowledge. No account required!"
+			"defaultDescription": "Play this music quiz on your own or run it as a quiz night where everyone answers on their phone. Free, no account required.",
+			"intentSuffix": "Play solo or run a quiz night – everyone answers on their phone."
 		},
 		"explore": {
-			"description": "Explore free music quizzes made by others: song quizzes, music trivia and pub quiz rounds from every genre and decade. No account required."
+			"description": "Free music and song quizzes from every genre and decade. Play solo right away or run a quiz night or pub quiz where everyone answers on their phone. No account needed."
 		},
 		"quickPlay": {
-			"description": "Listen to a random 30-second preview and name the artist and title. Build a streak. No account required."
+			"description": "Play a music quiz on your own: listen to a 30-second preview, guess the artist and title and build a streak. Free, no account required."
 		},
 		"privacy": {
 			"description": "How Quizlas handles your personal data: what we store, why, for how long, who we share it with and how to exercise your rights under GDPR."
@@ -2218,9 +2219,10 @@
 		"hint": "Add up to {max} playlists – each playlist becomes its own round."
 	},
 	"explore": {
-		"pageTitle": "Explore Quizzes - Quizlas",
-		"title": "Explore Quizzes",
-		"description": "Browse all public quizzes and find your next challenge",
+		"pageTitle": "Free music quizzes – play solo or at a quiz night",
+		"title": "Explore",
+		"heading": "Music quizzes to play for free",
+		"description": "Play on your own right away – or pick a quiz and run a quiz night where everyone answers on their phone.",
 		"searchPlaceholder": "Search quizzes...",
 		"sections": "{count, plural, one {# section} other {# sections}}",
 		"questions": "{count, plural, one {# question} other {# questions}}",
@@ -2262,8 +2264,8 @@
 	},
 	"daily": {
 		"pageTitle": "Daily Song Challenge #{number} - Quizlas",
-		"seoTitle": "Daily Song Challenge - Quizlas",
-		"seoDescription": "Five songs a day, the same for everyone. Guess the artist and title, share your result and keep your streak going.",
+		"seoTitle": "Daily Song Challenge – a daily music quiz",
+		"seoDescription": "A daily music quiz to play on your own: five songs, the same for everyone. Guess the artist and title, share your result and challenge your friends.",
 		"title": "Daily Song Challenge",
 		"subtitle": "Five songs. The same for everyone. A new challenge every day.",
 		"number": "#{number}",
@@ -2371,7 +2373,7 @@
 		"rankLabel": "Rank {rank}"
 	},
 	"quickPlay": {
-		"pageTitle": "Quick Play - Quizlas",
+		"pageTitle": "Quick Play – a solo music quiz",
 		"title": "Quick Play",
 		"description": "Random song. Name the artist and the title. Build a streak.",
 		"loading": "Loading a song...",
@@ -2450,7 +2452,7 @@
 		}
 	},
 	"guide": {
-		"pageTitle": "How Quizlas works",
+		"pageTitle": "How Quizlas works – music quiz solo or at a quiz night",
 		"metaDescription": "Guide to Quizlas: create a music quiz from a Spotify playlist, play solo or the Daily Quiz, host on a big screen, let everyone answer on their phones and control the quiz with your phone as a remote.",
 		"title": "How Quizlas works",
 		"subtitle": "Everything you need to create, play and host music quizzes – from your first playlist to a packed quiz night.",
