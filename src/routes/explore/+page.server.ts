@@ -1,6 +1,7 @@
 import { env } from '$env/dynamic/public';
 import type { PageServerLoad } from './$types';
 import type { PublicQuizSummary, PublicQuizzesResponse, PublicQuizSort } from '$lib/types/api';
+import { activeSeasons, seasonYear } from '$lib/seasons';
 
 const API_URL = env.PUBLIC_API_URL || 'http://localhost:8080';
 const EXPLORE_PAGE_SIZE = 12;
@@ -46,6 +47,8 @@ export const load: PageServerLoad = async ({ fetch, url, setHeaders }) => {
 		hasNextPage: quizzes?.hasNextPage ?? false,
 		loadFailed: quizzes === null,
 		search,
-		sort
+		sort,
+		// Seasons running today, for the row at the top (computed here to avoid a hydration mismatch).
+		activeSeasons: activeSeasons().map((season) => ({ slug: season.slug, year: seasonYear(season) }))
 	};
 };

@@ -114,6 +114,7 @@ The Swedish site is the default; English is available through the language switc
 - **Credits**: Stripe Checkout with a required immediate-delivery consent.
 - **Publishing**: submit for review; automated moderation feedback appears in the editor. Players can report wrong or inappropriate questions.
 - **Business page** (`/foretag`) with a quote request form.
+- **Seasonal quizzes**: evergreen pages (`/julquiz`, `/nyarsquiz`, `/melodifestivalen-quiz`, `/midsommarquiz`, `/studentquiz`) with hand-picked quizzes, an FAQ and a "make your own" link that themes the AI prompt (`/quizzes/new?tema=<slug>`). The running season is promoted on the landing page, explore and the Spela menu. Seasons are defined in `src/lib/seasons.ts` (and `SeasonCatalog` in the backend).
 - **Admin panel** for users, quizzes, songs, questions, sections, banners, the daily challenge, moderation, reports, contact messages and the re-engagement campaign.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -131,8 +132,10 @@ The Swedish site is the default; English is available through the language switc
 | `/play/[quizId]`, `/play/[quizId]/results` | Solo play and results |
 | `/host/[quizId]`, `/host/[quizId]/summary` | Host on one screen or with phones, and the answer summary |
 | `/join`, `/join/[code]` | Join a live game on a phone |
+| `/resultat` | Shared live-game result (`?k=&p=&n=&s=&q=`, numbers only; noindex) with an OG image from `/og?type=game` |
 | `/remote/[token]` | Phone remote control for the host |
 | `/daily` | Daily challenge (`?n=&r=` shared result links) |
+| `/[season]` | Seasonal page, e.g. `/julquiz` (server-rendered; the `season` param matcher only accepts the fixed slugs) |
 | `/quick-play` | Guess random songs |
 | `/u/[username]` | Public profile (server-rendered) |
 | `/quizzes/[id]/print` | Printable answer sheets and host script |
@@ -153,7 +156,7 @@ The Swedish site is the default; English is available through the language switc
 
 ### Admin
 
-`/admin`, `/admin/users`, `/admin/quizzes`, `/admin/songs`, `/admin/questions`, `/admin/sections`, `/admin/banners`, `/admin/daily`, `/admin/moderation`, `/admin/moderation/terms`, `/admin/reports`, `/admin/messages`, `/admin/reengagement`.
+`/admin`, `/admin/users`, `/admin/quizzes`, `/admin/seasons`, `/admin/banners`, `/admin/daily`, `/admin/moderation`, `/admin/moderation/terms`, `/admin/reports`, `/admin/messages`, `/admin/reengagement`, `/admin/tools`. "Skapa quiz med AI" (on quizzes and seasons) generates a Quizlas-owned quiz without credits, with optional extra AI instructions, a theme, a season to add it to and immediate publishing.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
@@ -165,11 +168,16 @@ The Swedish site is the default; English is available through the language switc
 - Guess the artist and answer the AI's question for each song; empty answers can be skipped
 - Progress bar and "Avsluta och se resultat" to finish early (unanswered questions count as wrong)
 - Answers are scored on the server for published quizzes and saved to the leaderboard for signed-in players
+- **Gissa året** (toggle on the intro, on by default): a year slider for songs with a checked original year; 3/2/1 points for exact/±2/±5 years, shown as separate "årspoäng" that don't count on the leaderboard
+- With two or more rounds the last round counts double, also on the leaderboard
 
 ### Host (`/host/[quizId]`)
 
 - **One screen**: show the quiz on a TV; guests answer on paper
 - **Phones**: guests join with a code or QR at `/join`; answers are scored automatically with teams and a live scoreboard
+- **Guided start**: "Hur många är ni?" and "Har alla en mobil?" pick a mode; "Spela i lag" with team names sits right in the recommendation
+- **Extra skoj** (switches, all on by default): *Gissa året* (year slider on the phones, 9/6/3 points), *Snabbhetsbonus* (phones only: +4/+2 for correct answers in the first/second third of 30 seconds) and *Dubbla poäng i finalen* (last round ×2, announced with a "Final – dubbla poäng!" screen on the TV). Reveals show points per part (Artist / Fråga / År / Snabb / 2×)
+- **End screen**: podium, each player's place and a share link (`/resultat`) on the phones
 - Large text readable across a room, fullscreen, keyboard shortcuts (Space play/pause, R/Enter reveal, ←/→ navigate, S scoreboard, F fullscreen)
 - **Phone remote**: pair your phone with a single-use QR code to control the game; the answer is blurred until tapped
 
@@ -217,7 +225,7 @@ src/
 <!-- SEO -->
 ## SEO
 
-- Server-rendered public pages (landing, explore, quiz, profile) with real 404s
+- Server-rendered public pages (landing, explore, quiz, profile, season pages) with real 404s
 - JSON-LD (Organization, FAQ, Quiz, Service, BreadcrumbList), escaped against script injection
 - Dynamic Open Graph images at `/og` (quiz covers from an allowlist of hosts only)
 - `X-Robots-Tag: noindex` for private, auth, play, host and admin routes, set in `hooks.server.ts`

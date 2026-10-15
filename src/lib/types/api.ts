@@ -144,6 +144,8 @@ export interface Song {
 	artist: string;
 	album: string;
 	year: number;
+	/** True when `year` is the checked original release year, so the song gets a "Gissa året" step. */
+	yearVerified?: boolean;
 	previewUrl?: string | null;
 }
 
@@ -236,6 +238,10 @@ export interface Quiz {
 	style?: QuizStyle;
 	/** Whether songs can be swapped for others from the quiz's source playlists. */
 	canReplaceSongs?: boolean;
+	/** Season slug the quiz was generated for, if any. */
+	theme?: string | null;
+	/** Extra AI instructions from the backoffice; only returned to admins. */
+	generationGuidance?: string | null;
 }
 
 // Google sign-in
@@ -369,6 +375,8 @@ export interface GenerateQuizRequest {
 	style?: QuizStyle;
 	/** 'Short' (10), 'Medium' (15) or 'Long' (25); capped by the user's tier. */
 	length?: 'Short' | 'Medium' | 'Long';
+	/** Optional season slug (see $lib/seasons) that themes the questions and titles. */
+	theme?: string;
 }
 
 export interface GenerateQuizResponse {

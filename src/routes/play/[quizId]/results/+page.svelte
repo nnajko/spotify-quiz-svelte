@@ -7,11 +7,11 @@
 	import { isExactMatch, isArtistMatch } from '$lib/utils/fuzzy-match';
 	import type { Quiz, Question } from '$lib/types/api';
 
+	import { scoreSolo, type SoloAnswer } from '$lib/utils/solo-scoring';
+	import { eligibleYear, yearGuessPoints } from '$lib/utils/year-guess';
+
 	// Answer type matching play page
-	type QuestionAnswer = {
-		answer: string;
-		artist: string;
-	};
+	type QuestionAnswer = SoloAnswer;
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Skeleton } from '$lib/components/ui/skeleton';
@@ -32,7 +32,9 @@
 		Disc3,
 		Star,
 		Music,
-		Sparkles
+		Sparkles,
+		CalendarDays,
+		Flame
 	} from '@lucide/svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from 'svelte-sonner';
@@ -54,18 +56,17 @@
 		quiz?.sections.flatMap((s) => s.questions) ?? []
 	);
 	
-	// Separate counts for answers and artists
-	const correctAnswers = $derived(
-		allQuestions.filter((q) => isExactMatch(answers[q.id]?.answer, q.answer)).length
-	);
-	const correctArtists = $derived(
-		allQuestions.filter((q) => isArtistMatch(answers[q.id]?.artist, q.song?.artist)).length
-	);
+	// Same rules as the server: 1 point each for answer and artist, the final round doubled.
+	const score = $derived(scoreSolo(quiz, answers));
+	const correctAnswers = $derived(score.correctAnswers);
+	const correctArtists = $derived(score.correctArtists);
 	const totalQuestions = $derived(allQuestions.length);
-	
-	// Combined scoring: each question worth 2 points (1 for answer, 1 for artist)
-	const totalPoints = $derived(correctAnswers + correctArtists);
-	const maxPoints = $derived(totalQuestions * 2);
+	const totalPoints = $derived(score.points);
+	const maxPoints = $derived(score.maxPoints);
+	/** Year points only show when the player had the year step on. */
+	const showYearPoints = $derived(
+		score.maxYearPoints > 0 && Object.values(answers).some((a) => a.year !== undefined)
+	);
 	const percentage = $derived(
 		maxPoints > 0 ? Math.round((totalPoints / maxPoints) * 100) : 0
 	);
@@ -208,9 +209,22 @@
 							{totalPoints}/{maxPoints}
 						</div>
 						<p class="text-lg text-muted-foreground mb-2">{$t('results.score', { values: { percent: percentage } })}</p>
-						<p class="text-sm text-muted-foreground mb-6">
+						<p class="text-sm text-muted-foreground {showYearPoints || score.finalSectionId ? 'mb-2' : 'mb-6'}">
 							{$t('results.scoreBreakdown', { values: { answers: correctAnswers, artists: correctArtists, total: totalQuestions } })}
 						</p>
+						{#if score.finalSectionId}
+							<p class="mb-2 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+								<Flame class="size-4 text-primary" aria-hidden="true" />{$t('extras.solo.finalIntroBody')}
+							</p>
+						{/if}
+						{#if showYearPoints}
+							<p class="mb-6 flex items-center justify-center gap-1.5 font-semibold text-primary">
+								<CalendarDays class="size-4" aria-hidden="true" />
+								{$t('extras.solo.yearPoints', { values: { points: score.yearPoints, max: score.maxYearPoints } })}
+							</p>
+						{:else if score.finalSectionId}
+							<div class="mb-4"></div>
+						{/if}
 						{#if earlyFinishAnswered !== null}
 							<p class="text-sm text-muted-foreground mb-6 -mt-4">
 								{$t('results.earlyFinish', { values: { answered: earlyFinishAnswered, total: totalQuestions } })}
@@ -253,6 +267,9 @@
 								<h3 class="font-semibold mb-3 flex items-center gap-2">
 									<Badge variant="outline">{$t('results.review.section', { values: { number: sectionIndex + 1 } })}</Badge>
 									{section.title}
+									{#if section.id === score.finalSectionId}
+										<Badge class="font-bold">{$t('extras.finalBadge')}</Badge>
+									{/if}
 								</h3>
 								<div class="space-y-3">
 								{#each section.questions as question, questionIndex}
@@ -325,6 +342,16 @@
 												{#if !artistCorrect && song}
 													<p class="text-sm text-muted-foreground mb-2">
 														{$t('results.review.correctArtist')} <span class="font-medium">{song.artist}</span>
+													</p>
+												{/if}
+												{#if showYearPoints && eligibleYear(song) !== null && userAnswerData?.year != null}
+													{@const yp = yearGuessPoints(userAnswerData.year, eligibleYear(song))}
+													<p class="text-sm mb-1 flex items-center gap-1.5">
+														<CalendarDays class="size-3.5 text-muted-foreground" aria-hidden="true" />
+														<span class="text-muted-foreground">{$t('extras.yearLabel')}:</span>
+														<span class={yp > 0 ? 'text-green-600' : 'text-red-600'}>{userAnswerData.year}</span>
+														<span class="text-muted-foreground">({song?.year})</span>
+														{#if yp > 0}<span class="text-xs font-medium text-primary">{$t('extras.solo.yearPointsShort', { values: { points: yp } })}</span>{/if}
 													</p>
 												{/if}
 												

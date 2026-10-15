@@ -199,9 +199,6 @@
 			"decisivePlaceholder": "Ditt svar",
 			"decisiveSubmitted": "Svar skickat! Värden avgör.",
 			"decisiveAnswer": "Svar: {answer}",
-			"finishedTitle": "Spelet är slut!",
-			"finalRank": "Du kom på plats {rank} av {total}",
-			"createOwn": "Skapa ett eget musikquiz",
 			"kickedTitle": "Du är inte med i spelet längre",
 			"kickedDescription": "Värden tog bort dig från spelet.",
 			"connectionLost": "Anslutningen bröts",
@@ -216,8 +213,6 @@
 			"phoneDescription": "Alla svarar på sina mobiler och poängen räknas automatiskt.",
 			"phoneLoginRequired": "Logga in för att starta ett mobilspel.",
 			"login": "Logga in",
-			"teamMode": "Spela i lag",
-			"teamModeDescription": "Spelarna väljer lag när de går med. Lagens poäng summeras.",
 			"teamName": "Lag {number}",
 			"teamNameLabel": "Namn på lag {number}",
 			"addTeam": "Lägg till lag",
@@ -266,7 +261,6 @@
 			"copied": "Länken är kopierad",
 			"connectionLost": "Anslutningen till spelet bröts. Försöker igen…",
 			"resume": "Återuppta spelet",
-			"newGame": "Starta nytt spel",
 			"backToSummary": "Visa alla svar",
 			"artistLabel": "Artist",
 			"questionLabel": "Fråga",
@@ -1772,7 +1766,8 @@
 				"reengagement": "Återaktivering",
 				"moderation": "AI-moderering",
 				"terms": "Ordlista",
-				"tools": "Verktyg"
+				"tools": "Verktyg",
+				"seasons": "Säsonger"
 			},
 			"command": {
 				"title": "Sök i admin",
@@ -2559,7 +2554,6 @@
 			"phoneRecBody": "Visa quizet på TV:n. Alla går med via en QR-kod, svarar i mobilen och poängen räknas automatiskt.",
 			"singleRecTitle": "En skärm, svar på papper",
 			"singleRecBody": "Visa quizet på TV:n och spela låtarna. Alla skriver svaren på papper och ni rättar tillsammans.",
-			"teamsOn": "Många spelare? Vi har slagit på lagspel – ändra under Byt läge.",
 			"teamsPaper": "Många spelare? Dela in er i lag och skriv ut ett svarsblad per lag.",
 			"printSheets": "Skriv ut svarsblad",
 			"start": "Starta",
@@ -2569,6 +2563,382 @@
 			"remoteTitle": "Styr från mobilen",
 			"remoteBody": "Valfritt: spela låten, visa svaret och gå vidare från mobilen medan TV:n visar quizet.",
 			"remoteButton": "Koppla mobilen"
+		}
+	},
+	"guestEnd": {
+		"title": "Quizet är slut!",
+		"subtitle": "Tack för att du spelade {quiz}.",
+		"yourPlace": "Du kom {place, selectordinal, one {#:a} other {#:e}} av {total}",
+		"teamPlace": "{team} kom {place, selectordinal, one {#:a} other {#:e}} av {total} lag",
+		"yourScore": "{score} poäng",
+		"podiumLabel": "Pallplatser",
+		"teamPodiumLabel": "Lagens pallplatser",
+		"placeLabel": "Plats {place}",
+		"you": "du",
+		"yourTeam": "ditt lag",
+		"cta": {
+			"eyebrow": "Din tur att vara värd?",
+			"title": "Gör ett eget quiz av din spellista – gratis",
+			"body": "Klistra in en Spotify-spellista, AI skriver frågorna och dina vänner svarar i mobilen.",
+			"button": "Skapa mitt quiz",
+			"free": "Första quizet bjuder vi på",
+			"secondary": "Spela fler quiz"
+		},
+		"share": {
+			"button": "Dela resultatet",
+			"copied": "Länken är kopierad",
+			"copyFailed": "Kunde inte kopiera länken",
+			"player": "Jag kom {place, selectordinal, one {#:a} other {#:e}} av {total} på quizkväll med Quizlas – kan du slå mig?",
+			"team": "Vårt lag kom {place, selectordinal, one {#:a} other {#:e}} av {total} på quizkväll med Quizlas!",
+			"host": "Vi körde quizkväll med Quizlas – {total} spelare svarade i mobilen!"
+		},
+		"host": {
+			"runAgain": "Kör igen",
+			"shareHint": "Dela kvällen med gänget – länken visar resultatet och quizet."
+		},
+		"page": {
+			"titlePlayer": "Jag kom {place, selectordinal, one {#:a} other {#:e}} av {total} på quizkväll",
+			"titleTeam": "Vårt lag kom {place, selectordinal, one {#:a} other {#:e}} av {total} på quizkväll",
+			"titleHost": "Vi körde quizkväll med {total} spelare",
+			"titleGeneric": "Quizkväll på Quizlas",
+			"scoreLine": "{score} poäng",
+			"description": "Ett musikquiz där alla svarar i mobilen. Spela samma quiz själv – eller gör ett eget av din Spotify-spellista.",
+			"descriptionGeneric": "Ett musikquiz där alla svarar i mobilen. Gör ett eget av din Spotify-spellista – gratis.",
+			"quizLabel": "Kvällens quiz",
+			"playQuiz": "Spela quizet själv",
+			"beatIt": "Kan du slå det?",
+			"createOwn": "Gör ett eget quiz – gratis",
+			"howTitle": "Så kör du en egen quizkväll",
+			"steps": {
+				"step1": "Klistra in en Spotify-spellista",
+				"step2": "AI skriver frågorna på några minuter",
+				"step3": "Visa quizet på TV:n – alla svarar i mobilen"
+			},
+			"songs": "{count, plural, one {# låt} other {# låtar}}"
+		}
+	},
+	"seasons": {
+		"common": {
+			"breadcrumbHome": "Hem",
+			"eyebrow": "Säsongsquiz",
+			"curatedTitle": "Färdiga quiz att spela",
+			"curatedSubtitle": "Handplockade av oss – spela själv direkt eller kör quizkväll på TV:n.",
+			"curatedEmpty": "Vi lägger upp färdiga quiz inför säsongen. Under tiden kan du göra ett eget på några minuter.",
+			"createTitle": "Gör ett eget av er spellista",
+			"createSignedOut": "Gratis konto – ditt första quiz bjuder vi på.",
+			"seeAllQuizzes": "Utforska alla quiz",
+			"howTitle": "Så spelar ni",
+			"how": {
+				"solo": {
+					"title": "Spela själv",
+					"body": "Öppna ett quiz och spela direkt i webbläsaren – lyssna, gissa artisten och svara på frågan."
+				},
+				"night": {
+					"title": "Kör quizkväll",
+					"body": "Visa quizet på TV:n. Alla går med via QR-kod och svarar i mobilen, och poängen räknas automatiskt."
+				},
+				"create": {
+					"title": "Gör ett eget",
+					"body": "Klistra in er spellista så är quizet klart på ett par minuter. Läs igenom och ändra innan ni spelar."
+				}
+			},
+			"faqTitle": "Vanliga frågor",
+			"otherSeasons": "Fler säsongsquiz",
+			"activeNow": "Säsong nu",
+			"startsIn": "{days, plural, one {Om # dag} other {Om # dagar}}",
+			"itemListName": "{name} – färdiga quiz",
+			"promoTitle": "{name} {year} – spela färdiga eller gör ett eget",
+			"promoCta": "Visa quizen",
+			"navLabel": "{name}",
+			"themeChip": "Tema: {name}",
+			"themeRemove": "Ta bort temat",
+			"themeHint": "Frågorna och titlarna får {feel}."
+		},
+		"julquiz": {
+			"name": "Julquiz",
+			"feel": "julkänsla",
+			"h1": "Julquiz med musik – spela färdiga eller gör ditt eget",
+			"seoTitle": "Julquiz med musik – färdiga quiz och ditt eget",
+			"seoDescription": "Julquiz med musik: spela färdiga quiz eller gör ett eget av er julspellista på några minuter. Perfekt till julbordet – alla svarar i mobilen.",
+			"intro": [
+				"Julmusiken är redan igång – gör den till en tävling. Här hittar du färdiga julquiz med musik som ni kan spela direkt, själv eller tillsammans på julbordet, julfesten eller firmans julfest.",
+				"Vill ni hellre ha era egna favoriter? Klistra in länken till er julspellista så skriver vår AI frågor med julkänsla om varje låt. Visa quizet på TV:n – alla svarar i mobilen och poängen räknas automatiskt."
+			],
+			"createCta": "Gör ditt eget julquiz",
+			"faq": [
+				{
+					"question": "Hur gör jag ett eget julquiz med musik?",
+					"answer": "Skapa ett gratis konto, klistra in länken till en publik Spotify-spellista med julmusik och tryck på Skapa quiz. Efter ett par minuter har du ett färdigt julquiz med en fråga per låt, som du kan ändra innan ni spelar."
+				},
+				{
+					"question": "Passar julquizet till julbordet på jobbet?",
+					"answer": "Ja. Visa quizet på en TV eller projektor, så går kollegorna med via en QR-kod och svarar i mobilen. Ni kan spela i lag och poängtavlan uppdateras direkt. Planerar ni ett större julbord? Läs mer under För företag."
+				},
+				{
+					"question": "Behöver alla ha ett konto eller Spotify?",
+					"answer": "Nej. Bara den som skapar quizet behöver ett konto. Deltagarna går med via QR-kod utan att logga in, och ingen behöver Spotify – låtklippen spelas direkt i Quizlas."
+				},
+				{
+					"question": "Vad kostar det?",
+					"answer": "Det är gratis att spela alla färdiga quiz här, och ditt första egna quiz bjuder vi på. Därefter kostar ett nytt quiz en kredit – att spela är alltid gratis."
+				}
+			]
+		},
+		"nyarsquiz": {
+			"name": "Nyårsquiz",
+			"feel": "nyårskänsla",
+			"h1": "Nyårsquiz med musik – till nyårsafton och nyårsfesten",
+			"seoTitle": "Nyårsquiz med musik – till nyårsafton och festen",
+			"seoDescription": "Nyårsquiz med musik: spela färdiga quiz eller gör ett eget av er spellista. Räkna ner till tolvslaget med en quizkväll där alla svarar i mobilen.",
+			"intro": [
+				"Väntan på tolvslaget går fortare med ett quiz. Spela ett färdigt nyårsquiz med musik eller gör ett eget av årets största låtar – eller festlåtarna som alltid spelas på nyårsafton.",
+				"Quizet visas på TV:n och gästerna svarar i mobilen, så det funkar lika bra för fyra vänner i soffan som för en stor nyårsfest. Poängen räknas automatiskt och vinnaren koras före tolvslaget."
+			],
+			"createCta": "Gör ditt eget nyårsquiz",
+			"faq": [
+				{
+					"question": "Hur gör jag ett nyårsquiz av årets låtar?",
+					"answer": "Samla årets låtar i en publik Spotify-spellista, klistra in länken och tryck på Skapa quiz. AI:n skriver en fråga per låt och ger quizet nyårskänsla – du kan ändra allt innan festen."
+				},
+				{
+					"question": "Hur länge håller ett nyårsquiz på?",
+					"answer": "Ett kort quiz med 10 låtar tar runt 15–20 minuter med gäster och ett långt med 25 låtar ungefär 40 minuter. Du väljer längd när du skapar quizet."
+				},
+				{
+					"question": "Kan vi spela i lag?",
+					"answer": "Ja. När du kör quizkväll kan du slå på lagspel, så tävlar varje bord eller sällskap tillsammans och poängtavlan visar lagen."
+				},
+				{
+					"question": "Behöver gästerna ladda ner en app?",
+					"answer": "Nej. Gästerna skannar QR-koden på TV:n och svarar direkt i mobilens webbläsare, utan konto och utan app."
+				}
+			]
+		},
+		"melodifestivalen-quiz": {
+			"name": "Melodifestivalen-quiz",
+			"feel": "mellokänsla",
+			"h1": "Melodifestivalen-quiz – musikquiz till mellofesten",
+			"seoTitle": "Melodifestivalen-quiz – musikquiz till mellofesten",
+			"seoDescription": "Quiz om Melodifestivalen och schlager: spela färdiga mello-quiz eller gör ett eget av er spellista. Perfekt till lördagens deltävling.",
+			"intro": [
+				"Lördagskvällarna med Melodifestivalen blir ännu roligare med ett quiz. Testa vem som kan sin schlagerhistoria med ett färdigt mello-quiz – från klassiska vinnare till låtarna som åkte ut i deltävlingen.",
+				"Eller gör ett eget av er mellospellista: AI:n skriver en fråga per låt med vinklar som placeringar, Eurovision och minnesvärda framträdanden. Visa det på TV:n före sändningen – alla svarar i mobilen."
+			],
+			"createCta": "Gör ditt eget mello-quiz",
+			"faq": [
+				{
+					"question": "Kan jag göra ett quiz av årets Melodifestivalen-låtar?",
+					"answer": "Ja. Lägg årets bidrag i en publik Spotify-spellista, klistra in länken och tryck på Skapa quiz. Spotifys egna listor går inte att använda – kopiera låtarna till en egen spellista först."
+				},
+				{
+					"question": "Hinner vi spela under deltävlingen?",
+					"answer": "Ett kort quiz med 10 låtar hinns med före sändningen eller i en paus. Eftersom alla svarar i mobilen behöver ingen läsa upp eller räkna poäng."
+				},
+				{
+					"question": "Handlar frågorna om schlager eller om låtarna?",
+					"answer": "Varje fråga handlar om en låt i spellistan – till exempel framträdandet, placeringen eller historien bakom bidraget. AI:n håller sig till fakta, och du kan ändra eller byta frågor innan ni spelar."
+				},
+				{
+					"question": "Vad kostar det?",
+					"answer": "Det är gratis att spela alla färdiga quiz här, och ditt första egna quiz bjuder vi på. Därefter kostar ett nytt quiz en kredit – att spela är alltid gratis."
+				}
+			]
+		},
+		"midsommarquiz": {
+			"name": "Midsommarquiz",
+			"feel": "midsommarkänsla",
+			"h1": "Midsommarquiz med musik – allsång, sommarhits och sill",
+			"seoTitle": "Midsommarquiz med musik – till midsommarfesten",
+			"seoDescription": "Musikquiz till midsommar: spela färdiga midsommarquiz eller gör ett eget av er sommarspellista. Funkar ute i trädgården – alla svarar i mobilen.",
+			"intro": [
+				"Mellan sillen och jordgubbarna passar ett musikquiz perfekt. Spela ett färdigt midsommarquiz med allsångsfavoriter och svenska sommarhits, eller gör ett eget av spellistan som redan rullar i högtalaren.",
+				"Ni behöver ingen TV – värden kan visa quizet på en surfplatta eller laptop, och alla går med via QR-kod och svarar i sin egen mobil. Vill du hellre spela själv går det också, direkt i mobilen."
+			],
+			"createCta": "Gör ditt eget midsommarquiz",
+			"faq": [
+				{
+					"question": "Hur gör jag ett midsommarquiz?",
+					"answer": "Skapa ett gratis konto, klistra in länken till en publik Spotify-spellista med sommarlåtar och tryck på Skapa quiz. AI:n skriver en fråga per låt med midsommarkänsla, och du kan ändra allt innan ni spelar."
+				},
+				{
+					"question": "Kan vi spela utomhus utan TV?",
+					"answer": "Ja. Värden visar quizet på en surfplatta eller laptop och alla svarar i sin egen mobil. Det räcker med uppkoppling – ingen app behövs."
+				},
+				{
+					"question": "Passar det både barn och vuxna?",
+					"answer": "Välj stilen Festligt när du skapar quizet, så blir frågorna lättare och mer lekfulla. Du kan också läsa igenom och ändra frågorna innan ni spelar."
+				},
+				{
+					"question": "Vad kostar det?",
+					"answer": "Det är gratis att spela alla färdiga quiz här, och ditt första egna quiz bjuder vi på. Därefter kostar ett nytt quiz en kredit – att spela är alltid gratis."
+				}
+			]
+		},
+		"studentquiz": {
+			"name": "Studentquiz",
+			"feel": "studentkänsla",
+			"h1": "Studentquiz med musik – till studentfesten och mottagningen",
+			"seoTitle": "Studentquiz med musik – till studentfesten",
+			"seoDescription": "Musikquiz till studenten: spela färdiga studentquiz eller gör ett eget av låtarna från skolåren. Perfekt till mottagningen – alla svarar i mobilen.",
+			"intro": [
+				"Låtarna från skolåren säger mer än tusen tal. Spela ett färdigt studentquiz med festlåtar och flakklassiker, eller gör ett eget av studentens favoritlista – en rolig överraskning på mottagningen eller studentfesten.",
+				"Släkt, vänner och klasskompisar går med via en QR-kod och svarar i mobilen, så alla kan vara med oavsett ålder. Poängen räknas automatiskt och den med flest rätt vinner."
+			],
+			"createCta": "Gör ditt eget studentquiz",
+			"faq": [
+				{
+					"question": "Hur gör jag ett studentquiz?",
+					"answer": "Gör en publik Spotify-spellista med studentens favoritlåtar eller låtar från skolåren, klistra in länken och tryck på Skapa quiz. Du kan läsa igenom och ändra frågorna innan festen."
+				},
+				{
+					"question": "Funkar det med många gäster?",
+					"answer": "Ja. Alla gäster går med via QR-kod på TV:n eller projektorn och svarar i mobilen. Med många gäster kan ni spela i lag, till exempel släkten mot klasskompisarna."
+				},
+				{
+					"question": "Behöver gästerna ett konto?",
+					"answer": "Nej. Bara den som skapar quizet behöver ett konto. Gästerna går med via QR-koden och svarar direkt i mobilens webbläsare."
+				},
+				{
+					"question": "Vad kostar det?",
+					"answer": "Det är gratis att spela alla färdiga quiz här, och ditt första egna quiz bjuder vi på. Därefter kostar ett nytt quiz en kredit – att spela är alltid gratis."
+				}
+			]
+		},
+		"admin": {
+			"pageTitle": "Säsonger",
+			"description": "Handplocka quiz till säsongssidorna och skapa nya med AI.",
+			"active": "Aktiv nu",
+			"upcoming": "{days, plural, one {Börjar om # dag} other {Börjar om # dagar}}",
+			"window": "Visas {start}–{end}",
+			"counts": "{published} publicerade · {total} totalt",
+			"viewPage": "Visa sidan",
+			"manage": "Hantera quiz",
+			"sheetDescription": "Quizen visas i den här ordningen på sidan. Bara publicerade quiz syns.",
+			"addQuiz": "Lägg till quiz",
+			"searchPlaceholder": "Sök publicerade quiz…",
+			"searchEmpty": "Inga publicerade quiz matchar.",
+			"alreadyAdded": "Tillagd",
+			"empty": "Inga quiz än. Lägg till publicerade quiz eller skapa ett nytt med AI.",
+			"remove": "Ta bort från säsongen",
+			"moveUp": "Flytta upp",
+			"moveDown": "Flytta ned",
+			"save": "Spara",
+			"saved": "Säsongen sparad",
+			"saveFailed": "Kunde inte spara säsongen",
+			"loadFailed": "Kunde inte ladda säsongerna",
+			"unsaved": "Osparade ändringar",
+			"discardTitle": "Släng ändringarna?",
+			"discardDescription": "Du har ändringar i listan som inte är sparade.",
+			"discardConfirm": "Släng ändringarna",
+			"pendingNote": "Syns när quizet är godkänt",
+			"songs": "{count, plural, one {# låt} other {# låtar}}"
+		},
+		"generator": {
+			"open": "Skapa quiz med AI",
+			"title": "Skapa quiz med AI",
+			"description": "Kostar inga krediter. Quizet skapas som ett Quizlas-quiz och moderationen körs som vanligt.",
+			"playlists": "Spotify-spellistor",
+			"playlistPlaceholder": "https://open.spotify.com/playlist/…",
+			"addPlaylist": "Lägg till spellista",
+			"removePlaylist": "Ta bort spellistan",
+			"theme": "Tema",
+			"themeNone": "Inget tema",
+			"guidance": "Extra instruktioner till AI:n",
+			"guidancePlaceholder": "T.ex. vilka låtar, vilken målgrupp eller vilken ton frågorna ska ha",
+			"guidanceHint": "Reglerna om korrekta fakta och lämpligt innehåll gäller alltid före dina instruktioner.",
+			"counter": "{count}/{max}",
+			"examplesLabel": "Exempel",
+			"examples": [
+				"Fokusera på julklassiker från 80- och 90-talet",
+				"Gör frågorna lätta – passar barn och familj",
+				"Mer humor och ordvitsar i titlarna",
+				"Ställ fler frågor om artisternas historia"
+			],
+			"addToSeason": "Lägg till i säsong",
+			"seasonNone": "Ingen säsong",
+			"publish": "Publicera direkt",
+			"publishHint": "Annars granskas quizet först om det ska till en säsong, och blir annars ett privat utkast.",
+			"submit": "Skapa quiz",
+			"previewPrompt": "Visa prompt",
+			"promptTitle": "Prompt till AI:n",
+			"promptNote": "Låtlistan är ett exempel – de riktiga låtarna läses från spellistan när quizet skapas.",
+			"promptFailed": "Kunde inte visa prompten",
+			"playlistRequired": "Klistra in minst en spellista.",
+			"generating": "Skapar quizet…",
+			"generatingHint": "Det tar oftast 1–2 minuter. Du kan stänga panelen – quizet dyker upp i listan när det är klart.",
+			"done": "Quizet är klart!",
+			"openQuiz": "Öppna i adminpanelen",
+			"openEditor": "Öppna i redigeraren",
+			"failed": "Quizet kunde inte skapas",
+			"another": "Skapa ett till"
+		}
+	},
+	"extras": {
+		"title": "Extra skoj",
+		"description": "Gör kvällen roligare – allt är påslaget från början.",
+		"guessYear": {
+			"label": "Gissa året",
+			"description": "Alla gissar vilket år låten kom med ett reglage. Exakt år ger mest poäng.",
+			"singleDescription": "TV:n frågar också vilket år låten kom, och året visas när ni avslöjar svaret."
+		},
+		"speedBonus": {
+			"label": "Snabbhetsbonus",
+			"description": "Snabba rätta svar ger extrapoäng."
+		},
+		"doubleFinal": {
+			"label": "Dubbla poäng i finalen",
+			"description": "Sista omgången räknas dubbelt.",
+			"needsRounds": "Quizet har bara en omgång, så det blir ingen final."
+		},
+		"tonight": "I kväll: {list}",
+		"slider": {
+			"label": "Vilket år kom låten?",
+			"hint": "Dra för att gissa",
+			"noGuess": "Inget år valt",
+			"decrease": "Ett år tidigare",
+			"increase": "Ett år senare"
+		},
+		"yearLabel": "År",
+		"yearPrompt": "Gissa också året!",
+		"closest": "Närmast: {names}",
+		"yearResult": {
+			"exact": "Exakt rätt år!",
+			"close": "Nära – {diff} år fel",
+			"off": "{diff} år fel",
+			"none": "Ingen gissning"
+		},
+		"breakdown": {
+			"label": "Poäng per del",
+			"artist": "Artist",
+			"answer": "Fråga",
+			"year": "År",
+			"double": "2×"
+		},
+		"speedToast": "+{points} snabb!",
+		"finalBadge": "2× dubbla poäng",
+		"finalIntro": {
+			"eyebrow": "Sista omgången",
+			"title": "Final – dubbla poäng!",
+			"body": "Allt ni svarar i den här omgången räknas dubbelt.",
+			"start": "Starta finalen"
+		},
+		"teams": {
+			"toggle": "Spela i lag",
+			"description": "Alla väljer lag när de går med. Lagets poäng är summan av spelarnas.",
+			"singleHint": "Lag finns när alla svarar i mobilen. Med svarsblad på papper delar ni in er i lag själva."
+		},
+		"solo": {
+			"toggle": "Gissa året",
+			"toggleDescription": "Gissa vilket år låten kom. Ger årspoäng vid sidan av (räknas inte på topplistan).",
+			"yearPoints": "Årspoäng: {points} av {max}",
+			"yearPointsShort": "+{points} årspoäng",
+			"finalIntro": "Final – dubbla poäng!",
+			"finalIntroBody": "Allt i den här omgången räknas dubbelt."
+		},
+		"editor": {
+			"verified": "Verifierat år",
+			"unverified": "Ej verifierat – ingen årsfråga",
+			"unverifiedHint": "Årsfrågan visas bara när låtens ursprungliga utgivningsår är kontrollerat."
 		}
 	}
 }

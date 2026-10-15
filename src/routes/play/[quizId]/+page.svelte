@@ -27,15 +27,18 @@
 		CheckCircle,
 		AlertCircle,
 		Disc3,
-		Star
+		Star,
+		CalendarDays,
+		Flame
 	} from '@lucide/svelte';
 	import { isArtistMatch, isExactMatch } from '$lib/utils/fuzzy-match';
+	import { Switch } from '$lib/components/ui/switch';
+	import YearSlider from '$lib/components/live/YearSlider.svelte';
+	import { eligibleYear, yearGuessPoints } from '$lib/utils/year-guess';
+	import { finalSectionId, type SoloAnswer } from '$lib/utils/solo-scoring';
 
-	// Answer type for storing both question answer and artist guess
-	type QuestionAnswer = {
-		answer: string;
-		artist: string;
-	};
+	// Answer type for storing the question answer, the artist guess and (with the year step) the year
+	type QuestionAnswer = SoloAnswer;
 
 	// State
 	let quiz = $state<Quiz | null>(null);
@@ -48,7 +51,10 @@
 	let answers = $state<Map<string, QuestionAnswer>>(new Map());
 	let currentAnswer = $state('');
 	let currentArtistAnswer = $state('');
+	let currentYear = $state<number | null>(null);
 	let showAnswer = $state(false);
+	/** "Gissa året" (on by default); only shown when at least one song has a checked year. */
+	let guessYear = $state(true);
 
 	// Decisive question state
 	let decisiveAnswer = $state('');
@@ -65,6 +71,12 @@
 
 	// Get current song info
 	const currentSong = $derived(currentQuestion?.song ?? null);
+	const finalId = $derived(finalSectionId(quiz));
+	const isFinalRound = $derived(finalId !== null && currentSection?.id === finalId);
+	const anyYearSongs = $derived(
+		quiz?.sections.some((s) => s.questions.some((q) => eligibleYear(q.song) !== null)) ?? false
+	);
+	const currentYearAnswer = $derived(guessYear ? eligibleYear(currentSong) : null);
 	const spotifyTrackId = $derived(currentSong?.identifier ?? null);
 	const previewUrl = $derived(currentSong?.previewUrl ?? null);
 
@@ -140,6 +152,7 @@
 		answers.clear();
 		currentAnswer = '';
 		currentArtistAnswer = '';
+		currentYear = null;
 		showAnswer = false;
 		if (quizId) trackQuizStart(quizId, 'solo');
 		gameState = (quiz && quiz.sections.length > 1) ? 'section-intro' : 'playing';
@@ -148,6 +161,7 @@
 	function startSection() {
 		currentAnswer = '';
 		currentArtistAnswer = '';
+		currentYear = null;
 		showAnswer = false;
 		gameState = 'playing';
 	}
@@ -158,7 +172,9 @@
 
 		answers.set(currentQuestion.id, {
 			answer: currentAnswer.trim(),
-			artist: currentArtistAnswer.trim()
+			artist: currentArtistAnswer.trim(),
+			// Only songs with a year step carry a year (null = step shown but no guess)
+			...(currentYearAnswer !== null ? { year: currentYear } : {})
 		});
 		answers = new Map(answers); // Trigger reactivity
 		showAnswer = true;
@@ -169,6 +185,7 @@
 
 		currentAnswer = '';
 		currentArtistAnswer = '';
+		currentYear = null;
 		showAnswer = false;
 
 		// Move to next question or section
@@ -275,6 +292,18 @@
 						})}
 					</p>
 
+					{#if anyYearSongs}
+						<label class="mx-auto mt-6 flex max-w-md items-start justify-between gap-3 rounded-lg border p-4 text-left">
+							<span>
+								<span class="flex items-center gap-2 font-medium">
+									<CalendarDays class="size-4 text-primary" aria-hidden="true" />{$t('extras.solo.toggle')}
+								</span>
+								<span class="block text-sm text-muted-foreground">{$t('extras.solo.toggleDescription')}</span>
+							</span>
+							<Switch bind:checked={guessYear} class="mt-1" aria-label={$t('extras.solo.toggle')} />
+						</label>
+					{/if}
+
 					{#if quiz.sections.length > 1}
 						<Separator class="my-6" />
 
@@ -310,7 +339,15 @@
 					<Badge variant="outline" class="text-sm py-1 px-3">
 						{$t('play.sectionIntro.title', { values: { number: currentSectionIndex + 1, total: quiz.sections.length } })}
 					</Badge>
+					{#if isFinalRound}
+						<p class="flex items-center gap-2 rounded-full bg-primary px-4 py-1.5 text-lg font-extrabold text-primary-foreground">
+							<Flame class="size-5" aria-hidden="true" />{$t('extras.solo.finalIntro')}
+						</p>
+					{/if}
 					<h2 class="text-3xl md:text-4xl font-bold tracking-tight">{currentSection.title}</h2>
+					{#if isFinalRound}
+						<p class="-mt-2 text-muted-foreground">{$t('extras.solo.finalIntroBody')}</p>
+					{/if}
 					<p class="text-muted-foreground">
 						{$t('play.sectionIntro.questionCount', { values: { count: currentSection.questions.length } })}
 					</p>
@@ -363,6 +400,9 @@
 					<Badge variant="outline" class="mb-2">
 						{$t('play.game.section', { values: { number: currentSectionIndex + 1, title: currentSection.title } })}
 					</Badge>
+					{#if isFinalRound}
+						<Badge class="mb-2 font-bold">{$t('extras.finalBadge')}</Badge>
+					{/if}
 				</div>
 
 				<!-- Question Card -->
@@ -404,12 +444,16 @@
 									/>
 								</div>
 
+								{#if currentYearAnswer !== null}
+									<YearSlider bind:value={currentYear} id="solo-year" />
+								{/if}
+
 								<Button
 									class="w-full"
-									variant={!currentAnswer.trim() && !currentArtistAnswer.trim() ? 'outline' : 'default'}
+									variant={!currentAnswer.trim() && !currentArtistAnswer.trim() && currentYear === null ? 'outline' : 'default'}
 									onclick={submitAnswer}
 								>
-									{!currentAnswer.trim() && !currentArtistAnswer.trim()
+									{!currentAnswer.trim() && !currentArtistAnswer.trim() && currentYear === null
 										? $t('play.game.skipQuestion')
 										: $t('play.game.submitAnswer')}
 								</Button>
@@ -480,6 +524,38 @@
 										</div>
 									</div>
 								</div>
+
+								{#if currentYearAnswer !== null}
+									{@const yp = yearGuessPoints(userAnswerData?.year, currentYearAnswer)}
+									<div>
+										<p class="text-lg font-semibold mb-2">{$t('extras.slider.label')}</p>
+										<div class="p-4 rounded-lg {yp > 0
+											? 'bg-green-500/10 border border-green-500/30'
+											: 'bg-red-500/10 border border-red-500/30'}">
+											<div class="flex items-start gap-3">
+												<CalendarDays class="h-5 w-5 mt-0.5 {yp > 0 ? 'text-green-500' : 'text-red-500'}" />
+												<div>
+													<p class="font-medium {yp > 0 ? 'text-green-700 dark:text-green-400' : 'text-red-700 dark:text-red-400'}">
+														{currentYearAnswer}
+														{#if yp > 0}· {$t('extras.solo.yearPointsShort', { values: { points: yp * (isFinalRound ? 2 : 1) } })}{/if}
+													</p>
+													<p class="text-sm text-muted-foreground">
+														{#if userAnswerData?.year == null}
+															{$t('extras.yearResult.none')}
+														{:else}
+															{@const diff = Math.abs(userAnswerData.year - currentYearAnswer)}
+															{userAnswerData.year} · {diff === 0
+																? $t('extras.yearResult.exact')
+																: yp > 0
+																	? $t('extras.yearResult.close', { values: { diff } })
+																	: $t('extras.yearResult.off', { values: { diff } })}
+														{/if}
+													</p>
+												</div>
+											</div>
+										</div>
+									</div>
+								{/if}
 
 								<!-- Song Info with Spotify player (revealed after answering) -->
 								{#if currentSong}

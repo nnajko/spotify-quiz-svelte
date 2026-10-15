@@ -11,6 +11,7 @@ import {
 	MailCheck,
 	Megaphone,
 	ShieldCheck,
+	Sparkles,
 	Users,
 	Wrench
 } from '@lucide/svelte';
@@ -73,6 +74,13 @@ export const adminNav: AdminNavGroup[] = [
 				icon: Flag,
 				badge: 'openReports',
 				isActive: exact('/admin/reports')
+			},
+			{
+				href: '/admin/seasons',
+				labelKey: 'admin.shell.nav.seasons',
+				icon: Sparkles,
+				keywords: ['julquiz', 'säsong', 'tema', 'midsommar'],
+				isActive: exact('/admin/seasons')
 			},
 			{
 				href: '/admin/daily',

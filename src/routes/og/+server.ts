@@ -3,7 +3,11 @@ import { Resvg } from '@resvg/resvg-js';
 import { read } from '$app/server';
 import interRegularUrl from '$lib/server/fonts/inter-regular.woff?url';
 import interBoldUrl from '$lib/server/fonts/inter-bold.woff?url';
+import { env } from '$env/dynamic/public';
+import { parseGameResult, svOrdinal, type GameResult } from '$lib/utils/game-result';
 import type { RequestHandler } from './$types';
+
+const API_URL = env.PUBLIC_API_URL || 'http://localhost:8080';
 
 const SITE_NAME = 'Quizlas';
 
@@ -48,13 +52,41 @@ function truncate(value: string, max: number): string {
 	return value.length > max ? `${value.slice(0, max - 1)}…` : value;
 }
 
-export const GET: RequestHandler = async ({ url }) => {
-	const title = truncate(url.searchParams.get('title') || SITE_NAME, 120);
-	const description = truncate(
-		url.searchParams.get('description') || 'Create music trivia from your Spotify playlists',
-		300
-	);
-	const type = url.searchParams.get('type') || 'default'; // 'default' | 'quiz' | 'profile' | 'daily'
+/** Title of a published quiz, or null. Keeps the request short so a slow API can't stall previews. */
+async function publishedQuizTitle(fetchFn: typeof fetch, quizId: string): Promise<string | null> {
+	try {
+		const response = await fetchFn(`${API_URL}/api/quizzes/${quizId}/public`, { signal: AbortSignal.timeout(2500) });
+		if (!response.ok) return null;
+		const quiz: { title?: string; publicationStatus?: string } = await response.json();
+		return quiz.publicationStatus === 'Approved' && quiz.title ? quiz.title : null;
+	} catch {
+		return null;
+	}
+}
+
+/** Quiz-night result card text, built only from validated numbers (never from caller text). */
+function gameResultTitle(result: GameResult | null): string {
+	if (!result) return 'Quizkväll på Quizlas';
+	if (result.kind === 'h') return `Vi körde quizkväll med ${result.total} spelare`;
+	const place = svOrdinal(result.place ?? 1);
+	return result.kind === 't'
+		? `Vårt lag kom ${place} av ${result.total} på quizkväll`
+		: `Jag kom ${place} av ${result.total} på quizkväll`;
+}
+
+export const GET: RequestHandler = async ({ url, fetch }) => {
+	const type = url.searchParams.get('type') || 'default'; // 'default' | 'quiz' | 'profile' | 'daily' | 'game'
+	const gameResult = type === 'game' ? parseGameResult(url.searchParams) : null;
+	const gameQuizTitle = gameResult?.quizId ? await publishedQuizTitle(fetch, gameResult.quizId) : null;
+
+	const title =
+		type === 'game' ? gameResultTitle(gameResult) : truncate(url.searchParams.get('title') || SITE_NAME, 120);
+	const description =
+		type === 'game'
+			? truncate(gameQuizTitle ? `”${gameQuizTitle}” – alla svarade i mobilen` : 'Musikquiz där alla svarar i mobilen', 120)
+			: truncate(url.searchParams.get('description') || 'Create music trivia from your Spotify playlists', 300);
+	// Podium graphic for game results: the shared place is highlighted (none for the host)
+	const highlightedStep = gameResult && gameResult.kind !== 'h' && (gameResult.place ?? 0) <= 3 ? gameResult.place : null;
 	const image = safeImageUrl(url.searchParams.get('image')); // Optional cover image URL
 	// Daily challenge: a row of result squares. Only B/A/T/N/_ marks, max 5, else a decorative row.
 	const marksParam = url.searchParams.get('marks') ?? '';
@@ -232,6 +264,36 @@ export const GET: RequestHandler = async ({ url }) => {
 													borderRadius: '12px',
 													backgroundColor: squareColor[mark]
 												}
+											}
+										}))
+									}
+								}
+							]
+						: []),
+					// Quiz-night podium
+					...(type === 'game'
+						? [
+								{
+									type: 'div',
+									props: {
+										style: { display: 'flex', alignItems: 'flex-end', gap: '14px', marginTop: '36px' },
+										children: [2, 1, 3].map((step) => ({
+											type: 'div',
+											props: {
+												style: {
+													display: 'flex',
+													alignItems: 'flex-start',
+													justifyContent: 'center',
+													width: '120px',
+													height: `${{ 1: 130, 2: 96, 3: 70 }[step]}px`,
+													paddingTop: '10px',
+													borderRadius: '14px 14px 0 0',
+													backgroundColor: step === highlightedStep ? PRIMARY_COLOR : '#2A2A2A',
+													color: step === highlightedStep ? BG_COLOR : TEXT_COLOR,
+													fontSize: '44px',
+													fontWeight: 700
+												},
+												children: String(step)
 											}
 										}))
 									}

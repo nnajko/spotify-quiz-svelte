@@ -13,6 +13,7 @@
 	import QuizStatusBadge from '$lib/components/admin/QuizStatusBadge.svelte';
 	import StatusDot from '$lib/components/admin/StatusDot.svelte';
 	import QuizSheet from '$lib/components/admin/QuizSheet.svelte';
+	import AiQuizGeneratorSheet from '$lib/components/admin/AiQuizGeneratorSheet.svelte';
 	import { createUrlQuery } from '$lib/components/admin/url-query';
 	import { DataTable, DataTableSearch, type AdminColumn } from '$lib/components/admin/data-table';
 	import { renderSnippet } from '$lib/components/ui/data-table';
@@ -20,7 +21,7 @@
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import { Button } from '$lib/components/ui/button';
 	import { toast } from 'svelte-sonner';
-	import { Check, Ellipsis, ExternalLink, Flag, Music, PanelRight, Pencil, Star } from '@lucide/svelte';
+	import { Check, Ellipsis, ExternalLink, Flag, Music, PanelRight, Pencil, Sparkles, Star } from '@lucide/svelte';
 
 	const STATUSES: PublicationStatus[] = ['PendingApproval', 'Approved', 'Draft', 'Rejected'];
 	const SORTS: AdminQuizSort[] = ['createdOnUtc', 'title', 'plays', 'rating'];
@@ -50,6 +51,7 @@
 	let loading = $state(true);
 	let reviews = $state<Record<string, QuizModerationReview>>({});
 	let requestId = 0;
+	let generatorOpen = $state(false);
 
 	async function load() {
 		const id = ++requestId;
@@ -163,6 +165,23 @@
 <PageHeader
 	title={isReviewQueue ? $t('admin.quizzes.reviewTitle') : $t('admin.quizzes.title')}
 	description={isReviewQueue ? $t('admin.quizzes.reviewDescription') : $t('admin.quizzes.description')}
+>
+	{#snippet actions()}
+		<Button onclick={() => (generatorOpen = true)}>
+			<Sparkles class="h-4 w-4" />
+			{$t('seasons.generator.open')}
+		</Button>
+	{/snippet}
+</PageHeader>
+
+<AiQuizGeneratorSheet
+	open={generatorOpen}
+	onClose={() => (generatorOpen = false)}
+	onGenerated={() => void load()}
+	onOpenQuiz={(id) => {
+		generatorOpen = false;
+		query.set({ quiz: id });
+	}}
 />
 
 <Tabs.Root value={params.status || 'all'} onValueChange={(value) => query.set({ status: value === 'all' ? '' : value })} class="mb-4">

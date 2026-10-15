@@ -372,6 +372,23 @@
 						</Tabs.Content>
 
 						<Tabs.Content value="details" class="space-y-6 pt-3">
+							{#if quiz.theme || quiz.generationGuidance}
+								<!-- What the backoffice generation was asked for -->
+								<dl class="space-y-2 rounded-lg border bg-muted/30 p-3 text-sm">
+									{#if quiz.theme}
+										<div class="flex gap-2">
+											<dt class="text-muted-foreground">{$t('seasons.generator.theme')}:</dt>
+											<dd class="font-medium">{$t(`seasons.${quiz.theme}.name`)}</dd>
+										</div>
+									{/if}
+									{#if quiz.generationGuidance}
+										<div class="space-y-1">
+											<dt class="text-muted-foreground">{$t('seasons.generator.guidance')}</dt>
+											<dd class="whitespace-pre-wrap">{quiz.generationGuidance}</dd>
+										</div>
+									{/if}
+								</dl>
+							{/if}
 							<form class="space-y-3" onsubmit={saveDetails}>
 								<div class="space-y-1.5">
 									<Label for="quiz-title">{$t('admin.quizzes.editModal.titleLabel')}</Label>

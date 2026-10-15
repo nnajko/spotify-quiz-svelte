@@ -199,9 +199,6 @@
 			"decisivePlaceholder": "Your answer",
 			"decisiveSubmitted": "Answer sent! The host decides.",
 			"decisiveAnswer": "Answer: {answer}",
-			"finishedTitle": "Game over!",
-			"finalRank": "You finished {rank} of {total}",
-			"createOwn": "Create your own music quiz",
 			"kickedTitle": "You're no longer in the game",
 			"kickedDescription": "The host removed you from the game.",
 			"connectionLost": "Connection lost",
@@ -216,8 +213,6 @@
 			"phoneDescription": "Everyone answers on their phone and scores are counted automatically.",
 			"phoneLoginRequired": "Log in to start a phone game.",
 			"login": "Log in",
-			"teamMode": "Play in teams",
-			"teamModeDescription": "Players pick a team when they join. Team scores are summed.",
 			"teamName": "Team {number}",
 			"teamNameLabel": "Name of team {number}",
 			"addTeam": "Add team",
@@ -266,7 +261,6 @@
 			"copied": "Link copied",
 			"connectionLost": "Lost connection to the game. Retrying…",
 			"resume": "Resume game",
-			"newGame": "Start a new game",
 			"backToSummary": "Show all answers",
 			"artistLabel": "Artist",
 			"questionLabel": "Question",
@@ -1772,7 +1766,8 @@
 				"reengagement": "Re-engagement",
 				"moderation": "AI moderation",
 				"terms": "Word list",
-				"tools": "Tools"
+				"tools": "Tools",
+				"seasons": "Seasons"
 			},
 			"command": {
 				"title": "Search admin",
@@ -2559,7 +2554,6 @@
 			"phoneRecBody": "Show the quiz on the TV. Everyone joins with a QR code, answers on their phone and scores are counted automatically.",
 			"singleRecTitle": "One screen, answers on paper",
 			"singleRecBody": "Show the quiz on the TV and play the songs. Everyone writes their answers on paper and you mark them together.",
-			"teamsOn": "Lots of players? We've turned on teams – change it under Change mode.",
 			"teamsPaper": "Lots of players? Split into teams and print one answer sheet per team.",
 			"printSheets": "Print answer sheets",
 			"start": "Start",
@@ -2569,6 +2563,382 @@
 			"remoteTitle": "Control from your phone",
 			"remoteBody": "Optional: play the song, reveal the answer and move on from your phone while the TV shows the quiz.",
 			"remoteButton": "Connect phone"
+		}
+	},
+	"guestEnd": {
+		"title": "The quiz is over!",
+		"subtitle": "Thanks for playing {quiz}.",
+		"yourPlace": "You came {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {total}",
+		"teamPlace": "{team} came {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {total} teams",
+		"yourScore": "{score} points",
+		"podiumLabel": "Podium",
+		"teamPodiumLabel": "Team podium",
+		"placeLabel": "Place {place}",
+		"you": "you",
+		"yourTeam": "your team",
+		"cta": {
+			"eyebrow": "Your turn to host?",
+			"title": "Make your own quiz from your playlist – free",
+			"body": "Paste a Spotify playlist, AI writes the questions and your friends answer on their phones.",
+			"button": "Create my quiz",
+			"free": "Your first quiz is on us",
+			"secondary": "Play more quizzes"
+		},
+		"share": {
+			"button": "Share the result",
+			"copied": "Link copied",
+			"copyFailed": "Couldn't copy the link",
+			"player": "I came {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {total} at a quiz night on Quizlas – can you beat me?",
+			"team": "Our team came {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {total} at a quiz night on Quizlas!",
+			"host": "We ran a quiz night on Quizlas – {total, plural, one {# player} other {# players}} answered on their phones!"
+		},
+		"host": {
+			"runAgain": "Run it again",
+			"shareHint": "Share the night with the group – the link shows the result and the quiz."
+		},
+		"page": {
+			"titlePlayer": "I came {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {total} at a quiz night",
+			"titleTeam": "Our team came {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {total} at a quiz night",
+			"titleHost": "We ran a quiz night with {total, plural, one {# player} other {# players}}",
+			"titleGeneric": "Quiz night on Quizlas",
+			"scoreLine": "{score} points",
+			"description": "A music quiz where everyone answers on their phone. Play the same quiz yourself – or make your own from your Spotify playlist.",
+			"descriptionGeneric": "A music quiz where everyone answers on their phone. Make your own from your Spotify playlist – free.",
+			"quizLabel": "Tonight's quiz",
+			"playQuiz": "Play the quiz yourself",
+			"beatIt": "Can you beat it?",
+			"createOwn": "Make your own quiz – free",
+			"howTitle": "How to run your own quiz night",
+			"steps": {
+				"step1": "Paste a Spotify playlist",
+				"step2": "AI writes the questions in a few minutes",
+				"step3": "Show the quiz on the TV – everyone answers on their phone"
+			},
+			"songs": "{count, plural, one {# song} other {# songs}}"
+		}
+	},
+	"seasons": {
+		"common": {
+			"breadcrumbHome": "Home",
+			"eyebrow": "Seasonal quiz",
+			"curatedTitle": "Ready-made quizzes",
+			"curatedSubtitle": "Hand-picked by us – play solo right away or run a quiz night on the TV.",
+			"curatedEmpty": "We add ready-made quizzes before the season starts. Meanwhile you can make your own in a few minutes.",
+			"createTitle": "Make one from your playlist",
+			"createSignedOut": "Free account – your first quiz is on us.",
+			"seeAllQuizzes": "Explore all quizzes",
+			"howTitle": "How to play",
+			"how": {
+				"solo": {
+					"title": "Play solo",
+					"body": "Open a quiz and play right in the browser – listen, guess the artist and answer the question."
+				},
+				"night": {
+					"title": "Run a quiz night",
+					"body": "Show the quiz on the TV. Everyone joins with a QR code and answers on their phone, and scores are counted automatically."
+				},
+				"create": {
+					"title": "Make your own",
+					"body": "Paste your playlist and the quiz is ready in a couple of minutes. Read through and edit before you play."
+				}
+			},
+			"faqTitle": "Frequently asked questions",
+			"otherSeasons": "More seasonal quizzes",
+			"activeNow": "In season",
+			"startsIn": "{days, plural, one {In # day} other {In # days}}",
+			"itemListName": "{name} – ready-made quizzes",
+			"promoTitle": "{name} {year} – play ready-made or make your own",
+			"promoCta": "See the quizzes",
+			"navLabel": "{name}",
+			"themeChip": "Theme: {name}",
+			"themeRemove": "Remove the theme",
+			"themeHint": "Questions and titles get a {feel}."
+		},
+		"julquiz": {
+			"name": "Christmas quiz",
+			"feel": "Christmas feel",
+			"h1": "Christmas music quiz – play ready-made or make your own",
+			"seoTitle": "Christmas music quiz – ready-made or your own",
+			"seoDescription": "Christmas music quiz: play ready-made quizzes or make one from your Christmas playlist in minutes. Perfect for the Christmas party.",
+			"intro": [
+				"The Christmas music is already playing – turn it into a competition. Here are ready-made Christmas music quizzes to play right away, solo or together at the Christmas dinner or office party.",
+				"Prefer your own favourites? Paste a link to your Christmas playlist and our AI writes festive questions about every song. Show the quiz on the TV – everyone answers on their phone and scores are counted automatically."
+			],
+			"createCta": "Make your own Christmas quiz",
+			"faq": [
+				{
+					"question": "How do I make my own Christmas music quiz?",
+					"answer": "Create a free account, paste a link to a public Spotify playlist with Christmas music and press Create quiz. A couple of minutes later you have a Christmas quiz with one question per song that you can edit before you play."
+				},
+				{
+					"question": "Does it work for the office Christmas party?",
+					"answer": "Yes. Show the quiz on a TV or projector, colleagues join with a QR code and answer on their phones. You can play in teams and the scoreboard updates instantly. Planning a bigger event? See For business."
+				},
+				{
+					"question": "Does everyone need an account or Spotify?",
+					"answer": "No. Only the person creating the quiz needs an account. Players join with a QR code without logging in, and nobody needs Spotify – the clips play right in Quizlas."
+				},
+				{
+					"question": "What does it cost?",
+					"answer": "Playing all the ready-made quizzes here is free, and your first own quiz is on us. After that a new quiz costs one credit – playing is always free."
+				}
+			]
+		},
+		"nyarsquiz": {
+			"name": "New Year's quiz",
+			"feel": "New Year's feel",
+			"h1": "New Year's music quiz – for New Year's Eve and the party",
+			"seoTitle": "New Year's music quiz – for New Year's Eve",
+			"seoDescription": "New Year's music quiz: play ready-made quizzes or make one from your playlist. Count down to midnight with a quiz night on everyone's phones.",
+			"intro": [
+				"The wait for midnight goes faster with a quiz. Play a ready-made New Year's music quiz or make one from the year's biggest songs – or the party anthems that always play on New Year's Eve.",
+				"The quiz shows on the TV and guests answer on their phones, so it works just as well for four friends on the sofa as for a big party. Scores are counted automatically and the winner is crowned before midnight."
+			],
+			"createCta": "Make your own New Year's quiz",
+			"faq": [
+				{
+					"question": "How do I make a quiz from this year's songs?",
+					"answer": "Collect the year's songs in a public Spotify playlist, paste the link and press Create quiz. The AI writes one question per song with a New Year's feel – you can change everything before the party."
+				},
+				{
+					"question": "How long does a quiz take?",
+					"answer": "A short quiz with 10 songs takes about 15–20 minutes with guests and a long one with 25 songs about 40 minutes. You choose the length when you create the quiz."
+				},
+				{
+					"question": "Can we play in teams?",
+					"answer": "Yes. When you run a quiz night you can turn on teams, so each table or group competes together and the scoreboard shows the teams."
+				},
+				{
+					"question": "Do guests need to download an app?",
+					"answer": "No. Guests scan the QR code on the TV and answer right in their phone's browser, with no account and no app."
+				}
+			]
+		},
+		"melodifestivalen-quiz": {
+			"name": "Melodifestivalen quiz",
+			"feel": "Melodifestivalen feel",
+			"h1": "Melodifestivalen quiz – a music quiz for the Mello party",
+			"seoTitle": "Melodifestivalen quiz – a music quiz for the party",
+			"seoDescription": "A quiz about Melodifestivalen and schlager: play ready-made quizzes or make one from your playlist. Perfect for Saturday's heat.",
+			"intro": [
+				"Melodifestivalen Saturdays get even better with a quiz. Find out who knows their schlager history with a ready-made quiz – from classic winners to the songs that went out in the heats.",
+				"Or make one from your Mello playlist: the AI writes one question per song with angles like placings, Eurovision and memorable performances. Show it on the TV before the broadcast – everyone answers on their phone."
+			],
+			"createCta": "Make your own Mello quiz",
+			"faq": [
+				{
+					"question": "Can I make a quiz from this year's entries?",
+					"answer": "Yes. Put this year's entries in a public Spotify playlist, paste the link and press Create quiz. Spotify's own playlists can't be used – copy the songs to your own playlist first."
+				},
+				{
+					"question": "Do we have time to play during the heat?",
+					"answer": "A short quiz with 10 songs fits before the broadcast or in a break. Since everyone answers on their phone, nobody has to read out answers or count points."
+				},
+				{
+					"question": "Are the questions about schlager or the songs?",
+					"answer": "Each question is about a song in the playlist – the performance, the placing or the story behind the entry, for example. The AI sticks to facts, and you can edit or swap questions before you play."
+				},
+				{
+					"question": "What does it cost?",
+					"answer": "Playing all the ready-made quizzes here is free, and your first own quiz is on us. After that a new quiz costs one credit – playing is always free."
+				}
+			]
+		},
+		"midsommarquiz": {
+			"name": "Midsummer quiz",
+			"feel": "Midsummer feel",
+			"h1": "Midsummer music quiz – sing-alongs, summer hits and herring",
+			"seoTitle": "Midsummer music quiz – for the Midsummer party",
+			"seoDescription": "A Midsummer music quiz: play ready-made quizzes or make one from your summer playlist. Works out in the garden – everyone answers on their phone.",
+			"intro": [
+				"Between the herring and the strawberries a music quiz fits perfectly. Play a ready-made Midsummer quiz with sing-along favourites and Swedish summer hits, or make one from the playlist already on the speaker.",
+				"You don't need a TV – the host can show the quiz on a tablet or laptop, and everyone joins with a QR code and answers on their own phone. You can also play solo, right on your phone."
+			],
+			"createCta": "Make your own Midsummer quiz",
+			"faq": [
+				{
+					"question": "How do I make a Midsummer quiz?",
+					"answer": "Create a free account, paste a link to a public Spotify playlist with summer songs and press Create quiz. The AI writes one question per song with a Midsummer feel, and you can change everything before you play."
+				},
+				{
+					"question": "Can we play outdoors without a TV?",
+					"answer": "Yes. The host shows the quiz on a tablet or laptop and everyone answers on their own phone. All you need is a connection – no app."
+				},
+				{
+					"question": "Does it suit both kids and adults?",
+					"answer": "Choose the Festive style when you create the quiz for easier, more playful questions. You can also read through and edit the questions before you play."
+				},
+				{
+					"question": "What does it cost?",
+					"answer": "Playing all the ready-made quizzes here is free, and your first own quiz is on us. After that a new quiz costs one credit – playing is always free."
+				}
+			]
+		},
+		"studentquiz": {
+			"name": "Graduation quiz",
+			"feel": "graduation feel",
+			"h1": "Graduation music quiz – for the graduation party",
+			"seoTitle": "Graduation music quiz – for the graduation party",
+			"seoDescription": "A graduation music quiz: play ready-made quizzes or make one from the songs of the school years. Perfect for the party – everyone answers on their phone.",
+			"intro": [
+				"The songs from the school years say more than a thousand speeches. Play a ready-made graduation quiz with party songs and classics, or make one from the graduate's favourite playlist – a fun surprise at the party.",
+				"Family, friends and classmates join with a QR code and answer on their phones, so everyone can take part whatever their age. Scores are counted automatically and the most right answers wins."
+			],
+			"createCta": "Make your own graduation quiz",
+			"faq": [
+				{
+					"question": "How do I make a graduation quiz?",
+					"answer": "Make a public Spotify playlist with the graduate's favourite songs or songs from the school years, paste the link and press Create quiz. You can read through and edit the questions before the party."
+				},
+				{
+					"question": "Does it work with many guests?",
+					"answer": "Yes. All guests join with a QR code on the TV or projector and answer on their phones. With many guests you can play in teams, for example family against classmates."
+				},
+				{
+					"question": "Do guests need an account?",
+					"answer": "No. Only the person creating the quiz needs an account. Guests join with the QR code and answer right in their phone's browser."
+				},
+				{
+					"question": "What does it cost?",
+					"answer": "Playing all the ready-made quizzes here is free, and your first own quiz is on us. After that a new quiz costs one credit – playing is always free."
+				}
+			]
+		},
+		"admin": {
+			"pageTitle": "Seasons",
+			"description": "Hand-pick quizzes for the seasonal pages and create new ones with AI.",
+			"active": "Active now",
+			"upcoming": "{days, plural, one {Starts in # day} other {Starts in # days}}",
+			"window": "Shown {start}–{end}",
+			"counts": "{published} published · {total} total",
+			"viewPage": "View page",
+			"manage": "Manage quizzes",
+			"sheetDescription": "Quizzes show in this order on the page. Only published quizzes are visible.",
+			"addQuiz": "Add quiz",
+			"searchPlaceholder": "Search published quizzes…",
+			"searchEmpty": "No published quizzes match.",
+			"alreadyAdded": "Added",
+			"empty": "No quizzes yet. Add published quizzes or create a new one with AI.",
+			"remove": "Remove from season",
+			"moveUp": "Move up",
+			"moveDown": "Move down",
+			"save": "Save",
+			"saved": "Season saved",
+			"saveFailed": "Couldn't save the season",
+			"loadFailed": "Couldn't load the seasons",
+			"unsaved": "Unsaved changes",
+			"discardTitle": "Discard your changes?",
+			"discardDescription": "You have unsaved changes to the list.",
+			"discardConfirm": "Discard changes",
+			"pendingNote": "Shown once the quiz is approved",
+			"songs": "{count, plural, one {# song} other {# songs}}"
+		},
+		"generator": {
+			"open": "Create quiz with AI",
+			"title": "Create quiz with AI",
+			"description": "Costs no credits. The quiz is created as a Quizlas quiz and moderation runs as usual.",
+			"playlists": "Spotify playlists",
+			"playlistPlaceholder": "https://open.spotify.com/playlist/…",
+			"addPlaylist": "Add playlist",
+			"removePlaylist": "Remove playlist",
+			"theme": "Theme",
+			"themeNone": "No theme",
+			"guidance": "Extra instructions for the AI",
+			"guidancePlaceholder": "E.g. which songs, which audience or which tone the questions should have",
+			"guidanceHint": "The rules on accurate facts and suitable content always come before your instructions.",
+			"counter": "{count}/{max}",
+			"examplesLabel": "Examples",
+			"examples": [
+				"Focus on Christmas classics from the 80s and 90s",
+				"Make the questions easy – suits kids and families",
+				"More humour and puns in the titles",
+				"Ask more questions about the artists' history"
+			],
+			"addToSeason": "Add to season",
+			"seasonNone": "No season",
+			"publish": "Publish immediately",
+			"publishHint": "Otherwise the quiz is reviewed first if it's for a season, and becomes a private draft if not.",
+			"submit": "Create quiz",
+			"previewPrompt": "Show prompt",
+			"promptTitle": "Prompt for the AI",
+			"promptNote": "The song list is an example – the real songs are read from the playlist when the quiz is created.",
+			"promptFailed": "Couldn't show the prompt",
+			"playlistRequired": "Paste at least one playlist.",
+			"generating": "Creating the quiz…",
+			"generatingHint": "It usually takes 1–2 minutes. You can close the panel – the quiz shows up in the list when it's done.",
+			"done": "The quiz is ready!",
+			"openQuiz": "Open in the admin",
+			"openEditor": "Open in the editor",
+			"failed": "The quiz couldn't be created",
+			"another": "Create another"
+		}
+	},
+	"extras": {
+		"title": "Extra fun",
+		"description": "Make the night more fun – everything is on by default.",
+		"guessYear": {
+			"label": "Guess the year",
+			"description": "Everyone guesses the song's release year with a slider. The exact year scores the most.",
+			"singleDescription": "The TV also asks which year the song came out, and the year is shown when you reveal the answer."
+		},
+		"speedBonus": {
+			"label": "Speed bonus",
+			"description": "Quick correct answers earn bonus points."
+		},
+		"doubleFinal": {
+			"label": "Double points in the final",
+			"description": "The last round counts double.",
+			"needsRounds": "The quiz has only one round, so there's no final."
+		},
+		"tonight": "Tonight: {list}",
+		"slider": {
+			"label": "Which year did the song come out?",
+			"hint": "Drag to guess",
+			"noGuess": "No year picked",
+			"decrease": "One year earlier",
+			"increase": "One year later"
+		},
+		"yearLabel": "Year",
+		"yearPrompt": "Guess the year too!",
+		"closest": "Closest: {names}",
+		"yearResult": {
+			"exact": "Exactly right!",
+			"close": "Close – {diff} years off",
+			"off": "{diff} years off",
+			"none": "No guess"
+		},
+		"breakdown": {
+			"label": "Points per part",
+			"artist": "Artist",
+			"answer": "Question",
+			"year": "Year",
+			"double": "2×"
+		},
+		"speedToast": "+{points} fast!",
+		"finalBadge": "2× double points",
+		"finalIntro": {
+			"eyebrow": "Last round",
+			"title": "Final – double points!",
+			"body": "Everything you answer in this round counts double.",
+			"start": "Start the final"
+		},
+		"teams": {
+			"toggle": "Play in teams",
+			"description": "Everyone picks a team when they join. A team's score is the sum of its players.",
+			"singleHint": "Teams are available when everyone answers on their phone. With paper answer sheets, split into teams yourselves."
+		},
+		"solo": {
+			"toggle": "Guess the year",
+			"toggleDescription": "Guess which year the song came out. Earns separate year points (not on the leaderboard).",
+			"yearPoints": "Year points: {points} of {max}",
+			"yearPointsShort": "+{points} year points",
+			"finalIntro": "Final – double points!",
+			"finalIntroBody": "Everything in this round counts double."
+		},
+		"editor": {
+			"verified": "Checked year",
+			"unverified": "Not checked – no year question",
+			"unverifiedHint": "The year question only appears once the song's original release year has been checked."
 		}
 	}
 }

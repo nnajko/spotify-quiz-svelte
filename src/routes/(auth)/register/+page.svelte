@@ -5,7 +5,7 @@
 	import { Gift } from '@lucide/svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
-	import { trackSignUp, trackFunnel } from '$lib/analytics';
+	import { trackSignUp, trackFunnel, captureSignupSource, signupSourceParams, type SignupSource } from '$lib/analytics';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -53,7 +53,7 @@
 
 		if (success) {
 			trackSignUp();
-			trackFunnel('signup_complete', { method: 'email' });
+			trackFunnel('signup_complete', { method: 'email', ...signupSourceParams(signupSource) });
 			goto(`/check-email?email=${encodeURIComponent(email)}`);
 		}
 
@@ -62,7 +62,13 @@
 
 	const displayError = $derived(localError || auth.error);
 
-	onMount(() => trackFunnel('signup_start'));
+	// Attribution for links like /register?ref=live (quiz-night guests)
+	let signupSource: SignupSource | null = null;
+
+	onMount(() => {
+		signupSource = captureSignupSource(page.url.searchParams.get('ref'));
+		trackFunnel('signup_start', signupSourceParams(signupSource));
+	});
 </script>
 
 <SEO
@@ -182,7 +188,7 @@
 						context="signup"
 						onSuccess={() => {
 							trackSignUp('google');
-							trackFunnel('signup_complete', { method: 'google' });
+							trackFunnel('signup_complete', { method: 'google', ...signupSourceParams(signupSource) });
 							goto(redirectTo);
 						}}
 					/>

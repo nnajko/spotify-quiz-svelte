@@ -7,6 +7,9 @@ export interface QuizScoreResult {
 	maxPoints: number;
 	correctAnswers: number;
 	correctArtists: number;
+	/** "Gissa året" points; not part of `points` or the leaderboard. */
+	yearPoints: number;
+	maxYearPoints: number;
 	isPersonalBest: boolean;
 	/** True when logged in, so the score is stored on the leaderboard. */
 	listed: boolean;
@@ -29,7 +32,7 @@ export interface QuizLeaderboard {
 	totalPlayers: number;
 }
 
-export type SubmittedAnswers = Record<string, { answer: string; artist: string }>;
+export type SubmittedAnswers = Record<string, { answer: string; artist: string; year?: number | null }>;
 
 /** Submit a finished solo play's raw answers; the server scores them. */
 export async function submitQuizScore(

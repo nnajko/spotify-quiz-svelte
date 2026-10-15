@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { Progress } from '$lib/components/ui/progress';
-	import { Checkbox } from '$lib/components/ui/checkbox';
+	import { Switch } from '$lib/components/ui/switch';
 	import { askConfirm } from '$lib/stores/confirm.svelte';
 	import Tip from '$lib/components/app/Tip.svelte';
 	import { onMount, onDestroy } from 'svelte';
@@ -31,6 +31,12 @@
 	import HostAudioPlayer from '$lib/components/host/HostAudioPlayer.svelte';
 	import JoinQrCode from '$lib/components/host/JoinQrCode.svelte';
 	import RemoteControlDialog from '$lib/components/host/RemoteControlDialog.svelte';
+	import Podium, { type PodiumEntry } from '$lib/components/live/Podium.svelte';
+	import ShareResultButton from '$lib/components/live/ShareResultButton.svelte';
+	import PointsBreakdown from '$lib/components/live/PointsBreakdown.svelte';
+	import { activeExtraKeys } from '$lib/utils/game-extras';
+	import { eligibleYear } from '$lib/utils/year-guess';
+	import type { GameResult } from '$lib/utils/game-result';
 	import { RemoteScreen, type RemoteCommand, type RemoteSessionInfo } from '$lib/live/remote-connection';
 	import {
 		Play,
@@ -56,7 +62,11 @@
 		WifiOff,
 		Gamepad2,
 		Printer,
-		Loader2
+		Loader2,
+		RotateCcw,
+		Sparkles,
+		CalendarDays,
+		Flame
 	} from '@lucide/svelte';
 
 	type Mode = 'single' | 'phone';
@@ -82,6 +92,14 @@
 	let teamNames = $state<string[]>([]);
 	let isCreating = $state(false);
 	let resumable = $state(false);
+
+	// Extra skoj (all on by default; the speed bonus only exists with phones)
+	let guessYear = $state(true);
+	let speedBonus = $state(true);
+	let doubleFinal = $state(true);
+	/** Phone mode: the "Final – dubbla poäng!" screen shown once before the last round. */
+	let showFinalIntro = $state(false);
+	let finalIntroSeen = false;
 
 	// Guided setup: two quick questions pick the mode; "Byt läge" shows every option
 	type GroupSize = 'small' | 'medium' | 'large';
@@ -122,6 +140,12 @@
 		) ?? []
 	);
 	const totalQuestions = $derived(flat.length);
+	/** Index (in quiz.sections) of the last round that has questions, when there are at least two. */
+	const finalSectionIndex = $derived.by(() => {
+		const rounds = [...new Set(flat.map((f) => f.sectionIndex))];
+		return rounds.length >= 2 ? rounds[rounds.length - 1] : null;
+	});
+	const hasFinal = $derived(finalSectionIndex !== null);
 
 	const isHosting = $derived(mode === 'phone' ? hostView !== null : singleState !== 'intro');
 	const phase = $derived(hostView?.phase ?? null);
@@ -144,6 +168,36 @@
 		liveCode && typeof window !== 'undefined' ? `${window.location.origin}/join/${liveCode}` : ''
 	);
 	const joinUrlLabel = $derived(joinUrl.replace(/^https?:\/\//, ''));
+
+	/** Whether the current song has a "Gissa året" step (phone mode asks the server). */
+	const currentHasYear = $derived(
+		mode === 'phone'
+			? (hostView?.hasYearStep ?? false)
+			: guessYear && eligibleYear(current?.question.song) !== null
+	);
+	const currentIsFinal = $derived(
+		mode === 'phone'
+			? (hostView?.isFinalRound ?? false)
+			: doubleFinal && finalSectionIndex !== null && current?.sectionIndex === finalSectionIndex
+	);
+	const correctYear = $derived(
+		mode === 'phone' ? (hostView?.correctYear ?? null) : currentHasYear ? (current?.question.song?.year ?? null) : null
+	);
+	/** Players whose year guess was closest, for the reveal ("Närmast: Anna, Bo"). */
+	const closestYear = $derived.by(() => {
+		if (!hostView || correctYear === null) return null;
+		const guesses = hostView.results.filter((r) => r.year !== null);
+		if (guesses.length === 0) return null;
+		const best = Math.min(...guesses.map((r) => Math.abs((r.year ?? 0) - correctYear)));
+		return {
+			names: guesses.filter((r) => Math.abs((r.year ?? 0) - correctYear) === best).map((r) => r.nickname),
+			diff: best
+		};
+	});
+	const tonight = $derived.by(() => {
+		const keys = activeExtraKeys(hostView?.extras, { phones: true, hasFinal: hostView?.finalRoundStartIndex != null });
+		return keys.length > 0 ? $t('extras.tonight', { values: { list: keys.map((k) => $t(k)).join(' · ') } }) : null;
+	});
 
 	onMount(async () => {
 		document.addEventListener('fullscreenchange', onFullscreenChange);
@@ -335,7 +389,7 @@
 		if (!quizId) return;
 		isCreating = true;
 		const teams = teamMode ? teamNames.map((n) => n.trim()) : [];
-		const result = await createLiveGame(quizId, teams);
+		const result = await createLiveGame(quizId, teams, { guessYear, speedBonus, doubleFinal });
 		if (!result.success) {
 			isCreating = false;
 			const key = `live.errors.${result.error.code.replace('LiveGame.', '').replace(/^./, (c) => c.toLowerCase())}`;
@@ -395,7 +449,33 @@
 		}
 	}
 
+	// ── Final results (phone mode) ──
+	const finalPodium = $derived.by<PodiumEntry[]>(() => {
+		if (!hostView) return [];
+		const top = hostView.teamMode
+			? hostView.teams.slice(0, 3).map((team) => ({ key: team.name, name: team.name, score: team.score }))
+			: [...hostView.players]
+					.sort((a, b) => b.score - a.score)
+					.slice(0, 3)
+					.map((p) => ({ key: p.id, name: p.nickname, score: p.score }));
+		return top.map((entry, i) => ({ ...entry, place: i + 1 }));
+	});
+
+	const hostShareResult = $derived<GameResult | null>(
+		hostView
+			? {
+					kind: 'h',
+					place: null,
+					total: hostView.players.length,
+					score: null,
+					quizId: quiz?.publicationStatus === 'Approved' ? hostView.quizId : null
+				}
+			: null
+	);
+
 	function newPhoneGame() {
+		showFinalIntro = false;
+		finalIntroSeen = false;
 		connection?.stop();
 		connection = null;
 		hostView = null;
@@ -420,14 +500,30 @@
 	function next() {
 		if (mode === 'phone') {
 			if (phase === 'Lobby') startPhoneRound();
-			else if (phase !== 'Finished') hostInvoke('Next');
+			else if (showFinalIntro) {
+				showFinalIntro = false;
+				hostInvoke('Next');
+			} else if (
+				!finalIntroSeen &&
+				(phase === 'Reveal' || phase === 'Scoreboard') &&
+				hostView?.finalRoundStartIndex != null &&
+				hostView.finalRoundStartIndex === currentIndex + 1
+			) {
+				// Announce the double-points final on the TV before its first question opens,
+				// so the intro doesn't eat into anyone's speed bonus.
+				finalIntroSeen = true;
+				showFinalIntro = true;
+			} else if (phase !== 'Finished') hostInvoke('Next');
 		} else {
 			singleNext();
 		}
 	}
 
 	function previous() {
-		if (mode === 'phone') hostInvoke('Previous');
+		if (mode === 'phone' && showFinalIntro) {
+			showFinalIntro = false;
+			finalIntroSeen = false;
+		} else if (mode === 'phone') hostInvoke('Previous');
 		else singlePrevious();
 	}
 
@@ -754,8 +850,8 @@
 										<p class="text-sm text-muted-foreground">{mode === 'phone' ? $t('flow.host.phoneRecBody') : $t('flow.host.singleRecBody')}</p>
 									</div>
 								</div>
-								{#if groupSize === 'large' && mode === 'phone'}
-									<p class="flex items-start gap-2 text-sm"><Users class="mt-0.5 size-4 shrink-0 text-primary" />{$t('flow.host.teamsOn')}</p>
+								{#if mode === 'phone'}
+									{@render teamSettings()}
 								{:else if groupSize === 'large'}
 									<p class="flex items-start gap-2 text-sm"><Users class="mt-0.5 size-4 shrink-0 text-primary" />{$t('flow.host.teamsPaper')}</p>
 								{/if}
@@ -768,6 +864,7 @@
 									<p class="text-sm text-muted-foreground">{$t('live.host.phoneLoginRequired')}</p>
 								{/if}
 							</div>
+							{@render extrasSettings()}
 						{/if}
 					{:else}
 						<fieldset>
@@ -800,44 +897,8 @@
 									<Button href={loginUrl(phonesUrl)} variant="outline">{$t('live.host.login')}</Button>
 								</div>
 							{:else}
-								<div class="space-y-3 rounded-lg bg-muted/50 p-4">
-									<label class="flex items-start gap-3">
-										<Checkbox bind:checked={teamMode} class="mt-1" />
-										<span>
-											<span class="block font-medium">{$t('live.host.teamMode')}</span>
-											<span class="block text-sm text-muted-foreground">{$t('live.host.teamModeDescription')}</span>
-										</span>
-									</label>
-									{#if teamMode}
-										<div class="grid gap-2 sm:grid-cols-2">
-											{#each teamNames as _, i (i)}
-												<div class="flex items-center gap-2">
-													<Label for="team-{i}" class="sr-only">{$t('live.host.teamNameLabel', { values: { number: i + 1 } })}</Label>
-													<Input id="team-{i}" bind:value={teamNames[i]} maxlength={24} />
-													{#if teamNames.length > 2}
-														<Button
-															variant="ghost"
-															size="icon"
-															aria-label={$t('live.host.removeTeam', { values: { team: teamNames[i] } })}
-															onclick={() => (teamNames = teamNames.filter((_, j) => j !== i))}
-														>
-															<X class="size-4" />
-														</Button>
-													{/if}
-												</div>
-											{/each}
-										</div>
-										{#if teamNames.length < 8}
-											<Button
-												variant="outline"
-												size="sm"
-												onclick={() => (teamNames = [...teamNames, $t('live.host.teamName', { values: { number: teamNames.length + 1 } })])}
-											>
-												<Plus class="mr-1 size-4" />
-												{$t('live.host.addTeam')}
-											</Button>
-										{/if}
-									{/if}
+								<div class="rounded-lg bg-muted/50 p-4">
+									{@render teamSettings()}
 								</div>
 							{/if}
 						{:else}
@@ -847,6 +908,8 @@
 								<Button variant="outline" size="sm" href="/quizzes/{quizId}/print">{$t('flow.host.printSheets')}</Button>
 							</div>
 						{/if}
+
+						{@render extrasSettings()}
 
 						<Accordion.Root type="single" class="rounded-lg border px-3 text-sm">
 							<Accordion.Item value="shortcuts">
@@ -985,6 +1048,11 @@
 									{liveCode}
 								</p>
 								<p class="text-muted-foreground">{$t('live.host.orScan')}</p>
+								{#if tonight}
+									<p class="mx-auto flex w-fit items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-lg font-medium text-primary lg:mx-0">
+										<Sparkles class="size-5" aria-hidden="true" />{tonight}
+									</p>
+								{/if}
 								<div>
 									<p class="mb-3 flex items-center justify-center gap-2 text-lg font-semibold lg:justify-start">
 										<Users class="size-5" />
@@ -1027,11 +1095,18 @@
 								</div>
 							</div>
 						</div>
+					{:else if mode === 'phone' && showFinalIntro}
+						{@render finalIntro()}
 					{:else if mode === 'single' && singleState === 'section-intro' && current}
 						<div class="flex flex-1 flex-col items-center justify-center gap-6 text-center">
 							<Badge variant="outline" class="px-3 py-1 text-base">
 								{$t('host.sectionIntro.title', { values: { number: current.sectionIndex + 1, total: quiz.sections.length } })}
 							</Badge>
+							{#if currentIsFinal}
+								<p class="flex items-center gap-2 rounded-full bg-primary px-5 py-2 text-[clamp(1.25rem,2.5vw,2rem)] font-extrabold text-primary-foreground">
+									<Flame class="size-7" aria-hidden="true" />{$t('extras.finalIntro.title')}
+								</p>
+							{/if}
 							<h1 class="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-tight tracking-tight">{current.section.title}</h1>
 							<p class="text-xl text-muted-foreground">
 								{$t('host.sectionIntro.questionCount', { values: { count: current.section.questions.length } })}
@@ -1058,6 +1133,9 @@
 								</span>
 								<span aria-hidden="true">·</span>
 								<span>{current.section.title}</span>
+								{#if currentIsFinal}
+									<Badge class="px-3 py-1 text-base font-bold">{$t('extras.finalBadge')}</Badge>
+								{/if}
 								{#if mode === 'phone' && hostView && !revealed}
 									<Badge variant="secondary" class="ml-auto text-base">
 										{$t('live.host.answeredCount', { values: { answered: hostView.answeredCount, total: hostView.players.length } })}
@@ -1078,6 +1156,11 @@
 												<p class="text-sm font-semibold uppercase tracking-wider text-primary">{$t('live.host.questionLabel')}</p>
 												<p class="text-[clamp(1.75rem,4.5vw,4.5rem)] font-extrabold leading-tight">{current.question.question}</p>
 											</div>
+											{#if currentHasYear}
+												<p class="flex items-center justify-center gap-2 text-[clamp(1.25rem,2.5vw,2.25rem)] font-bold text-primary md:justify-start">
+													<CalendarDays class="size-8" aria-hidden="true" />{$t('extras.yearPrompt')}
+												</p>
+											{/if}
 										</div>
 									</div>
 								{:else}
@@ -1092,6 +1175,18 @@
 											<p class="text-[clamp(1.1rem,2vw,1.75rem)] font-medium text-muted-foreground">{current.question.question}</p>
 											<p class="text-[clamp(2.5rem,7vw,6.5rem)] font-extrabold leading-none text-primary">{current.question.answer}</p>
 										</div>
+										{#if correctYear !== null}
+											<div>
+												<p class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{$t('extras.yearLabel')}</p>
+												<p class="text-[clamp(2rem,5vw,4.5rem)] font-extrabold leading-none tabular-nums text-primary">{correctYear}</p>
+												{#if closestYear}
+													<p class="mt-2 text-xl text-muted-foreground">
+														{$t('extras.closest', { values: { names: closestYear.names.join(', ') } })}
+														· {closestYear.diff === 0 ? $t('extras.yearResult.exact') : $t('extras.yearResult.off', { values: { diff: closestYear.diff } })}
+													</p>
+												{/if}
+											</div>
+										{/if}
 										{#if current.question.song}
 											<div class="flex flex-col items-center gap-4 md:flex-row">
 												<HostAudioPlayer bind:this={player} previewUrl={current.question.song.previewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
@@ -1133,13 +1228,32 @@
 								<Trophy class="size-12 text-primary" />
 								{$t('live.host.final')}
 							</h1>
+							{#if finalPodium.length > 0}
+								<Podium
+									entries={finalPodium}
+									size="tv"
+									label={hostView.teamMode ? $t('guestEnd.teamPodiumLabel') : $t('guestEnd.podiumLabel')}
+								/>
+							{/if}
 							{@render bigScoreboard(hostView)}
 							{#if hostView.decisiveAnswers.length > 0}
 								{@render decisiveAnswerList(hostView)}
 							{/if}
-							<div class="flex flex-col justify-center gap-3 sm:flex-row">
-								<Button size="lg" variant="outline" href="/host/{quizId}/summary">{$t('live.host.backToSummary')}</Button>
-								<Button size="lg" onclick={newPhoneGame}>{$t('live.host.newGame')}</Button>
+							<div class="flex flex-col items-center gap-3">
+								<div class="flex flex-col justify-center gap-3 sm:flex-row">
+									<Button size="lg" class="gap-2" onclick={newPhoneGame}>
+										<RotateCcw class="size-5" aria-hidden="true" />
+										{$t('guestEnd.host.runAgain')}
+									</Button>
+									{#if hostShareResult && hostShareResult.total > 0}
+										<ShareResultButton
+											result={hostShareResult}
+											text={$t('guestEnd.share.host', { values: { total: hostShareResult.total } })}
+										/>
+									{/if}
+									<Button size="lg" variant="ghost" href="/host/{quizId}/summary">{$t('live.host.backToSummary')}</Button>
+								</div>
+								<p class="text-sm text-muted-foreground">{$t('guestEnd.host.shareHint')}</p>
 							</div>
 						</div>
 					{/if}
@@ -1147,7 +1261,7 @@
 
 				{#if mode === 'phone' && hostView && phase !== 'Lobby' && phase !== 'Finished'}
 					<aside class="space-y-4 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
-						{#if revealed && phase === 'Reveal'}
+						{#if revealed && phase === 'Reveal' && !showFinalIntro}
 							<Card.Root>
 								<Card.Header class="pb-2"><Card.Title class="text-base">{$t('live.host.results')}</Card.Title></Card.Header>
 								<Card.Content>
@@ -1167,6 +1281,13 @@
 															{#if r.answerCorrect}<CheckCircle2 class="size-3.5 shrink-0 text-primary" />{:else}<XCircle class="size-3.5 shrink-0 text-destructive" />{/if}
 															<span class="truncate">{r.answer || '–'}</span>
 														</span>
+														{#if r.year !== null}
+															<span class="flex items-center gap-1 text-muted-foreground">
+																<CalendarDays class="size-3.5 shrink-0 {r.breakdown.year > 0 ? 'text-primary' : ''}" />
+																<span class="tabular-nums">{r.year}</span>
+															</span>
+														{/if}
+														<span class="mt-1 block"><PointsBreakdown breakdown={r.breakdown} size="sm" /></span>
 													</span>
 													<span class="shrink-0 font-bold tabular-nums">+{r.points}</span>
 												</li>
@@ -1186,6 +1307,95 @@
 		</div>
 	{/if}
 </div>
+
+{#snippet teamSettings()}
+	<div class="space-y-3">
+		<label class="flex items-start justify-between gap-3">
+			<span>
+				<span class="flex items-center gap-2 font-medium"><Users class="size-4 text-primary" aria-hidden="true" />{$t('extras.teams.toggle')}</span>
+				<span class="block text-sm text-muted-foreground">{$t('extras.teams.description')}</span>
+			</span>
+			<Switch bind:checked={teamMode} class="mt-1" aria-label={$t('extras.teams.toggle')} />
+		</label>
+		{#if teamMode}
+			<div class="grid gap-2 sm:grid-cols-2">
+				{#each teamNames as _, i (i)}
+					<div class="flex items-center gap-2">
+						<Label for="team-{i}" class="sr-only">{$t('live.host.teamNameLabel', { values: { number: i + 1 } })}</Label>
+						<Input id="team-{i}" bind:value={teamNames[i]} maxlength={24} />
+						{#if teamNames.length > 2}
+							<Button
+								variant="ghost"
+								size="icon"
+								aria-label={$t('live.host.removeTeam', { values: { team: teamNames[i] } })}
+								onclick={() => (teamNames = teamNames.filter((_, j) => j !== i))}
+							>
+								<X class="size-4" />
+							</Button>
+						{/if}
+					</div>
+				{/each}
+			</div>
+			{#if teamNames.length < 8}
+				<Button
+					variant="outline"
+					size="sm"
+					onclick={() => (teamNames = [...teamNames, $t('live.host.teamName', { values: { number: teamNames.length + 1 } })])}
+				>
+					<Plus class="mr-1 size-4" />
+					{$t('live.host.addTeam')}
+				</Button>
+			{/if}
+		{/if}
+	</div>
+{/snippet}
+
+{#snippet extrasSettings()}
+	<fieldset class="space-y-3 rounded-xl border p-4">
+		<legend class="flex items-center gap-2 px-1 font-semibold"><Sparkles class="size-4 text-primary" aria-hidden="true" />{$t('extras.title')}</legend>
+		<p class="-mt-1 text-sm text-muted-foreground">{$t('extras.description')}</p>
+		{#each [
+			{ key: 'guessYear', show: true, description: mode === 'phone' ? 'extras.guessYear.description' : 'extras.guessYear.singleDescription' },
+			{ key: 'speedBonus', show: mode === 'phone', description: 'extras.speedBonus.description' },
+			{ key: 'doubleFinal', show: true, description: hasFinal ? 'extras.doubleFinal.description' : 'extras.doubleFinal.needsRounds' }
+		] as option (option.key)}
+			{#if option.show}
+				<label class="flex items-start justify-between gap-3">
+					<span>
+						<span class="block font-medium">{$t(`extras.${option.key}.label`)}</span>
+						<span class="block text-sm text-muted-foreground">{$t(option.description)}</span>
+					</span>
+					{#if option.key === 'guessYear'}
+						<Switch bind:checked={guessYear} class="mt-1" aria-label={$t('extras.guessYear.label')} />
+					{:else if option.key === 'speedBonus'}
+						<Switch bind:checked={speedBonus} class="mt-1" aria-label={$t('extras.speedBonus.label')} />
+					{:else}
+						<Switch bind:checked={doubleFinal} disabled={!hasFinal} class="mt-1" aria-label={$t('extras.doubleFinal.label')} />
+					{/if}
+				</label>
+			{/if}
+		{/each}
+	</fieldset>
+{/snippet}
+
+{#snippet finalIntro()}
+	<div class="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+		<Badge variant="outline" class="px-3 py-1 text-base">{$t('extras.finalIntro.eyebrow')}</Badge>
+		<Flame class="final-flame size-20 text-primary" aria-hidden="true" />
+		<h1 class="text-[clamp(2.5rem,7vw,6rem)] font-extrabold leading-tight tracking-tight">{$t('extras.finalIntro.title')}</h1>
+		<p class="max-w-2xl text-[clamp(1.1rem,2vw,1.75rem)] text-muted-foreground">{$t('extras.finalIntro.body')}</p>
+		<div class="flex gap-3">
+			<Button size="lg" variant="outline" class="h-14 px-6 text-lg" onclick={previous}>
+				<ChevronLeft class="mr-1 size-5" />
+				{$t('live.host.previous')}
+			</Button>
+			<Button size="lg" class="h-14 px-10 text-lg" onclick={next}>
+				<Play class="mr-2 size-5" />
+				{$t('extras.finalIntro.start')}
+			</Button>
+		</div>
+	</div>
+{/snippet}
 
 {#snippet controls()}
 	<div class="flex flex-wrap items-center justify-center gap-3">
@@ -1315,3 +1525,21 @@
 		</Card.Content>
 	</Card.Root>
 {/snippet}
+
+<style>
+	@media (prefers-reduced-motion: no-preference) {
+		:global(.final-flame) {
+			animation: final-pulse 1.2s ease-in-out infinite;
+		}
+	}
+
+	@keyframes final-pulse {
+		0%,
+		100% {
+			transform: scale(1);
+		}
+		50% {
+			transform: scale(1.12);
+		}
+	}
+</style>

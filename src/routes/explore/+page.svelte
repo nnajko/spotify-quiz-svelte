@@ -10,6 +10,7 @@
 	import { translateError } from '$lib/utils/translate-error';
 	import ErrorState from '$lib/components/app/ErrorState.svelte';
 	import PublicQuizCard from '$lib/components/app/PublicQuizCard.svelte';
+	import SeasonPromo from '$lib/components/app/SeasonPromo.svelte';
 	import { getPublicQuizzes } from '$lib/api/quizzes';
 	import { getMyFavoriteIds, favoriteQuiz, unfavoriteQuiz } from '$lib/api/favorites';
 	import { auth } from '$lib/stores/auth.svelte';
@@ -183,6 +184,14 @@
 					{$t('explore.description')}
 				</p>
 			</div>
+
+			{#if data.activeSeasons.length > 0}
+				<div class="mx-auto mb-6 grid max-w-3xl gap-3 {data.activeSeasons.length > 1 ? 'sm:grid-cols-2' : ''}">
+					{#each data.activeSeasons as season (season.slug)}
+						<SeasonPromo slug={season.slug} year={season.year} />
+					{/each}
+				</div>
+			{/if}
 
 			<!-- Search + Sort -->
 			<div class="mb-6 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">

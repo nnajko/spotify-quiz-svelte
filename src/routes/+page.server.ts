@@ -2,6 +2,7 @@ import { env } from '$env/dynamic/public';
 import type { PageServerLoad } from './$types';
 import type { PublicQuizSummary, PublicQuizzesResponse, Quiz } from '$lib/types/api';
 import type { DemoQuizData, DemoQuestion } from '$lib/components/app/demo-quiz';
+import { activeSeasons, seasonYear } from '$lib/seasons';
 
 const API_URL = env.PUBLIC_API_URL || 'http://localhost:8080';
 const DEMO_QUESTION_COUNT = 3;
@@ -76,5 +77,11 @@ export const load: PageServerLoad = async ({ fetch, setHeaders }) => {
 	const latest = await getJson<PublicQuizzesResponse>(fetch, `${API_URL}/api/quizzes/public?page=1&pageSize=3`);
 	const demo = await loadDemo(fetch, latest?.items ?? []);
 
-	return { demo };
+	// Promote the season that's running (first in calendar order), computed here so the server
+	// and client render the same strip.
+	const now = new Date();
+	const season = activeSeasons(now)[0];
+	const activeSeason = season ? { slug: season.slug, year: seasonYear(season, now) } : null;
+
+	return { demo, activeSeason };
 };

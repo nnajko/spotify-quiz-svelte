@@ -1025,6 +1025,17 @@
 																<div class="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
 																	<Music class="h-4 w-4 shrink-0" />
 																	<span class="truncate">{question.song.title} • {question.song.artist}</span>
+																	{#if question.song.year > 0}
+																		<Tip content={question.song.yearVerified ? $t('extras.editor.verified') : $t('extras.editor.unverifiedHint')}>
+																			<Badge
+																				variant="outline"
+																				class="shrink-0 tabular-nums {question.song.yearVerified ? '' : 'border-dashed text-muted-foreground'}"
+																			>
+																				{question.song.year}
+																				<span class="sr-only">– {question.song.yearVerified ? $t('extras.editor.verified') : $t('extras.editor.unverified')}</span>
+																			</Badge>
+																		</Tip>
+																	{/if}
 																	{#if !question.song.previewUrl}
 																		<Tip content={$t('songSwap.noPreviewTooltip')}>
 																			<Badge

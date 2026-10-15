@@ -9,6 +9,7 @@
 	import Footer from '$lib/components/app/Footer.svelte';
 	import DemoQuiz from '$lib/components/app/DemoQuiz.svelte';
 	import IntentDoors from '$lib/components/app/IntentDoors.svelte';
+	import SeasonPromo from '$lib/components/app/SeasonPromo.svelte';
 	import { ListMusic, Wand, PartyPopper } from '@lucide/svelte';
 	import { SEO, JsonLd } from '$lib/components/seo';
 
@@ -102,6 +103,9 @@
 					</div>
 					{#if !auth.isAuthenticated}
 						<p class="text-sm text-muted-foreground">{$t('home.hero.freeNote')}</p>
+					{/if}
+					{#if data.activeSeason}
+						<SeasonPromo slug={data.activeSeason.slug} year={data.activeSeason.year} class="w-full max-w-md" />
 					{/if}
 				</div>
 

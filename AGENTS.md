@@ -81,7 +81,8 @@ Use theme tokens (`bg-primary`, `text-primary`, `text-muted-foreground`, …), n
 
 - `(app)` routes: signed in, `ssr = false`
 - `admin/` routes: Admin role (the API enforces it too)
-- Server-rendered public pages (`+page.server.ts`): landing, explore, quiz, profile, daily. Missing content must return a real `error(404)`.
+- Server-rendered public pages (`+page.server.ts`): landing, explore, quiz, profile, daily, season pages (`[season=season]`). Missing content must return a real `error(404)`.
+- Seasons (`src/lib/seasons.ts`, texts under `seasons.<slug>`): add a season there and in the backend's `SeasonCatalog`. Compute "active season" in server loads (landing, explore) so SSR and hydration agree.
 - Unpublished quizzes: link owners/admins to `/quiz/{id}?preview=1`; plain `/quiz/{id}` returns 404 for drafts.
 - `hooks.server.ts` adds `X-Robots-Tag: noindex` for private routes – add new private route prefixes there.
 
@@ -98,7 +99,8 @@ Privacy policy and terms live in `src/lib/legal/` (structured sv/en content rend
 ## Play modes (summary)
 
 - **Solo** `/play/[quizId]`: artist + question per song, skip allowed, early finish, answers scored server-side for published quizzes
-- **Host** `/host/[quizId]`: one screen or phones (`/join/[code]`), teams, live scoreboard, keyboard shortcuts, phone remote (`/remote/[token]`)
+- **Host** `/host/[quizId]`: one screen or phones (`/join/[code]`), teams, live scoreboard, keyboard shortcuts, phone remote (`/remote/[token]`), end podium and `/resultat` share links
+- **Extras** (`extras.*` texts): *Gissa året* only for songs with `song.yearVerified`; speed bonus (phones) and the double-points final come from the server's `LiveGameExtras`/`LiveGamePointsBreakdown`. Solo mirrors the server with `src/lib/utils/solo-scoring.ts` and `year-guess.ts` – change both sides together
 - **Daily** `/daily`: 5 songs per day; shared links `?n=&r=` drive the social preview
 - The "Open in Spotify" link is hidden until a question is answered
 

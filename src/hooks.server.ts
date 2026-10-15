@@ -19,6 +19,7 @@ const NOINDEX_PREFIXES = [
 	'/host',
 	'/join',
 	'/remote',
+	'/resultat',
 	'/login',
 	'/register',
 	'/forgot-password',

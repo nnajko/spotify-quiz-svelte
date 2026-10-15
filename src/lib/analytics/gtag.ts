@@ -173,7 +173,10 @@ export type FunnelStep =
 	| 'next_step_view'
 	| 'play_solo'
 	| 'host_start'
-	| 'share';
+	| 'share'
+	| 'guest_end_view'
+	| 'guest_cta_click'
+	| 'guest_share';
 
 export function trackFunnel(step: FunnelStep, params?: Record<string, string | number | boolean>): void {
 	trackEvent('funnel_step', { step, ...params });

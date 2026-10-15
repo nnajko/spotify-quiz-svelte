@@ -1,5 +1,6 @@
 import { env } from '$env/dynamic/public';
 import type { RequestHandler } from './$types';
+import { SEASON_SLUGS } from '$lib/seasons';
 
 const SITE_URL = 'https://www.quizlas.se';
 const API_URL = env.PUBLIC_API_URL || 'http://localhost:8080';
@@ -35,6 +36,8 @@ const staticPages = [
 	{ path: '/daily', priority: '0.8', changefreq: 'daily' },
 	{ path: '/quick-play', priority: '0.7', changefreq: 'weekly' },
 	{ path: '/foretag', priority: '0.8', changefreq: 'monthly' },
+	// Seasonal pages (/julquiz …) stay listed all year so they keep ranking between seasons.
+	...SEASON_SLUGS.map((slug) => ({ path: `/${slug}`, priority: '0.8', changefreq: 'weekly' })),
 	{ path: '/guide', priority: '0.6', changefreq: 'monthly' },
 	{ path: '/contact', priority: '0.4', changefreq: 'yearly' },
 	{ path: '/privacy', priority: '0.3', changefreq: 'yearly' },

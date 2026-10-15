@@ -15,6 +15,23 @@ export interface LiveGameTeamScore {
 	playerCount: number;
 }
 
+/** Game extras chosen by the host; all on by default. */
+export interface LiveGameExtras {
+	guessYear: boolean;
+	speedBonus: boolean;
+	doubleFinal: boolean;
+}
+
+/** Points for one answer split by part. `multiplier` is 2 in the double-points final. */
+export interface LiveGamePointsBreakdown {
+	artist: number;
+	answer: number;
+	year: number;
+	speed: number;
+	multiplier: number;
+	total: number;
+}
+
 export interface LiveGamePlayerSummary {
 	id: string;
 	nickname: string;
@@ -31,7 +48,9 @@ export interface LiveGameAnswerResult {
 	answer: string;
 	artistCorrect: boolean;
 	answerCorrect: boolean;
+	year: number | null;
 	points: number;
+	breakdown: LiveGamePointsBreakdown;
 }
 
 export interface LiveGameHostView {
@@ -42,6 +61,13 @@ export interface LiveGameHostView {
 	totalQuestions: number;
 	hasDecisiveQuestion: boolean;
 	teamMode: boolean;
+	extras: LiveGameExtras;
+	/** First question of the double-points final round, or null. */
+	finalRoundStartIndex: number | null;
+	isFinalRound: boolean;
+	hasYearStep: boolean;
+	/** The current song's year once revealed. */
+	correctYear: number | null;
 	teams: LiveGameTeamScore[];
 	players: LiveGamePlayerSummary[];
 	answeredCount: number;
@@ -57,12 +83,17 @@ export interface LiveGamePlayerResult {
 	yourAnswer: string | null;
 	artistCorrect: boolean;
 	answerCorrect: boolean;
+	correctYear: number | null;
+	yourYear: number | null;
 	points: number;
+	breakdown: LiveGamePointsBreakdown;
 }
 
 export interface LiveGamePlayerView {
 	code: string;
 	quizTitle: string;
+	/** Set when the quiz is published, for share links. */
+	publicQuizId: string | null;
 	playerId: string;
 	nickname: string;
 	team: string | null;
@@ -71,6 +102,9 @@ export interface LiveGamePlayerView {
 	totalQuestions: number;
 	sectionTitle: string | null;
 	questionText: string | null;
+	extras: LiveGameExtras;
+	hasYearStep: boolean;
+	isFinalRound: boolean;
 	hasAnswered: boolean;
 	result: LiveGamePlayerResult | null;
 	score: number;
@@ -88,6 +122,7 @@ export interface LiveGameInfo {
 	acceptingPlayers: boolean;
 	playerCount: number;
 	teams: string[];
+	extras: LiveGameExtras;
 }
 
 export interface CreatedLiveGame {

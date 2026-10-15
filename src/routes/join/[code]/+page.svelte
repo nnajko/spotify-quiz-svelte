@@ -16,7 +16,15 @@
 	import { Label } from '$lib/components/ui/label';
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
-	import { CheckCircle2, XCircle, Music, Trophy, WifiOff, Hourglass, Users } from '@lucide/svelte';
+	import { CheckCircle2, XCircle, Music, Trophy, WifiOff, Hourglass, Users, Compass, Sparkles, CalendarDays } from '@lucide/svelte';
+	import YearSlider from '$lib/components/live/YearSlider.svelte';
+	import PointsBreakdown from '$lib/components/live/PointsBreakdown.svelte';
+	import { activeExtraKeys } from '$lib/utils/game-extras';
+	import Podium, { type PodiumEntry } from '$lib/components/live/Podium.svelte';
+	import ShareResultButton from '$lib/components/live/ShareResultButton.svelte';
+	import CreatorCta from '$lib/components/live/CreatorCta.svelte';
+	import { trackFunnel } from '$lib/analytics';
+	import type { GameResult } from '$lib/utils/game-result';
 
 	type Screen = 'loading' | 'join' | 'game' | 'kicked' | 'notFound';
 	interface StoredPlayer {
@@ -39,6 +47,7 @@
 	let artist = $state('');
 	let answer = $state('');
 	let decisive = $state('');
+	let year = $state<number | null>(null);
 	let actionError = $state<string | null>(null);
 
 	let connection: HubConnection | null = null;
@@ -52,8 +61,68 @@
 			if (view?.phase === 'Question') {
 				artist = '';
 				answer = '';
+				year = null;
 			}
 			actionError = null;
+		}
+	});
+
+	/** "I kväll: Gissa året · Snabbhetsbonus · …" for the join and lobby screens. */
+	function tonightLine(extras: LiveGamePlayerView['extras'] | undefined): string | null {
+		const keys = activeExtraKeys(extras);
+		return keys.length > 0 ? $t('extras.tonight', { values: { list: keys.map((k) => $t(k)).join(' · ') } }) : null;
+	}
+
+	const hasAnyInput = $derived(artist.trim() !== '' || answer.trim() !== '' || year !== null);
+
+	// ── End of game ──
+	const teamMode = $derived((view?.teams.length ?? 0) > 0);
+	const myTeam = $derived(view?.team ? (view.teams.find((team) => team.name === view?.team) ?? null) : null);
+	const myTeamPlace = $derived(
+		view && myTeam ? 1 + view.teams.filter((team) => team.score > myTeam.score).length : null
+	);
+	/** The place that matters for this player: their team's in team mode, otherwise their own. */
+	const headlinePlace = $derived(teamMode ? myTeamPlace : (view?.rank ?? null));
+
+	const playerPodium = $derived.by<PodiumEntry[]>(() => {
+		return (view?.leaderboard.slice(0, 3) ?? []).map((entry, i) => ({
+			key: entry.nickname,
+			name: entry.nickname,
+			score: entry.score,
+			place: i + 1,
+			highlight: entry.nickname === view?.nickname
+		}));
+	});
+
+	const teamPodium = $derived.by<PodiumEntry[]>(() => {
+		return (view?.teams.slice(0, 3) ?? []).map((team, i) => ({
+			key: team.name,
+			name: team.name,
+			score: team.score,
+			place: i + 1,
+			highlight: team.name === view?.team
+		}));
+	});
+
+	const shareResult = $derived.by<GameResult | null>(() => {
+		if (!view) return null;
+		if (teamMode && myTeam && myTeamPlace !== null) {
+			return { kind: 't', place: myTeamPlace, total: view.teams.length, score: myTeam.score, quizId: view.publicQuizId };
+		}
+		return { kind: 'p', place: view.rank, total: view.playerCount, score: view.score, quizId: view.publicQuizId };
+	});
+
+	const shareText = $derived(
+		$t(shareResult?.kind === 't' ? 'guestEnd.share.team' : 'guestEnd.share.player', {
+			values: { place: shareResult?.place ?? 1, total: shareResult?.total ?? 1 }
+		})
+	);
+
+	let endTracked = false;
+	$effect(() => {
+		if (view?.phase === 'Finished' && !endTracked) {
+			endTracked = true;
+			trackFunnel('guest_end_view', { place: view.rank, players: view.playerCount, team_mode: teamMode });
 		}
 	});
 
@@ -158,7 +227,12 @@
 		isBusy = true;
 		actionError = null;
 		try {
-			await connection.invoke('SubmitAnswer', skip ? '' : artist.trim(), skip ? '' : answer.trim());
+			await connection.invoke(
+				'SubmitAnswerWithYear',
+				skip ? '' : artist.trim(),
+				skip ? '' : answer.trim(),
+				skip || !view?.hasYearStep ? null : year
+			);
 		} catch (error) {
 			actionError = $t(hubErrorKey(error));
 		} finally {
@@ -254,6 +328,11 @@
 				<Badge variant="secondary" class="mx-auto font-mono tracking-widest">{info.code}</Badge>
 				<Card.Description>{$t('live.join.quizLabel')}</Card.Description>
 				<Card.Title class="text-2xl">{info.quizTitle}</Card.Title>
+				{#if tonightLine(info.extras)}
+					<p class="mt-2 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
+						<Sparkles class="size-4 text-primary" aria-hidden="true" />{tonightLine(info.extras)}
+					</p>
+				{/if}
 			</Card.Header>
 			<Card.Content>
 				{#if !info.acceptingPlayers}
@@ -316,12 +395,22 @@
 						<Users class="size-4" />
 						{$t('live.player.playersInGame', { values: { count: view.playerCount } })}
 					</p>
+					{#if tonightLine(view.extras)}
+						<p class="mx-auto flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">
+							<Sparkles class="size-4" aria-hidden="true" />{tonightLine(view.extras)}
+						</p>
+					{/if}
 				</div>
 			{:else if view.phase === 'Question'}
-				<p class="text-sm font-medium text-muted-foreground">
-					{$t('live.player.questionOf', { values: { current: view.currentIndex + 1, total: view.totalQuestions } })}
-					{#if view.sectionTitle}· {view.sectionTitle}{/if}
-				</p>
+				<div class="flex items-center justify-between gap-2">
+					<p class="text-sm font-medium text-muted-foreground">
+						{$t('live.player.questionOf', { values: { current: view.currentIndex + 1, total: view.totalQuestions } })}
+						{#if view.sectionTitle}· {view.sectionTitle}{/if}
+					</p>
+					{#if view.isFinalRound}
+						<Badge class="shrink-0 font-bold">{$t('extras.finalBadge')}</Badge>
+					{/if}
+				</div>
 				{#if view.hasAnswered}
 					<div class="my-auto space-y-3 text-center">
 						<Hourglass class="mx-auto size-14 text-primary" />
@@ -364,11 +453,14 @@
 								class="h-14 text-lg"
 							/>
 						</div>
+						{#if view.hasYearStep}
+							<YearSlider bind:value={year} id="year" size="lg" />
+						{/if}
 						{#if actionError}
 							<p class="text-sm text-destructive" role="alert">{actionError}</p>
 						{/if}
 						<div class="mt-auto space-y-2">
-							{#if artist.trim() || answer.trim()}
+							{#if hasAnyInput}
 								<Button type="submit" size="lg" class="h-14 w-full text-lg" disabled={isBusy}>
 									{isBusy ? $t('live.player.submitting') : $t('live.player.submit')}
 								</Button>
@@ -382,14 +474,20 @@
 				{/if}
 			{:else if (view.phase === 'Reveal' || view.phase === 'Scoreboard') && view.result}
 				{@const result = view.result}
-				<p class="text-sm font-medium text-muted-foreground">
-					{$t('live.player.questionOf', { values: { current: view.currentIndex + 1, total: view.totalQuestions } })}
-				</p>
-				<div class="text-center">
+				<div class="flex items-center justify-between gap-2">
+					<p class="text-sm font-medium text-muted-foreground">
+						{$t('live.player.questionOf', { values: { current: view.currentIndex + 1, total: view.totalQuestions } })}
+					</p>
+					{#if view.isFinalRound}
+						<Badge class="shrink-0 font-bold">{$t('extras.finalBadge')}</Badge>
+					{/if}
+				</div>
+				<div class="flex flex-col items-center gap-2 text-center">
 					<p class="text-5xl font-extrabold tabular-nums {result.points > 0 ? 'text-primary' : 'text-muted-foreground'}">
 						{$t('live.player.points', { values: { points: result.points } })}
 					</p>
-					<p class="mt-1 text-muted-foreground">
+					<PointsBreakdown breakdown={result.breakdown} />
+					<p class="text-muted-foreground">
 						{$t('live.player.rank', { values: { rank: view.rank, total: view.playerCount } })}
 					</p>
 				</div>
@@ -414,6 +512,34 @@
 								</p>
 							</div>
 						{/each}
+						{#if result.correctYear !== null}
+							{@const diff = result.yourYear === null ? null : Math.abs(result.yourYear - result.correctYear)}
+							<div>
+								<p class="flex items-center gap-1.5 text-sm font-medium text-muted-foreground">
+									<CalendarDays class="size-4" aria-hidden="true" />{$t('extras.yearLabel')}
+								</p>
+								<p class="text-xl font-bold tabular-nums">{result.correctYear}</p>
+								<p class="mt-1 flex items-center gap-1.5 text-sm">
+									{#if diff === null}
+										<span class="text-muted-foreground">{$t('extras.yearResult.none')}</span>
+									{:else}
+										{#if result.breakdown.year > 0}
+											<CheckCircle2 class="size-4 text-primary" />
+										{:else}
+											<XCircle class="size-4 text-destructive" />
+										{/if}
+										<span class="font-medium {result.breakdown.year > 0 ? 'text-primary' : 'text-destructive'}">
+											{diff === 0
+												? $t('extras.yearResult.exact')
+												: result.breakdown.year > 0
+													? $t('extras.yearResult.close', { values: { diff } })
+													: $t('extras.yearResult.off', { values: { diff } })}
+										</span>
+										<span class="text-muted-foreground">· {result.yourYear}</span>
+									{/if}
+								</p>
+							</div>
+						{/if}
 					</Card.Content>
 				</Card.Root>
 				{#if view.phase === 'Scoreboard'}
@@ -443,17 +569,64 @@
 					</form>
 				{/if}
 			{:else if view.phase === 'Finished'}
-				<div class="space-y-2 text-center">
-					<Trophy class="mx-auto size-16 text-primary" />
-					<h1 class="text-3xl font-bold">{$t('live.player.finishedTitle')}</h1>
-					<p class="text-lg">{$t('live.player.finalRank', { values: { rank: view.rank, total: view.playerCount } })}</p>
-				</div>
-				{@render leaderboard()}
-				<Button href="/" size="lg" class="mt-auto h-14 w-full text-lg">{$t('live.player.createOwn')}</Button>
+				{@render finished()}
 			{/if}
 		</div>
 	{/if}
 </main>
+
+{#snippet finished()}
+	{#if view}
+		<div class="relative space-y-1 text-center">
+			{#if headlinePlace !== null && headlinePlace <= 3}
+				<!-- CSS-only celebration for a podium finish, hidden for reduced motion -->
+				<div class="confetti pointer-events-none absolute inset-x-0 -top-2 h-0" aria-hidden="true">
+					{#each Array.from({ length: 14 }, (_, i) => i) as i (i)}
+						<span style="--x: {(i * 37) % 100}%; --delay: {(i % 7) * 90}ms"></span>
+					{/each}
+				</div>
+			{/if}
+			<span class="trophy mx-auto block w-fit" aria-hidden="true"><Trophy class="size-14 text-warning" /></span>
+			<h1 class="text-3xl font-bold">{$t('guestEnd.title')}</h1>
+			{#if teamMode && myTeam && myTeamPlace !== null}
+				<p class="text-xl font-semibold">
+					{$t('guestEnd.teamPlace', { values: { team: myTeam.name, place: myTeamPlace, total: view.teams.length } })}
+				</p>
+				<p class="text-muted-foreground">
+					{$t('guestEnd.yourPlace', { values: { place: view.rank, total: view.playerCount } })} ·
+					{$t('guestEnd.yourScore', { values: { score: view.score } })}
+				</p>
+			{:else}
+				<p class="text-xl font-semibold">{$t('guestEnd.yourPlace', { values: { place: view.rank, total: view.playerCount } })}</p>
+				<p class="text-muted-foreground">{$t('guestEnd.yourScore', { values: { score: view.score } })}</p>
+			{/if}
+		</div>
+
+		<Podium
+			entries={teamMode ? teamPodium : playerPodium}
+			label={teamMode ? $t('guestEnd.teamPodiumLabel') : $t('guestEnd.podiumLabel')}
+			highlightLabel={teamMode ? $t('guestEnd.yourTeam') : $t('guestEnd.you')}
+		/>
+
+		{#if shareResult}
+			<ShareResultButton
+				result={shareResult}
+				text={shareText}
+				class="h-12 w-full"
+				onShare={(method) => trackFunnel('guest_share', { method, kind: shareResult.kind })}
+			/>
+		{/if}
+
+		<CreatorCta source="live" />
+
+		{@render leaderboard()}
+
+		<Button href="/explore" variant="ghost" class="gap-2">
+			<Compass class="size-4" aria-hidden="true" />
+			{$t('guestEnd.cta.secondary')}
+		</Button>
+	{/if}
+{/snippet}
 
 {#snippet leaderboard()}
 	{#if view}
@@ -478,7 +651,7 @@
 				<ol class="space-y-1">
 					{#each view.leaderboard as entry, i (entry.nickname)}
 						<li class="flex justify-between gap-2 {entry.nickname === view.nickname ? 'font-bold text-primary' : ''}">
-							<span class="truncate">{i + 1}. {entry.nickname}{#if entry.nickname === view.nickname} ({$t('live.player.you')}){/if}</span>
+							<span class="truncate">{i + 1}. {entry.nickname}{#if entry.nickname === view.nickname}{' '}({$t('live.player.you')}){/if}</span>
 							<span class="tabular-nums">{entry.score}</span>
 						</li>
 					{/each}
@@ -487,3 +660,56 @@
 		</Card.Root>
 	{/if}
 {/snippet}
+
+<style>
+	.confetti span {
+		display: none;
+	}
+
+	@media (prefers-reduced-motion: no-preference) {
+		.confetti span {
+			display: block;
+			position: absolute;
+			left: var(--x);
+			top: 0;
+			width: 8px;
+			height: 12px;
+			border-radius: 2px;
+			background: var(--primary);
+			opacity: 0;
+			animation: confetti-fall 1.6s ease-out var(--delay) 2 both;
+		}
+
+		.confetti span:nth-child(3n + 1) {
+			background: var(--warning);
+		}
+
+		.confetti span:nth-child(3n + 2) {
+			background: var(--chart-2);
+		}
+
+		.trophy {
+			animation: trophy-pop 700ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+		}
+	}
+
+	@keyframes confetti-fall {
+		0% {
+			opacity: 1;
+			transform: translateY(0) rotate(0deg);
+		}
+		100% {
+			opacity: 0;
+			transform: translateY(260px) rotate(540deg);
+		}
+	}
+
+	@keyframes trophy-pop {
+		from {
+			transform: scale(0.4);
+		}
+		to {
+			transform: scale(1);
+		}
+	}
+</style>

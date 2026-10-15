@@ -34,6 +34,7 @@
 		LoaderCircle
 	} from '@lucide/svelte';
 	import { setMode, userPrefersMode } from 'mode-watcher';
+	import { activeSeasons } from '$lib/seasons';
 
 	interface NavLink {
 		href: string;
@@ -41,8 +42,16 @@
 		icon: Component;
 	}
 
+	/** The season page that's running (julquiz in Nov–Dec …). Menus only render when opened, so no SSR mismatch. */
+	const seasonLinks: NavLink[] = activeSeasons().map((season) => ({
+		href: `/${season.slug}`,
+		labelKey: `seasons.${season.slug}.name`,
+		icon: season.icon
+	}));
+
 	/** Everything under "Spela": ready-made quizzes that need no account. */
 	const playLinks: NavLink[] = [
+		...seasonLinks,
 		{ href: '/explore', labelKey: 'nav.explore', icon: Compass },
 		{ href: '/daily', labelKey: 'nav.daily', icon: CalendarDays },
 		{ href: '/quick-play', labelKey: 'nav.quickPlay', icon: Zap }
@@ -317,6 +326,9 @@
 						{/snippet}
 					</DropdownMenu.Trigger>
 					<DropdownMenu.Content class="w-56" align="end">
+						{#each seasonLinks as link (link.href)}
+							{@render menuLink(link)}
+						{/each}
 						{#each publicLinks as link (link.href)}
 							{@render menuLink(link)}
 						{/each}

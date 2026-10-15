@@ -10,6 +10,8 @@
 	import { QUIZ_LENGTH_SONGS, type QuizLength } from '$lib/utils/quiz-duration';
 	import type { QuizStyle } from '$lib/types/api';
 	import { getPlaylistPreview } from '$lib/api/playlists';
+	import { page } from '$app/state';
+	import { getSeason, type Season } from '$lib/seasons';
 	import { credits } from '$lib/stores/credits.svelte';
 	import { generations } from '$lib/stores/generations.svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -35,7 +37,8 @@
 		Shuffle,
 		ShoppingCart,
 		SlidersHorizontal,
-		CheckCircle2
+		CheckCircle2,
+		X
 	} from '@lucide/svelte';
 
 	// Per-user song cap: 10 for free-tier users, 25 once they've paid (from the credits API).
@@ -49,7 +52,10 @@
 	let previewError = $state<string | null>(null);
 	let isLoadingPreview = $state(false);
 	let isGenerating = $state(false);
-	let quizStyle = $state<QuizStyle>('Classic');
+	// ?tema=julquiz (from a season page) themes the questions and preselects that season's style.
+	const initialTheme = getSeason(page.url.searchParams.get('tema'));
+	let theme = $state<Season | null>(initialTheme);
+	let quizStyle = $state<QuizStyle>(initialTheme?.style ?? 'Classic');
 
 	// Customize selection
 	let customizing = $state(false);
@@ -248,7 +254,7 @@
 				: validExtraUrls.length > 0
 					? { playlistUrls: [trimmedUrl, ...validExtraUrls] }
 					: { playlistUrl: trimmedUrl };
-			const request = { ...source, style: quizStyle, length: quizLength };
+			const request = { ...source, style: quizStyle, length: quizLength, theme: theme?.slug };
 			const generateResult = await generateQuiz(request);
 
 			if (generateResult.success) {
@@ -294,6 +300,26 @@
 				<label for="playlist-url">{$t('flow.create.title')}</label>
 			</h1>
 			<p class="text-muted-foreground">{$t('flow.create.subtitle')}</p>
+			{#if theme}
+				{@const ThemeIcon = theme.icon}
+				<div class="flex flex-col items-center gap-1">
+					<Badge variant="secondary" class="gap-1.5 py-1 pl-2.5 pr-1 text-sm">
+						<ThemeIcon class="size-3.5 text-primary" />
+						{$t('seasons.common.themeChip', { values: { name: $t(`seasons.${theme.slug}.name`) } })}
+						<button
+							type="button"
+							class="ml-0.5 rounded-full p-0.5 hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							aria-label={$t('seasons.common.themeRemove')}
+							onclick={() => (theme = null)}
+						>
+							<X class="size-3.5" />
+						</button>
+					</Badge>
+					<p class="text-xs text-muted-foreground">
+						{$t('seasons.common.themeHint', { values: { feel: $t(`seasons.${theme.slug}.feel`) } })}
+					</p>
+				</div>
+			{/if}
 		</div>
 
 		<div class="space-y-2">
