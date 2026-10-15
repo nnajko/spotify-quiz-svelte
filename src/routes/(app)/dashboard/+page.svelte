@@ -9,9 +9,10 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { HelpCircle, Plus, Sparkles, Coins, Clock, Gift, CreditCard, ShieldCheck, ShoppingCart, Trophy, ExternalLink, AtSign } from '@lucide/svelte';
+	import { HelpCircle, Plus, Sparkles, Coins, Clock, Gift, CreditCard, ShieldCheck, ShoppingCart, ExternalLink, AtSign } from '@lucide/svelte';
 	import { getMyUsername } from '$lib/api/users';
 	import { getQuizzes } from '$lib/api/quizzes';
+	import IntentDoors from '$lib/components/app/IntentDoors.svelte';
 
 	let savedUsername = $state<string | null>(null);
 	/** null while loading; false shows the "create your first quiz" card first. */
@@ -93,6 +94,12 @@
 			</Card.Content>
 		</Card.Root>
 	{/if}
+
+	<!-- The three main intents; first-timers are pointed at creating a quiz -->
+	<section class="mb-8" aria-labelledby="doors-title">
+		<h2 id="doors-title" class="mb-4 text-xl font-semibold tracking-tight">{$t('home.dashboardDoorsTitle')}</h2>
+		<IntentDoors createHref="/quizzes/new" highlight={hasQuizzes === false ? 'create' : undefined} />
+	</section>
 
 	<!-- Public Profile CTA -->
 	<Card.Root class="mb-8">
@@ -195,37 +202,6 @@
 			{/if}
 		</Card.Content>
 	</Card.Root>
-
-	<!-- Quick Actions -->
-	<div class="mb-8 grid gap-4 md:grid-cols-2">
-		<Card.Root class="hover:bg-muted/50 transition-colors">
-			<a href="/quizzes/new" class="block">
-				<Card.Header class="flex flex-row items-center justify-between space-y-0 pb-2">
-					<Card.Title class="text-sm font-medium">{$t('dashboard.cards.createQuiz.title')}</Card.Title>
-					<Sparkles class="h-4 w-4 text-muted-foreground" />
-				</Card.Header>
-				<Card.Content>
-					<p class="text-xs text-muted-foreground">
-						{$t('dashboard.cards.createQuiz.description')}
-					</p>
-				</Card.Content>
-			</a>
-		</Card.Root>
-
-		<Card.Root class="hover:bg-muted/50 transition-colors">
-			<a href="/quizzes" class="block">
-				<Card.Header class="flex flex-row items-center justify-between space-y-0 pb-2">
-					<Card.Title class="text-sm font-medium">{$t('dashboard.cards.myQuizzes.title')}</Card.Title>
-					<Trophy class="h-4 w-4 text-muted-foreground" />
-				</Card.Header>
-				<Card.Content>
-					<p class="text-xs text-muted-foreground">
-						{$t('dashboard.cards.myQuizzes.description')}
-					</p>
-				</Card.Content>
-			</a>
-		</Card.Root>
-	</div>
 
 	<!-- Getting Started -->
 	<Card.Root>

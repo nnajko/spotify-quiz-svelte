@@ -379,6 +379,13 @@
 		"toggleTheme": "Toggle theme",
 		"toggleMenu": "Toggle menu",
 		"mainNavigation": "Main navigation",
+		"play": "Play",
+		"myQuizzes": "My quizzes",
+		"createQuiz": "Create quiz",
+		"howItWorks": "How it works",
+		"getStartedFree": "Get started free",
+		"creditsMenu": "Credits",
+		"themeLabel": "Theme",
 		"theme": {
 			"light": "Light",
 			"dark": "Dark",
@@ -395,97 +402,134 @@
 		"sv": "Svenska"
 	},
 	"landing": {
-		"pageTitle": "Quizlas - Create Music Trivia Games",
+		"pageTitle": "Music quiz from your playlist – quiz night or play solo",
 		"hero": {
 			"titleStart": "Turn your playlists into",
 			"titleHighlight": "epic quiz nights",
-			"description": "Import your Spotify playlists and let AI generate engaging trivia questions. Perfect for parties, pub quizzes, or testing your music knowledge.",
-			"ctaDashboard": "Go to Dashboard",
-			"ctaGetStarted": "Get Started Free",
-			"exploreAll": "Explore all quizzes"
-		},
-		"features": {
-			"spotify": {
-				"title": "Any public playlist",
-				"description": "Paste a public Spotify playlist link and we'll build a quiz from it. No Spotify login needed."
-			},
-			"ai": {
-				"title": "AI-Powered Questions",
-				"description": "Our AI generates creative trivia questions about artists, albums, and lyrics."
-			},
-			"sharing": {
-				"title": "Easy Sharing",
-				"description": "Share quizzes with a simple link. No account needed to play."
-			}
-		},
-		"howItWorks": {
-			"title": "How to make a music quiz from a playlist",
-			"description": "Get your first quiz up and running in just a few minutes",
-			"steps": {
-				"signup": {
-					"title": "Create a free account",
-					"description": "Sign up and get 1 free quiz generation credit instantly. No credit card required."
-				},
-				"import": {
-					"title": "Paste a Spotify playlist link",
-					"description": "Find any public Spotify playlist, copy its share link, and paste it on the new-quiz page. No Spotify login needed."
-				},
-				"generate": {
-					"title": "AI generates your quiz",
-					"description": "Our AI creates engaging trivia questions in minutes. Share your quiz with anyone — no account needed to play."
-				}
-			},
-			"cta": "Get Started — It's Free"
-		},
-		"publicQuizzes": {
-			"title": "Featured Quizzes",
-			"description": "Try one of our public quizzes - no account required!",
-			"searchPlaceholder": "Search quizzes...",
-			"sections": "{count, plural, one {# section} other {# sections}}",
-			"questions": "{count, plural, one {# question} other {# questions}}",
-			"by": "by {creator}",
-			"playNow": "Play Now",
-			"loadMore": "Load More",
-			"loading": "Loading quizzes...",
-			"empty": "No public quizzes available yet",
-			"noResults": "No quizzes match your search",
-			"loadError": "Failed to load quizzes"
-		},
-		"cta": {
-			"title": "Host your own music pub quiz",
-			"description": "Create your first quiz in minutes. It's free to get started.",
-			"button": "Create Free Account"
+			"description": "Play music quizzes on your own, run a quiz night where everyone answers on their phone – or turn your own Spotify playlist into a song quiz in minutes."
 		},
 		"faq": {
 			"title": "Frequently Asked Questions",
 			"items": [
 				{
 					"question": "What is Quizlas?",
-					"answer": "Quizlas is a free service for creating music quizzes from public Spotify playlists. AI automatically generates questions about artists, albums, and lyrics — perfect for quiz nights and parties."
+					"answer": "Quizlas is a free music quiz service. Play ready-made music quizzes on your own, or turn a public Spotify playlist into your own song quiz – AI writes the questions about artists, albums and songs. Perfect for quiz nights, pub quizzes and parties."
+				},
+				{
+					"question": "Can I play a music quiz on my own?",
+					"answer": "Yes. Pick a ready-made quiz under Explore, take the daily quiz or try quick play. You hear a 30-second preview, guess the artist and answer a question about the song – and can compare your score on the leaderboard. No account needed."
+				},
+				{
+					"question": "How do I run a music quiz night with friends?",
+					"answer": "Open a quiz and choose to run it for a group. Show the quiz on a TV or computer – players join with a code and answer on their phones, alone or in teams. The music plays from the big screen, scores are counted automatically and you can control the quiz from your own phone."
+				},
+				{
+					"question": "Do players need an account?",
+					"answer": "No. Neither quiz-night players nor solo players need an account. A free account is only needed to create your own quizzes."
 				},
 				{
 					"question": "Is Quizlas free to use?",
-					"answer": "Yes, it's completely free to get started! You receive credits when you sign up that you can use to generate music quizzes from public Spotify playlists."
+					"answer": "Yes, playing all public quizzes is free. When you sign up you get a free credit to create your first quiz, and more credits can be bought when you need them."
 				},
 				{
 					"question": "Do I need a Spotify account?",
-					"answer": "No. Quizlas reads public Spotify playlists server-side and plays 30-second previews from iTunes during quizzes — you never log in to Spotify. Each track also has an 'Open in Spotify' link if you want to hear the full song there."
+					"answer": "No. Quizlas reads public Spotify playlists server-side and plays 30-second previews during the quiz – you never log in to Spotify. Each track also has an 'Open in Spotify' link if you want to hear the full song there."
 				},
 				{
-					"question": "How does the music quiz work?",
-					"answer": "You paste a public Spotify playlist URL and our AI automatically creates questions about the songs. Then you can play solo or host a quiz night with friends."
-				},
-				{
-					"question": "Can I play without creating an account?",
-					"answer": "Yes! You can play all public music quizzes completely free without creating an account. Explore our quizzes and start playing right away."
+					"question": "How do I make a song quiz from my playlist?",
+					"answer": "Paste the link to a public Spotify playlist, choose a style and length, and AI writes the questions in a few minutes. You can edit the questions before you play or share the quiz."
 				},
 				{
 					"question": "Can I share my quiz with others?",
-					"answer": "Absolutely! You can share your music quiz with a simple link. Your friends don't need an account to play — perfect for quiz nights and parties."
+					"answer": "Absolutely! Share your music quiz with a link. Your friends don't need an account to play – perfect for the quiz night or party."
 				}
 			]
 		},
 		"footer": "Created by Niklas Blomqvist"
+	},
+	"home": {
+		"seoDescription": "Turn any playlist into a music quiz or song quiz. Run a quiz night where everyone answers on their phone – or play on your own. Free to try.",
+		"hero": {
+			"ctaCreate": "Get started free",
+			"ctaPlay": "Play a ready-made quiz",
+			"ctaCreateSignedIn": "Create quiz",
+			"freeNote": "Free to play – your first own quiz is on us."
+		},
+		"demo": {
+			"badge": "Try it now – no account",
+			"title": "Try a real music quiz",
+			"intro": "{count} songs from “{title}”.",
+			"step1": "Listen to the preview",
+			"step2": "Guess the artist",
+			"step3": "Answer the question about the song",
+			"start": "Start the demo quiz",
+			"progress": "Question {current} of {total}",
+			"artistLabel": "Who's the artist?",
+			"artistPlaceholder": "Artist name",
+			"answerPlaceholder": "Your answer",
+			"submit": "Answer",
+			"correct": "Correct",
+			"wrong": "Wrong",
+			"yourAnswer": "You answered: {answer}",
+			"song": "The song was “{title}” by {artist}",
+			"next": "Next question",
+			"seeResult": "See your score",
+			"resultHeading": "Your score",
+			"resultGreat": "Nice – you know your music!",
+			"resultOk": "Well done! With your own playlist you'll do even better.",
+			"resultLow": "Tricky songs! Try it with music you love.",
+			"pitch": "This took a minute to create from a playlist.",
+			"ctaCreate": "Make one from your own playlist – free",
+			"playFull": "Play the full quiz ({count} questions)",
+			"again": "Play again"
+		},
+		"doors": {
+			"title": "Music quizzes, three ways",
+			"description": "Start wherever suits you – playing is free.",
+			"solo": {
+				"title": "Play a music quiz on your own",
+				"body": "Pick a ready-made quiz, take the daily quiz or try quick play. No account needed.",
+				"cta": "Find a quiz",
+				"daily": "Daily quiz",
+				"quickPlay": "Quick play"
+			},
+			"create": {
+				"title": "Create a song quiz from your playlist",
+				"body": "Paste a public Spotify playlist and AI writes the questions. Your first quiz is free.",
+				"cta": "Create a quiz for free"
+			},
+			"host": {
+				"title": "Run a quiz night / pub quiz – everyone answers on their phone",
+				"body": "Show the quiz on the TV, players join with a code and answer on their phones. Scores are counted automatically.",
+				"cta": "Choose a quiz to run",
+				"guide": "How to run a quiz night"
+			}
+		},
+		"steps": {
+			"title": "How to make a music quiz from your playlist",
+			"items": [
+				{
+					"title": "Paste a playlist",
+					"description": "Copy the link to a public Spotify playlist. No Spotify login needed."
+				},
+				{
+					"title": "AI writes the questions",
+					"description": "Choose a style and length – the quiz is ready in a few minutes, and you can edit everything."
+				},
+				{
+					"title": "Play solo or run a quiz night",
+					"description": "Play right away, share the link or show the quiz on the TV while everyone answers on their phone."
+				}
+			]
+		},
+		"links": {
+			"label": "More from Quizlas",
+			"daily": "Daily quiz",
+			"explore": "All quizzes",
+			"guide": "Guide",
+			"business": "Quizlas for business"
+		},
+		"dashboardDoorsTitle": "What do you want to do?"
 	},
 	"auth": {
 		"login": {
@@ -607,20 +651,6 @@
 			"claim": "Claim username",
 			"descriptionSet": "Your public profile is live at /u/{username}.",
 			"descriptionUnset": "Pick a username in settings to publish a public profile of your approved quizzes."
-		},
-		"cards": {
-			"createQuiz": {
-				"title": "Create Quiz",
-				"description": "Import a Spotify playlist and generate AI-powered quiz questions."
-			},
-			"browseSongs": {
-				"title": "Browse Songs",
-				"description": "View and manage your imported songs and their questions."
-			},
-			"myQuizzes": {
-				"title": "My Quizzes",
-				"description": "View, edit, and share your created quizzes."
-			}
 		},
 		"gettingStarted": {
 			"title": "Getting Started",

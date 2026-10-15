@@ -379,6 +379,13 @@
 		"toggleTheme": "Byt tema",
 		"toggleMenu": "Växla meny",
 		"mainNavigation": "Huvudnavigation",
+		"play": "Spela",
+		"myQuizzes": "Mina quiz",
+		"createQuiz": "Skapa quiz",
+		"howItWorks": "Så funkar det",
+		"getStartedFree": "Kom igång gratis",
+		"creditsMenu": "Krediter",
+		"themeLabel": "Tema",
 		"theme": {
 			"light": "Ljust",
 			"dark": "Mörkt",
@@ -395,97 +402,134 @@
 		"sv": "Svenska"
 	},
 	"landing": {
-		"pageTitle": "Gratis Musikquiz från Spotify | Quizlas",
+		"pageTitle": "Musikquiz av din spellista – quizkväll eller spela själv",
 		"hero": {
 			"titleStart": "Skapa gratis musikquiz från",
 			"titleHighlight": "dina Spotify-spellistor",
-			"description": "Importera dina Spotify-spellistor och låt AI generera engagerande frågor. Helt gratis att komma igång — perfekt för fester, pubquiz eller att testa din musikkunskap.",
-			"ctaDashboard": "Gå till kontrollpanelen",
-			"ctaGetStarted": "Kom igång gratis",
-			"exploreAll": "Utforska alla quiz"
-		},
-		"features": {
-			"spotify": {
-				"title": "Vilken publik spellista som helst",
-				"description": "Klistra in en länk till en publik Spotify-spellista så bygger vi ett quiz från den. Inget Spotify-konto behövs."
-			},
-			"ai": {
-				"title": "AI-genererade frågor",
-				"description": "Vår AI skapar kreativa frågor om artister, album och låttexter."
-			},
-			"sharing": {
-				"title": "Enkel delning",
-				"description": "Dela quiz med en enkel länk. Inget konto krävs för att spela."
-			}
-		},
-		"howItWorks": {
-			"title": "Så skapar du ett musikquiz från en spellista",
-			"description": "Kom igång med ditt första quiz på bara några minuter",
-			"steps": {
-				"signup": {
-					"title": "Skapa ett gratis konto",
-					"description": "Registrera dig och få 1 gratis kredit för quizgenerering direkt. Inget kreditkort krävs."
-				},
-				"import": {
-					"title": "Klistra in en Spotify-spellistlänk",
-					"description": "Hitta en publik Spotify-spellista, kopiera delningslänken och klistra in den på sidan för nytt quiz. Ingen Spotify-inloggning behövs."
-				},
-				"generate": {
-					"title": "AI genererar ditt quiz",
-					"description": "Vår AI skapar engagerande frågor på bara några minuter. Dela ditt quiz med vem som helst — inget konto krävs för att spela."
-				}
-			},
-			"cta": "Kom igång — Det är gratis"
-		},
-		"publicQuizzes": {
-			"title": "Utvalda quiz",
-			"description": "Prova ett av våra publika quiz - inget konto krävs!",
-			"searchPlaceholder": "Sök quiz...",
-			"sections": "{count, plural, one {# sektion} other {# sektioner}}",
-			"questions": "{count, plural, one {# fråga} other {# frågor}}",
-			"by": "av {creator}",
-			"playNow": "Spela nu",
-			"loadMore": "Ladda fler",
-			"loading": "Laddar quiz...",
-			"empty": "Inga publika quiz tillgängliga ännu",
-			"noResults": "Inga quiz matchar din sökning",
-			"loadError": "Kunde inte ladda quiz"
-		},
-		"cta": {
-			"title": "Håll ditt eget pubquiz med musik",
-			"description": "Skapa ditt första quiz på några minuter. Det är gratis att komma igång.",
-			"button": "Skapa gratis konto"
+			"description": "Spela musikquiz själv, kör quizkväll där alla svarar i mobilen – eller gör ett låtquiz av din egen Spotify-spellista på några minuter."
 		},
 		"faq": {
 			"title": "Vanliga frågor om Quizlas",
 			"items": [
 				{
 					"question": "Vad är Quizlas?",
-					"answer": "Quizlas är en gratis tjänst för att skapa musikquiz från publika Spotify-spellistor. AI genererar automatiskt frågor om artister, album och låttexter — perfekt för quizkvällar och fester."
+					"answer": "Quizlas är en gratis tjänst för musikquiz. Spela färdiga musikquiz själv, eller gör ett eget låtquiz av en publik Spotify-spellista – AI skriver frågorna om artister, album och låtar. Perfekt för quizkvällar, pubquiz och fester."
+				},
+				{
+					"question": "Kan jag spela musikquiz själv?",
+					"answer": "Ja. Välj ett färdigt quiz under Utforska, ta dagens quiz eller kör snabbspel. Du lyssnar på ett 30-sekunders smakprov, gissar artisten och svarar på en fråga om låten – och kan jämföra ditt resultat på topplistan. Inget konto behövs."
+				},
+				{
+					"question": "Hur kör jag en musikquizkväll med vänner?",
+					"answer": "Öppna ett quiz och välj att köra det för en grupp. Visa quizet på en TV eller dator – deltagarna går med med en kod och svarar i sina mobiler, ensamma eller i lag. Musiken spelas från storskärmen, poängen räknas automatiskt och du kan styra quizet från din egen mobil."
+				},
+				{
+					"question": "Behöver deltagarna ett konto?",
+					"answer": "Nej. Varken deltagare på en quizkväll eller du som spelar själv behöver ett konto. Ett gratis konto behövs bara för att skapa egna quiz."
 				},
 				{
 					"question": "Är det gratis att använda Quizlas?",
-					"answer": "Ja, det är helt gratis att komma igång! Du får en gratis kredit när du registrerar dig som du kan använda för att generera musikquiz från publika Spotify-spellistor."
+					"answer": "Ja, det är gratis att spela alla publika quiz. När du registrerar dig får du en gratis kredit för att skapa ditt första quiz, och fler krediter kan köpas vid behov."
 				},
 				{
 					"question": "Behöver jag ett Spotify-konto?",
-					"answer": "Nej. Quizlas läser publika Spotify-spellistor på serversidan och spelar 30-sekunders smakprover under quizet — du loggar aldrig in på Spotify. Varje låt har också en 'Öppna i Spotify'-länk om du vill lyssna på hela låten där."
+					"answer": "Nej. Quizlas läser publika Spotify-spellistor på serversidan och spelar 30-sekunders smakprover under quizet – du loggar aldrig in på Spotify. Varje låt har också en 'Öppna i Spotify'-länk om du vill lyssna på hela låten där."
 				},
 				{
-					"question": "Hur fungerar musikquizet?",
-					"answer": "Du klistrar in en länk till en publik Spotify-spellista och vår AI skapar automatiskt frågor om låtarna. Sedan kan du spela själv eller vara värd för en quizkväll med vänner."
-				},
-				{
-					"question": "Kan jag spela utan att skapa konto?",
-					"answer": "Ja! Du kan spela alla publika musikquiz helt gratis utan att skapa ett konto. Utforska våra quiz och börja spela direkt."
+					"question": "Hur gör jag ett låtquiz av min spellista?",
+					"answer": "Klistra in länken till en publik Spotify-spellista, välj stil och längd, så skriver AI frågorna på några minuter. Du kan redigera frågorna innan du spelar eller delar quizet."
 				},
 				{
 					"question": "Kan jag dela mitt quiz med andra?",
-					"answer": "Absolut! Du kan dela ditt musikquiz med en enkel länk. Dina vänner behöver inget konto för att spela — perfekt för quizkvällar och fester."
+					"answer": "Absolut! Dela ditt musikquiz med en länk. Dina vänner behöver inget konto för att spela – perfekt inför quizkvällen eller festen."
 				}
 			]
 		},
 		"footer": "Skapad av Niklas Blomqvist"
+	},
+	"home": {
+		"seoDescription": "Skapa ett musikquiz eller låtquiz av vilken spellista som helst. Kör quizkväll där alla svarar i mobilen – eller spela själv. Gratis att testa.",
+		"hero": {
+			"ctaCreate": "Kom igång gratis",
+			"ctaPlay": "Spela ett färdigt quiz",
+			"ctaCreateSignedIn": "Skapa quiz",
+			"freeNote": "Gratis att spela – första egna quizet bjuder vi på."
+		},
+		"demo": {
+			"badge": "Testa direkt – inget konto",
+			"title": "Prova ett riktigt musikquiz",
+			"intro": "{count} låtar ur ”{title}”.",
+			"step1": "Lyssna på smakprovet",
+			"step2": "Gissa artisten",
+			"step3": "Svara på frågan om låten",
+			"start": "Starta provquizet",
+			"progress": "Fråga {current} av {total}",
+			"artistLabel": "Vem är artisten?",
+			"artistPlaceholder": "Artistens namn",
+			"answerPlaceholder": "Ditt svar",
+			"submit": "Svara",
+			"correct": "Rätt",
+			"wrong": "Fel",
+			"yourAnswer": "Du svarade: {answer}",
+			"song": "Låten var ”{title}” med {artist}",
+			"next": "Nästa fråga",
+			"seeResult": "Se resultatet",
+			"resultHeading": "Ditt resultat",
+			"resultGreat": "Snyggt – du kan din musik!",
+			"resultOk": "Bra jobbat! Med din egen spellista går det säkert ännu bättre.",
+			"resultLow": "Kluriga låtar! Testa med musik du själv gillar.",
+			"pitch": "Det här tog en minut att skapa från en spellista.",
+			"ctaCreate": "Gör ett sånt här av din egen spellista – gratis",
+			"playFull": "Spela hela quizet ({count} frågor)",
+			"again": "Spela igen"
+		},
+		"doors": {
+			"title": "Musikquiz på tre sätt",
+			"description": "Börja där det passar dig – det är gratis att spela.",
+			"solo": {
+				"title": "Spela musikquiz själv",
+				"body": "Välj bland färdiga quiz, ta dagens quiz eller kör snabbspel. Inget konto behövs.",
+				"cta": "Hitta ett quiz",
+				"daily": "Dagens quiz",
+				"quickPlay": "Snabbspel"
+			},
+			"create": {
+				"title": "Skapa låtquiz från din spellista",
+				"body": "Klistra in en publik Spotify-spellista så skriver AI frågorna. Ditt första quiz är gratis.",
+				"cta": "Skapa quiz gratis"
+			},
+			"host": {
+				"title": "Kör quizkväll / pubquiz – alla svarar i mobilen",
+				"body": "Visa quizet på TV:n, deltagarna ansluter med en kod och svarar i mobilen. Poängen räknas automatiskt.",
+				"cta": "Välj ett quiz att köra",
+				"guide": "Så kör du en quizkväll"
+			}
+		},
+		"steps": {
+			"title": "Så gör du ett musikquiz av din spellista",
+			"items": [
+				{
+					"title": "Klistra in en spellista",
+					"description": "Kopiera länken till en publik Spotify-spellista. Ingen Spotify-inloggning behövs."
+				},
+				{
+					"title": "AI skriver frågorna",
+					"description": "Välj stil och längd – på några minuter är quizet klart, och du kan redigera allt."
+				},
+				{
+					"title": "Spela själv eller kör quizkväll",
+					"description": "Spela direkt, dela länken eller visa quizet på TV:n medan alla svarar i mobilen."
+				}
+			]
+		},
+		"links": {
+			"label": "Mer från Quizlas",
+			"daily": "Dagens quiz",
+			"explore": "Alla quiz",
+			"guide": "Guide",
+			"business": "Quizlas för företag"
+		},
+		"dashboardDoorsTitle": "Vad vill du göra?"
 	},
 	"auth": {
 		"login": {
@@ -607,20 +651,6 @@
 			"claim": "Välj användarnamn",
 			"descriptionSet": "Din offentliga profil finns på /u/{username}.",
 			"descriptionUnset": "Välj ett användarnamn i inställningarna för att publicera en offentlig profil med dina godkända quiz."
-		},
-		"cards": {
-			"createQuiz": {
-				"title": "Skapa quiz",
-				"description": "Importera en Spotify-spellista och generera AI-drivna quizfrågor."
-			},
-			"browseSongs": {
-				"title": "Bläddra bland låtar",
-				"description": "Visa och hantera dina importerade låtar och deras frågor."
-			},
-			"myQuizzes": {
-				"title": "Mina quiz",
-				"description": "Visa, redigera och dela dina skapade quiz."
-			}
 		},
 		"gettingStarted": {
 			"title": "Kom igång",

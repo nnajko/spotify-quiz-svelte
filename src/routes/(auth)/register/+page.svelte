@@ -5,7 +5,8 @@
 	import { Gift } from '@lucide/svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
-	import { trackSignUp } from '$lib/analytics';
+	import { trackSignUp, trackFunnel } from '$lib/analytics';
+	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
@@ -52,6 +53,7 @@
 
 		if (success) {
 			trackSignUp();
+			trackFunnel('signup_complete', { method: 'email' });
 			goto(`/check-email?email=${encodeURIComponent(email)}`);
 		}
 
@@ -59,6 +61,8 @@
 	}
 
 	const displayError = $derived(localError || auth.error);
+
+	onMount(() => trackFunnel('signup_start'));
 </script>
 
 <SEO
@@ -177,7 +181,8 @@
 					<GoogleSignInButton
 						context="signup"
 						onSuccess={() => {
-							trackSignUp();
+							trackSignUp('google');
+							trackFunnel('signup_complete', { method: 'google' });
 							goto(redirectTo);
 						}}
 					/>

@@ -13,6 +13,7 @@
 	import { goto } from '$app/navigation';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { takePendingEmail } from '$lib/utils/redirect';
+	import { trackFunnel } from '$lib/analytics';
 
 	const token = $derived(page.url.searchParams.get('token') ?? '');
 
@@ -40,6 +41,7 @@
 
 		if (result.success) {
 			isSuccess = true;
+			trackFunnel('email_verified');
 			pendingEmail = takePendingEmail();
 			// Already signed in on this device: go straight to creating the first quiz
 			if (auth.isAuthenticated) goto('/quizzes/new');
