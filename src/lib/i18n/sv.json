@@ -109,6 +109,9 @@
 			"failedTitle": "Quizet kunde inte skapas",
 			"failedDescription": "Något gick fel under genereringen. Krediten har lämnats tillbaka – försök gärna igen.",
 			"stepsLabel": "Förlopp",
+			"step1": "Hämtar låtar",
+			"step2": "Skriver frågor",
+			"step3": "Klart",
 			"current": "pågår",
 			"estimate": "Cirka {minutes} min kvar",
 			"almostDone": "Nästan klart…"
@@ -610,7 +613,10 @@
 			"all": "Alla mina quiz"
 		},
 		"firstSteps": {
-			"guide": "Läs guiden"
+			"guide": "Läs guiden",
+			"step1": "Kopiera länken till en publik Spotify-spellista",
+			"step2": "Klistra in den och tryck på Skapa quiz",
+			"step3": "Spela själv eller kör quizkväll – alla svarar i mobilen"
 		},
 		"deleteAccount": {
 			"title": "Riskzon",

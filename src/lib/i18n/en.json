@@ -109,6 +109,9 @@
 			"failedTitle": "The quiz couldn't be created",
 			"failedDescription": "Something went wrong during generation. Your credit has been returned – please try again.",
 			"stepsLabel": "Progress",
+			"step1": "Fetching songs",
+			"step2": "Writing questions",
+			"step3": "Done",
 			"current": "in progress",
 			"estimate": "About {minutes} min left",
 			"almostDone": "Almost done…"
@@ -610,7 +613,10 @@
 			"all": "All my quizzes"
 		},
 		"firstSteps": {
-			"guide": "Read the guide"
+			"guide": "Read the guide",
+			"step1": "Copy the link to a public Spotify playlist",
+			"step2": "Paste it and press Create quiz",
+			"step3": "Play solo or run a quiz night – everyone answers on their phone"
 		},
 		"deleteAccount": {
 			"title": "Danger Zone",
