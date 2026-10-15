@@ -17,11 +17,12 @@
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
-	import { trackQuizStart } from '$lib/analytics';
+	import { trackFunnel, trackQuizStart } from '$lib/analytics';
 	import type { Quiz, Question, Section } from '$lib/types/api';
 	import type { LiveGameHostView } from '$lib/types/live-game';
 	import { Button } from '$lib/components/ui/button';
 	import * as Accordion from '$lib/components/ui/accordion';
+	import * as ToggleGroup from '$lib/components/ui/toggle-group';
 	import * as Card from '$lib/components/ui/card';
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { Badge } from '$lib/components/ui/badge';
@@ -53,7 +54,9 @@
 		Keyboard,
 		Copy,
 		WifiOff,
-		Gamepad2
+		Gamepad2,
+		Printer,
+		Loader2
 	} from '@lucide/svelte';
 
 	type Mode = 'single' | 'phone';
@@ -79,6 +82,16 @@
 	let teamNames = $state<string[]>([]);
 	let isCreating = $state(false);
 	let resumable = $state(false);
+
+	// Guided setup: two quick questions pick the mode; "Byt läge" shows every option
+	type GroupSize = 'small' | 'medium' | 'large';
+	let groupSize = $state<GroupSize | null>(null);
+	let allHavePhones = $state<boolean | null>(null);
+	let showAllOptions = $state(false);
+	/** Coming from "Kör på TV" (?mode=phones): go straight to the join screen. */
+	let autoStarting = $state(false);
+	const hasRecommendation = $derived(groupSize !== null && allHavePhones !== null);
+	const phonesUrl = $derived(`/host/${quizId}?mode=phones`);
 
 	// Single-screen state
 	let singleState = $state<SingleState>('intro');
@@ -136,7 +149,30 @@
 		document.addEventListener('fullscreenchange', onFullscreenChange);
 		await loadQuiz();
 		resumable = readHostSession() !== null;
+		if (quiz && page.url.searchParams.get('mode') === 'phones') await startFromPhonesLink();
 	});
+
+	async function startFromPhonesLink() {
+		autoStarting = true;
+		await auth.whenReady();
+		if (!auth.isAuthenticated) {
+			goto(loginUrl(phonesUrl), { replaceState: true });
+			return;
+		}
+		mode = 'phone';
+		allHavePhones = true;
+		if (resumable) await resumePhoneGame();
+		if (!hostView) await createPhoneGame();
+		autoStarting = false;
+	}
+
+	/** Applies the recommendation from the two setup questions. */
+	function applyAnswers() {
+		if (!hasRecommendation) return;
+		mode = allHavePhones ? 'phone' : 'single';
+		// Big groups play better in teams
+		teamMode = mode === 'phone' && groupSize === 'large';
+	}
 
 	onDestroy(() => {
 		if (typeof document !== 'undefined') {
@@ -183,6 +219,7 @@
 		index = 0;
 		showAnswer = false;
 		if (quizId) trackQuizStart(quizId, 'host');
+		trackFunnel('host_start', { mode: 'single' });
 		singleState = quiz && quiz.sections.length > 1 ? 'section-intro' : 'playing';
 	}
 
@@ -323,6 +360,11 @@
 		}
 	}
 
+	function startPhoneRound() {
+		hostInvoke('Start');
+		trackFunnel('host_start', { mode: 'phone', players: hostView?.players.length ?? 0, teams: hostView?.teamMode ?? false });
+	}
+
 	async function hostInvoke(method: string, ...args: unknown[]) {
 		if (!connection) return;
 		try {
@@ -377,7 +419,7 @@
 
 	function next() {
 		if (mode === 'phone') {
-			if (phase === 'Lobby') hostInvoke('Start');
+			if (phase === 'Lobby') startPhoneRound();
 			else if (phase !== 'Finished') hostInvoke('Next');
 		} else {
 			singleNext();
@@ -525,7 +567,7 @@
 		switch (command) {
 			case 'start':
 				if (!isHosting && mode === 'single') startSingle();
-				else if (mode === 'phone' && phase === 'Lobby') hostInvoke('Start');
+				else if (mode === 'phone' && phase === 'Lobby') startPhoneRound();
 				break;
 			case 'next':
 				if (isHosting) next();
@@ -636,6 +678,13 @@
 				backLabel={$t('ux.quizPage.exploreOthers')}
 			/>
 		</main>
+	{:else if !isHosting && autoStarting}
+		<main id="main-content" class="container py-8">
+			<div class="mx-auto flex max-w-md flex-col items-center gap-4 py-16 text-center">
+				<Loader2 class="size-10 animate-spin text-primary" />
+				<p class="text-lg font-semibold">{$t('live.host.creating')}</p>
+			</div>
+		</main>
 	{:else if !isHosting}
 		<!-- ───────────── Intro / setup ───────────── -->
 		<main id="main-content" class="container py-8">
@@ -651,119 +700,210 @@
 					</div>
 				</Card.Header>
 				<Card.Content class="space-y-6">
-					<fieldset>
-						<legend class="mb-3 font-semibold">{$t('live.host.modeTitle')}</legend>
-						<div class="grid gap-3 sm:grid-cols-2">
-							{#each [
-								{ value: 'single' as Mode, icon: Monitor, title: 'live.host.singleTitle', description: 'live.host.singleDescription' },
-								{ value: 'phone' as Mode, icon: Smartphone, title: 'live.host.phoneTitle', description: 'live.host.phoneDescription' }
-							] as option (option.value)}
-								<button
-									type="button"
-									class="flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {mode === option.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}"
-									aria-pressed={mode === option.value}
-									onclick={() => (mode = option.value)}
+					{#if !showAllOptions}
+						<!-- Guided: two questions → one recommended way to play -->
+						<div class="space-y-5">
+							<div class="space-y-2">
+								<p id="host-q-size" class="font-semibold">{$t('flow.host.sizeQuestion')}</p>
+								<ToggleGroup.Root
+									type="single"
+									variant="outline"
+									class="w-full"
+									aria-labelledby="host-q-size"
+									value={groupSize ?? ''}
+									onValueChange={(v) => {
+										if (v) {
+											groupSize = v as GroupSize;
+											applyAnswers();
+										}
+									}}
 								>
-									<option.icon class="mt-0.5 size-6 shrink-0 text-primary" />
-									<span>
-										<span class="block font-semibold">{$t(option.title)}</span>
-										<span class="block text-sm text-muted-foreground">{$t(option.description)}</span>
-									</span>
-								</button>
-							{/each}
-						</div>
-					</fieldset>
-
-					{#if mode === 'phone'}
-						{#if !auth.isAuthenticated}
-							<div class="flex flex-col items-center gap-3 rounded-lg bg-muted/50 p-4 text-center sm:flex-row sm:justify-between sm:text-left">
-								<p class="text-sm">{$t('live.host.phoneLoginRequired')}</p>
-								<Button href={loginUrl(page.url.pathname)} variant="outline">{$t('live.host.login')}</Button>
+									{#each [['small', 'flow.host.sizeSmall'], ['medium', 'flow.host.sizeMedium'], ['large', 'flow.host.sizeLarge']] as [value, label] (value)}
+										<ToggleGroup.Item {value} class="h-12 flex-1 text-base data-[state=on]:bg-primary/10 aria-pressed:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">{$t(label)}</ToggleGroup.Item>
+									{/each}
+								</ToggleGroup.Root>
 							</div>
-						{:else}
-							<div class="space-y-3 rounded-lg bg-muted/50 p-4">
-								<label class="flex items-start gap-3">
-									<Checkbox bind:checked={teamMode} class="mt-1" />
-									<span>
-										<span class="block font-medium">{$t('live.host.teamMode')}</span>
-										<span class="block text-sm text-muted-foreground">{$t('live.host.teamModeDescription')}</span>
-									</span>
-								</label>
-								{#if teamMode}
-									<div class="grid gap-2 sm:grid-cols-2">
-										{#each teamNames as _, i (i)}
-											<div class="flex items-center gap-2">
-												<Label for="team-{i}" class="sr-only">{$t('live.host.teamNameLabel', { values: { number: i + 1 } })}</Label>
-												<Input id="team-{i}" bind:value={teamNames[i]} maxlength={24} />
-												{#if teamNames.length > 2}
-													<Button
-														variant="ghost"
-														size="icon"
-														aria-label={$t('live.host.removeTeam', { values: { team: teamNames[i] } })}
-														onclick={() => (teamNames = teamNames.filter((_, j) => j !== i))}
-													>
-														<X class="size-4" />
-													</Button>
-												{/if}
-											</div>
-										{/each}
+							<div class="space-y-2">
+								<p id="host-q-phones" class="font-semibold">{$t('flow.host.phonesQuestion')}</p>
+								<ToggleGroup.Root
+									type="single"
+									variant="outline"
+									class="w-full"
+									aria-labelledby="host-q-phones"
+									value={allHavePhones === null ? '' : allHavePhones ? 'yes' : 'no'}
+									onValueChange={(v) => {
+										if (v) {
+											allHavePhones = v === 'yes';
+											applyAnswers();
+										}
+									}}
+								>
+									<ToggleGroup.Item value="yes" class="h-12 flex-1 text-base data-[state=on]:bg-primary/10 aria-pressed:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">{$t('flow.host.yes')}</ToggleGroup.Item>
+									<ToggleGroup.Item value="no" class="h-12 flex-1 text-base data-[state=on]:bg-primary/10 aria-pressed:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">{$t('flow.host.no')}</ToggleGroup.Item>
+								</ToggleGroup.Root>
+							</div>
+						</div>
+
+						{#if hasRecommendation}
+							{@const RecIcon = mode === 'phone' ? Smartphone : Monitor}
+							<div class="space-y-3 rounded-xl border-2 border-primary bg-primary/5 p-4" aria-live="polite">
+								<div class="flex items-start gap-3">
+									<RecIcon class="mt-0.5 size-6 shrink-0 text-primary" />
+									<div>
+										<p class="text-xs font-semibold uppercase tracking-wider text-primary">{$t('flow.host.recommendation')}</p>
+										<p class="text-lg font-semibold">{mode === 'phone' ? $t('flow.host.phoneRecTitle') : $t('flow.host.singleRecTitle')}</p>
+										<p class="text-sm text-muted-foreground">{mode === 'phone' ? $t('flow.host.phoneRecBody') : $t('flow.host.singleRecBody')}</p>
 									</div>
-									{#if teamNames.length < 8}
-										<Button
-											variant="outline"
-											size="sm"
-											onclick={() => (teamNames = [...teamNames, $t('live.host.teamName', { values: { number: teamNames.length + 1 } })])}
-										>
-											<Plus class="mr-1 size-4" />
-											{$t('live.host.addTeam')}
-										</Button>
-									{/if}
+								</div>
+								{#if groupSize === 'large' && mode === 'phone'}
+									<p class="flex items-start gap-2 text-sm"><Users class="mt-0.5 size-4 shrink-0 text-primary" />{$t('flow.host.teamsOn')}</p>
+								{:else if groupSize === 'large'}
+									<p class="flex items-start gap-2 text-sm"><Users class="mt-0.5 size-4 shrink-0 text-primary" />{$t('flow.host.teamsPaper')}</p>
+								{/if}
+								{#if mode === 'single'}
+									<Button variant="outline" size="sm" href="/quizzes/{quizId}/print">
+										<Printer class="mr-2 size-4" />
+										{$t('flow.host.printSheets')}
+									</Button>
+								{:else if !auth.isAuthenticated}
+									<p class="text-sm text-muted-foreground">{$t('live.host.phoneLoginRequired')}</p>
 								{/if}
 							</div>
 						{/if}
-					{/if}
-
-					<Accordion.Root type="single" class="rounded-lg border px-3 text-sm">
-						<Accordion.Item value="shortcuts">
-							<Accordion.Trigger class="items-center gap-2 hover:no-underline">
-								<span class="flex items-center gap-2"><Keyboard class="size-4" />{$t('live.host.shortcutsTitle')}</span>
-							</Accordion.Trigger>
-							<Accordion.Content>
-							<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-								{#each shortcuts as shortcut (shortcut.keys)}
-									<dt><kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{shortcut.keys}</kbd></dt>
-									<dd class="text-muted-foreground">{$t(shortcut.label)}</dd>
+					{:else}
+						<fieldset>
+							<legend class="mb-3 font-semibold">{$t('live.host.modeTitle')}</legend>
+							<div class="grid gap-3 sm:grid-cols-2">
+								{#each [
+									{ value: 'single' as Mode, icon: Monitor, title: 'live.host.singleTitle', description: 'live.host.singleDescription' },
+									{ value: 'phone' as Mode, icon: Smartphone, title: 'live.host.phoneTitle', description: 'live.host.phoneDescription' }
+								] as option (option.value)}
+									<button
+										type="button"
+										class="flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {mode === option.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}"
+										aria-pressed={mode === option.value}
+										onclick={() => (mode = option.value)}
+									>
+										<option.icon class="mt-0.5 size-6 shrink-0 text-primary" />
+										<span>
+											<span class="block font-semibold">{$t(option.title)}</span>
+											<span class="block text-sm text-muted-foreground">{$t(option.description)}</span>
+										</span>
+									</button>
 								{/each}
-							</dl>
-							</Accordion.Content>
-						</Accordion.Item>
-					</Accordion.Root>
+							</div>
+						</fieldset>
 
-					<div class="flex flex-col items-center gap-2 rounded-lg border border-dashed p-4 text-center sm:flex-row sm:text-left">
-						<Gamepad2 class="size-6 shrink-0 text-primary" />
-						<p class="flex-1 text-sm text-muted-foreground">{$t('remote.intro.hint')}</p>
-						<Button variant="outline" onclick={openRemoteDialog}>
-							{remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
-						</Button>
-					</div>
-				</Card.Content>
-				<Card.Footer class="flex flex-col justify-center gap-3 sm:flex-row">
-					{#if mode === 'single'}
-						<Button size="lg" class="h-12 px-8" onclick={startSingle}>
-							<Play class="mr-2 h-5 w-5" />
-							{$t('host.intro.startButton')}
-						</Button>
-					{:else if auth.isAuthenticated}
-						{#if resumable}
-							<Button size="lg" variant="outline" class="h-12 px-8" onclick={resumePhoneGame}>
-								{$t('live.host.resume')}
-							</Button>
+						{#if mode === 'phone'}
+							{#if !auth.isAuthenticated}
+								<div class="flex flex-col items-center gap-3 rounded-lg bg-muted/50 p-4 text-center sm:flex-row sm:justify-between sm:text-left">
+									<p class="text-sm">{$t('live.host.phoneLoginRequired')}</p>
+									<Button href={loginUrl(phonesUrl)} variant="outline">{$t('live.host.login')}</Button>
+								</div>
+							{:else}
+								<div class="space-y-3 rounded-lg bg-muted/50 p-4">
+									<label class="flex items-start gap-3">
+										<Checkbox bind:checked={teamMode} class="mt-1" />
+										<span>
+											<span class="block font-medium">{$t('live.host.teamMode')}</span>
+											<span class="block text-sm text-muted-foreground">{$t('live.host.teamModeDescription')}</span>
+										</span>
+									</label>
+									{#if teamMode}
+										<div class="grid gap-2 sm:grid-cols-2">
+											{#each teamNames as _, i (i)}
+												<div class="flex items-center gap-2">
+													<Label for="team-{i}" class="sr-only">{$t('live.host.teamNameLabel', { values: { number: i + 1 } })}</Label>
+													<Input id="team-{i}" bind:value={teamNames[i]} maxlength={24} />
+													{#if teamNames.length > 2}
+														<Button
+															variant="ghost"
+															size="icon"
+															aria-label={$t('live.host.removeTeam', { values: { team: teamNames[i] } })}
+															onclick={() => (teamNames = teamNames.filter((_, j) => j !== i))}
+														>
+															<X class="size-4" />
+														</Button>
+													{/if}
+												</div>
+											{/each}
+										</div>
+										{#if teamNames.length < 8}
+											<Button
+												variant="outline"
+												size="sm"
+												onclick={() => (teamNames = [...teamNames, $t('live.host.teamName', { values: { number: teamNames.length + 1 } })])}
+											>
+												<Plus class="mr-1 size-4" />
+												{$t('live.host.addTeam')}
+											</Button>
+										{/if}
+									{/if}
+								</div>
+							{/if}
+						{:else}
+							<div class="flex flex-col items-center gap-2 rounded-lg bg-muted/50 p-4 text-center sm:flex-row sm:text-left">
+								<Printer class="size-5 shrink-0 text-primary" />
+								<p class="flex-1 text-sm text-muted-foreground">{$t('print.sheetHint')}</p>
+								<Button variant="outline" size="sm" href="/quizzes/{quizId}/print">{$t('flow.host.printSheets')}</Button>
+							</div>
 						{/if}
-						<Button size="lg" class="h-12 px-8" onclick={createPhoneGame} disabled={isCreating}>
-							<Smartphone class="mr-2 h-5 w-5" />
-							{isCreating ? $t('live.host.creating') : $t('live.host.createGame')}
-						</Button>
+
+						<Accordion.Root type="single" class="rounded-lg border px-3 text-sm">
+							<Accordion.Item value="shortcuts">
+								<Accordion.Trigger class="items-center gap-2 hover:no-underline">
+									<span class="flex items-center gap-2"><Keyboard class="size-4" />{$t('live.host.shortcutsTitle')}</span>
+								</Accordion.Trigger>
+								<Accordion.Content>
+								<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+									{#each shortcuts as shortcut (shortcut.keys)}
+										<dt><kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{shortcut.keys}</kbd></dt>
+										<dd class="text-muted-foreground">{$t(shortcut.label)}</dd>
+									{/each}
+								</dl>
+								</Accordion.Content>
+							</Accordion.Item>
+						</Accordion.Root>
 					{/if}
+
+					{#if showAllOptions || (hasRecommendation && mode === 'single')}
+						<div class="flex flex-col items-center gap-2 rounded-lg border border-dashed p-4 text-center sm:flex-row sm:text-left">
+							<Gamepad2 class="size-6 shrink-0 text-primary" />
+							<p class="flex-1 text-sm text-muted-foreground">{$t('remote.intro.hint')}</p>
+							<Button variant="outline" onclick={openRemoteDialog}>
+								{remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
+							</Button>
+						</div>
+					{/if}
+				</Card.Content>
+				<Card.Footer class="flex flex-col items-center gap-3">
+					{#if showAllOptions || hasRecommendation}
+						<div class="flex w-full flex-col justify-center gap-3 sm:flex-row">
+							{#if mode === 'single'}
+								<Button size="lg" class="h-14 px-10 text-lg" onclick={startSingle}>
+									<Play class="mr-2 h-5 w-5" />
+									{$t('flow.host.start')}
+								</Button>
+							{:else if auth.isAuthenticated}
+								{#if resumable}
+									<Button size="lg" variant="outline" class="h-14 px-8 text-lg" onclick={resumePhoneGame}>
+										{$t('live.host.resume')}
+									</Button>
+								{/if}
+								<Button size="lg" class="h-14 px-10 text-lg" onclick={createPhoneGame} disabled={isCreating}>
+									<Smartphone class="mr-2 h-5 w-5" />
+									{isCreating ? $t('live.host.creating') : $t('flow.host.start')}
+								</Button>
+							{:else}
+								<Button size="lg" class="h-14 px-10 text-lg" href={loginUrl(phonesUrl)}>
+									{$t('flow.host.loginAndStart')}
+								</Button>
+							{/if}
+						</div>
+					{/if}
+					<Button variant="link" size="sm" onclick={() => (showAllOptions = !showAllOptions)}>
+						{showAllOptions ? $t('flow.host.helpMeChoose') : $t('flow.host.changeMode')}
+					</Button>
 				</Card.Footer>
 			</Card.Root>
 		</main>
@@ -876,6 +1016,16 @@
 									<Play class="mr-2 size-5" />
 									{$t('live.host.start')}
 								</Button>
+								<div class="flex flex-col items-center gap-3 rounded-xl border border-dashed p-4 sm:flex-row lg:max-w-xl">
+									<Gamepad2 class="size-6 shrink-0 text-primary" />
+									<div class="flex-1 text-center sm:text-left">
+										<p class="font-semibold">{$t('flow.host.remoteTitle')}</p>
+										<p class="text-sm text-muted-foreground">{$t('flow.host.remoteBody')}</p>
+									</div>
+									<Button variant={remoteCount > 0 ? 'secondary' : 'outline'} onclick={openRemoteDialog}>
+										{remoteCount > 0 ? $t('remote.connectedShort') : $t('flow.host.remoteButton')}
+									</Button>
+								</div>
 							</div>
 						</div>
 					{:else if mode === 'single' && singleState === 'section-intro' && current}

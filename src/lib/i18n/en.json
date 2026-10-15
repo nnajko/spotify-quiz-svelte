@@ -2471,7 +2471,7 @@
 			},
 			"create": {
 				"title": "Create a quiz from a Spotify playlist",
-				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nWant a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit. Also choose a length: short (10 songs), medium (15) or long (25) – with the free credit it is always short.\n\nBefore the quiz is created you choose a style: Festive for easier, playful questions, Classic for a mix of easy and tricky ones, or Nerdy for harder questions for music nerds.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public. Spotify's own playlists, like Today's Top Hits, Discover Weekly and Daily Mix, can't be used – copy the songs into a playlist of your own first."
+				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nEverything else is optional and lives under Customize. Want a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit. Also choose a length: short (10 songs), medium (15) or long (25) – with the free credit it is always short.\n\nThere you can also choose a style (Classic is the default): Festive for easier, playful questions, Classic for a mix of easy and tricky ones, or Nerdy for harder questions for music nerds.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public. Spotify's own playlists, like Today's Top Hits, Discover Weekly and Daily Mix, can't be used – copy the songs into a playlist of your own first."
 			},
 			"generation": {
 				"title": "While the AI creates your quiz",
@@ -2834,5 +2834,70 @@
 		"locked": "Buy credits to unlock longer quizzes.",
 		"playTime": "About {solo} min solo · about {guests} min with guests",
 		"soloShort": "about {solo} min"
+	},
+	"flow": {
+		"create": {
+			"title": "Paste a link to a Spotify playlist",
+			"subtitle": "We'll turn the songs into a music quiz in a couple of minutes.",
+			"submit": "Create quiz",
+			"submitting": "Creating quiz…",
+			"startedDescription": "It usually takes a couple of minutes. We'll show the quiz as soon as it's ready.",
+			"found": "{count, plural, one {# song found} other {# songs found}} – all of them will be used.",
+			"foundSampled": "{total} songs found – we'll pick {sample} at random.",
+			"foundCustom": "{total} songs found – you've picked {count}.",
+			"customize": "Customize",
+			"customSongs": "{count} picked songs",
+			"extraPlaylists": "{count, plural, one {+# playlist} other {+# playlists}}",
+			"morePlaylists": "More playlists",
+			"pickSongs": "Pick songs yourself",
+			"pickSongsNeedsPlaylist": "Paste a playlist first, then you can choose exactly which songs are included.",
+			"pickSongsSinglePlaylist": "Hand-picked songs come from the first playlist – the extra playlists aren't used then."
+		},
+		"ready": {
+			"pageTitle": "{title} is ready - Quizlas",
+			"pageTitleLoading": "Your quiz - Quizlas",
+			"eyebrow": "Your quiz is ready!",
+			"duration": "about {guests} min with guests · about {solo} min solo",
+			"question": "How do you want to play?",
+			"recommended": "Recommended",
+			"hostTitle": "Play on the TV – everyone answers on their phone",
+			"hostBody": "Show the quiz on a big screen. Guests join with a QR code and scores are counted automatically.",
+			"soloTitle": "Play on your own",
+			"soloBody": "Try the quiz right away, one song at a time.",
+			"shareTitle": "Share with friends",
+			"shareBody": "Send the quiz so others can play it.",
+			"shareReviewIntro": "New quizzes are private until they've been reviewed.",
+			"shareReviewBody": "Submit the quiz for review and it gets a public link anyone can open. Reviews are usually quick.",
+			"shareMeanwhile": "In the meantime you can play it on the TV – guests only need to scan the QR code.",
+			"sharePending": "The quiz is waiting for review. Once it's approved you can share the link from here or from the quiz page.",
+			"submitForReview": "Submit for review",
+			"edit": "Edit the questions",
+			"editHint": "Change questions, answers and order before you play.",
+			"backToQuizzes": "My quizzes"
+		},
+		"host": {
+			"sizeQuestion": "How many of you are there?",
+			"sizeSmall": "2–4",
+			"sizeMedium": "5–10",
+			"sizeLarge": "11 or more",
+			"phonesQuestion": "Does everyone have a phone?",
+			"yes": "Yes",
+			"no": "No",
+			"recommendation": "We suggest",
+			"phoneRecTitle": "Everyone answers on their phone",
+			"phoneRecBody": "Show the quiz on the TV. Everyone joins with a QR code, answers on their phone and scores are counted automatically.",
+			"singleRecTitle": "One screen, answers on paper",
+			"singleRecBody": "Show the quiz on the TV and play the songs. Everyone writes their answers on paper and you mark them together.",
+			"teamsOn": "Lots of players? We've turned on teams – change it under Change mode.",
+			"teamsPaper": "Lots of players? Split into teams and print one answer sheet per team.",
+			"printSheets": "Print answer sheets",
+			"start": "Start",
+			"loginAndStart": "Log in and start",
+			"changeMode": "Change mode",
+			"helpMeChoose": "Help me choose",
+			"remoteTitle": "Control from your phone",
+			"remoteBody": "Optional: play the song, reveal the answer and move on from your phone while the TV shows the quiz.",
+			"remoteButton": "Connect phone"
+		}
 	}
 }

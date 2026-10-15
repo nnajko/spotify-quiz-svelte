@@ -3,12 +3,13 @@ import { goto } from '$app/navigation';
 import { toast } from 'svelte-sonner';
 import { getPendingQuizzes, getQuiz } from '$lib/api/quizzes';
 import { t } from '$lib/i18n';
+import { trackFunnel } from '$lib/analytics';
 import { credits } from '$lib/stores/credits.svelte';
 import type { PendingQuiz } from '$lib/types/api';
 
 /**
  * Tracks quizzes being generated in the background, on any app page. Polls while something
- * is pending, and when a generation finishes shows a toast with Play / Edit actions.
+ * is pending, and when a generation finishes opens the ready screen (or offers it in a toast).
  */
 const POLL_MS = 5000;
 
@@ -32,12 +33,22 @@ async function notifyFinished(quizId: string) {
 	const translate = get(t);
 	const result = await getQuiz(quizId);
 	if (result.success) {
-		toast.success(translate('ux.generation.readyTitle'), {
-			description: result.data.title,
-			duration: 15000,
-			action: { label: translate('ux.generation.play'), onClick: () => goto(`/quiz/${quizId}?preview=1`) },
-			cancel: { label: translate('ux.generation.edit'), onClick: () => goto(`/quizzes/${quizId}`) }
-		});
+		trackFunnel('quiz_generated');
+		const readyUrl = `/quizzes/${quizId}/ready`;
+		// Someone waiting on the create page or the quiz list goes straight to the next step;
+		// anywhere else (e.g. mid-game) the toast offers it without interrupting.
+		const path = window.location.pathname;
+		if (path === '/quizzes' || path === '/quizzes/new') {
+			toast.success(translate('ux.generation.readyTitle'), { description: result.data.title });
+			goto(readyUrl);
+		} else {
+			toast.success(translate('ux.generation.readyTitle'), {
+				description: result.data.title,
+				duration: 15000,
+				action: { label: translate('ux.generation.play'), onClick: () => goto(readyUrl) },
+				cancel: { label: translate('ux.generation.edit'), onClick: () => goto(`/quizzes/${quizId}`) }
+			});
+		}
 	} else {
 		// The job failed and the credit was refunded
 		toast.error(translate('ux.generation.failedTitle'), { description: translate('ux.generation.failedDescription') });

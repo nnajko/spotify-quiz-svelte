@@ -3,7 +3,7 @@
 	import { onMount } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { t } from '$lib/i18n';
-	import { trackQuizCreate } from '$lib/analytics';
+	import { trackFunnel, trackQuizCreate } from '$lib/analytics';
 	import { generateQuiz } from '$lib/api/quizzes';
 	import QuizStyleSelector from '$lib/components/app/QuizStyleSelector.svelte';
 	import QuizLengthSelector from '$lib/components/app/QuizLengthSelector.svelte';
@@ -13,7 +13,7 @@
 	import { credits } from '$lib/stores/credits.svelte';
 	import { generations } from '$lib/stores/generations.svelte';
 	import { Button } from '$lib/components/ui/button';
-	import * as Card from '$lib/components/ui/card';
+	import * as Accordion from '$lib/components/ui/accordion';
 	import * as Alert from '$lib/components/ui/alert';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
@@ -29,12 +29,13 @@
 		AlertTriangle,
 		Clock,
 		Lightbulb,
-		ChevronLeft,
 		ChevronDown,
 		ChevronUp,
 		Music,
 		Shuffle,
-		ShoppingCart
+		ShoppingCart,
+		SlidersHorizontal,
+		CheckCircle2
 	} from '@lucide/svelte';
 
 	// Per-user song cap: 10 for free-tier users, 25 once they've paid (from the credits API).
@@ -43,11 +44,12 @@
 
 	let playlistUrl = $state('');
 	let preview = $state<PlaylistPreview | null>(null);
+	/** The trimmed URL the current preview (or preview error) belongs to. */
+	let previewFor = $state('');
+	let previewError = $state<string | null>(null);
 	let isLoadingPreview = $state(false);
 	let isGenerating = $state(false);
-	let step = $state<'input' | 'confirm' | 'generate'>('input');
 	let quizStyle = $state<QuizStyle>('Classic');
-	let generationProgress = $state('');
 
 	// Customize selection
 	let customizing = $state(false);
@@ -55,9 +57,10 @@
 	let trackSearch = $state('');
 
 	const PLAYLIST_PATTERN = /(?:https?:\/\/(?:open|play)\.spotify\.com\/(?:intl-[a-z]+\/)?playlist\/|spotify:playlist:)?([a-zA-Z0-9]{22})/i;
-	const isValidUrl = $derived(PLAYLIST_PATTERN.test(playlistUrl.trim()));
+	const trimmedUrl = $derived(playlistUrl.trim());
+	const isValidUrl = $derived(PLAYLIST_PATTERN.test(trimmedUrl));
 	// Only complain once something has been typed or pasted
-	const showInvalidUrl = $derived(playlistUrl.trim().length > 0 && !isValidUrl);
+	const showInvalidUrl = $derived(trimmedUrl.length > 0 && !isValidUrl);
 
 	// Multi-playlist quiz: up to 2 extra playlists, each becomes its own round (the song budget is
 	// split between them on the server). Only the first playlist is previewed/customizable.
@@ -81,23 +84,40 @@
 	/** Songs a playlist is sampled down to, given the chosen length and the tier cap. */
 	const targetSongs = $derived(Math.min(QUIZ_LENGTH_SONGS[quizLength], maxSongs));
 
-	const tooFewSongs = $derived(preview !== null && preview.trackCount < MIN_SONGS);
-	const willSampleRandomly = $derived(preview !== null && preview.trackCount > targetSongs);
-	const hasFewSongs = $derived(preview !== null && preview.trackCount < targetSongs && !tooFewSongs);
+	// The preview only counts while it matches what's in the input
+	const currentPreview = $derived(preview && previewFor === trimmedUrl ? preview : null);
+	const currentPreviewError = $derived(previewFor === trimmedUrl ? previewError : null);
+	const tooFewSongs = $derived(currentPreview !== null && currentPreview.trackCount < MIN_SONGS);
+	const willSampleRandomly = $derived(currentPreview !== null && currentPreview.trackCount > targetSongs);
+	const hasFewSongs = $derived(currentPreview !== null && currentPreview.trackCount < targetSongs && !tooFewSongs);
 
 	const songsInQuiz = $derived(
 		customizing
 			? selectedIds.size
-			: preview
-			? Math.min(preview.trackCount, targetSongs)
-			: 0
+			: currentPreview
+			? Math.min(currentPreview.trackCount, targetSongs)
+			: targetSongs
 	);
 
-	const filteredTracks = $derived(() => {
-		if (!preview) return [];
+	const styleKey = $derived(quizStyle === 'Festive' ? 'festive' : quizStyle === 'Nerdy' ? 'nerdy' : 'classic');
+	/** One-line summary of the current choices, shown on the closed "Anpassa" disclosure. */
+	const settingsSummary = $derived(
+		[
+			$t(`quizStyle.${styleKey}.name`),
+			customizing
+				? $t('flow.create.customSongs', { values: { count: selectedIds.size } })
+				: $t('quizLength.songs', { values: { count: targetSongs } }),
+			...(validExtraUrls.length > 0 && !customizing
+				? [$t('flow.create.extraPlaylists', { values: { count: validExtraUrls.length } })]
+				: [])
+		].join(' · ')
+	);
+
+	const filteredTracks = $derived.by(() => {
+		if (!currentPreview) return [];
 		const q = trackSearch.trim().toLowerCase();
-		if (!q) return preview.tracks;
-		return preview.tracks.filter(
+		if (!q) return currentPreview.tracks;
+		return currentPreview.tracks.filter(
 			(t) => t.title.toLowerCase().includes(q) || t.artist.toLowerCase().includes(q)
 		);
 	});
@@ -106,42 +126,54 @@
 		customizing && (selectedIds.size < MIN_SONGS || selectedIds.size > maxSongs)
 	);
 
+	const canSubmit = $derived(
+		isValidUrl && !isGenerating && !tooFewSongs && !customSelectionInvalid && credits.canGenerate
+	);
+
 	onMount(() => {
 		credits.fetch();
+		trackFunnel('create_start');
 	});
 
-	async function loadPreview() {
-		if (!isValidUrl) {
-			toast.error($t('quizCreate.generate.invalidUrl'));
-			return;
-		}
+	// Read the playlist as soon as a valid link is pasted, so the song count and any problem
+	// (private, Spotify-owned, too short) show up before the user presses the button.
+	$effect(() => {
+		const url = trimmedUrl;
+		if (!isValidUrl || url === previewFor) return;
+		const timer = setTimeout(() => void loadPreview(url), 400);
+		return () => clearTimeout(timer);
+	});
 
+	// A different playlist resets the hand-picked selection
+	$effect(() => {
+		if (previewFor !== trimmedUrl && customizing) {
+			customizing = false;
+			selectedIds = new Set();
+			trackSearch = '';
+		}
+	});
+
+	async function loadPreview(url: string): Promise<boolean> {
 		isLoadingPreview = true;
-		const result = await getPlaylistPreview(playlistUrl.trim());
+		const result = await getPlaylistPreview(url);
 		isLoadingPreview = false;
+		// The input changed while loading; a newer request takes over
+		if (url !== trimmedUrl) return false;
 
+		previewFor = url;
 		if (!result.success) {
-			toast.error($t('quizCreate.preview.error'), {
-				description: translateError(result.error)
-			});
-			return;
+			preview = null;
+			previewError = translateError(result.error);
+			return false;
 		}
-
 		preview = result.data;
-		step = 'confirm';
-	}
-
-	function backToInput() {
-		preview = null;
-		step = 'input';
-		customizing = false;
-		selectedIds = new Set();
-		trackSearch = '';
+		previewError = null;
+		return true;
 	}
 
 	function toggleCustomize() {
 		customizing = !customizing;
-		if (customizing && preview && selectedIds.size === 0) {
+		if (customizing && currentPreview && selectedIds.size === 0) {
 			// Seed selection to match the default-flow behavior: random sample up to the cap.
 			// (For playlists at or under the cap the random pick is just all of them.)
 			shuffleSongs();
@@ -156,8 +188,8 @@
 	}
 
 	function selectAll() {
-		if (!preview) return;
-		selectedIds = new Set(preview.tracks.slice(0, maxSongs).map((t) => t.identifier));
+		if (!currentPreview) return;
+		selectedIds = new Set(currentPreview.tracks.slice(0, maxSongs).map((t) => t.identifier));
 	}
 
 	function deselectAll() {
@@ -165,8 +197,8 @@
 	}
 
 	function shuffleSongs() {
-		if (!preview) return;
-		const all = [...preview.tracks];
+		if (!currentPreview) return;
+		const all = [...currentPreview.tracks];
 		for (let i = all.length - 1; i > 0; i--) {
 			const j = Math.floor(Math.random() * (i + 1));
 			[all[i], all[j]] = [all[j], all[i]];
@@ -175,8 +207,29 @@
 	}
 
 	async function startGeneration() {
+		if (!isValidUrl) {
+			toast.error($t('quizCreate.generate.invalidUrl'));
+			return;
+		}
+		isGenerating = true;
+
+		// Make sure the playlist has been read (normally done already while typing)
+		if (!currentPreview) {
+			const ok = currentPreviewError ? false : await loadPreview(trimmedUrl);
+			if (!ok) {
+				isGenerating = false;
+				toast.error($t('quizCreate.preview.error'), { description: currentPreviewError ?? undefined });
+				return;
+			}
+		}
+		if (tooFewSongs) {
+			isGenerating = false;
+			return;
+		}
+
 		await credits.fetch();
 		if (!credits.canGenerate) {
+			isGenerating = false;
 			if (!credits.hasCredits) {
 				toast.error($t('quizCreate.credits.noCredits'), {
 					description: $t('quizCreate.credits.noCreditsDescription')
@@ -189,38 +242,32 @@
 			return;
 		}
 
-		step = 'generate';
-		isGenerating = true;
-		generationProgress = $t('quizCreate.progress.generating');
-
 		try {
 			const source = customizing
 				? { spotifyTrackIds: Array.from(selectedIds) }
 				: validExtraUrls.length > 0
-					? { playlistUrls: [playlistUrl.trim(), ...validExtraUrls] }
-					: { playlistUrl: playlistUrl.trim() };
+					? { playlistUrls: [trimmedUrl, ...validExtraUrls] }
+					: { playlistUrl: trimmedUrl };
 			const request = { ...source, style: quizStyle, length: quizLength };
 			const generateResult = await generateQuiz(request);
 
 			if (generateResult.success) {
 				trackQuizCreate(songsInQuiz);
 				toast.success($t('quizCreate.toast.started'), {
-					description: $t('quizCreate.toast.startedDescription')
+					description: $t('flow.create.startedDescription')
 				});
 				credits.fetch();
 				generations.kick();
+				// The quiz list shows the progress; when it's done we move on to the ready screen
 				goto('/quizzes');
 				return;
-			} else {
-				credits.fetch();
-				toast.error($t('quizCreate.toast.generateError'), {
-					description: translateError(generateResult.error)
-				});
-				step = 'confirm';
 			}
+			credits.fetch();
+			toast.error($t('quizCreate.toast.generateError'), {
+				description: translateError(generateResult.error)
+			});
 		} catch {
 			toast.error($t('quizCreate.toast.error'));
-			step = 'confirm';
 		}
 
 		isGenerating = false;
@@ -231,351 +278,323 @@
 	<title>{$t('quizCreate.pageTitle')}</title>
 </svelte:head>
 
-<div class="container py-8">
-	<div class="mb-8">
-		<h1 class="text-3xl font-bold tracking-tight">{$t('quizCreate.title')}</h1>
-		<p class="text-muted-foreground">{$t('quizCreate.description')}</p>
-	</div>
+<div class="container max-w-2xl py-8 md:py-12">
+	<form
+		class="space-y-6"
+		onsubmit={(e) => {
+			e.preventDefault();
+			if (canSubmit) startGeneration();
+		}}
+	>
+		<div class="space-y-3 text-center">
+			<div class="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/15">
+				<ListMusic class="size-8 text-primary" />
+			</div>
+			<h1 class="text-2xl font-bold tracking-tight md:text-3xl">
+				<label for="playlist-url">{$t('flow.create.title')}</label>
+			</h1>
+			<p class="text-muted-foreground">{$t('flow.create.subtitle')}</p>
+		</div>
 
-	{#if step === 'input'}
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>{$t('quizCreate.playlistInput.title')}</Card.Title>
-				<Card.Description>{$t('quizCreate.playlistInput.description')}</Card.Description>
-			</Card.Header>
-			<Card.Content class="space-y-4">
-				<div class="flex h-20 w-20 items-center justify-center rounded-full bg-green-500/20">
-					<ListMusic class="h-10 w-10 text-green-500" />
-				</div>
-
-				<form
-					id="playlist-form"
-					class="space-y-2"
-					onsubmit={(e) => {
-						e.preventDefault();
-						if (isValidUrl && !isLoadingPreview) loadPreview();
-					}}
-				>
-					<Label for="playlist-url">{$t('quizCreate.playlistInput.label')}</Label>
-					<Input
-						id="playlist-url"
-						type="url"
-						placeholder={$t('quizCreate.playlistInput.placeholder')}
-						bind:value={playlistUrl}
-						aria-invalid={showInvalidUrl}
-						aria-describedby={showInvalidUrl ? 'playlist-url-error playlist-url-hint' : 'playlist-url-hint'}
-						autofocus
-					/>
-					{#if showInvalidUrl}
-						<p id="playlist-url-error" class="text-sm text-destructive">
-							{$t('quizCreate.generate.invalidUrl')}
-						</p>
-					{/if}
-					<p id="playlist-url-hint" class="text-xs text-muted-foreground">
-						{$t('quizCreate.playlistInput.hint', { values: { count: maxSongs } })}
-						{$t('quizCreate.playlistInput.ownedHint')}
+		<div class="space-y-2">
+			<Input
+				id="playlist-url"
+				type="url"
+				inputmode="url"
+				autocomplete="off"
+				placeholder={$t('quizCreate.playlistInput.placeholder')}
+				bind:value={playlistUrl}
+				aria-invalid={showInvalidUrl || !!currentPreviewError}
+				aria-describedby="playlist-url-status playlist-url-hint"
+				class="h-14 text-base md:text-lg"
+				autofocus
+			/>
+			<div id="playlist-url-status" aria-live="polite" class="min-h-5 text-sm">
+				{#if showInvalidUrl}
+					<p class="text-destructive">{$t('quizCreate.generate.invalidUrl')}</p>
+				{:else if isLoadingPreview}
+					<p class="flex items-center gap-2 text-muted-foreground">
+						<Loader2 class="size-4 animate-spin" />
+						{$t('quizCreate.preview.loading')}
 					</p>
+				{:else if currentPreviewError}
+					<p class="text-destructive">{$t('quizCreate.preview.error')}: {currentPreviewError}</p>
+				{:else if currentPreview && !tooFewSongs}
+					<p class="flex items-start gap-2 text-muted-foreground">
+						<CheckCircle2 class="mt-0.5 size-4 shrink-0 text-primary" />
+						<span>
+							{#if customizing}
+								{$t('flow.create.foundCustom', { values: { total: currentPreview.trackCount, count: selectedIds.size } })}
+							{:else if willSampleRandomly}
+								{$t('flow.create.foundSampled', { values: { total: currentPreview.trackCount, sample: targetSongs } })}
+							{:else}
+								{$t('flow.create.found', { values: { count: currentPreview.trackCount } })}
+							{/if}
+						</span>
+					</p>
+				{/if}
+			</div>
+			<p id="playlist-url-hint" class="text-xs text-muted-foreground">
+				{$t('quizCreate.playlistInput.ownedHint')}
+			</p>
+		</div>
 
-					{#each extraPlaylistUrls as _, index (index)}
-						{@const invalid = extraPlaylistUrls[index].trim().length > 0 && !PLAYLIST_PATTERN.test(extraPlaylistUrls[index].trim())}
-						<div class="space-y-1 pt-2">
-							<Label for="playlist-url-{index + 2}">
-								{$t('multiPlaylist.playlistLabel', { values: { number: index + 2 } })}
-							</Label>
-							<div class="flex gap-2">
-								<Input
-									id="playlist-url-{index + 2}"
-									type="url"
-									placeholder={$t('quizCreate.playlistInput.placeholder')}
-									bind:value={extraPlaylistUrls[index]}
-									aria-invalid={invalid}
-								/>
-								<Button
-									type="button"
-									variant="ghost"
-									size="icon"
-									aria-label={$t('multiPlaylist.removePlaylist', { values: { number: index + 2 } })}
-									onclick={() => (extraPlaylistUrls = extraPlaylistUrls.filter((_, i) => i !== index))}
-								>
-									×
-								</Button>
+		{#if tooFewSongs && currentPreview}
+			<Alert.Root variant="destructive">
+				<AlertTriangle class="h-4 w-4" />
+				<Alert.Title>{$t('quizCreate.confirm.tooFew.title')}</Alert.Title>
+				<Alert.Description>
+					{$t('quizCreate.confirm.tooFew.description', { values: { count: currentPreview.trackCount, min: MIN_SONGS } })}
+				</Alert.Description>
+			</Alert.Root>
+		{:else if hasFewSongs && currentPreview && !customizing}
+			<Alert.Root>
+				<AlertTriangle class="h-4 w-4" />
+				<Alert.Title>{$t('quizCreate.confirm.few.title')}</Alert.Title>
+				<Alert.Description>
+					{$t('quizCreate.confirm.few.description', { values: { count: currentPreview.trackCount } })}
+				</Alert.Description>
+			</Alert.Root>
+		{/if}
+
+		{#if currentPreviewError}
+			<Alert.Root>
+				<Lightbulb class="h-4 w-4" />
+				<Alert.Title>{$t('quizCreate.playlistInput.publicTipTitle')}</Alert.Title>
+				<Alert.Description>{$t('quizCreate.playlistInput.publicTipBody')}</Alert.Description>
+			</Alert.Root>
+		{/if}
+
+		<Button type="submit" size="lg" class="h-14 w-full text-lg" disabled={!canSubmit}>
+			{#if isGenerating}
+				<Loader2 class="mr-2 size-5 animate-spin" />
+				{$t('flow.create.submitting')}
+			{:else}
+				<Sparkles class="mr-2 size-5" />
+				{$t('flow.create.submit')}
+			{/if}
+		</Button>
+
+		<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+			<span class="flex items-center gap-1.5">
+				<Coins class="size-4 shrink-0 text-primary" />
+				{$t('quizCreate.credits.required')}
+			</span>
+			<Badge variant={credits.hasCredits ? 'secondary' : 'destructive'}>
+				{$t('quizCreate.credits.available', { values: { count: credits.available } })}
+			</Badge>
+		</div>
+
+		{#if !credits.hasCredits}
+			<Alert.Root variant="destructive">
+				<AlertTriangle class="h-4 w-4" />
+				<Alert.Title>{$t('quizCreate.credits.noCredits')}</Alert.Title>
+				<Alert.Description>
+					<p class="mb-3">{$t('quizCreate.credits.noCreditsDescription')}</p>
+					<Button href="/credits" size="sm">
+						<ShoppingCart class="mr-2 h-4 w-4" />
+						{$t('quizCreate.credits.buyCredits')}
+					</Button>
+				</Alert.Description>
+			</Alert.Root>
+		{:else if isRateLimited}
+			<Alert.Root>
+				<Clock class="h-4 w-4" />
+				<Alert.Title>{$t('quizCreate.credits.rateLimit')}</Alert.Title>
+				<Alert.Description>
+					{$t('quizCreate.credits.rateLimitDescription', { values: { minutes: credits.minutesUntilNextGeneration } })}
+				</Alert.Description>
+			</Alert.Root>
+		{/if}
+
+		<!-- Everything optional lives behind one disclosure, closed by default -->
+		<Accordion.Root type="single" class="rounded-xl border px-4">
+			<Accordion.Item value="customize" class="border-b-0">
+				<Accordion.Trigger class="items-center py-4 hover:no-underline">
+					<span class="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
+						<span class="flex items-center gap-2 text-base font-semibold">
+							<SlidersHorizontal class="size-4" />
+							{$t('flow.create.customize')}
+						</span>
+						<span class="truncate font-normal text-muted-foreground">{settingsSummary}</span>
+					</span>
+				</Accordion.Trigger>
+				<Accordion.Content>
+					<div class="space-y-6 pb-2 pt-1">
+						<QuizStyleSelector bind:value={quizStyle} />
+
+						{#if !customizing}
+							<QuizLengthSelector bind:value={quizLength} {maxSongs} onUserChange={() => (lengthChosen = true)} />
+						{/if}
+
+						{#if isFreeTier && credits.hasCredits}
+							<Alert.Root>
+								<Sparkles class="h-4 w-4" />
+								<Alert.Title>{$t('quizCreate.tierNote.freeTitle', { values: { count: maxSongs } })}</Alert.Title>
+								<Alert.Description>
+									<p class="mb-3">{$t('quizCreate.tierNote.freeBody')}</p>
+									<Button href="/credits" size="sm" variant="outline">
+										<ShoppingCart class="mr-2 h-4 w-4" />
+										{$t('quizCreate.credits.buyCredits')}
+									</Button>
+								</Alert.Description>
+							</Alert.Root>
+						{/if}
+
+						<!-- More playlists: each becomes its own round -->
+						{#if !customizing}
+							<div class="space-y-2">
+								<p class="text-sm font-medium">{$t('flow.create.morePlaylists')}</p>
+								{#each extraPlaylistUrls as _, index (index)}
+									{@const invalid = extraPlaylistUrls[index].trim().length > 0 && !PLAYLIST_PATTERN.test(extraPlaylistUrls[index].trim())}
+									<div class="space-y-1">
+										<Label for="playlist-url-{index + 2}" class="text-xs text-muted-foreground">
+											{$t('multiPlaylist.playlistLabel', { values: { number: index + 2 } })}
+										</Label>
+										<div class="flex gap-2">
+											<Input
+												id="playlist-url-{index + 2}"
+												type="url"
+												placeholder={$t('quizCreate.playlistInput.placeholder')}
+												bind:value={extraPlaylistUrls[index]}
+												aria-invalid={invalid}
+											/>
+											<Button
+												type="button"
+												variant="ghost"
+												size="icon"
+												aria-label={$t('multiPlaylist.removePlaylist', { values: { number: index + 2 } })}
+												onclick={() => (extraPlaylistUrls = extraPlaylistUrls.filter((_, i) => i !== index))}
+											>
+												×
+											</Button>
+										</div>
+										{#if invalid}
+											<p class="text-sm text-destructive">{$t('quizCreate.generate.invalidUrl')}</p>
+										{/if}
+									</div>
+								{/each}
+								{#if extraPlaylistUrls.length < MAX_PLAYLISTS - 1}
+									<Button
+										type="button"
+										variant="outline"
+										size="sm"
+										onclick={() => (extraPlaylistUrls = [...extraPlaylistUrls, ''])}
+									>
+										+ {$t('multiPlaylist.addPlaylist')}
+									</Button>
+								{/if}
+								<p class="text-xs text-muted-foreground">
+									{$t('multiPlaylist.hint', { values: { max: MAX_PLAYLISTS } })}
+								</p>
 							</div>
-							{#if invalid}
-								<p class="text-sm text-destructive">{$t('quizCreate.generate.invalidUrl')}</p>
+						{/if}
+
+						<!-- Hand-pick songs from the first playlist -->
+						<div class="space-y-2">
+							<p class="text-sm font-medium">{$t('flow.create.pickSongs')}</p>
+							{#if !currentPreview || tooFewSongs}
+								<p class="text-xs text-muted-foreground">{$t('flow.create.pickSongsNeedsPlaylist')}</p>
+							{:else}
+								{#if !customizing}
+									<ul class="space-y-1 rounded-lg border bg-muted/30 p-3">
+										{#each currentPreview.tracks.slice(0, 5) as track (track.identifier)}
+											<li class="flex items-start gap-2 text-sm">
+												<Music class="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+												<span class="truncate">
+													<span class="font-medium">{track.title}</span>
+													<span class="text-muted-foreground"> — {track.artist}</span>
+												</span>
+											</li>
+										{/each}
+										{#if currentPreview.trackCount > 5}
+											<li class="pl-5 text-xs text-muted-foreground">
+												{$t('quizCreate.confirm.andMore', { values: { count: currentPreview.trackCount - 5 } })}
+											</li>
+										{/if}
+									</ul>
+								{/if}
+								<Button type="button" variant="outline" size="sm" onclick={toggleCustomize} aria-expanded={customizing}>
+									{customizing ? $t('quizCreate.customize.hide') : $t('quizCreate.customize.show')}
+									{#if customizing}
+										<ChevronUp class="ml-1 h-4 w-4" />
+									{:else}
+										<ChevronDown class="ml-1 h-4 w-4" />
+									{/if}
+								</Button>
+								{#if validExtraUrls.length > 0 && !customizing}
+									<p class="text-xs text-muted-foreground">{$t('flow.create.pickSongsSinglePlaylist')}</p>
+								{/if}
+
+								{#if customizing}
+									<div class="space-y-3 rounded-lg border p-3">
+										<div class="flex flex-wrap items-center justify-between gap-2">
+											<span class="text-sm font-medium">
+												{$t('quizCreate.customize.selectedCount', {
+													values: { selected: selectedIds.size, max: maxSongs }
+												})}
+											</span>
+											<div class="flex flex-wrap gap-1">
+												<Button type="button" variant="outline" size="sm" onclick={shuffleSongs}>
+													<Shuffle class="mr-1 h-3 w-3" />
+													{$t('quizCreate.customize.random')}
+												</Button>
+												<Button type="button" variant="outline" size="sm" onclick={selectAll}>
+													{$t('quizCreate.customize.selectAll')}
+												</Button>
+												<Button type="button" variant="outline" size="sm" onclick={deselectAll}>
+													{$t('quizCreate.customize.deselectAll')}
+												</Button>
+											</div>
+										</div>
+
+										<Input
+											type="search"
+											placeholder={$t('quizCreate.customize.searchPlaceholder')}
+											bind:value={trackSearch}
+										/>
+
+										<div class="max-h-72 space-y-1 overflow-y-auto rounded-md border bg-muted/20 p-2">
+											{#each filteredTracks as track (track.identifier)}
+												<label class="flex cursor-pointer items-center gap-3 rounded-md p-2 hover:bg-muted/50">
+													<Checkbox
+														checked={selectedIds.has(track.identifier)}
+														onCheckedChange={() => toggleTrack(track.identifier)}
+													/>
+													<span class="min-w-0 flex-1 truncate text-sm">
+														<span class="font-medium">{track.title}</span>
+														<span class="text-muted-foreground"> — {track.artist}</span>
+													</span>
+												</label>
+											{/each}
+											{#if filteredTracks.length === 0}
+												<p class="py-3 text-center text-xs text-muted-foreground">
+													{$t('quizCreate.customize.noResults')}
+												</p>
+											{/if}
+										</div>
+
+										{#if selectedIds.size > maxSongs}
+											<Alert.Root variant="destructive">
+												<AlertTriangle class="h-4 w-4" />
+												<Alert.Description>
+													{$t('quizCreate.customize.tooMany', {
+														values: { selected: selectedIds.size, max: maxSongs }
+													})}
+												</Alert.Description>
+											</Alert.Root>
+										{:else if selectedIds.size < MIN_SONGS}
+											<p class="text-xs text-muted-foreground">
+												{$t('quizCreate.customize.minimum', { values: { min: MIN_SONGS } })}
+											</p>
+										{/if}
+									</div>
+								{/if}
 							{/if}
 						</div>
-					{/each}
-					{#if extraPlaylistUrls.length < MAX_PLAYLISTS - 1}
-						<Button
-							type="button"
-							variant="link"
-							class="h-auto px-0 text-sm"
-							onclick={() => (extraPlaylistUrls = [...extraPlaylistUrls, ''])}
-						>
-							+ {$t('multiPlaylist.addPlaylist')}
-						</Button>
-					{/if}
-					{#if extraPlaylistUrls.length > 0}
-						<p class="text-xs text-muted-foreground">
-							{$t('multiPlaylist.hint', { values: { max: MAX_PLAYLISTS } })}
-						</p>
-					{/if}
-				</form>
-
-				<Alert.Root>
-					<Lightbulb class="h-4 w-4" />
-					<Alert.Title>{$t('quizCreate.playlistInput.publicTipTitle')}</Alert.Title>
-					<Alert.Description>
-						{$t('quizCreate.playlistInput.publicTipBody')}
-					</Alert.Description>
-				</Alert.Root>
-
-				<div class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-4 py-3">
-					<div class="flex items-center gap-2">
-						<Coins class="h-4 w-4 shrink-0 text-amber-500" />
-						<span class="text-sm">{$t('quizCreate.credits.required')}</span>
 					</div>
-					<Badge variant={credits.hasCredits ? 'default' : 'destructive'}>
-						{$t('quizCreate.credits.available', { values: { count: credits.available } })}
-					</Badge>
-				</div>
-
-				{#if !credits.hasCredits}
-					<Alert.Root variant="destructive">
-						<AlertTriangle class="h-4 w-4" />
-						<Alert.Title>{$t('quizCreate.credits.noCredits')}</Alert.Title>
-						<Alert.Description>
-							<p class="mb-3">{$t('quizCreate.credits.noCreditsDescription')}</p>
-							<Button href="/credits" size="sm">
-								<ShoppingCart class="mr-2 h-4 w-4" />
-								{$t('quizCreate.credits.buyCredits')}
-							</Button>
-						</Alert.Description>
-					</Alert.Root>
-				{:else if isRateLimited}
-					<Alert.Root>
-						<Clock class="h-4 w-4" />
-						<Alert.Title>{$t('quizCreate.credits.rateLimit')}</Alert.Title>
-						<Alert.Description>
-							{$t('quizCreate.credits.rateLimitDescription', { values: { minutes: credits.minutesUntilNextGeneration } })}
-						</Alert.Description>
-					</Alert.Root>
-				{/if}
-
-				{#if isFreeTier && credits.hasCredits}
-					<Alert.Root>
-						<Sparkles class="h-4 w-4" />
-						<Alert.Title>{$t('quizCreate.tierNote.freeTitle', { values: { count: maxSongs } })}</Alert.Title>
-						<Alert.Description>
-							<p class="mb-3">{$t('quizCreate.tierNote.freeBody')}</p>
-							<Button href="/credits" size="sm" variant="outline">
-								<ShoppingCart class="mr-2 h-4 w-4" />
-								{$t('quizCreate.credits.buyCredits')}
-							</Button>
-						</Alert.Description>
-					</Alert.Root>
-				{/if}
-			</Card.Content>
-			<Card.Footer class="justify-end">
-				<Button type="submit" form="playlist-form" disabled={!isValidUrl || isLoadingPreview}>
-					{#if isLoadingPreview}
-						<Loader2 class="mr-2 h-4 w-4 animate-spin" />
-						{$t('quizCreate.preview.loading')}
-					{:else}
-						{$t('quizCreate.preview.continue')}
-					{/if}
-				</Button>
-			</Card.Footer>
-		</Card.Root>
-	{:else if step === 'confirm' && preview}
-		<Card.Root>
-			<Card.Header>
-				<Card.Title>{$t('quizCreate.confirm.title')}</Card.Title>
-				<Card.Description>
-					{$t('quizCreate.confirm.description', { values: { count: preview.trackCount } })}
-				</Card.Description>
-			</Card.Header>
-			<Card.Content class="space-y-4">
-				{#if tooFewSongs}
-					<Alert.Root variant="destructive">
-						<AlertTriangle class="h-4 w-4" />
-						<Alert.Title>{$t('quizCreate.confirm.tooFew.title')}</Alert.Title>
-						<Alert.Description>
-							{$t('quizCreate.confirm.tooFew.description', { values: { count: preview.trackCount, min: MIN_SONGS } })}
-						</Alert.Description>
-					</Alert.Root>
-				{:else if hasFewSongs}
-					<Alert.Root>
-						<AlertTriangle class="h-4 w-4" />
-						<Alert.Title>{$t('quizCreate.confirm.few.title')}</Alert.Title>
-						<Alert.Description>
-							{$t('quizCreate.confirm.few.description', { values: { count: preview.trackCount } })}
-						</Alert.Description>
-					</Alert.Root>
-				{:else if willSampleRandomly}
-					<Alert.Root>
-						<Lightbulb class="h-4 w-4" />
-						<Alert.Title>{$t('quizCreate.confirm.sampling.title', { values: { sample: targetSongs } })}</Alert.Title>
-						<Alert.Description>
-							{$t('quizCreate.confirm.sampling.description', { values: { total: preview.trackCount, sample: targetSongs } })}
-						</Alert.Description>
-					</Alert.Root>
-				{/if}
-
-				{#if preview.tracks.length > 0 && !customizing}
-					<ul class="space-y-1 rounded-lg border bg-muted/30 p-3">
-						{#each preview.tracks.slice(0, 5) as track}
-							<li class="flex items-start gap-2 text-sm">
-								<Music class="mt-0.5 h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-								<span class="truncate">
-									<span class="font-medium">{track.title}</span>
-									<span class="text-muted-foreground"> — {track.artist}</span>
-								</span>
-							</li>
-						{/each}
-						{#if preview.trackCount > 5}
-							<li class="pl-5 text-xs text-muted-foreground">
-								{$t('quizCreate.confirm.andMore', {
-									values: { count: preview.trackCount - 5 }
-								})}
-							</li>
-						{/if}
-					</ul>
-				{/if}
-
-				<!-- Customize selection (collapsed by default) -->
-				{#if !tooFewSongs}
-					<div class="space-y-2">
-						<button
-							type="button"
-							onclick={toggleCustomize}
-							aria-expanded={customizing}
-							class="flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground"
-						>
-							{customizing ? $t('quizCreate.customize.hide') : $t('quizCreate.customize.show')}
-							{#if customizing}
-								<ChevronUp class="h-4 w-4" />
-							{:else}
-								<ChevronDown class="h-4 w-4" />
-							{/if}
-						</button>
-
-						{#if customizing}
-							<div class="space-y-3 rounded-lg border p-3">
-								<div class="flex flex-wrap items-center justify-between gap-2">
-									<span class="text-sm font-medium">
-										{$t('quizCreate.customize.selectedCount', {
-											values: { selected: selectedIds.size, max: maxSongs }
-										})}
-									</span>
-									<div class="flex flex-wrap gap-1">
-										<Button variant="outline" size="sm" onclick={shuffleSongs}>
-											<Shuffle class="mr-1 h-3 w-3" />
-											{$t('quizCreate.customize.random')}
-										</Button>
-										<Button variant="outline" size="sm" onclick={selectAll}>
-											{$t('quizCreate.customize.selectAll')}
-										</Button>
-										<Button variant="outline" size="sm" onclick={deselectAll}>
-											{$t('quizCreate.customize.deselectAll')}
-										</Button>
-									</div>
-								</div>
-
-								<Input
-									type="search"
-									placeholder={$t('quizCreate.customize.searchPlaceholder')}
-									bind:value={trackSearch}
-								/>
-
-								<div class="max-h-72 space-y-1 overflow-y-auto rounded-md border bg-muted/20 p-2">
-									{#each filteredTracks() as track (track.identifier)}
-										<label class="flex cursor-pointer items-center gap-3 rounded-md p-2 hover:bg-muted/50">
-											<Checkbox
-												checked={selectedIds.has(track.identifier)}
-												onCheckedChange={() => toggleTrack(track.identifier)}
-											/>
-											<span class="min-w-0 flex-1 truncate text-sm">
-												<span class="font-medium">{track.title}</span>
-												<span class="text-muted-foreground"> — {track.artist}</span>
-											</span>
-										</label>
-									{/each}
-									{#if filteredTracks().length === 0}
-										<p class="py-3 text-center text-xs text-muted-foreground">
-											{$t('quizCreate.customize.noResults')}
-										</p>
-									{/if}
-								</div>
-
-								{#if selectedIds.size > maxSongs}
-									<Alert.Root variant="destructive">
-										<AlertTriangle class="h-4 w-4" />
-										<Alert.Description>
-											{$t('quizCreate.customize.tooMany', {
-												values: { selected: selectedIds.size, max: maxSongs }
-											})}
-										</Alert.Description>
-									</Alert.Root>
-								{:else if selectedIds.size < MIN_SONGS}
-									<p class="text-xs text-muted-foreground">
-										{$t('quizCreate.customize.minimum', { values: { min: MIN_SONGS } })}
-									</p>
-								{/if}
-							</div>
-						{/if}
-					</div>
-				{/if}
-
-				{#if !tooFewSongs}
-					<QuizStyleSelector bind:value={quizStyle} />
-					{#if !customizing}
-						<QuizLengthSelector bind:value={quizLength} {maxSongs} onUserChange={() => (lengthChosen = true)} />
-					{/if}
-				{/if}
-
-				<div class="flex w-full flex-wrap items-center justify-between gap-2 rounded-lg bg-muted/50 px-4 py-3">
-					<div class="flex items-center gap-2">
-						<Coins class="h-4 w-4 shrink-0 text-amber-500" />
-						<span class="text-sm">{$t('quizCreate.credits.required')}</span>
-					</div>
-					<Badge variant={credits.hasCredits ? 'default' : 'destructive'}>
-						{$t('quizCreate.credits.available', { values: { count: credits.available } })}
-					</Badge>
-				</div>
-			</Card.Content>
-			<Card.Footer class="flex justify-between">
-				<Button variant="ghost" onclick={backToInput}>
-					<ChevronLeft class="mr-2 h-4 w-4" />
-					{$t('quizCreate.confirm.back')}
-				</Button>
-				<Button
-					onclick={startGeneration}
-					disabled={tooFewSongs || !credits.canGenerate || customSelectionInvalid}
-				>
-					<Sparkles class="mr-2 h-4 w-4" />
-					{$t('quizCreate.confirm.generate', { values: { count: songsInQuiz } })}
-				</Button>
-			</Card.Footer>
-		</Card.Root>
-	{:else}
-		<Card.Root class="mx-auto max-w-lg">
-			<Card.Content class="flex flex-col items-center py-12">
-				<div class="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/20">
-					{#if isGenerating}
-						<Loader2 class="h-10 w-10 animate-spin text-primary" />
-					{:else}
-						<Sparkles class="h-10 w-10 text-primary" />
-					{/if}
-				</div>
-				<h2 class="mb-2 text-xl font-semibold">
-					{isGenerating ? $t('quizCreate.generate.loadingTitle') : $t('quizCreate.generate.doneTitle')}
-				</h2>
-				<p class="max-w-sm text-center text-muted-foreground">{generationProgress}</p>
-				{#if !isGenerating}
-					<Button class="mt-6" href="/quizzes">{$t('quizCreate.generate.goToQuizzes')}</Button>
-				{/if}
-			</Card.Content>
-		</Card.Root>
-	{/if}
+				</Accordion.Content>
+			</Accordion.Item>
+		</Accordion.Root>
+	</form>
 </div>

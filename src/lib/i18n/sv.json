@@ -2471,7 +2471,7 @@
 			},
 			"create": {
 				"title": "Skapa ett quiz från en Spotify-spellista",
-				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nVill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit. Välj också längd: kort (10 låtar), mellan (15) eller lång (25) – med gratiskrediten blir det alltid kort.\n\nInnan quizet skapas väljer du stil: Festligt för lättare och lekfulla frågor, Klassiskt för en blandning av lätta och kluriga, eller Nördigt för svårare frågor till musiknördar.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik. Spotifys egna spellistor, som Topplistan, Discover Weekly och Daily Mix, går inte att använda – kopiera låtarna till en egen spellista först."
+				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nAllt annat är valfritt och finns under Anpassa. Vill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit. Välj också längd: kort (10 låtar), mellan (15) eller lång (25) – med gratiskrediten blir det alltid kort.\n\nDär väljer du också stil (Klassiskt är förvalt): Festligt för lättare och lekfulla frågor, Klassiskt för en blandning av lätta och kluriga, eller Nördigt för svårare frågor till musiknördar.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik. Spotifys egna spellistor, som Topplistan, Discover Weekly och Daily Mix, går inte att använda – kopiera låtarna till en egen spellista först."
 			},
 			"generation": {
 				"title": "Medan AI:n skapar quizet",
@@ -2834,5 +2834,70 @@
 		"locked": "Köp krediter för att låsa upp längre quiz.",
 		"playTime": "Ca {solo} min solo · ca {guests} min med gäster",
 		"soloShort": "ca {solo} min"
+	},
+	"flow": {
+		"create": {
+			"title": "Klistra in länken till en Spotify-spellista",
+			"subtitle": "Vi gör ett musikquiz av låtarna på ett par minuter.",
+			"submit": "Skapa quiz",
+			"submitting": "Skapar quiz…",
+			"startedDescription": "Det tar oftast ett par minuter. Vi visar quizet så fort det är klart.",
+			"found": "{count, plural, one {# låt hittades} other {# låtar hittades}} – alla kommer med.",
+			"foundSampled": "{total} låtar hittades – vi väljer {sample} slumpmässigt.",
+			"foundCustom": "{total} låtar hittades – du har valt {count}.",
+			"customize": "Anpassa",
+			"customSongs": "{count} egna låtar",
+			"extraPlaylists": "{count, plural, one {+# spellista} other {+# spellistor}}",
+			"morePlaylists": "Fler spellistor",
+			"pickSongs": "Välj låtar själv",
+			"pickSongsNeedsPlaylist": "Klistra in en spellista först, så kan du välja exakt vilka låtar som kommer med.",
+			"pickSongsSinglePlaylist": "Egna låtval görs från den första spellistan – de extra spellistorna används då inte."
+		},
+		"ready": {
+			"pageTitle": "{title} är klart - Quizlas",
+			"pageTitleLoading": "Ditt quiz - Quizlas",
+			"eyebrow": "Ditt quiz är klart!",
+			"duration": "ca {guests} min med gäster · ca {solo} min solo",
+			"question": "Hur vill du spela?",
+			"recommended": "Rekommenderat",
+			"hostTitle": "Kör på TV – alla svarar i mobilen",
+			"hostBody": "Visa quizet på en stor skärm. Gästerna går med via en QR-kod och poängen räknas automatiskt.",
+			"soloTitle": "Spela själv",
+			"soloBody": "Testa quizet direkt, en låt i taget.",
+			"shareTitle": "Dela med vänner",
+			"shareBody": "Skicka quizet så att andra kan spela det.",
+			"shareReviewIntro": "Nya quiz är privata tills de har granskats.",
+			"shareReviewBody": "Skicka in quizet för granskning, så får det en publik länk som vem som helst kan öppna. Granskningen går oftast snabbt.",
+			"shareMeanwhile": "Under tiden kan du köra quizet på TV:n – då behöver gästerna bara skanna QR-koden.",
+			"sharePending": "Quizet väntar på granskning. När det är godkänt kan du dela länken härifrån eller från quizets sida.",
+			"submitForReview": "Skicka in för granskning",
+			"edit": "Redigera frågorna",
+			"editHint": "Ändra frågor, svar och ordning innan ni spelar.",
+			"backToQuizzes": "Till mina quiz"
+		},
+		"host": {
+			"sizeQuestion": "Hur många är ni?",
+			"sizeSmall": "2–4",
+			"sizeMedium": "5–10",
+			"sizeLarge": "11 eller fler",
+			"phonesQuestion": "Har alla en mobil?",
+			"yes": "Ja",
+			"no": "Nej",
+			"recommendation": "Vi föreslår",
+			"phoneRecTitle": "Alla svarar i mobilen",
+			"phoneRecBody": "Visa quizet på TV:n. Alla går med via en QR-kod, svarar i mobilen och poängen räknas automatiskt.",
+			"singleRecTitle": "En skärm, svar på papper",
+			"singleRecBody": "Visa quizet på TV:n och spela låtarna. Alla skriver svaren på papper och ni rättar tillsammans.",
+			"teamsOn": "Många spelare? Vi har slagit på lagspel – ändra under Byt läge.",
+			"teamsPaper": "Många spelare? Dela in er i lag och skriv ut ett svarsblad per lag.",
+			"printSheets": "Skriv ut svarsblad",
+			"start": "Starta",
+			"loginAndStart": "Logga in och starta",
+			"changeMode": "Byt läge",
+			"helpMeChoose": "Hjälp mig välja",
+			"remoteTitle": "Styr från mobilen",
+			"remoteBody": "Valfritt: spela låten, visa svaret och gå vidare från mobilen medan TV:n visar quizet.",
+			"remoteButton": "Koppla mobilen"
+		}
 	}
 }
