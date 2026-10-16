@@ -179,6 +179,7 @@ export type FunnelStep =
 	| 'guest_share'
 	| 'hero_submit'
 	| 'party_start'
+	| 'party_choice'
 	| 'trivia_create';
 
 export function trackFunnel(step: FunnelStep, params?: Record<string, string | number | boolean>): void {

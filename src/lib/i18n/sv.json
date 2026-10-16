@@ -406,13 +406,15 @@
 			"inputPlaceholder": "Klistra in en Spotify-spellista",
 			"submit": "Starta quiz",
 			"reassurance": "Gratis · Ingen app · Alla svarar i mobilen",
-			"tryDemo": "eller testa ett färdigt quiz först",
 			"season": "{name} – se färdiga quiz",
 			"hint": {
 				"empty": "Klistra in länken till en spellista först – den börjar med open.spotify.com/playlist/.",
 				"invalid": "Det där ser inte ut som en Spotify-spellista. Kopiera länken via Dela → Kopiera länk i Spotify.",
 				"spotifyOwned": "Spellistor som Spotify själva gör (t.ex. Topplistan och Discover Weekly) går inte att använda. Spara låtarna i en egen spellista och klistra in den."
-			}
+			},
+			"altLead": "eller",
+			"altPlay": "spela ett färdigt quiz",
+			"altTrivia": "skapa en frågesport"
 		},
 		"demo": {
 			"badge": "Testa direkt – inget konto",
@@ -489,7 +491,35 @@
 			"win": "Topplistan efter en fråga, där Anna leder.",
 			"whichSong": "Vilken låt är det här?"
 		},
-		"proof": "{quizzes} quiz skapade · {plays} spelade omgångar"
+		"proof": "{quizzes} quiz skapade · {plays} spelade omgångar",
+		"popular": {
+			"title": "Populära quiz just nu",
+			"description": "Färdiga quiz att spela direkt – själv eller på quizkväll.",
+			"viewAll": "Visa alla quiz",
+			"songs": "{count} låtar",
+			"questions": "{count} frågor",
+			"trivia": "Frågesport"
+		},
+		"ways": {
+			"title": "Tre sätt att spela",
+			"items": [
+				{
+					"title": "Party från din spellista",
+					"body": "Gissa låten eller artisten – snabbast rätt vinner. Gratis.",
+					"link": "Klistra in en spellista"
+				},
+				{
+					"title": "Musikquiz med AI-frågor",
+					"body": "AI skriver frågor om låtarna i din spellista.",
+					"link": "Skapa musikquiz"
+				},
+				{
+					"title": "Frågesport om vad som helst",
+					"body": "Skriv ett ämne – AI gör frågorna, fyra svar per fråga.",
+					"link": "Skapa frågesport"
+				}
+			]
+		}
 	},
 	"auth": {
 		"login": {
@@ -2428,7 +2458,6 @@
 		"subtitle": "Klistra in en spellista – på några sekunder är ni igång. Alla gissar låten eller artisten i mobilen.",
 		"inputLabel": "Länk till en publik Spotify-spellista",
 		"inputHint": "Minst åtta låtar. Spotifys egna listor (t.ex. Topplistan) fungerar inte.",
-		"startButton": "Starta party",
 		"free": "Gratis – ingen AI och inga krediter. Du behöver bara ett konto.",
 		"starting": "Förbereder din party…",
 		"startingHint": "Vi läser spellistan och letar fram ljudklipp. Det tar några sekunder.",
@@ -2444,6 +2473,24 @@
 		"errors": {
 			"invalidLink": "Det där ser inte ut som en länk till en Spotify-spellista.",
 			"spotifyOwned": "Spotifys egna spellistor går inte att använda – kopiera låtarna till en egen spellista."
+		},
+		"choice": {
+			"title": "Hur vill ni spela?",
+			"playlist": "Spellista",
+			"change": "Byt spellista",
+			"party": {
+				"title": "Party – flerval, startar direkt",
+				"body": "Gissa låten eller artisten bland fyra svar. Snabbast rätt vinner.",
+				"badge": "Gratis"
+			},
+			"ai": {
+				"title": "Låt AI skriva frågor om låtarna",
+				"body": "Ett musikquiz med egna frågor om varje låt. Klart på ett par minuter.",
+				"badge": "1 kredit · första quizet gratis"
+			},
+			"startParty": "Starta party",
+			"continueAi": "Fortsätt",
+			"next": "Fortsätt"
 		}
 	},
 	"trivia": {

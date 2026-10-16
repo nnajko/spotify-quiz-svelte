@@ -262,9 +262,13 @@
 				</DropdownMenu.Root>
 			</div>
 		{:else}
-			<!-- Logged out: one way in. Everything else lives in the footer. -->
-			<div class="flex flex-1 items-center justify-end gap-2">
+			<!-- Logged out: ready-made quizzes and one way in. Everything else lives in the footer. -->
+			<div class="flex flex-1 items-center justify-end gap-1 sm:gap-2">
 				<LanguageSwitcher />
+				<a href="/explore" class="{linkClass(isActive('/explore'))} px-2">
+					<Compass class="hidden h-4 w-4 sm:block" aria-hidden="true" />
+					{$t('nav.explore')}
+				</a>
 				<a
 					href="/login"
 					class="whitespace-nowrap px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"

@@ -6,6 +6,12 @@ import type { DemoQuizData, DemoQuestion } from '$lib/components/app/demo-quiz';
 import { activeSeasons, seasonYear } from '$lib/seasons';
 
 const DEMO_QUESTION_COUNT = 3;
+/** "Populära quiz just nu": how many cards, and the fewest worth showing a section for. */
+const POPULAR_COUNT = 6;
+const POPULAR_MIN = 3;
+/** Both lists are shared by the demo and the popular section, so the in-process cache serves them once. */
+const LATEST_URL = `/api/quizzes/public?page=1&pageSize=${POPULAR_COUNT}`;
+const TOP_RATED_URL = `/api/quizzes/public?page=1&pageSize=${POPULAR_COUNT}&sort=top_rated`;
 /** How many candidate quizzes to open before giving up on finding one with enough previews. */
 const MAX_CANDIDATES = 4;
 /** Lists and quizzes behind the landing page are the same for everyone; a short cache is plenty. */
@@ -48,10 +54,8 @@ function toDemo(quiz: Quiz): DemoQuizData | null {
  */
 async function computeDemo(): Promise<DemoQuizData | null> {
 	const [latest, topRated] = await Promise.all([
-		apiGet<PublicQuizzesResponse>('/api/quizzes/public?page=1&pageSize=3', { cacheMs: LIST_CACHE_MS }),
-		apiGet<PublicQuizzesResponse>(`/api/quizzes/public?page=1&pageSize=${MAX_CANDIDATES}&sort=top_rated`, {
-			cacheMs: LIST_CACHE_MS
-		})
+		apiGet<PublicQuizzesResponse>(LATEST_URL, { cacheMs: LIST_CACHE_MS }),
+		apiGet<PublicQuizzesResponse>(TOP_RATED_URL, { cacheMs: LIST_CACHE_MS })
 	]);
 
 	const candidateIds: string[] = [];
@@ -88,6 +92,23 @@ async function loadDemo(): Promise<DemoQuizData | null> {
 	return demoInFlight;
 }
 
+/**
+ * "Populära quiz just nu": best rated first (top_rated only lists quizzes with enough votes), then
+ * filled up with the newest. Null when there are too few to make a section worthwhile.
+ */
+async function loadPopular(): Promise<PublicQuizSummary[] | null> {
+	const [topRated, latest] = await Promise.all([
+		apiGet<PublicQuizzesResponse>(TOP_RATED_URL, { cacheMs: LIST_CACHE_MS }),
+		apiGet<PublicQuizzesResponse>(LATEST_URL, { cacheMs: LIST_CACHE_MS })
+	]);
+	const quizzes: PublicQuizSummary[] = [];
+	for (const quiz of [...(topRated.data?.items ?? []), ...(latest.data?.items ?? [])]) {
+		if (quizzes.length === POPULAR_COUNT) break;
+		if (!quizzes.some((q) => q.id === quiz.id)) quizzes.push(quiz);
+	}
+	return quizzes.length >= POPULAR_MIN ? quizzes : null;
+}
+
 export const load: PageServerLoad = async ({ setHeaders }) => {
 	// Landing is identical for every visitor — let the CDN / browser serve it. s-maxage=60
 	// keeps the homepage fresh enough that newly-approved quizzes appear within a minute,
@@ -98,8 +119,9 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 		'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600'
 	});
 
-	const [demo, stats] = await Promise.all([
+	const [demo, popular, stats] = await Promise.all([
 		loadDemo(),
+		loadPopular(),
 		apiGet<{ quizzesCreated: number; plays: number }>('/api/stats/public', { cacheMs: STATS_CACHE_MS })
 	]);
 	const proof =
@@ -111,5 +133,5 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 	const season = activeSeasons(now)[0];
 	const activeSeason = season ? { slug: season.slug, year: seasonYear(season, now) } : null;
 
-	return { demo, activeSeason, proof };
+	return { demo, popular, activeSeason, proof };
 };

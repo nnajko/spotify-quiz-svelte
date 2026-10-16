@@ -47,7 +47,8 @@
 	const maxSongs = $derived(credits.maxSongs);
 	const MIN_SONGS = 2;
 
-	let playlistUrl = $state('');
+	// ?playlist= (from /party, "let AI write questions") prefills the link; the preview then loads by itself.
+	let playlistUrl = $state(page.url.searchParams.get('playlist') ?? '');
 	let preview = $state<PlaylistPreview | null>(null);
 	/** The trimmed URL the current preview (or preview error) belongs to. */
 	let previewFor = $state('');
@@ -62,8 +63,8 @@
 	// Customize selection
 	let customizing = $state(false);
 
-	// Musikquiz (from a playlist) or Frågesport (AI questions from a topic). ?kind=Trivia preselects it.
-	let kind = $state<'Music' | 'Trivia'>(page.url.searchParams.get('kind') === 'Trivia' ? 'Trivia' : 'Music');
+	// Musikquiz (from a playlist) or Frågesport (AI questions from a topic). ?kind=trivia preselects it.
+	let kind = $state<'Music' | 'Trivia'>(page.url.searchParams.get('kind')?.toLowerCase() === 'trivia' ? 'Trivia' : 'Music');
 	let topic = $state(page.url.searchParams.get('topic') ?? '');
 	const TOPIC_MIN = 2;
 	const TOPIC_MAX = 200;

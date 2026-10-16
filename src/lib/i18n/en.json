@@ -406,13 +406,15 @@
 			"inputPlaceholder": "Paste a Spotify playlist",
 			"submit": "Start quiz",
 			"reassurance": "Free · No app · Everyone answers on their phone",
-			"tryDemo": "or try a ready-made quiz first",
 			"season": "{name} – see ready-made quizzes",
 			"hint": {
 				"empty": "Paste a playlist link first – it starts with open.spotify.com/playlist/.",
 				"invalid": "That doesn't look like a Spotify playlist. Copy the link via Share → Copy link in Spotify.",
 				"spotifyOwned": "Playlists made by Spotify (e.g. Top 50 and Discover Weekly) can't be used. Save the songs to a playlist of your own and paste that."
-			}
+			},
+			"altLead": "or",
+			"altPlay": "play a ready-made quiz",
+			"altTrivia": "create a trivia quiz"
 		},
 		"demo": {
 			"badge": "Try it now – no account",
@@ -489,7 +491,35 @@
 			"win": "The leaderboard after a question, with Anna in the lead.",
 			"whichSong": "Which song is this?"
 		},
-		"proof": "{quizzes} quizzes created · {plays} rounds played"
+		"proof": "{quizzes} quizzes created · {plays} rounds played",
+		"popular": {
+			"title": "Popular quizzes right now",
+			"description": "Ready-made quizzes to play right away – on your own or at a quiz night.",
+			"viewAll": "See all quizzes",
+			"songs": "{count} songs",
+			"questions": "{count} questions",
+			"trivia": "Trivia"
+		},
+		"ways": {
+			"title": "Three ways to play",
+			"items": [
+				{
+					"title": "Party from your playlist",
+					"body": "Guess the song or the artist – fastest right answer wins. Free.",
+					"link": "Paste a playlist"
+				},
+				{
+					"title": "Music quiz with AI questions",
+					"body": "AI writes questions about the songs in your playlist.",
+					"link": "Create a music quiz"
+				},
+				{
+					"title": "Trivia about anything",
+					"body": "Write a topic – AI makes the questions, four answers each.",
+					"link": "Create a trivia quiz"
+				}
+			]
+		}
 	},
 	"auth": {
 		"login": {
@@ -2428,7 +2458,6 @@
 		"subtitle": "Paste a playlist and you're playing in seconds. Everyone guesses the song or artist on their phone.",
 		"inputLabel": "Link to a public Spotify playlist",
 		"inputHint": "At least eight songs. Spotify's own playlists (e.g. Top 50) don't work.",
-		"startButton": "Start party",
 		"free": "Free – no AI and no credits. You just need an account.",
 		"starting": "Preparing your party…",
 		"startingHint": "We're reading the playlist and finding the audio clips. It takes a few seconds.",
@@ -2444,6 +2473,24 @@
 		"errors": {
 			"invalidLink": "That doesn't look like a Spotify playlist link.",
 			"spotifyOwned": "Spotify's own playlists can't be used – copy the songs to a playlist of your own."
+		},
+		"choice": {
+			"title": "How do you want to play?",
+			"playlist": "Playlist",
+			"change": "Change playlist",
+			"party": {
+				"title": "Party – multiple choice, starts right away",
+				"body": "Guess the song or the artist from four answers. Fastest right answer wins.",
+				"badge": "Free"
+			},
+			"ai": {
+				"title": "Let AI write questions about the songs",
+				"body": "A music quiz with its own question for every song. Ready in a couple of minutes.",
+				"badge": "1 credit · first quiz free"
+			},
+			"startParty": "Start party",
+			"continueAi": "Continue",
+			"next": "Continue"
 		}
 	},
 	"trivia": {
