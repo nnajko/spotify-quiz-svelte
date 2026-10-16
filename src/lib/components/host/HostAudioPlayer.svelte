@@ -1,7 +1,7 @@
 <script lang="ts">
-	import { onDestroy } from 'svelte';
 	import { t } from '$lib/i18n';
 	import { Play, Pause, VolumeX } from '@lucide/svelte';
+	import { hostAudio } from '$lib/live/host-audio.svelte';
 
 	interface Props {
 		previewUrl?: string | null;
@@ -11,24 +11,19 @@
 
 	let { previewUrl, onPlayingChange }: Props = $props();
 
-	let audio = $state<HTMLAudioElement | null>(null);
-	let isPlaying = $state(false);
-	let isLoading = $state(false);
-	let progress = $state(0); // 0..1
+	// The host screen shares one audio element (see host-audio.svelte.ts), so playback survives
+	// layout switches (question → reveal) and can start automatically after the Start click.
+	const isCurrent = $derived(!!previewUrl && hostAudio.url === previewUrl);
+	const isPlaying = $derived(isCurrent && hostAudio.playing);
+	const isLoading = $derived(isCurrent && hostAudio.loading);
+	const progress = $derived(isCurrent ? hostAudio.progress : 0);
 
 	const RADIUS = 52;
 	const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
 
-	// Reset when the song changes (next/previous question)
+	// Load the song for this question (stops the previous one)
 	$effect(() => {
-		void previewUrl;
-		if (audio) {
-			audio.pause();
-			audio.currentTime = 0;
-		}
-		isPlaying = false;
-		isLoading = false;
-		progress = 0;
+		hostAudio.load(previewUrl);
 	});
 
 	$effect(() => {
@@ -37,50 +32,16 @@
 
 	/** Toggles playback. Exposed so the host page can bind it to the Space key. */
 	export async function toggle() {
-		if (!audio || !previewUrl) return;
-		if (audio.paused) {
-			isLoading = true;
-			try {
-				await audio.play();
-			} catch {
-				isPlaying = false;
-			} finally {
-				isLoading = false;
-			}
-		} else {
-			audio.pause();
-		}
+		if (!previewUrl) return;
+		await hostAudio.toggle(previewUrl);
 	}
 
 	export function pause() {
-		audio?.pause();
+		hostAudio.pause();
 	}
-
-	function handleTimeUpdate() {
-		if (audio && audio.duration > 0) {
-			progress = audio.currentTime / audio.duration;
-		}
-	}
-
-	onDestroy(() => {
-		audio?.pause();
-	});
 </script>
 
 {#if previewUrl}
-	<audio
-		bind:this={audio}
-		src={previewUrl}
-		preload="metadata"
-		onplay={() => (isPlaying = true)}
-		onpause={() => (isPlaying = false)}
-		onended={() => {
-			isPlaying = false;
-			progress = 1;
-		}}
-		ontimeupdate={handleTimeUpdate}
-	></audio>
-
 	<button
 		type="button"
 		onclick={toggle}

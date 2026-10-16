@@ -107,7 +107,7 @@ The Swedish site is the default; English is available through the language switc
 
 - **Create quizzes** from up to three public Spotify playlists (each becomes a round), in three styles (Festligt, Klassiskt, Nördigt) and three lengths (Kort 10, Mellan 15, Lång 25). Progress is shown while the AI works, with a notification when the quiz is ready.
 - **Edit quizzes**: reorder sections and questions, rewrite a question with AI (with undo), replace a song that has no preview, and see open error reports per question.
-- **Play** solo, host on a big screen, or let everyone answer on their phones with teams and a live scoreboard, a short animated leaderboard between questions, and (for the host only) each player's time away from the game page. The host can use their phone as a remote. Printable answer sheets and host scripts are available.
+- **Play** solo, host on a big screen, or let everyone answer on their phones with teams and a live scoreboard, a "get ready" screen and 3-2-1 countdown before the first question, songs that start automatically on the TV, multiple-choice questions that close and reveal themselves when the countdown ends, a short animated leaderboard between questions, and (for the host only) each player's time away from the game page. The host can use their phone as a remote. Printable answer sheets and host scripts are available.
 - **Daily challenge** (Dagens quiz): five songs a day, the same for everyone, with a shareable result link that shows the player's squares in social previews.
 - **Discover**: explore published quizzes (search and sort), leaderboards, ratings, favourites, public profiles and remixing.
 - **Accounts**: email and password with verification, optional Google sign-in, redirect back after login.

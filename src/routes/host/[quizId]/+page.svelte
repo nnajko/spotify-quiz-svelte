@@ -3,7 +3,7 @@
 	import { Switch } from '$lib/components/ui/switch';
 	import { askConfirm } from '$lib/stores/confirm.svelte';
 	import Tip from '$lib/components/app/Tip.svelte';
-	import { onMount, onDestroy } from 'svelte';
+	import { onMount, onDestroy, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import ErrorState, { errorKindFromCode } from '$lib/components/app/ErrorState.svelte';
@@ -14,7 +14,8 @@
 	import { getPartyRound } from '$lib/api/party';
 	import McOptions from '$lib/components/mc/McOptions.svelte';
 	import McCountdown from '$lib/components/mc/McCountdown.svelte';
-	import { MC_OPTIONS } from '$lib/components/mc/options';
+	import { MC_OPTIONS, START_COUNTDOWN_SECONDS } from '$lib/components/mc/options';
+	import { hostAudio } from '$lib/live/host-audio.svelte';
 	import { startQuizPlay, completeQuizPlay } from '$lib/api/play-tracking';
 	import { createLiveGame } from '$lib/api/live-games';
 	import { createGameConnection, ensureStarted, hubErrorKey } from '$lib/live/game-connection';
@@ -72,7 +73,8 @@
 		Sparkles,
 		CalendarDays,
 		Flame,
-		EyeOff
+		EyeOff,
+		Volume2
 	} from '@lucide/svelte';
 	import { formatAway } from '$lib/live/away-time';
 
@@ -330,7 +332,65 @@
 		}
 		connection?.stop();
 		remote?.stop();
+		hostAudio.stop();
 	});
+
+	// ──────────────────────────────────────────────
+	// Phone mode: song autoplay and the Ready countdown
+	// ──────────────────────────────────────────────
+
+	// When the server opens a question with a song, start it on the TV. The shared audio element
+	// was unlocked by the host's Start click, so this works without another tap; if the browser
+	// still refuses, hostAudio.blocked shows a "tap to play" button. The clip keeps playing through
+	// the reveal and stops when the standings (or anything else) come up.
+	let autoplayKey: string | null = null;
+	$effect(() => {
+		if (mode !== 'phone' || !hostView) return;
+		const stage = phase;
+		const song = current?.question.song;
+		const key = `${hostView.code}:${hostView.currentQuestionId ?? currentIndex}`;
+		untrack(() => {
+			if (stage === 'Question') {
+				if (key !== autoplayKey && song?.previewUrl) {
+					autoplayKey = key;
+					void hostAudio.play(song.previewUrl);
+					hostAudio.prefetch(flat[currentIndex + 1]?.question.song?.previewUrl);
+				}
+			} else if (stage !== 'Reveal' && stage !== 'Scoreboard') {
+				hostAudio.stop();
+			}
+		});
+	});
+
+	/** 3-2-1 on the TV once the host has started the countdown (the server opens question 1). */
+	let readyCount = $state<number | null>(null);
+	$effect(() => {
+		if (mode !== 'phone' || phase !== 'Ready' || !hostView?.countdownStarted) {
+			readyCount = null;
+			return;
+		}
+		const started = performance.now();
+		readyCount = START_COUNTDOWN_SECONDS;
+		const timer = setInterval(() => {
+			readyCount = Math.max(1, START_COUNTDOWN_SECONDS - Math.floor((performance.now() - started) / 1000));
+		}, 100);
+		return () => clearInterval(timer);
+	});
+
+	const modeLabelKey = $derived(`hostStart.mode.${hostView?.mode ?? gameMode}`);
+	const readyRules = $derived(
+		(hostView?.mode ?? gameMode) === 'Party'
+			? ['hostStart.rules.party1', 'hostStart.rules.party2', 'hostStart.rules.party3']
+			: (hostView?.mode ?? gameMode) === 'Trivia'
+				? ['hostStart.rules.trivia1', 'hostStart.rules.trivia2', 'hostStart.rules.trivia3']
+				: ['hostStart.rules.classic1', 'hostStart.rules.classic2', 'hostStart.rules.classic3']
+	);
+
+	/** "Starta första frågan": unlock the audio inside this click, then start the countdown. */
+	function startCountdown() {
+		hostAudio.unlock();
+		if (phase === 'Ready' && !hostView?.countdownStarted) hostInvoke('Next');
+	}
 
 	async function loadQuiz() {
 		isLoading = true;
@@ -599,6 +659,8 @@
 
 	function next() {
 		if (mode === 'phone') {
+			// Every Start/Next press is a user gesture: keep the shared audio element allowed to play
+			hostAudio.unlock();
 			if (phase === 'Lobby') startPhoneRound();
 			else if (showFinalIntro) {
 				showFinalIntro = false;
@@ -702,7 +764,9 @@
 		switch (event.key) {
 			case ' ':
 				event.preventDefault();
-				player?.toggle();
+				// On the lobby and Ready screens Space starts, like the big button
+				if (mode === 'phone' && (phase === 'Lobby' || phase === 'Ready')) next();
+				else player?.toggle();
 				break;
 			case 'r':
 			case 'R':
@@ -800,6 +864,7 @@
 			case 'start':
 				if (!isHosting && mode === 'single') startSingle();
 				else if (mode === 'phone' && phase === 'Lobby') startPhoneRound();
+				else if (mode === 'phone' && phase === 'Ready') next();
 				break;
 			case 'next':
 				if (isHosting) next();
@@ -847,7 +912,7 @@
 				: current?.mc
 					? (current.mc.options[current.mc.correctIndex] ?? null)
 					: (current?.question.answer ?? null),
-			canGoPrevious: isHosting && (mode === 'phone' ? currentIndex > 0 : index > 0 || singleState === 'decisive'),
+			canGoPrevious: isHosting && (mode === 'phone' ? currentIndex > 0 || phase === 'Ready' : index > 0 || singleState === 'decisive'),
 			canGoNext: isHosting ? phase !== 'Finished' : mode === 'single',
 			// The remote is the host's own phone, so time away belongs there even when hidden on the TV
 			away:
@@ -1181,7 +1246,7 @@
 				/>
 			{/if}
 
-			<div class="flex flex-1 flex-col gap-6 p-4 md:p-8 {mode === 'phone' && phase !== 'Lobby' && phase !== 'Finished' ? 'lg:grid lg:grid-cols-[1fr_22rem]' : ''}">
+			<div class="flex flex-1 flex-col gap-6 p-4 md:p-8 {mode === 'phone' && phase !== 'Lobby' && phase !== 'Ready' && phase !== 'Finished' ? 'lg:grid lg:grid-cols-[1fr_22rem]' : ''}">
 				<main id="main-content" class="flex min-w-0 flex-1 flex-col">
 					{#if mode === 'phone' && phase === 'Lobby' && hostView}
 						<!-- Lobby: join instructions -->
@@ -1248,6 +1313,8 @@
 								</div>
 							</div>
 						</div>
+					{:else if mode === 'phone' && phase === 'Ready' && hostView}
+						{@render readyScreen()}
 					{:else if mode === 'phone' && showFinalIntro}
 						{@render finalIntro()}
 					{:else if mode === 'single' && singleState === 'section-intro' && current}
@@ -1427,7 +1494,7 @@
 					{/if}
 				</main>
 
-				{#if mode === 'phone' && hostView && phase !== 'Lobby' && phase !== 'Finished'}
+				{#if mode === 'phone' && hostView && phase !== 'Lobby' && phase !== 'Ready' && phase !== 'Finished'}
 					<aside class="space-y-4 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
 						{#if revealed && phase === 'Reveal' && !showFinalIntro}
 							<Card.Root>
@@ -1618,6 +1685,61 @@
 			{/if}
 		{/each}
 	</fieldset>
+{/snippet}
+
+{#if mode === 'phone' && hostAudio.blocked && phase === 'Question'}
+	<!-- The browser refused to start the song without a tap (autoplay policy) -->
+	<div class="fixed inset-x-0 bottom-8 z-50 flex justify-center px-4">
+		<Button size="lg" class="h-16 px-8 text-xl shadow-2xl" onclick={() => hostAudio.play()}>
+			<Volume2 class="mr-2 size-6" aria-hidden="true" />
+			{$t('hostStart.tapToPlay')}
+		</Button>
+	</div>
+{/if}
+
+{#snippet readyScreen()}
+	{#if readyCount !== null}
+		<div class="flex flex-1 flex-col items-center justify-center gap-4 text-center" role="timer" aria-live="assertive">
+			<p class="text-[clamp(1.25rem,2.5vw,2rem)] font-semibold text-muted-foreground">{$t('hostStart.countdownLabel')}</p>
+			{#key readyCount}
+				<p class="ready-count text-[clamp(8rem,22vw,16rem)] font-extrabold leading-none tabular-nums text-primary">{readyCount}</p>
+			{/key}
+		</div>
+	{:else if hostView}
+		<div class="flex flex-1 flex-col items-center justify-center gap-6 text-center">
+			<Badge variant="outline" class="px-3 py-1 text-base">{$t(modeLabelKey)}</Badge>
+			<h1 class="max-w-4xl text-[clamp(2.25rem,6vw,5rem)] font-extrabold leading-tight tracking-tight">{quiz?.title}</h1>
+			<p class="flex items-center gap-2 text-[clamp(1.1rem,2vw,1.6rem)] font-semibold">
+				<Users class="size-6 text-primary" aria-hidden="true" />
+				{$t('hostStart.playersReady', { values: { count: hostView.players.length } })}
+			</p>
+			<ul class="flex flex-col gap-2 text-[clamp(1rem,1.8vw,1.4rem)] text-muted-foreground sm:flex-row sm:gap-6">
+				{#each readyRules as rule, i (rule)}
+					<li class="flex items-center justify-center gap-2">
+						<span class="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">{i + 1}</span>{$t(rule)}
+					</li>
+				{/each}
+			</ul>
+			{#if tonight}
+				<p class="flex w-fit items-center gap-2 rounded-full bg-primary/10 px-4 py-2 text-lg font-medium text-primary">
+					<Sparkles class="size-5" aria-hidden="true" />{tonight}
+				</p>
+			{/if}
+			{#if quiz?.sections[0]?.title}
+				<p class="text-lg text-muted-foreground">{$t('hostStart.firstRound', { values: { title: quiz.sections[0].title } })}</p>
+			{/if}
+			<div class="flex flex-wrap justify-center gap-3">
+				<Button size="lg" variant="outline" class="h-14 px-6 text-lg" onclick={previous}>
+					<ChevronLeft class="mr-1 size-5" />
+					{$t('hostStart.backToLobby')}
+				</Button>
+				<Button size="lg" class="h-14 px-10 text-lg" onclick={startCountdown}>
+					<Play class="mr-2 size-5" />
+					{$t('hostStart.startFirst')}
+				</Button>
+			</div>
+		</div>
+	{/if}
 {/snippet}
 
 {#snippet finalIntro()}
@@ -1837,6 +1959,27 @@
 		}
 		50% {
 			transform: scale(1.12);
+		}
+	}
+
+	.ready-count {
+		animation: ready-pop 1s ease-out;
+	}
+
+	@keyframes ready-pop {
+		from {
+			transform: scale(1.4);
+			opacity: 0;
+		}
+		30% {
+			transform: scale(1);
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ready-count {
+			animation: none;
 		}
 	}
 </style>

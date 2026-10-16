@@ -191,6 +191,8 @@
 				return $t('remote.page.intro');
 			case 'Lobby':
 				return $t('remote.page.lobby');
+			case 'Ready':
+				return $t('hostStart.remoteReady');
 			case 'section-intro':
 				return $t('remote.page.sectionIntro');
 			case 'Scoreboard':
@@ -210,7 +212,7 @@
 	});
 
 	const canStart = $derived(
-		!!status && ((status.stage === 'intro' && status.mode === 'single') || status.stage === 'Lobby')
+		!!status && ((status.stage === 'intro' && status.mode === 'single') || status.stage === 'Lobby' || status.stage === 'Ready')
 	);
 	const canScoreboard = $derived(
 		!!status && status.mode === 'phone' && (status.stage === 'Question' || status.stage === 'Reveal')

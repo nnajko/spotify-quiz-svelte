@@ -28,6 +28,7 @@
 	import { connectionActionOnVisible } from '$lib/live/away-time';
 	import McOptions from '$lib/components/mc/McOptions.svelte';
 	import McCountdown from '$lib/components/mc/McCountdown.svelte';
+	import { START_COUNTDOWN_SECONDS } from '$lib/components/mc/options';
 
 	type Screen = 'loading' | 'join' | 'game' | 'kicked' | 'notFound';
 	interface StoredPlayer {
@@ -66,8 +67,27 @@
 				answer = '';
 				year = null;
 			}
+			timeUp = false;
 			actionError = null;
 		}
+	});
+
+	/** The countdown reached zero: lock the buttons right away (the server reveals shortly). */
+	let timeUp = $state(false);
+
+	/** 3-2-1 before the first question, started when the host starts it (the server opens question 1). */
+	let readyCount = $state<number | null>(null);
+	$effect(() => {
+		if (view?.phase !== 'Ready' || !view.countdownStarted) {
+			readyCount = null;
+			return;
+		}
+		const started = performance.now();
+		readyCount = START_COUNTDOWN_SECONDS;
+		const timer = setInterval(() => {
+			readyCount = Math.max(1, START_COUNTDOWN_SECONDS - Math.floor((performance.now() - started) / 1000));
+		}, 100);
+		return () => clearInterval(timer);
 	});
 
 	/** "I kväll: Gissa året · Snabbhetsbonus · …" for the join and lobby screens. */
@@ -245,7 +265,7 @@
 
 	/** Multiple choice (party and trivia): one tap locks the answer. */
 	async function submitChoice(option: number) {
-		if (!connection || isBusy) return;
+		if (!connection || isBusy || timeUp) return;
 		isBusy = true;
 		actionError = null;
 		try {
@@ -474,6 +494,19 @@
 						</p>
 					{/if}
 				</div>
+			{:else if view.phase === 'Ready'}
+				<div class="my-auto space-y-4 text-center" role="timer" aria-live="assertive">
+					{#if readyCount !== null}
+						<p class="text-xl font-semibold text-muted-foreground">{$t('hostStart.countdownLabel')}</p>
+						{#key readyCount}
+							<p class="ready-count text-[8rem] font-extrabold leading-none tabular-nums text-primary">{readyCount}</p>
+						{/key}
+					{:else}
+						<Sparkles class="mx-auto size-14 text-primary" aria-hidden="true" />
+						<h1 class="text-3xl font-bold">{$t('hostStart.player.title')}</h1>
+						<p class="text-muted-foreground">{$t('hostStart.player.body')}</p>
+					{/if}
+				</div>
 			{:else if view.phase === 'Question'}
 				<div class="flex items-center justify-between gap-2">
 					<p class="text-sm font-medium text-muted-foreground">
@@ -495,10 +528,12 @@
 							{$t('mc.listenOnTv')}
 						</p>
 					{/if}
-					<McCountdown questionKey={`${view.currentIndex}`} />
-					<McOptions {options} size="phone" selected={view.yourChoice} disabled={isBusy} onSelect={submitChoice} />
-					<p class="text-center text-muted-foreground" aria-live="polite">
-						{view.yourChoice !== null ? $t('mc.locked') : $t('mc.tapToAnswer')}
+					<McCountdown questionKey={`${view.currentIndex}`} onExpire={() => (timeUp = true)} />
+					<div class="transition-opacity motion-reduce:transition-none {timeUp && view.yourChoice === null ? 'opacity-40' : ''}">
+						<McOptions {options} size="phone" selected={view.yourChoice} disabled={isBusy || timeUp} onSelect={submitChoice} />
+					</div>
+					<p class="text-center {timeUp && view.yourChoice === null ? 'font-semibold text-destructive' : 'text-muted-foreground'}" aria-live="polite">
+						{view.yourChoice !== null ? $t('mc.locked') : timeUp ? $t('hostStart.player.timeUp') : $t('mc.tapToAnswer')}
 					</p>
 					{#if actionError}
 						<p class="text-sm text-destructive" role="alert">{actionError}</p>
@@ -604,8 +639,10 @@
 					{/if}
 				</div>
 				<div class="flex flex-col items-center gap-2 text-center">
-					<p class="text-5xl font-extrabold tabular-nums {result.points > 0 ? 'text-primary' : 'text-muted-foreground'}">
-						{$t('live.player.points', { values: { points: result.points } })}
+					<p class="{view.options && result.yourChoice === null ? 'text-3xl' : 'text-5xl'} font-extrabold tabular-nums {result.points > 0 ? 'text-primary' : 'text-muted-foreground'}">
+						{view.options && result.yourChoice === null
+							? $t('hostStart.player.noAnswerPoints')
+							: $t('live.player.points', { values: { points: result.points } })}
 					</p>
 					<PointsBreakdown breakdown={result.breakdown} />
 					<p class="text-muted-foreground">
@@ -622,9 +659,6 @@
 							<p class="text-center text-sm text-muted-foreground">
 								{$t('mc.songWas', { values: { title: result.songTitle, artist: result.correctArtist ?? '' } })}
 							</p>
-						{/if}
-						{#if result.yourChoice === null}
-							<p class="text-center text-sm text-muted-foreground">{$t('live.player.noAnswer')}</p>
 						{/if}
 					</div>
 				{:else}
@@ -848,6 +882,27 @@
 		}
 		to {
 			transform: scale(1);
+		}
+	}
+
+	.ready-count {
+		animation: ready-pop 1s ease-out;
+	}
+
+	@keyframes ready-pop {
+		from {
+			transform: scale(1.4);
+			opacity: 0;
+		}
+		30% {
+			transform: scale(1);
+			opacity: 1;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.ready-count {
+			animation: none;
 		}
 	}
 </style>

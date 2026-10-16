@@ -9,7 +9,9 @@ export type LiveGamePhase =
 	| 'DecisiveReveal'
 	| 'Finished'
 	/** Short leaderboard between a revealed question and the next one */
-	| 'Standings';
+	| 'Standings'
+	/** "Get ready" screen between the lobby and the first question (then a 3-2-1 countdown) */
+	| 'Ready';
 
 export interface LiveGameTeamScore {
 	name: string;
@@ -85,6 +87,8 @@ export interface LiveGameHostView {
 	code: string;
 	quizId: string;
 	phase: LiveGamePhase;
+	/** Ready phase: the host started the 3-2-1 countdown; the server opens question 1 when it ends. */
+	countdownStarted: boolean;
 	currentIndex: number;
 	totalQuestions: number;
 	hasDecisiveQuestion: boolean;
@@ -139,6 +143,8 @@ export interface LiveGamePlayerView {
 	nickname: string;
 	team: string | null;
 	phase: LiveGamePhase;
+	/** Ready phase: the host started the 3-2-1 countdown. */
+	countdownStarted: boolean;
 	currentIndex: number;
 	totalQuestions: number;
 	sectionTitle: string | null;

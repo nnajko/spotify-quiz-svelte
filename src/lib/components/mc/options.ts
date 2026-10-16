@@ -8,5 +8,11 @@ export const MC_OPTIONS = [
 	{ letter: 'D', shape: Square, bg: 'bg-mc-d', border: 'border-mc-d', text: 'text-mc-d' }
 ] as const;
 
-/** Countdown shown for a multiple-choice question; the full speed bonus is earned in the first seconds. */
+/**
+ * Countdown shown for a multiple-choice question; the full speed bonus is earned in the first
+ * seconds. Must match the server's LiveGame.ChoiceAnswerWindow, which closes the question.
+ */
 export const MC_ANSWER_SECONDS = 20;
+
+/** Length of the 3-2-1 countdown before the first question (server: LiveGame.StartCountdown). */
+export const START_COUNTDOWN_SECONDS = 3;

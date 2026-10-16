@@ -2526,5 +2526,36 @@
 			"all": "Alla quiz",
 			"onlyTrivia": "Frågesport"
 		}
+	},
+	"hostStart": {
+		"mode": {
+			"Party": "Party",
+			"Classic": "Klassiskt",
+			"Trivia": "Frågesport"
+		},
+		"playersReady": "{count, plural, one {# spelare redo} other {# spelare redo}}",
+		"rules": {
+			"party1": "Lyssna på låten",
+			"party2": "Tryck på rätt svar i mobilen",
+			"party3": "Snabbast rätt får mest poäng",
+			"trivia1": "Läs frågan på TV:n",
+			"trivia2": "Tryck på rätt svar i mobilen",
+			"trivia3": "Snabbast rätt får mest poäng",
+			"classic1": "Lyssna på låten",
+			"classic2": "Skriv artist och svar i mobilen",
+			"classic3": "Värden visar svaret"
+		},
+		"firstRound": "Första omgången: {title}",
+		"startFirst": "Starta första frågan",
+		"backToLobby": "Tillbaka",
+		"countdownLabel": "Första frågan om",
+		"tapToPlay": "Tryck för att spela låten",
+		"remoteReady": "Redo – tryck Starta för att börja",
+		"player": {
+			"title": "Gör dig redo!",
+			"body": "Första frågan kommer strax.",
+			"timeUp": "Tiden är ute",
+			"noAnswerPoints": "Inget svar – 0 poäng"
+		}
 	}
 }

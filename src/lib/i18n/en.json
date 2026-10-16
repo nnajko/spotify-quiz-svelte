@@ -2526,5 +2526,36 @@
 			"all": "All quizzes",
 			"onlyTrivia": "Trivia"
 		}
+	},
+	"hostStart": {
+		"mode": {
+			"Party": "Party",
+			"Classic": "Classic",
+			"Trivia": "Trivia"
+		},
+		"playersReady": "{count, plural, one {# player ready} other {# players ready}}",
+		"rules": {
+			"party1": "Listen to the song",
+			"party2": "Tap the right answer on your phone",
+			"party3": "Fastest right answer scores most",
+			"trivia1": "Read the question on the TV",
+			"trivia2": "Tap the right answer on your phone",
+			"trivia3": "Fastest right answer scores most",
+			"classic1": "Listen to the song",
+			"classic2": "Type the artist and answer on your phone",
+			"classic3": "The host reveals the answer"
+		},
+		"firstRound": "First round: {title}",
+		"startFirst": "Start the first question",
+		"backToLobby": "Back",
+		"countdownLabel": "First question in",
+		"tapToPlay": "Tap to play the song",
+		"remoteReady": "Ready – press Start to begin",
+		"player": {
+			"title": "Get ready!",
+			"body": "The first question is coming up.",
+			"timeUp": "Time's up",
+			"noAnswerPoints": "No answer – 0 points"
+		}
 	}
 }
