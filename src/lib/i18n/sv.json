@@ -2524,6 +2524,7 @@
 		"explore": {
 			"filterLabel": "Typ av quiz",
 			"all": "Alla quiz",
+			"onlyMusic": "Musikquiz",
 			"onlyTrivia": "Frågesport"
 		}
 	},

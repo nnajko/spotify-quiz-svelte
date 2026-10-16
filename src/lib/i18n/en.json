@@ -2524,6 +2524,7 @@
 		"explore": {
 			"filterLabel": "Kind of quiz",
 			"all": "All quizzes",
+			"onlyMusic": "Music quizzes",
 			"onlyTrivia": "Trivia"
 		}
 	},

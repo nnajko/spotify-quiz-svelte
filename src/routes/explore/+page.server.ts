@@ -13,15 +13,16 @@ const LIST_CACHE_MS = 60_000;
 
 /**
  * Server-renders the first page of /explore (or ?page=N) so crawlers and no-JS visitors get real
- * quiz links. Supported params: page, q (search), sort=top_rated, kind=Trivia.
+ * quiz links. Supported params: page, q (search), sort=top_rated, kind=Music|Trivia.
  */
 export const load: PageServerLoad = async ({ url, setHeaders }) => {
 	const pageParam = Number.parseInt(url.searchParams.get('page') ?? '1', 10);
 	const page = Number.isFinite(pageParam) ? Math.min(Math.max(pageParam, 1), MAX_PAGE) : 1;
 	const search = (url.searchParams.get('q') ?? '').trim().slice(0, MAX_SEARCH_LENGTH);
 	const sort: PublicQuizSort = url.searchParams.get('sort') === 'top_rated' ? 'top_rated' : 'latest';
-	// ?kind=Trivia shows only Frågesport (the footer links there); anything else means all kinds.
-	const kind: QuizKind | null = url.searchParams.get('kind') === 'Trivia' ? 'Trivia' : null;
+	// ?kind=Music or ?kind=Trivia (the footer links to Frågesport); anything else means all kinds.
+	const kindParam = url.searchParams.get('kind')?.toLowerCase();
+	const kind: QuizKind | null = kindParam === 'music' ? 'Music' : kindParam === 'trivia' ? 'Trivia' : null;
 
 	const query = new URLSearchParams({ page: String(page), pageSize: String(EXPLORE_PAGE_SIZE) });
 	if (search) query.set('search', search);

@@ -229,9 +229,9 @@
 				</select>
 			</div>
 
-			<!-- Kind: all quizzes or only Frågesport -->
+			<!-- Kind: all quizzes, music quizzes or Frågesport -->
 			<div class="mb-6 flex justify-center gap-2" role="group" aria-label={$t('trivia.explore.filterLabel')}>
-				{#each [{ value: null, label: 'trivia.explore.all' }, { value: 'Trivia' as QuizKind, label: 'trivia.explore.onlyTrivia' }] as option (option.label)}
+				{#each [{ value: null, label: 'trivia.explore.all' }, { value: 'Music' as QuizKind, label: 'trivia.explore.onlyMusic' }, { value: 'Trivia' as QuizKind, label: 'trivia.explore.onlyTrivia' }] as option (option.label)}
 					<Button
 						variant={kind === option.value ? 'default' : 'outline'}
 						size="sm"
