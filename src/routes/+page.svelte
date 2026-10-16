@@ -10,6 +10,7 @@
 	import Footer from '$lib/components/app/Footer.svelte';
 	import DemoQuiz from '$lib/components/app/DemoQuiz.svelte';
 	import LandingIllustration from '$lib/components/app/LandingIllustration.svelte';
+	import DecadeChips from '$lib/components/party/DecadeChips.svelte';
 	import { SEO, JsonLd } from '$lib/components/seo';
 	import { getSeason } from '$lib/seasons';
 	import { parsePlaylistId, isSpotifyOwnedPlaylist } from '$lib/utils/spotify-playlist';
@@ -38,6 +39,8 @@
 	let mode = $state<Mode>('music');
 	let playlistUrl = $state('');
 	let topic = $state('');
+	/** Party tab: the decade to pick songs from, or null for the whole library. */
+	let partyDecade = $state<number | null>(null);
 	let hint = $state<'empty' | 'invalid' | 'spotifyOwned' | 'emptyTopic' | null>(null);
 	const tabRefs: HTMLButtonElement[] = [];
 
@@ -112,6 +115,14 @@
 
 	function submit(event: SubmitEvent) {
 		event.preventDefault();
+		if (mode === 'party') {
+			// Random songs from the library: /party handles signup itself and starts straight away
+			trackFunnel('hero_submit', { mode, has_playlist: false, decade: partyDecade ?? 'all' });
+			const query = new URLSearchParams({ start: '1' });
+			if (partyDecade) query.set('decade', String(partyDecade));
+			void goto(`/party?${query}`);
+			return;
+		}
 		if (mode === 'trivia') {
 			const cleanTopic = topic.trim();
 			trackFunnel('hero_submit', { mode, has_playlist: false });
@@ -139,10 +150,7 @@
 			return;
 		}
 		hint = null;
-		const playlist = encodeURIComponent(playlistUrl.trim());
-		// /party handles signup itself and starts straight away – the choice is already made here
-		if (mode === 'party') void goto(`/party?playlist=${playlist}&start=1`);
-		else void gotoSignedIn(`/quizzes/new?playlist=${playlist}`);
+		void gotoSignedIn(`/quizzes/new?playlist=${encodeURIComponent(playlistUrl.trim())}`);
 	}
 
 	onMount(() => trackFunnel('landing_view', { has_demo: !!data.demo }));
@@ -206,9 +214,9 @@
 							{/each}
 						</div>
 
-						<!-- Both panels share one grid cell: the taller one sets the height, so switching tabs never moves the page -->
+						<!-- All panels share one grid cell: the tallest sets the height, so switching tabs never moves the page -->
 						<div id="hero-panel" role="tabpanel" aria-labelledby="hero-tab-{mode}" class="grid text-left">
-							<div class="col-start-1 row-start-1 {mode === 'trivia' ? 'invisible' : ''}" inert={mode === 'trivia'}>
+							<div class="col-start-1 row-start-1 {mode === 'music' ? '' : 'invisible'}" inert={mode !== 'music'}>
 								<label for="hero-playlist" class="sr-only">{$t('home.hero.inputLabel')}</label>
 								<div class="flex flex-col gap-2 rounded-2xl border bg-background p-2 shadow-lg sm:flex-row">
 									<Input
@@ -225,24 +233,45 @@
 										class="h-12 min-w-0 flex-1 border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
 									/>
 									<Button type="submit" size="lg" class="h-12 gap-2 px-6 text-base">
-										{#if mode === 'party'}
-											<PartyPopper class="h-4 w-4" aria-hidden="true" />
-										{:else}
-											<Sparkles class="h-4 w-4" aria-hidden="true" />
-										{/if}
-										{$t(`home.hero.modes.${mode === 'party' ? 'party' : 'music'}.submit`)}
+										<Sparkles class="h-4 w-4" aria-hidden="true" />
+										{$t('home.hero.modes.music.submit')}
 									</Button>
 								</div>
 								<p
 									id="hero-hint"
-									class="mt-2 min-h-5 text-center text-sm lg:text-left {hint && mode !== 'trivia' ? 'text-destructive' : 'text-muted-foreground'}"
+									class="mt-2 min-h-5 text-center text-sm lg:text-left {hint && mode === 'music' ? 'text-destructive' : 'text-muted-foreground'}"
 									aria-live="polite"
 								>
-									{#if hint && mode !== 'trivia'}
+									{#if hint && mode === 'music'}
 										{$t(`home.hero.hint.${hint}`)}
 									{:else}
-										{$t(`home.hero.modes.${mode === 'party' ? 'party' : 'music'}.note`)}
+										{$t('home.hero.modes.music.note')}
 									{/if}
+								</p>
+								<p class="mt-1 text-center text-sm text-muted-foreground lg:text-left">{$t('home.hero.reassurance')}</p>
+							</div>
+
+							<!-- Party: random songs from the whole library, optionally one decade -->
+							<div class="col-start-1 row-start-1 min-w-0 {mode === 'party' ? '' : 'invisible'}" inert={mode !== 'party'}>
+								<div class="flex flex-col gap-2 rounded-2xl border bg-background p-2 shadow-lg sm:flex-row sm:items-center">
+									<DecadeChips
+										decades={data.partyDecades}
+										value={partyDecade}
+										onchange={(d) => (partyDecade = d)}
+										label={$t('party.library.decadeLabel')}
+										singleRow
+										class="min-w-0 flex-1 items-center px-1 pt-1 sm:h-12 sm:pb-0 sm:pt-0"
+									/>
+									<Button type="submit" size="lg" class="h-12 gap-2 px-6 text-base">
+										<PartyPopper class="h-4 w-4" aria-hidden="true" />
+										{$t('home.hero.modes.party.submit')}
+									</Button>
+								</div>
+								<p class="mt-2 min-h-5 text-center text-sm text-muted-foreground lg:text-left">
+									{$t('home.hero.modes.party.note')} ·
+									<a href="/party" class="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline">
+										{$t('home.hero.modes.party.ownPlaylist')}</a
+									>
 								</p>
 								<p class="mt-1 text-center text-sm text-muted-foreground lg:text-left">{$t('home.hero.reassurance')}</p>
 							</div>

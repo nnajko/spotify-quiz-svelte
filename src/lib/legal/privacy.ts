@@ -34,7 +34,7 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Innehåll du skapar',
-							'Quiz, frågor, svar, titlar och beskrivningar, ämnen du anger för frågesporter, betyg, favoriter och remixar. Partyspel du startar från en spellista sparas som privata quiz med en referens till spellistan, så att du kan köra dem igen. Publicerade quiz visas för alla. Väljer du ett användarnamn får du en publik profilsida som visar ditt namn och dina publicerade quiz.'
+							'Quiz, frågor, svar, titlar och beskrivningar, ämnen du anger för frågesporter, betyg, favoriter och remixar. Partyspel du startar sparas som privata quiz – med en referens till spellistan om du använde en – så att du kan köra dem igen. Publicerade quiz visas för alla. Väljer du ett användarnamn får du en publik profilsida som visar ditt namn och dina publicerade quiz.'
 						],
 						[
 							'Spel och resultat',
@@ -123,7 +123,7 @@ const sv: LegalDocumentContent = {
 			title: '4. AI och automatiserad granskning',
 			blocks: [
 				{
-					p: 'Quizlas använder Google Gemini via ett betalt API för att skriva quizfrågor utifrån låtinformation i spellistan du skickar in, för att skriva frågesporter utifrån ämnet du anger och för att ta reda på när låtar ursprungligen släpptes. Google använder inte data från det betalda API:et för att träna sina modeller. Vi skickar ingen information om dig som person – bara låtinformation, ämnet och de inställningar du valt. Skriv därför inga personuppgifter i ämnet. Partyspel som startas direkt från en spellista använder ingen AI.'
+					p: 'Quizlas använder Google Gemini via ett betalt API för att skriva quizfrågor utifrån låtinformation i spellistan du skickar in, för att skriva frågesporter utifrån ämnet du anger och för att ta reda på när låtar ursprungligen släpptes. Google använder inte data från det betalda API:et för att träna sina modeller. Vi skickar ingen information om dig som person – bara låtinformation, ämnet och de inställningar du valt. Skriv därför inga personuppgifter i ämnet. Partyspel använder ingen AI.'
 				},
 				{
 					p: 'När du skickar in ett quiz för publicering granskas texten automatiskt, dels mot en ordlista, dels av Gemini, för att upptäcka till exempel hat, trakasserier eller sexuellt innehåll. Granskningen kan leda till att quizet publiceras eller att du får tillbaka det med en förklaring så att du kan ändra det. Ett quiz avvisas aldrig slutgiltigt utan att en människa har granskat det, och du kan alltid kontakta oss för att få ett beslut omprövat.'
@@ -311,7 +311,7 @@ const en: LegalDocumentContent = {
 						],
 						[
 							'Content you create',
-							'Quizzes, questions, answers, titles and descriptions, topics you enter for trivia quizzes, ratings, favourites and remixes. Party games you start from a playlist are saved as private quizzes with a reference to the playlist, so you can run them again. Published quizzes are visible to everyone. If you choose a username you get a public profile page showing your name and your published quizzes.'
+							'Quizzes, questions, answers, titles and descriptions, topics you enter for trivia quizzes, ratings, favourites and remixes. Party games you start are saved as private quizzes – with a reference to the playlist if you used one – so you can run them again. Published quizzes are visible to everyone. If you choose a username you get a public profile page showing your name and your published quizzes.'
 						],
 						[
 							'Games and results',
@@ -397,7 +397,7 @@ const en: LegalDocumentContent = {
 			title: '4. AI and automated review',
 			blocks: [
 				{
-					p: 'Quizlas uses Google Gemini through a paid API to write quiz questions from the song information in the playlist you submit, to write trivia quizzes from the topic you enter and to find out when songs were originally released. Google does not use data from the paid API to train its models. We send no information about you as a person – only song information, the topic and the settings you chose. So please do not put personal data in the topic. Party games started straight from a playlist use no AI.'
+					p: 'Quizlas uses Google Gemini through a paid API to write quiz questions from the song information in the playlist you submit, to write trivia quizzes from the topic you enter and to find out when songs were originally released. Google does not use data from the paid API to train its models. We send no information about you as a person – only song information, the topic and the settings you chose. So please do not put personal data in the topic. Party games use no AI.'
 				},
 				{
 					p: 'When you submit a quiz for publication, its text is reviewed automatically, against a word list and by Gemini, to detect for example hate, harassment or sexual content. The review may publish the quiz or return it to you with an explanation so you can change it. A quiz is never finally rejected without a human review, and you can always contact us to have a decision reconsidered.'

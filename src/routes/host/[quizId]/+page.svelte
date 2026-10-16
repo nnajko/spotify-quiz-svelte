@@ -120,7 +120,7 @@
 	/** Coming from "Kör på TV" (?mode=phones): go straight to the join screen. */
 	let autoStarting = $state(false);
 	const hasRecommendation = $derived(groupSize !== null && allHavePhones !== null);
-	const phonesUrl = $derived(`/host/${quizId}?mode=phones${page.url.searchParams.get('play') === 'party' ? '&play=party' : ''}`);
+	const phonesUrl = $derived(`/host/${quizId}?mode=phones`);
 
 	// Single-screen state
 	let singleState = $state<SingleState>('intro');
@@ -169,14 +169,14 @@
 	let remoteDialogOpen = $state(false);
 	let remoteBusy = $state(false);
 
-	// ── Play mode: classic (type answers), party (which song/artist, four options) or trivia ──
-	let playMode = $state<'Classic' | 'Party'>('Classic');
+	// ── Play mode, decided by the quiz: classic (type answers), party (parties: which song/artist,
+	// four options) or trivia ──
 	let partyRound = $state<PartyRound | null>(null);
 	let partyLoading = $state(false);
 	let partyError = $state<string | null>(null);
 	const isTrivia = $derived(quiz?.kind === 'Trivia');
 	const isPartyOnly = $derived(quiz?.isPartyOnly === true);
-	const gameMode = $derived<LiveGameMode>(isTrivia ? 'Trivia' : isPartyOnly || playMode === 'Party' ? 'Party' : 'Classic');
+	const gameMode = $derived<LiveGameMode>(isTrivia ? 'Trivia' : isPartyOnly ? 'Party' : 'Classic');
 	const isMultipleChoice = $derived(gameMode !== 'Classic');
 
 	const flat = $derived.by<FlatQuestion[]>(() => {
@@ -204,11 +204,6 @@
 		);
 	});
 
-	async function setPlayMode(value: 'Classic' | 'Party') {
-		playMode = value;
-		if (value === 'Party' && !partyRound) await loadPartyRound();
-	}
-
 	async function loadPartyRound() {
 		if (!quizId) return;
 		partyLoading = true;
@@ -218,7 +213,6 @@
 			partyRound = result.data;
 		} else {
 			partyError = translateError(result.error);
-			if (!isPartyOnly) playMode = 'Classic';
 		}
 		partyLoading = false;
 	}
@@ -406,10 +400,7 @@
 		const result = await getPublicQuiz(id);
 		if (result.success) {
 			quiz = result.data;
-			if (quiz.isPartyOnly || (quiz.kind !== 'Trivia' && page.url.searchParams.get('play') === 'party')) {
-				playMode = 'Party';
-				await loadPartyRound();
-			}
+			if (quiz.isPartyOnly) await loadPartyRound();
 			teamNames = [1, 2].map((n) => $t('live.host.teamName', { values: { number: n } }));
 			// One hosted session = one analytics row, regardless of participant count.
 			startQuizPlay(id, 'hosted').then((r) => {
@@ -549,7 +540,7 @@
 		if (!quizId) return;
 		isCreating = true;
 		const teams = teamMode ? teamNames.map((n) => n.trim()) : [];
-		const result = await createLiveGame(quizId, teams, { guessYear, speedBonus, doubleFinal }, gameMode === 'Party' ? 'Party' : 'Classic');
+		const result = await createLiveGame(quizId, teams, { guessYear, speedBonus, doubleFinal });
 		if (!result.success) {
 			isCreating = false;
 			const key = `live.errors.${result.error.code.replace('LiveGame.', '').replace(/^./, (c) => c.toLowerCase())}`;
@@ -1602,32 +1593,11 @@
 		<p class="flex items-center justify-center gap-2 rounded-lg bg-muted/50 p-3 text-sm">
 			<Music class="size-4 shrink-0 text-primary" aria-hidden="true" />{$t('mc.host.partyOnlyMode')}
 		</p>
-	{:else}
-		<div class="space-y-2">
-			<p id="host-play-mode" class="font-semibold">{$t('mc.host.playModeQuestion')}</p>
-			<div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="host-play-mode">
-				{#each [
-					{ value: 'Classic' as const, title: 'mc.host.classicTitle', description: 'mc.host.classicDescription' },
-					{ value: 'Party' as const, title: 'mc.host.partyTitle', description: 'mc.host.partyDescription' }
-				] as option (option.value)}
-					<button
-						type="button"
-						role="radio"
-						aria-checked={playMode === option.value}
-						class="flex flex-col items-start gap-1 rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {playMode === option.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}"
-						onclick={() => setPlayMode(option.value)}
-					>
-						<span class="font-semibold">{$t(option.title)}</span>
-						<span class="text-sm text-muted-foreground">{$t(option.description)}</span>
-					</button>
-				{/each}
-			</div>
-			{#if partyLoading}
-				<p class="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 class="size-4 animate-spin" aria-hidden="true" />{$t('mc.host.preparingParty')}</p>
-			{:else if partyError}
-				<p class="text-sm text-destructive" role="alert">{partyError}</p>
-			{/if}
-		</div>
+		{#if partyLoading}
+			<p class="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 class="size-4 animate-spin" aria-hidden="true" />{$t('mc.host.preparingParty')}</p>
+		{:else if partyError}
+			<p class="text-sm text-destructive" role="alert">{partyError}</p>
+		{/if}
 	{/if}
 {/snippet}
 

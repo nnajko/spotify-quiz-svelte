@@ -1,18 +1,13 @@
 import { api } from './client';
 import type { Result } from '$lib/types/api';
-import type { CreatedLiveGame, LiveGameExtras, LiveGameInfo, LiveGameMode } from '$lib/types/live-game';
+import type { CreatedLiveGame, LiveGameExtras, LiveGameInfo } from '$lib/types/live-game';
 
 /**
- * Creates a phone-multiplayer game (requires login). `mode` is Classic or Party for music quizzes;
- * trivia quizzes are always played as trivia and party-only quizzes as party.
+ * Creates a phone-multiplayer game (requires login). The quiz decides how it's played: classic,
+ * party (parties) or trivia.
  */
-export async function createLiveGame(
-	quizId: string,
-	teams: string[],
-	extras?: LiveGameExtras,
-	mode: LiveGameMode = 'Classic'
-): Promise<Result<CreatedLiveGame>> {
-	return api.post<CreatedLiveGame>('/api/live-games', { quizId, teams, ...extras, mode });
+export async function createLiveGame(quizId: string, teams: string[], extras?: LiveGameExtras): Promise<Result<CreatedLiveGame>> {
+	return api.post<CreatedLiveGame>('/api/live-games', { quizId, teams, ...extras });
 }
 
 /** Public lookup used by the join page to validate a code. */

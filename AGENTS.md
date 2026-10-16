@@ -115,7 +115,7 @@ Privacy policy and terms live in `src/lib/legal/` (structured sv/en content rend
 - **Extras** (`extras.*` texts): *Gissa året* only for songs with `song.yearVerified`; speed bonus (phones) and the double-points final come from the server's `LiveGameExtras`/`LiveGamePointsBreakdown`. Solo mirrors the server with `src/lib/utils/solo-scoring.ts` and `year-guess.ts` – change both sides together
 - **Daily** `/daily`: 5 songs per day; shared links `?n=&r=` drive the social preview
 - **Multiple choice** (party and trivia): use `McOptions`/`McCountdown` from `src/lib/components/mc` (theme tokens `mc-a`…`mc-d`, each with a shape). Live games get options from the server (`view.options`, `hostView.options`; the right one only after the reveal) and the host page matches the current question by `hostView.currentQuestionId`, since party rounds skip songs without a clip. Trivia questions carry `wrongAnswers` and `options` (fixed A–D order) on the shared `Question` type; `solo-scoring.ts` counts them as 1 point with no artist part, mirroring the server
-- **Party**: `/party?playlist=` is the contract the landing hero uses; party-only quizzes (`quiz.isPartyOnly`) always play as party and can't be published
+- **Party**: the landing hero's Party tab links to `/party?decade=<1980>&start=1` (library) and `/party` handles `?playlist=` too; party-only quizzes (`quiz.isPartyOnly`) are the only quizzes played as party (the quiz decides the mode – there is no Klassiskt/Party choice) and can't be published
 - The "Open in Spotify" link is hidden until a question is answered
 
 ## Common Pitfalls

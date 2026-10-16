@@ -112,7 +112,7 @@
 					<Play class="mr-2 size-5" aria-hidden="true" />
 					{$t('mc.solo.startParty')}
 				</Button>
-				<Button variant="link" size="sm" href="/host/{quizId}?play=party">
+				<Button variant="link" size="sm" href="/host/{quizId}">
 					<Tv class="mr-1 size-4" aria-hidden="true" />{$t('mc.solo.partyOnTv')}
 				</Button>
 			</Card.Footer>
@@ -171,7 +171,7 @@
 				<Button onclick={start}>
 					<RotateCcw class="mr-2 size-4" aria-hidden="true" />{$t('mc.solo.playAgain')}
 				</Button>
-				<Button variant="outline" href="/host/{quizId}?play=party">
+				<Button variant="outline" href="/host/{quizId}">
 					<Tv class="mr-2 size-4" aria-hidden="true" />{$t('mc.solo.partyOnTv')}
 				</Button>
 				<Button variant="ghost" href="/party">{$t('mc.solo.ownParty')}</Button>

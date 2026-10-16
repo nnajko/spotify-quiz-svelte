@@ -430,6 +430,16 @@ export interface UpdateTriviaQuestionRequest {
 // Party mode
 export type PartyPrompt = 'Title' | 'Artist';
 
+/**
+ * Start a party: from a playlist when `playlistUrl` is set, otherwise random songs from the whole
+ * library, optionally from one decade (e.g. 1980).
+ */
+export interface CreatePartyRequest {
+	playlistUrl?: string;
+	decade?: number | null;
+	length?: 'Short' | 'Medium' | 'Long';
+}
+
 export interface CreatedParty {
 	quizId: string;
 	songCount: number;
@@ -437,7 +447,13 @@ export interface CreatedParty {
 	reused: boolean;
 }
 
-/** A music quiz prepared for solo party play (multiple choice). */
+/** How many library songs a party can pick from: all songs, and the decades with enough songs. */
+export interface PartyDecades {
+	allCount: number;
+	decades: { decade: number; count: number }[];
+}
+
+/** A party prepared for solo replay (multiple choice). */
 export interface PartyRound {
 	quizId: string;
 	title: string;

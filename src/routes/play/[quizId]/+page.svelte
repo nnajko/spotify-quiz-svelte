@@ -112,8 +112,8 @@
 
 		const result = await getPublicQuiz(id);
 		if (result.success) {
-			// Party-only quizzes (started from a playlist) and ?mode=party are played as party rounds.
-			if (result.data.isPartyOnly || (result.data.kind !== 'Trivia' && page.url.searchParams.get('mode') === 'party')) {
+			// Parties are replayed as party rounds; every other quiz is played as it was made.
+			if (result.data.isPartyOnly) {
 				goto(`/play/${id}/party`, { replaceState: true });
 				return;
 			}
@@ -354,9 +354,6 @@
 						<Play class="mr-2 h-5 w-5" />
 						{$t('play.intro.startButton')}
 					</Button>
-					{#if quiz.kind !== 'Trivia'}
-						<Button variant="link" size="sm" href="/play/{quizId}/party">{$t('mc.solo.tryParty')}</Button>
-					{/if}
 				</Card.Footer>
 			</Card.Root>
 		{:else if quiz && gameState === 'section-intro' && currentSection}

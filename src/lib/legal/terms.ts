@@ -30,7 +30,7 @@ const sv: LegalDocumentContent = {
 					ul: [
 						'klistra in en länk till en publik Spotify-spellista och låta AI skriva frågor om låtarna (musikquiz)',
 						'ange ett ämne och låta AI skapa en frågesport med fyra svarsalternativ per fråga',
-						'starta ett partyspel direkt från en spellista, där spelarna gissar låt eller artist bland fyra alternativ',
+						'starta ett partyspel direkt – med slumpade låtar ur vårt låtbibliotek eller från en spellista – där spelarna gissar låt eller artist bland fyra alternativ',
 						'redigera, spara, dela och skicka in dina quiz för publicering',
 						'spela quiz själv, vara värd på en skärm eller låta spelare svara i sina mobiler',
 						'spela dagens utmaning och tävla på topplistor',
@@ -62,14 +62,14 @@ const sv: LegalDocumentContent = {
 			blocks: [
 				{
 					ul: [
-						'Att låta AI skapa ett musikquiz eller en frågesport kostar en kredit. Att spela quiz – själv eller som värd – och att starta ett partyspel från en spellista är gratis. Krediter får du som välkomstbonus när du bekräftar ditt konto, i vissa kampanjer eller genom att köpa dem.',
+						'Att låta AI skapa ett musikquiz eller en frågesport kostar en kredit. Att spela quiz – själv eller som värd – och att starta ett partyspel är gratis. Krediter får du som välkomstbonus när du bekräftar ditt konto, i vissa kampanjer eller genom att köpa dem.',
 						'Priser anges i svenska kronor inklusive eventuell moms. Betalning sker via Stripe. Ändrade priser påverkar inte krediter du redan köpt.',
 						'Köpta krediter levereras till ditt konto direkt efter betalningen. Du får en orderbekräftelse via e-post.',
 						'Krediter gäller i två år från det att du fick dem. Oanvända krediter förfaller därefter.',
 						'Om en quizgenerering misslyckas av tekniska skäl får du tillbaka krediten automatiskt.',
 						'Krediter kan inte överföras till någon annan eller växlas mot pengar, förutom i de fall som anges i dessa villkor eller i lag.',
 						'Vi kan begränsa hur ofta quiz genereras (till exempel högst ett quiz per 30 minuter) och hur många låtar ett quiz kan ha. Användare som köpt krediter kan få skapa större quiz.',
-						'Partyspel kräver ett konto. Vi kan begränsa hur många partyspel du startar (för närvarande högst tio per timme), och spellistan behöver ha tillräckligt många låtar med smakprov (för närvarande minst åtta).'
+						'Partyspel kräver ett konto. Vi kan begränsa hur många partyspel du startar (för närvarande högst tio per timme). Startar du ett partyspel från en spellista behöver den ha tillräckligt många låtar med smakprov (för närvarande minst åtta).'
 					]
 				}
 			]
@@ -102,7 +102,7 @@ const sv: LegalDocumentContent = {
 						'När ett quiz publiceras ger du dessutom andra användare rätt att spela, dela och remixa det inom Quizlas. Remixar visar att de bygger på ditt quiz.',
 						'Ditt användarnamn, eller förnamn och första bokstaven i efternamnet, kan visas på topplistor och på publicerade quiz.',
 						'Du ansvarar för att ditt innehåll inte bryter mot lag eller någon annans rättigheter.',
-						'Partyspel som startas direkt från en spellista är privata och kan inte publiceras.'
+						'Partyspel är privata och kan inte publiceras.'
 					]
 				},
 				{ p: 'Följande är inte tillåtet:' },
@@ -232,7 +232,7 @@ const en: LegalDocumentContent = {
 					ul: [
 						'paste a link to a public Spotify playlist and let AI write questions about the songs (music quiz)',
 						'enter a topic and let AI create a trivia quiz with four answer options per question',
-						'start a party game straight from a playlist, where players guess the song or artist from four options',
+						'start a party game right away – with random songs from our song library or from a playlist – where players guess the song or artist from four options',
 						'edit, save and share your quizzes and submit them for publication',
 						'play quizzes yourself, host them on one screen or let players answer on their phones',
 						'play the daily challenge and compete on leaderboards',
@@ -264,14 +264,14 @@ const en: LegalDocumentContent = {
 			blocks: [
 				{
 					ul: [
-						'Letting AI create a music quiz or a trivia quiz costs one credit. Playing quizzes – on your own or as a host – and starting a party game from a playlist is free. You get credits as a welcome bonus when you confirm your account, in some promotions, or by buying them.',
+						'Letting AI create a music quiz or a trivia quiz costs one credit. Playing quizzes – on your own or as a host – and starting a party game is free. You get credits as a welcome bonus when you confirm your account, in some promotions, or by buying them.',
 						'Prices are in Swedish kronor including any VAT. Payment is handled by Stripe. Price changes do not affect credits you have already bought.',
 						'Purchased credits are delivered to your account immediately after payment. You receive an order confirmation by email.',
 						'Credits are valid for two years from when you received them. Unused credits expire after that.',
 						'If a quiz generation fails for technical reasons, the credit is returned automatically.',
 						'Credits cannot be transferred to anyone else or exchanged for money, except as set out in these terms or required by law.',
 						'We may limit how often quizzes can be generated (for example at most one quiz per 30 minutes) and how many songs a quiz can have. Users who have bought credits may be able to create larger quizzes.',
-						'Party games require an account. We may limit how many party games you start (currently at most ten per hour), and the playlist needs enough songs with previews (currently at least eight).'
+						'Party games require an account. We may limit how many party games you start (currently at most ten per hour). If you start a party game from a playlist, it needs enough songs with previews (currently at least eight).'
 					]
 				}
 			]
@@ -304,7 +304,7 @@ const en: LegalDocumentContent = {
 						'When a quiz is published, you also give other users the right to play, share and remix it within Quizlas. Remixes show that they are based on your quiz.',
 						'Your username, or your first name and the first letter of your last name, may be shown on leaderboards and on published quizzes.',
 						'You are responsible for making sure your content does not break the law or anyone else’s rights.',
-						'Party games started straight from a playlist are private and cannot be published.'
+						'Party games are private and cannot be published.'
 					]
 				},
 				{ p: 'The following is not allowed:' },
