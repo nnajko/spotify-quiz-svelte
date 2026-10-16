@@ -363,7 +363,7 @@
 			"items": [
 				{
 					"question": "What is Quizlas?",
-					"answer": "Quizlas turns Spotify playlists into music quizzes. Paste a public playlist and run a quiz night right away: the quiz shows on the TV, everyone answers on their phone and the fastest right answer scores the most. You can also play ready-made quizzes on your own."
+					"answer": "Quizlas turns Spotify playlists into music quizzes. Paste a public playlist and the AI writes questions about the songs – or start a party right away, where everyone guesses the song or artist from four options. You can also make a trivia quiz about any topic. The quiz shows on the TV and everyone answers on their phone, and you can play ready-made quizzes on your own too."
 				},
 				{
 					"question": "Can I play a music quiz on my own?",
@@ -397,24 +397,44 @@
 		}
 	},
 	"home": {
-		"seoDescription": "Turn your Spotify playlist into a music quiz in seconds. Run a quiz night where everyone answers on their phone and the fastest wins – or play on your own.",
+		"seoDescription": "Turn your Spotify playlist into a music quiz: AI writes the questions, or start a party. Trivia about anything. Everyone answers on their phone.",
 		"hero": {
 			"titleStart": "Turn",
 			"titleHighlight": "your playlist into a music quiz",
-			"subline": "Paste a Spotify playlist and start. Everyone answers on their phone – the fastest right answer wins.",
+			"subline": "The AI writes questions about the songs – or start a party right away, or a trivia quiz about anything. Everyone answers on their phone.",
 			"inputLabel": "Link to a Spotify playlist",
 			"inputPlaceholder": "Paste a Spotify playlist",
-			"submit": "Start quiz",
-			"reassurance": "Free · No app · Everyone answers on their phone",
+			"reassurance": "No app · Everyone answers on their phone",
 			"season": "{name} – see ready-made quizzes",
 			"hint": {
 				"empty": "Paste a playlist link first – it starts with open.spotify.com/playlist/.",
 				"invalid": "That doesn't look like a Spotify playlist. Copy the link via Share → Copy link in Spotify.",
-				"spotifyOwned": "Playlists made by Spotify (e.g. Top 50 and Discover Weekly) can't be used. Save the songs to a playlist of your own and paste that."
+				"spotifyOwned": "Playlists made by Spotify (e.g. Top 50 and Discover Weekly) can't be used. Save the songs to a playlist of your own and paste that.",
+				"emptyTopic": "Enter a topic first – for example Sweden or the 80s."
 			},
 			"altLead": "or",
 			"altPlay": "play a ready-made quiz",
-			"altTrivia": "create a trivia quiz"
+			"modesLabel": "Choose a type of quiz",
+			"modes": {
+				"music": {
+					"tab": "Music quiz",
+					"submit": "Create quiz",
+					"note": "The AI writes questions about the songs · first quiz free"
+				},
+				"party": {
+					"tab": "Party",
+					"submit": "Start party",
+					"note": "Free · multiple choice · starts right away"
+				},
+				"trivia": {
+					"tab": "Trivia",
+					"submit": "Create trivia",
+					"note": "About anything · 4 options · first quiz free"
+				}
+			},
+			"topicLabel": "Trivia topic",
+			"topicPlaceholder": "E.g. Sweden, the 80s or Harry Potter",
+			"examplesLabel": "Example topics"
 		},
 		"demo": {
 			"badge": "Try it now – no account",
@@ -470,23 +490,23 @@
 			"title": "How a music quiz works on Quizlas",
 			"items": [
 				{
-					"title": "Paste the playlist",
-					"description": "Any public Spotify playlist – your own favourites, a party playlist or 80s hits."
+					"title": "Pick a playlist or a topic",
+					"description": "A public Spotify playlist for a music quiz or party – or any topic for trivia."
 				},
 				{
 					"title": "Everyone joins on their phone",
 					"description": "Show the quiz on the TV. Everyone scans the QR code and answers on their phone – no app, no account."
 				},
 				{
-					"title": "Fastest wins",
-					"description": "Guess the song or artist from four answers. Fast right answers score the most, and the leaderboard shows after every question."
+					"title": "Play and see who wins",
+					"description": "Answer on your phone – points are counted automatically and the leaderboard shows after every question."
 				}
 			]
 		},
 		"dashboardDoorsTitle": "What do you want to do?",
 		"illustration": {
 			"hero": "A music quiz on the TV with four answer options, and a phone where a player taps the answer.",
-			"paste": "A pasted Spotify playlist link and the Start quiz button.",
+			"paste": "A pasted Spotify playlist link and the Create quiz button.",
 			"join": "A QR code on the TV and two phones with four answer buttons.",
 			"win": "The leaderboard after a question, with Anna in the lead.",
 			"whichSong": "Which song is this?"
@@ -499,26 +519,6 @@
 			"songs": "{count} songs",
 			"questions": "{count} questions",
 			"trivia": "Trivia"
-		},
-		"ways": {
-			"title": "Three ways to play",
-			"items": [
-				{
-					"title": "Party from your playlist",
-					"body": "Guess the song or the artist – fastest right answer wins. Free.",
-					"link": "Paste a playlist"
-				},
-				{
-					"title": "Music quiz with AI questions",
-					"body": "AI writes questions about the songs in your playlist.",
-					"link": "Create a music quiz"
-				},
-				{
-					"title": "Trivia about anything",
-					"body": "Write a topic – AI makes the questions, four answers each.",
-					"link": "Create a trivia quiz"
-				}
-			]
 		}
 	},
 	"auth": {
@@ -1538,7 +1538,7 @@
 			},
 			"trivia": {
 				"title": "Trivia from a topic",
-				"body": "Want questions about something other than music? Go to Create quiz, choose Trivia and enter a topic – for example Sweden, the 80s, Harry Potter, Sport or Office Christmas quiz. The clearer the topic, the better the questions. The AI writes questions with one correct answer and three wrong options. A trivia quiz costs 1 credit, just like a music quiz, and you choose style and length under Customize.\n\nThe AI should only use well-established facts, but it can still be wrong – it's a good idea to read through the questions before the quiz night. In the editor you can change the question, the correct answer and the wrong options, let the AI rewrite a single question, reorder and delete questions.\n\nThe topic is checked automatically before the quiz is created. If it isn't accepted, it costs no credit. Don't put personal data in the topic."
+				"body": "Want questions about something other than music? Go to Create quiz, choose Trivia and enter a topic – for example Sweden, the 80s, Harry Potter, Sport or Office Christmas quiz. The clearer the topic, the better the questions. The AI writes questions with one correct answer and three wrong options. Trivia is always at nerd level with hard questions, for players who want a challenge. It costs 1 credit, just like a music quiz, and you choose the length under Customize.\n\nThe AI should only use well-established facts, but it can still be wrong – it's a good idea to read through the questions before the quiz night. In the editor you can change the question, the correct answer and the wrong options, let the AI rewrite a single question, reorder and delete questions.\n\nThe topic is checked automatically before the quiz is created. If it isn't accepted, it costs no credit. Don't put personal data in the topic."
 			},
 			"generation": {
 				"title": "While the AI creates the quiz",

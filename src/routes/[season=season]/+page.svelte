@@ -208,10 +208,10 @@
 				<h2 id="other-seasons-title" class="mb-4 text-center text-lg font-semibold">
 					{$t('seasons.common.otherSeasons')}
 				</h2>
-				<ul class="mx-auto grid max-w-4xl gap-3 sm:grid-cols-2 lg:grid-cols-4">
+				<ul class="mx-auto grid max-w-4xl grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
 					{#each otherSeasons as other (other.slug)}
 						{@const days = daysUntilSeason(other, now)}
-						<li>
+						<li class="min-w-0">
 							<a
 								href="/{other.slug}"
 								class="flex items-center gap-3 rounded-xl border bg-card p-3 transition-colors hover:border-primary/50 hover:bg-accent"

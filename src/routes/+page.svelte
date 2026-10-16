@@ -14,30 +14,52 @@
 	import { getSeason } from '$lib/seasons';
 	import { parsePlaylistId, isSpotifyOwnedPlaylist } from '$lib/utils/spotify-playlist';
 	import { coverImage } from '$lib/utils/cover-image';
-	import { ArrowRight, Lightbulb, ListMusic, Music, PartyPopper, Play } from '@lucide/svelte';
+	import { registerUrl } from '$lib/utils/redirect';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { ArrowRight, Lightbulb, ListMusic, Music, PartyPopper, Sparkles } from '@lucide/svelte';
 
 	// Server-loaded: the demo quiz (or null), the running season (or null) and the social-proof totals (or null)
 	let { data } = $props();
 
 	const FAQ_COUNT = 8;
 	const STEPS = ['paste', 'join', 'win'] as const;
-	/** "Tre sätt att spela": each card is one link. Party points back at the hero input. */
-	const WAYS = [
-		{ icon: PartyPopper, href: '#hero-playlist' },
-		{ icon: ListMusic, href: '/quizzes/new' },
-		{ icon: Lightbulb, href: '/quizzes/new?kind=trivia' }
-	] as const;
 
-	function focusHeroInput(event: MouseEvent) {
-		const input = document.getElementById('hero-playlist');
-		if (!input) return;
-		event.preventDefault();
-		input.scrollIntoView({ behavior: 'smooth', block: 'center' });
-		input.focus({ preventScroll: true });
+	/** The three ways to make a quiz, as tabs above the one hero input. Musikquiz is the default. */
+	const MODES = [
+		{ key: 'music', icon: ListMusic },
+		{ key: 'party', icon: PartyPopper },
+		{ key: 'trivia', icon: Lightbulb }
+	] as const;
+	type Mode = (typeof MODES)[number]['key'];
+	const TRIVIA_EXAMPLES = ['sweden', 'eighties', 'harryPotter', 'sport', 'film', 'officeChristmas'] as const;
+	const TOPIC_MIN = 2;
+	const TOPIC_MAX = 200;
+
+	let mode = $state<Mode>('music');
+	let playlistUrl = $state('');
+	let topic = $state('');
+	let hint = $state<'empty' | 'invalid' | 'spotifyOwned' | 'emptyTopic' | null>(null);
+	const tabRefs: HTMLButtonElement[] = [];
+
+	function selectMode(next: Mode, focus = false) {
+		mode = next;
+		hint = null;
+		if (focus) tabRefs[MODES.findIndex((m) => m.key === next)]?.focus();
 	}
 
-	let playlistUrl = $state('');
-	let hint = $state<'empty' | 'invalid' | 'spotifyOwned' | null>(null);
+	/** Arrow keys move between the tabs (automatic activation), as in the ARIA tabs pattern. */
+	function onTabKeydown(event: KeyboardEvent, index: number) {
+		const last = MODES.length - 1;
+		const target =
+			event.key === 'ArrowRight' ? (index === last ? 0 : index + 1)
+			: event.key === 'ArrowLeft' ? (index === 0 ? last : index - 1)
+			: event.key === 'Home' ? 0
+			: event.key === 'End' ? last
+			: null;
+		if (target === null) return;
+		event.preventDefault();
+		selectMode(MODES[target].key, true);
+	}
 
 	const season = $derived(data.activeSeason ? getSeason(data.activeSeason.slug) : null);
 	const numberFormat = $derived(new Intl.NumberFormat($locale === 'en' ? 'en' : 'sv-SE'));
@@ -82,10 +104,28 @@
 		hint = id && isSpotifyOwnedPlaylist(id) ? 'spotifyOwned' : null;
 	}
 
-	function startQuiz(event: SubmitEvent) {
+	/** Creating needs an account: signed-out visitors register first and come back to the same page. */
+	async function gotoSignedIn(path: string) {
+		await auth.whenReady();
+		void goto(auth.isAuthenticated ? path : registerUrl(path));
+	}
+
+	function submit(event: SubmitEvent) {
 		event.preventDefault();
+		if (mode === 'trivia') {
+			const cleanTopic = topic.trim();
+			trackFunnel('hero_submit', { mode, has_playlist: false });
+			if (cleanTopic.length < TOPIC_MIN) {
+				hint = 'emptyTopic';
+				return;
+			}
+			hint = null;
+			void gotoSignedIn(`/quizzes/new?kind=trivia&topic=${encodeURIComponent(cleanTopic.slice(0, TOPIC_MAX))}`);
+			return;
+		}
+
 		const id = parsePlaylistId(playlistUrl);
-		trackFunnel('hero_submit', { has_playlist: !!id });
+		trackFunnel('hero_submit', { mode, has_playlist: !!id });
 		if (!playlistUrl.trim()) {
 			hint = 'empty';
 			return;
@@ -99,7 +139,10 @@
 			return;
 		}
 		hint = null;
-		void goto(`/party?playlist=${encodeURIComponent(playlistUrl.trim())}`);
+		const playlist = encodeURIComponent(playlistUrl.trim());
+		// /party handles signup itself and starts straight away – the choice is already made here
+		if (mode === 'party') void goto(`/party?playlist=${playlist}&start=1`);
+		else void gotoSignedIn(`/quizzes/new?playlist=${playlist}`);
 	}
 
 	onMount(() => trackFunnel('landing_view', { has_demo: !!data.demo }));
@@ -115,8 +158,8 @@
 	<main id="main-content" class="flex-1">
 		<!-- Hero: one thing to do – paste a playlist and start -->
 		<section class="hero-glow container pb-16 pt-10 md:pb-24 md:pt-16">
-			<div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
-				<div class="flex flex-col items-center text-center lg:items-start lg:text-left">
+			<div class="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+				<div class="flex min-w-0 flex-col items-center text-center lg:items-start lg:text-left">
 					{#if season && data.activeSeason}
 						<a
 							href="/{season.slug}"
@@ -134,45 +177,132 @@
 					</h1>
 					<p class="mt-5 max-w-xl text-lg text-muted-foreground md:text-xl">{$t('home.hero.subline')}</p>
 
-					<form class="mt-8 w-full max-w-xl" onsubmit={startQuiz} novalidate>
-						<label for="hero-playlist" class="sr-only">{$t('home.hero.inputLabel')}</label>
-						<div class="flex flex-col gap-2 rounded-2xl border bg-background p-2 shadow-lg sm:flex-row">
-							<Input
-								id="hero-playlist"
-								type="url"
-								inputmode="url"
-								autocomplete="off"
-								spellcheck={false}
-								placeholder={$t('home.hero.inputPlaceholder')}
-								bind:value={playlistUrl}
-								oninput={onPlaylistInput}
-								aria-invalid={hint === 'invalid' || hint === 'empty' ? 'true' : undefined}
-								aria-describedby="hero-hint"
-								class="h-12 flex-1 border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
-							/>
-							<Button type="submit" size="lg" class="h-12 gap-2 px-6 text-base">
-								<Play class="h-4 w-4" aria-hidden="true" />
-								{$t('home.hero.submit')}
-							</Button>
+					<form class="mt-8 w-full max-w-xl" onsubmit={submit} novalidate>
+						<!-- Three ways to make a quiz. Musikquiz is the default; the input below follows the tab. -->
+						<div
+							role="tablist"
+							aria-label={$t('home.hero.modesLabel')}
+							class="mx-auto mb-3 flex w-fit max-w-full overflow-x-auto rounded-xl border bg-muted/60 p-1 [scrollbar-width:none] lg:mx-0"
+						>
+							{#each MODES as m, i (m.key)}
+								<button
+									bind:this={tabRefs[i]}
+									type="button"
+									role="tab"
+									id="hero-tab-{m.key}"
+									aria-selected={mode === m.key}
+									aria-controls="hero-panel"
+									tabindex={mode === m.key ? 0 : -1}
+									onclick={() => selectMode(m.key)}
+									onkeydown={(e) => onTabKeydown(e, i)}
+									class="flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {mode ===
+									m.key
+										? 'bg-background text-foreground shadow-sm'
+										: 'text-muted-foreground hover:text-foreground'}"
+								>
+									<m.icon class="h-4 w-4 max-[379px]:hidden" aria-hidden="true" />
+									{$t(`home.hero.modes.${m.key}.tab`)}
+								</button>
+							{/each}
 						</div>
-						<p id="hero-hint" class="mt-2 min-h-5 text-sm {hint ? 'text-destructive' : 'text-muted-foreground'}" aria-live="polite">
-							{#if hint}
-								{$t(`home.hero.hint.${hint}`)}
-							{:else}
-								{$t('home.hero.reassurance')}
-							{/if}
-						</p>
+
+						<!-- Both panels share one grid cell: the taller one sets the height, so switching tabs never moves the page -->
+						<div id="hero-panel" role="tabpanel" aria-labelledby="hero-tab-{mode}" class="grid text-left">
+							<div class="col-start-1 row-start-1 {mode === 'trivia' ? 'invisible' : ''}" inert={mode === 'trivia'}>
+								<label for="hero-playlist" class="sr-only">{$t('home.hero.inputLabel')}</label>
+								<div class="flex flex-col gap-2 rounded-2xl border bg-background p-2 shadow-lg sm:flex-row">
+									<Input
+										id="hero-playlist"
+										type="url"
+										inputmode="url"
+										autocomplete="off"
+										spellcheck={false}
+										placeholder={$t('home.hero.inputPlaceholder')}
+										bind:value={playlistUrl}
+										oninput={onPlaylistInput}
+										aria-invalid={hint === 'invalid' || hint === 'empty' ? 'true' : undefined}
+										aria-describedby="hero-hint"
+										class="h-12 min-w-0 flex-1 border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
+									/>
+									<Button type="submit" size="lg" class="h-12 gap-2 px-6 text-base">
+										{#if mode === 'party'}
+											<PartyPopper class="h-4 w-4" aria-hidden="true" />
+										{:else}
+											<Sparkles class="h-4 w-4" aria-hidden="true" />
+										{/if}
+										{$t(`home.hero.modes.${mode === 'party' ? 'party' : 'music'}.submit`)}
+									</Button>
+								</div>
+								<p
+									id="hero-hint"
+									class="mt-2 min-h-5 text-center text-sm lg:text-left {hint && mode !== 'trivia' ? 'text-destructive' : 'text-muted-foreground'}"
+									aria-live="polite"
+								>
+									{#if hint && mode !== 'trivia'}
+										{$t(`home.hero.hint.${hint}`)}
+									{:else}
+										{$t(`home.hero.modes.${mode === 'party' ? 'party' : 'music'}.note`)}
+									{/if}
+								</p>
+								<p class="mt-1 text-center text-sm text-muted-foreground lg:text-left">{$t('home.hero.reassurance')}</p>
+							</div>
+
+							<div class="col-start-1 row-start-1 min-w-0 {mode === 'trivia' ? '' : 'invisible'}" inert={mode !== 'trivia'}>
+								<label for="hero-topic" class="sr-only">{$t('home.hero.topicLabel')}</label>
+								<div class="flex flex-col gap-2 rounded-2xl border bg-background p-2 shadow-lg sm:flex-row">
+									<Input
+										id="hero-topic"
+										type="text"
+										autocomplete="off"
+										maxlength={TOPIC_MAX}
+										placeholder={$t('home.hero.topicPlaceholder')}
+										bind:value={topic}
+										oninput={() => (hint = null)}
+										aria-invalid={hint === 'emptyTopic' ? 'true' : undefined}
+										aria-describedby="hero-topic-hint"
+										class="h-12 min-w-0 flex-1 border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
+									/>
+									<Button type="submit" size="lg" class="h-12 gap-2 px-6 text-base">
+										<Lightbulb class="h-4 w-4" aria-hidden="true" />
+										{$t('home.hero.modes.trivia.submit')}
+									</Button>
+								</div>
+								<!-- One scrollable row of examples, so the panel keeps the same height on every screen -->
+								<ul
+									class="mt-2 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] lg:flex-wrap lg:overflow-visible"
+									aria-label={$t('home.hero.examplesLabel')}
+								>
+									{#each TRIVIA_EXAMPLES as example (example)}
+										<li class="shrink-0">
+											<button
+												type="button"
+												class="rounded-full border bg-background px-3 py-1 text-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+												onclick={() => {
+													topic = $t(`trivia.create.examples.${example}`);
+													hint = null;
+													document.getElementById('hero-topic')?.focus();
+												}}
+											>
+												{$t(`trivia.create.examples.${example}`)}
+											</button>
+										</li>
+									{/each}
+								</ul>
+								<p
+									id="hero-topic-hint"
+									class="mt-1 min-h-5 text-center text-sm lg:text-left {hint === 'emptyTopic' ? 'text-destructive' : 'text-muted-foreground'}"
+									aria-live="polite"
+								>
+									{hint === 'emptyTopic' ? $t('home.hero.hint.emptyTopic') : $t('home.hero.modes.trivia.note')}
+								</p>
+							</div>
+						</div>
 					</form>
 
-					<!-- The other ways in, kept quiet so the playlist input stays the main action -->
 					<p class="mt-3 text-sm text-muted-foreground">
 						{$t('home.hero.altLead')}
 						<a href="/explore" class="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline">
 							{$t('home.hero.altPlay')}</a
-						>
-						·
-						<a href="/quizzes/new?kind=trivia" class="font-medium text-foreground underline-offset-4 hover:text-primary hover:underline">
-							{$t('home.hero.altTrivia')}</a
 						>
 					</p>
 				</div>
@@ -188,10 +318,10 @@
 					<h2 id="steps-title" class="mb-12 text-center text-2xl font-bold tracking-tight md:text-3xl">
 						{$t('home.steps.title')}
 					</h2>
-					<ol class="grid gap-12 md:grid-cols-3 md:gap-8">
+					<ol class="grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
 						{#each STEPS as step, i (step)}
-							<li class="flex flex-col items-center gap-5 text-center">
-								<div class="flex h-36 w-full items-center justify-center">
+							<li class="flex min-w-0 flex-col items-center gap-5 text-center">
+								<div class="flex h-36 w-full max-w-full items-center justify-center overflow-x-clip">
 									<LandingIllustration kind={step} class="w-full" />
 								</div>
 								<div>
@@ -231,9 +361,9 @@
 								<ArrowRight class="h-4 w-4" aria-hidden="true" />
 							</a>
 						</div>
-						<ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+						<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
 							{#each data.popular as quiz (quiz.id)}
-								<li>
+								<li class="min-w-0">
 									<a
 										href="/quiz/{quiz.id}"
 										class="group flex items-center gap-3 rounded-xl border bg-card p-2.5 transition-colors hover:border-primary/50 hover:bg-muted/40"
@@ -273,34 +403,6 @@
 				</div>
 			</section>
 		{/if}
-
-		<!-- Three ways to play: each card is one link -->
-		<section class="border-t bg-muted/30" aria-labelledby="ways-title">
-			<div class="container py-14 md:py-20">
-				<div class="mx-auto max-w-5xl">
-					<h2 id="ways-title" class="mb-8 text-center text-2xl font-bold tracking-tight md:text-3xl">{$t('home.ways.title')}</h2>
-					<ul class="grid gap-3 md:grid-cols-3">
-						{#each WAYS as way, i (way.href)}
-							<li>
-								<a
-									href={way.href}
-									onclick={way.href === '#hero-playlist' ? focusHeroInput : undefined}
-									class="group flex h-full flex-col gap-2 rounded-xl border bg-card p-5 transition-colors hover:border-primary/50"
-								>
-									<way.icon class="h-6 w-6 text-primary" aria-hidden="true" />
-									<span class="font-semibold">{$t(`home.ways.items.${i}.title`)}</span>
-									<span class="text-sm text-muted-foreground">{$t(`home.ways.items.${i}.body`)}</span>
-									<span class="mt-auto inline-flex items-center gap-1 pt-2 text-sm font-medium text-primary">
-										{$t(`home.ways.items.${i}.link`)}
-										<ArrowRight class="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-									</span>
-								</a>
-							</li>
-						{/each}
-					</ul>
-				</div>
-			</div>
-		</section>
 
 		<!-- A playable sample, below the fold so it doesn't compete with the hero -->
 		{#if data.demo}

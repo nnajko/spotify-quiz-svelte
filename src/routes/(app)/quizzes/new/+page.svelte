@@ -121,7 +121,8 @@
 	/** One-line summary of the current choices, shown on the closed "Anpassa" disclosure. */
 	const settingsSummary = $derived(
 		[
-			$t(`quizStyle.${styleKey}.name`),
+			// Frågesport is always written in the hardest style
+			$t(`quizStyle.${kind === 'Trivia' ? 'nerdy' : styleKey}.name`),
 			kind === 'Trivia'
 				? $t('mc.questionCount', { values: { count: targetSongs } })
 				: customizing
@@ -239,10 +240,10 @@
 			return;
 		}
 
-		const result = await generateTriviaQuiz({ topic: trimmedTopic, style: quizStyle, length: quizLength, theme: theme?.slug });
+		const result = await generateTriviaQuiz({ topic: trimmedTopic, length: quizLength, theme: theme?.slug });
 		if (result.success) {
 			trackQuizCreate(targetSongs);
-			trackFunnel('trivia_create', { length: quizLength, style: quizStyle });
+			trackFunnel('trivia_create', { length: quizLength });
 			toast.success($t('quizCreate.toast.started'), { description: $t('trivia.create.startedDescription') });
 			credits.fetch();
 			generations.kick();
@@ -547,7 +548,9 @@
 				</Accordion.Trigger>
 				<Accordion.Content>
 					<div class="space-y-6 pb-2 pt-1">
-						<QuizStyleSelector bind:value={quizStyle} />
+						{#if kind === 'Music'}
+							<QuizStyleSelector bind:value={quizStyle} />
+						{/if}
 
 						{#if !customizing || kind === 'Trivia'}
 							<QuizLengthSelector bind:value={quizLength} {maxSongs} onUserChange={() => (lengthChosen = true)} unit={kind === 'Trivia' ? 'questions' : 'songs'} />

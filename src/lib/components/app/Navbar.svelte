@@ -147,7 +147,7 @@
 							</button>
 						{/snippet}
 					</DropdownMenu.Trigger>
-					<DropdownMenu.Content align="start" class="w-52">
+					<DropdownMenu.Content preventScroll={false} align="start" class="w-52">
 						{#each playLinks as link (link.href)}
 							{@render menuLink(link)}
 						{/each}
@@ -201,7 +201,7 @@
 							</Button>
 						{/snippet}
 					</DropdownMenu.Trigger>
-					<DropdownMenu.Content class="w-60" align="end">
+					<DropdownMenu.Content preventScroll={false} class="w-60" align="end">
 						<DropdownMenu.Label class="font-normal">
 							<div class="flex flex-col space-y-1">
 								<p class="text-sm font-medium leading-none">
@@ -250,7 +250,7 @@
 							</Button>
 						{/snippet}
 					</DropdownMenu.Trigger>
-					<DropdownMenu.Content class="w-56" align="end">
+					<DropdownMenu.Content preventScroll={false} class="w-56" align="end">
 						{@render menuLink({ href: '/quizzes/new', labelKey: 'nav.createQuiz', icon: Plus })}
 						{@render menuLink({ href: '/quizzes', labelKey: 'nav.myQuizzes', icon: Trophy })}
 						<DropdownMenu.Separator />
@@ -265,9 +265,9 @@
 			<!-- Logged out: ready-made quizzes and one way in. Everything else lives in the footer. -->
 			<div class="flex flex-1 items-center justify-end gap-1 sm:gap-2">
 				<LanguageSwitcher />
-				<a href="/explore" class="{linkClass(isActive('/explore'))} px-2">
-					<Compass class="hidden h-4 w-4 sm:block" aria-hidden="true" />
-					{$t('nav.explore')}
+				<a href="/explore" class="{linkClass(isActive('/explore'))} px-2 max-[359px]:hidden" aria-label={$t('nav.explore')}>
+					<Compass class="h-4 w-4 min-[380px]:hidden sm:block" aria-hidden="true" />
+					<span class="max-[379px]:sr-only">{$t('nav.explore')}</span>
 				</a>
 				<a
 					href="/login"

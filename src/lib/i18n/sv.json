@@ -363,7 +363,7 @@
 			"items": [
 				{
 					"question": "Vad är Quizlas?",
-					"answer": "Quizlas gör musikquiz av Spotify-spellistor. Klistra in en publik spellista så kan ni köra quizkväll direkt: quizet visas på TV:n, alla svarar i mobilen och den som svarar snabbast rätt får mest poäng. Du kan också spela färdiga quiz själv."
+					"answer": "Quizlas gör musikquiz av Spotify-spellistor. Klistra in en publik spellista så skriver AI:n frågor om låtarna – eller kör party direkt, där alla gissar låten eller artisten bland fyra svar. Du kan också göra en frågesport om vilket ämne som helst. Quizet visas på TV:n och alla svarar i mobilen, och du kan även spela färdiga quiz själv."
 				},
 				{
 					"question": "Kan jag spela musikquiz själv?",
@@ -397,24 +397,44 @@
 		}
 	},
 	"home": {
-		"seoDescription": "Gör ett musikquiz av din Spotify-spellista på sekunder. Kör quizkväll där alla svarar i mobilen och snabbast vinner – eller spela själv. Gratis.",
+		"seoDescription": "Gör ett musikquiz av din Spotify-spellista: AI:n skriver frågorna, eller kör party direkt. Frågesport om vad som helst. Alla svarar i mobilen.",
 		"hero": {
 			"titleStart": "Gör ett musikquiz av",
 			"titleHighlight": "din spellista",
-			"subline": "Klistra in en Spotify-spellista och starta. Alla svarar i mobilen – snabbast rätt svar vinner.",
+			"subline": "AI:n skriver frågor om låtarna – eller kör party direkt, eller en frågesport om vad som helst. Alla svarar i mobilen.",
 			"inputLabel": "Länk till en Spotify-spellista",
 			"inputPlaceholder": "Klistra in en Spotify-spellista",
-			"submit": "Starta quiz",
-			"reassurance": "Gratis · Ingen app · Alla svarar i mobilen",
+			"reassurance": "Ingen app · Alla svarar i mobilen",
 			"season": "{name} – se färdiga quiz",
 			"hint": {
 				"empty": "Klistra in länken till en spellista först – den börjar med open.spotify.com/playlist/.",
 				"invalid": "Det där ser inte ut som en Spotify-spellista. Kopiera länken via Dela → Kopiera länk i Spotify.",
-				"spotifyOwned": "Spellistor som Spotify själva gör (t.ex. Topplistan och Discover Weekly) går inte att använda. Spara låtarna i en egen spellista och klistra in den."
+				"spotifyOwned": "Spellistor som Spotify själva gör (t.ex. Topplistan och Discover Weekly) går inte att använda. Spara låtarna i en egen spellista och klistra in den.",
+				"emptyTopic": "Skriv ett ämne först – till exempel Sverige eller 80-talet."
 			},
 			"altLead": "eller",
 			"altPlay": "spela ett färdigt quiz",
-			"altTrivia": "skapa en frågesport"
+			"modesLabel": "Välj typ av quiz",
+			"modes": {
+				"music": {
+					"tab": "Musikquiz",
+					"submit": "Skapa quiz",
+					"note": "AI:n skriver frågor om låtarna · första quizet gratis"
+				},
+				"party": {
+					"tab": "Party",
+					"submit": "Starta party",
+					"note": "Gratis · flerval · startar direkt"
+				},
+				"trivia": {
+					"tab": "Frågesport",
+					"submit": "Skapa frågesport",
+					"note": "Om vad som helst · 4 svarsalternativ · första quizet gratis"
+				}
+			},
+			"topicLabel": "Ämne för frågesporten",
+			"topicPlaceholder": "T.ex. Sverige, 80-talet eller Harry Potter",
+			"examplesLabel": "Exempel på ämnen"
 		},
 		"demo": {
 			"badge": "Testa direkt – inget konto",
@@ -470,23 +490,23 @@
 			"title": "Så funkar ett musikquiz på Quizlas",
 			"items": [
 				{
-					"title": "Klistra in spellistan",
-					"description": "Vilken publik Spotify-spellista som helst – era egna favoriter, en fest-lista eller 80-talshits."
+					"title": "Välj spellista eller ämne",
+					"description": "En publik Spotify-spellista för musikquiz och party – eller vilket ämne som helst för frågesport."
 				},
 				{
 					"title": "Alla går med i mobilen",
 					"description": "Visa quizet på TV:n. Alla skannar QR-koden och svarar i mobilen – ingen app och inget konto."
 				},
 				{
-					"title": "Snabbast vinner",
-					"description": "Gissa låten eller artisten bland fyra svar. Snabba rätt svar ger mest poäng, och topplistan visas efter varje fråga."
+					"title": "Spela och se vem som vinner",
+					"description": "Svara i mobilen – poängen räknas automatiskt och topplistan visas efter varje fråga."
 				}
 			]
 		},
 		"dashboardDoorsTitle": "Vad vill du göra?",
 		"illustration": {
 			"hero": "Ett musikquiz på TV:n med fyra svarsalternativ, och en mobil där spelaren trycker på svaret.",
-			"paste": "En inklistrad länk till en Spotify-spellista och knappen Starta quiz.",
+			"paste": "En inklistrad länk till en Spotify-spellista och knappen Skapa quiz.",
 			"join": "En QR-kod på TV:n och två mobiler med fyra svarsknappar.",
 			"win": "Topplistan efter en fråga, där Anna leder.",
 			"whichSong": "Vilken låt är det här?"
@@ -499,26 +519,6 @@
 			"songs": "{count} låtar",
 			"questions": "{count} frågor",
 			"trivia": "Frågesport"
-		},
-		"ways": {
-			"title": "Tre sätt att spela",
-			"items": [
-				{
-					"title": "Party från din spellista",
-					"body": "Gissa låten eller artisten – snabbast rätt vinner. Gratis.",
-					"link": "Klistra in en spellista"
-				},
-				{
-					"title": "Musikquiz med AI-frågor",
-					"body": "AI skriver frågor om låtarna i din spellista.",
-					"link": "Skapa musikquiz"
-				},
-				{
-					"title": "Frågesport om vad som helst",
-					"body": "Skriv ett ämne – AI gör frågorna, fyra svar per fråga.",
-					"link": "Skapa frågesport"
-				}
-			]
 		}
 	},
 	"auth": {
@@ -1538,7 +1538,7 @@
 			},
 			"trivia": {
 				"title": "Frågesport från ett ämne",
-				"body": "Vill du ha frågor om något annat än musik? Gå till Skapa quiz, välj Frågesport och skriv ett ämne – till exempel Sverige, 80-talet, Harry Potter, Sport eller Kontorets julquiz. Ju tydligare ämne, desto bättre frågor. AI:n skriver frågor med ett rätt svar och tre felaktiga alternativ. En frågesport kostar 1 kredit, precis som ett musikquiz, och stil och längd väljer du under Anpassa.\n\nAI:n ska bara använda väletablerade fakta, men kan ändå ha fel – läs gärna igenom frågorna före quizkvällen. I redigeraren kan du ändra frågan, det rätta svaret och de felaktiga alternativen, låta AI:n skriva om en enskild fråga, ändra ordning och ta bort frågor.\n\nÄmnet kontrolleras automatiskt innan quizet skapas. Godkänns det inte kostar det ingen kredit. Skriv inga personuppgifter i ämnet."
+				"body": "Vill du ha frågor om något annat än musik? Gå till Skapa quiz, välj Frågesport och skriv ett ämne – till exempel Sverige, 80-talet, Harry Potter, Sport eller Kontorets julquiz. Ju tydligare ämne, desto bättre frågor. AI:n skriver frågor med ett rätt svar och tre felaktiga alternativ. Frågesporten är alltid på nördnivå med svåra frågor, för den som vill bli utmanad. Den kostar 1 kredit, precis som ett musikquiz, och längden väljer du under Anpassa.\n\nAI:n ska bara använda väletablerade fakta, men kan ändå ha fel – läs gärna igenom frågorna före quizkvällen. I redigeraren kan du ändra frågan, det rätta svaret och de felaktiga alternativen, låta AI:n skriva om en enskild fråga, ändra ordning och ta bort frågor.\n\nÄmnet kontrolleras automatiskt innan quizet skapas. Godkänns det inte kostar det ingen kredit. Skriv inga personuppgifter i ämnet."
 			},
 			"generation": {
 				"title": "Medan AI:n skapar quizet",

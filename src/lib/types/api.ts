@@ -236,6 +236,8 @@ export interface Quiz {
 	/** Set only when the owner has a public profile (a username). */
 	ownerUsername?: string | null;
 	ownerDisplayName?: string | null;
+	/** Publicly credited to Quizlas: no owner, or owned by an admin account. */
+	isByQuizlas?: boolean;
 	createdAt?: string | null;
 	updatedAt?: string | null;
 	coverImageUrl?: string | null;
@@ -409,7 +411,6 @@ export interface GenerateQuizResponse {
 
 export interface GenerateTriviaQuizRequest {
 	topic: string;
-	style?: QuizStyle;
 	length?: 'Short' | 'Medium' | 'Long';
 	/** Optional season slug, e.g. "julquiz". */
 	theme?: string;
