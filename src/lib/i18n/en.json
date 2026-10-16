@@ -206,7 +206,6 @@
 			"retry": "Try again"
 		},
 		"host": {
-			"modeTitle": "How do you want to play?",
 			"singleTitle": "One screen",
 			"singleDescription": "Show the questions on one screen. Everyone writes answers on paper.",
 			"phoneTitle": "With phones",
@@ -2626,5 +2625,78 @@
 		"helpApplied": "Done – the settings now match your answers.",
 		"modeTitle": "How are you playing?",
 		"remembered": "Your latest settings are used."
+	},
+	"tv": {
+		"pageTitle": "Show on TV | Quizlas",
+		"title": "Show the quiz here",
+		"instructions": "Open Quizlas on your phone, tap Show on TV and enter the code.",
+		"codeLabel": "The code is {code}",
+		"orScan": "Or scan the QR code with your phone. Open {host}/tv on any screen.",
+		"retry": "Try again",
+		"connecting": "Connecting…",
+		"fullscreen": "Full screen",
+		"connectionLost": "Connection lost – retrying…",
+		"joinQrAlt": "QR code to join the quiz",
+		"pairQrAlt": "QR code to connect this screen to your quiz night",
+		"sound": {
+			"title": "The quiz is now shown here",
+			"body": "Press OK on the remote (or click) so the songs can play on this screen.",
+			"button": "Turn on sound"
+		},
+		"pair": {
+			"pageTitle": "Connect TV | Quizlas",
+			"title": "Connect the TV",
+			"working": "Connecting the TV to your quiz night…",
+			"done": "Done! The TV now shows the quiz.",
+			"noGame": "You have no quiz night running on this device. Start a quiz night, tap Show on TV and enter the code shown on the TV.",
+			"toQuizzes": "Go to My quizzes",
+			"errorHint": "Check the code on the TV and try again – the TV changes its code after 10 minutes."
+		},
+		"dialog": {
+			"title": "Show on TV",
+			"description": "Open {url} on the TV and the quiz is shown there. You control everything from this screen.",
+			"connected": "The TV is connected and showing the quiz.",
+			"disconnected": "The TV is disconnected. The quiz is shown here until it is back.",
+			"step1": "Open {url} in the TV's browser or on a computer connected to the TV.",
+			"step2": "Enter the code shown on the TV – or scan the TV's QR code with your phone.",
+			"codeLabel": "Code from the TV",
+			"replaceLabel": "Switch to another TV – enter its code",
+			"pair": "Connect",
+			"controllerHint": "The TV only shows what everyone may see. Answers, score adjustments and time away are only shown here.",
+			"unpair": "Disconnect the TV",
+			"pairedToast": "The TV now shows the quiz"
+		},
+		"controller": {
+			"label": "Control the quiz",
+			"showingOnTv": "Showing on the TV",
+			"manage": "Manage",
+			"players": "{connected} of {total} players connected",
+			"answerKey": "Answer key (only shown here)",
+			"stage": {
+				"Lobby": "Waiting for players",
+				"Ready": "Ready to start",
+				"Question": "Question is open",
+				"Reveal": "Answer is shown",
+				"Standings": "Standings are shown",
+				"Scoreboard": "Scoreboard is shown",
+				"Decisive": "Tiebreaker",
+				"DecisiveReveal": "Tiebreaker answer",
+				"Finished": "The quiz is over"
+			}
+		},
+		"host": {
+			"showOnTv": "Show on TV",
+			"pairedShort": "TV connected",
+			"pairedTip": "The TV shows the quiz – manage",
+			"disconnected": "TV disconnected"
+		},
+		"errors": {
+			"codeNotFound": "No TV is showing that code. Check the code on the TV.",
+			"codeExpired": "The code has expired. The TV shows a new code – enter that one.",
+			"codeUsed": "The code has already been used. The TV shows a new code if you reload it.",
+			"screenNotFound": "The TV screen is no longer connected. Reload quizlas.se/tv.",
+			"notScreen": "This screen is not a TV screen.",
+			"rateLimited": "Too many attempts. Wait a moment and try again."
+		}
 	}
 }

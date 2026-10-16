@@ -78,13 +78,15 @@
 			{$t('common.skipToContent')}
 		</a>
 	{/if}
-	<!-- The admin backoffice has its own full-height shell -->
-	{#if !page.route.id?.startsWith('/admin')}
+	<!-- The admin backoffice has its own full-height shell; the TV screen shows only the game -->
+	{#if !page.route.id?.startsWith('/admin') && !page.route.id?.startsWith('/tv')}
 		<SiteBanner banner={data.banner} />
 	{/if}
 	<Tooltip.Provider delayDuration={300}>
 		{@render children()}
 	</Tooltip.Provider>
-	<CookieConsent />
+	{#if page.route.id !== '/tv'}
+		<CookieConsent />
+	{/if}
 	<ConfirmDialogHost />
 {/if}

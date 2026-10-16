@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Logo from '$lib/components/brand/Logo.svelte';
 	import { onMount, onDestroy } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -268,11 +269,8 @@
 	<!-- Header -->
 	<header class="border-b">
 		<div class="container flex h-14 items-center">
-			<a href="/" class="flex items-center gap-2">
-				<div class="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-					<Music class="h-4 w-4 text-primary-foreground" />
-				</div>
-				<span class="font-bold">{$t('common.brand')}</span>
+			<a href="/" class="flex items-center" aria-label={$t('common.brand')}>
+				<Logo class="h-8 w-auto" label="" />
 			</a>
 		</div>
 	</header>

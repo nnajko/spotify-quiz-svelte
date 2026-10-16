@@ -1,0 +1,94 @@
+// "Visa på TV" (mirrors backend LiveGameTvView.cs and GameHub.Tv.cs)
+
+import type {
+	LiveGameExtras,
+	LiveGameMode,
+	LiveGamePhase,
+	LiveGamePointsBreakdown,
+	LiveGameTeamScore
+} from './live-game';
+
+/** A pairing code shown on the TV, plus the secret the TV keeps to resume after sleeping. */
+export interface TvScreenInfo {
+	screenId: string;
+	code: string;
+	expiresAt: string;
+	screenKey: string;
+}
+
+/** A resumed TV is either paired (view) or shows a fresh code (pairing). */
+export interface TvResumeResult {
+	view: LiveGameTvView | null;
+	pairing: TvScreenInfo | null;
+}
+
+/** Whether the host's game has a TV, and whether it is connected right now. */
+export interface TvStatus {
+	paired: boolean;
+	connected: boolean;
+}
+
+export interface LiveGameTvPlayer {
+	id: string;
+	nickname: string;
+	team: string | null;
+	score: number;
+	rank: number;
+	previousRank: number | null;
+	lastQuestionPoints: number;
+	connected: boolean;
+	hasAnswered: boolean;
+}
+
+export interface LiveGameTvAnswer {
+	playerId: string;
+	nickname: string;
+	artist: string;
+	answer: string;
+	artistCorrect: boolean;
+	answerCorrect: boolean;
+	year: number | null;
+	choice: number | null;
+	points: number;
+	breakdown: LiveGamePointsBreakdown;
+}
+
+/**
+ * What a paired TV shows. Display-only: no host-only data (time away, keys) and no correct
+ * answers before the current question is revealed.
+ */
+export interface LiveGameTvView {
+	code: string;
+	quizTitle: string;
+	phase: LiveGamePhase;
+	countdownStarted: boolean;
+	currentIndex: number;
+	totalQuestions: number;
+	hasDecisiveQuestion: boolean;
+	teamMode: boolean;
+	extras: LiveGameExtras;
+	mode: LiveGameMode;
+	finalRoundStartIndex: number | null;
+	isFinalRound: boolean;
+	hasYearStep: boolean;
+	currentQuestionId: string | null;
+	sectionTitle: string | null;
+	questionText: string | null;
+	prompt: 'Title' | 'Artist' | null;
+	options: string[] | null;
+	previewUrl: string | null;
+	secondsLeft: number | null;
+	correctOption: number | null;
+	optionCounts: number[] | null;
+	correctArtist: string | null;
+	correctAnswer: string | null;
+	songTitle: string | null;
+	correctYear: number | null;
+	results: LiveGameTvAnswer[];
+	answeredCount: number;
+	players: LiveGameTvPlayer[];
+	teams: LiveGameTeamScore[];
+	decisiveQuestion: string | null;
+	decisiveAnswer: string | null;
+	decisiveAnswers: { nickname: string; answer: string }[];
+}

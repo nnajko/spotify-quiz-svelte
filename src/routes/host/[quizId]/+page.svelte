@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Logo from '$lib/components/brand/Logo.svelte';
 	import { Progress } from '$lib/components/ui/progress';
 	import { Switch } from '$lib/components/ui/switch';
 	import { askConfirm } from '$lib/stores/confirm.svelte';
@@ -36,6 +37,13 @@
 	import HostAudioPlayer from '$lib/components/host/HostAudioPlayer.svelte';
 	import JoinQrCode from '$lib/components/host/JoinQrCode.svelte';
 	import RemoteControlDialog from '$lib/components/host/RemoteControlDialog.svelte';
+	import TvPairDialog from '$lib/components/host/TvPairDialog.svelte';
+	import TvControllerPanel, { type ControllerQuestion } from '$lib/components/host/TvControllerPanel.svelte';
+	import { readActiveHostGame, writeActiveHostGame } from '$lib/live/tv';
+	import type { TvStatus } from '$lib/types/tv';
+	import TvHelpDialog from '$lib/components/host/TvHelpDialog.svelte';
+	import * as Collapsible from '$lib/components/ui/collapsible';
+	import { readHostSetup, writeHostSetup } from '$lib/utils/host-setup';
 	import Podium, { type PodiumEntry } from '$lib/components/live/Podium.svelte';
 	import ShareResultButton from '$lib/components/live/ShareResultButton.svelte';
 	import PointsBreakdown from '$lib/components/live/PointsBreakdown.svelte';
@@ -74,7 +82,10 @@
 		CalendarDays,
 		Flame,
 		EyeOff,
-		Volume2
+		Volume2,
+		ChevronDown,
+		SlidersHorizontal,
+		Tv
 	} from '@lucide/svelte';
 	import { formatAway } from '$lib/live/away-time';
 
@@ -97,8 +108,8 @@
 	let errorCode = $state<string | null>(null);
 	const hostErrorKind = $derived(errorKindFromCode(errorCode ?? 'Quiz.NotFound'));
 
-	// Mode selection (intro)
-	let mode = $state<Mode>('single');
+	// Mode selection (intro). Phones is the default; everything else is under "Fler inställningar".
+	let mode = $state<Mode>('phone');
 	let teamMode = $state(false);
 	let teamNames = $state<string[]>([]);
 	let isCreating = $state(false);
@@ -112,14 +123,17 @@
 	let showFinalIntro = $state(false);
 	let finalIntroSeen = false;
 
-	// Guided setup: two quick questions pick the mode; "Byt läge" shows every option
+	// "Hjälp mig välja" (inside Fler inställningar): two quick questions set the mode and teams
 	type GroupSize = 'small' | 'medium' | 'large';
 	let groupSize = $state<GroupSize | null>(null);
 	let allHavePhones = $state<boolean | null>(null);
-	let showAllOptions = $state(false);
+	let helpApplied = $state(false);
+	let moreSettingsOpen = $state(false);
+	let tvHelpOpen = $state(false);
+	/** True when the host's last setup (from this browser) was applied. */
+	let setupRemembered = $state(false);
 	/** Coming from "Kör på TV" (?mode=phones): go straight to the join screen. */
 	let autoStarting = $state(false);
-	const hasRecommendation = $derived(groupSize !== null && allHavePhones !== null);
 	const phonesUrl = $derived(`/host/${quizId}?mode=phones`);
 
 	// Single-screen state
@@ -166,6 +180,10 @@
 	let remote: RemoteScreen | null = null;
 	let remoteInfo = $state<RemoteSessionInfo | null>(null);
 	let remoteCount = $state(0);
+
+	// "Visa på TV": a paired TV shows the game; this screen then works as the controller
+	let tvDialogOpen = $state(false);
+	let tvStatus = $state<TvStatus>({ paired: false, connected: false });
 	let remoteDialogOpen = $state(false);
 	let remoteBusy = $state(false);
 
@@ -241,6 +259,19 @@
 	);
 	const currentOptions = $derived(mode === 'phone' ? (hostView?.options ?? current?.mc?.options ?? null) : (current?.mc?.options ?? null));
 	const currentPrompt = $derived(mode === 'phone' ? (hostView?.prompt ?? current?.mc?.prompt ?? null) : (current?.mc?.prompt ?? null));
+	const tvActive = $derived(mode === 'phone' && tvStatus.paired && tvStatus.connected);
+	/** The answer key the controller shows the host (the TV only shows it after the reveal). */
+	const controllerQuestion = $derived.by<ControllerQuestion | null>(() => {
+		if (!current) return null;
+		const song = current.question.song;
+		const answer = currentPrompt === 'Title' ? (song?.title ?? null) : currentPrompt === 'Artist' ? (song?.artist ?? null) : current.question.answer;
+		return {
+			text: currentPrompt ? null : current.question.question,
+			answer,
+			artist: currentPrompt ? null : (song?.artist ?? null),
+			songTitle: currentPrompt ? null : (song?.title ?? null)
+		};
+	});
 	const isQuestionStage = $derived(
 		mode === 'phone'
 			? phase === 'Question' || phase === 'Reveal'
@@ -286,6 +317,17 @@
 			diff: best
 		};
 	});
+	/** One line under the mode on the start screen: teams and extras, so defaults are visible without opening the settings. */
+	const setupSummary = $derived.by(() => {
+		const parts: string[] = [];
+		if (mode === 'phone' && teamMode) parts.push($t('hostIntro.teamsSummary', { values: { count: teamNames.length } }));
+		const keys = activeExtraKeys(
+			{ guessYear: guessYear && !isMultipleChoice, speedBonus, doubleFinal },
+			{ phones: mode === 'phone', hasFinal }
+		);
+		parts.push(...keys.map((k) => $t(k)));
+		return parts.join(' · ');
+	});
 	const tonight = $derived.by(() => {
 		const keys = activeExtraKeys(hostView?.extras, { phones: true, hasFinal: hostView?.finalRoundStartIndex != null });
 		return keys.length > 0 ? $t('extras.tonight', { values: { list: keys.map((k) => $t(k)).join(' · ') } }) : null;
@@ -294,6 +336,7 @@
 	onMount(async () => {
 		document.addEventListener('fullscreenchange', onFullscreenChange);
 		await loadQuiz();
+		applySavedSetup();
 		resumable = readHostSession() !== null;
 		if (quiz && page.url.searchParams.get('mode') === 'phones') await startFromPhonesLink();
 	});
@@ -312,12 +355,30 @@
 		autoStarting = false;
 	}
 
-	/** Applies the recommendation from the two setup questions. */
+	/** Applies the answers to the two "Hjälp mig välja" questions. */
 	function applyAnswers() {
-		if (!hasRecommendation) return;
+		if (groupSize === null || allHavePhones === null) return;
 		mode = allHavePhones ? 'phone' : 'single';
 		// Big groups play better in teams
 		teamMode = mode === 'phone' && groupSize === 'large';
+		helpApplied = true;
+	}
+
+	/** Returning hosts start with the setup they used last time in this browser. */
+	function applySavedSetup() {
+		const saved = readHostSetup();
+		if (!saved) return;
+		mode = saved.mode;
+		teamMode = saved.teamMode;
+		if (saved.teamNames.length >= 2) teamNames = saved.teamNames;
+		guessYear = saved.guessYear;
+		speedBonus = saved.speedBonus;
+		doubleFinal = saved.doubleFinal;
+		setupRemembered = true;
+	}
+
+	function rememberSetup() {
+		writeHostSetup({ mode, teamMode, teamNames: teamNames.map((n) => n.trim()).filter(Boolean), guessYear, speedBonus, doubleFinal });
 	}
 
 	onDestroy(() => {
@@ -340,6 +401,11 @@
 	let autoplayKey: string | null = null;
 	$effect(() => {
 		if (mode !== 'phone' || !hostView) return;
+		// A paired TV plays the songs; this screen stays quiet (and takes over if the TV drops)
+		if (tvActive) {
+			untrack(() => hostAudio.stop());
+			return;
+		}
 		const stage = phase;
 		const song = current?.question.song;
 		const key = `${hostView.code}:${hostView.currentQuestionId ?? currentIndex}`;
@@ -421,6 +487,7 @@
 	// ──────────────────────────────────────────────
 
 	function startSingle() {
+		rememberSetup();
 		index = 0;
 		showAnswer = false;
 		if (quizId) trackQuizStart(quizId, 'host');
@@ -483,13 +550,17 @@
 	function readHostSession(): { code: string; hostKey: string } | null {
 		try {
 			const raw = sessionStorage.getItem(hostStorageKey);
-			return raw ? JSON.parse(raw) : null;
+			if (raw) return JSON.parse(raw);
 		} catch {
-			return null;
+			// fall through
 		}
+		// A new tab (e.g. after pairing a TV from its QR code) finds the running game here
+		const active = quizId ? readActiveHostGame(quizId) : null;
+		return active ? { code: active.code, hostKey: active.hostKey } : null;
 	}
 
 	function writeHostSession(value: { code: string; hostKey: string } | null) {
+		if (quizId) writeActiveHostGame(quizId, value);
 		try {
 			if (value) sessionStorage.setItem(hostStorageKey, JSON.stringify(value));
 			else sessionStorage.removeItem(hostStorageKey);
@@ -504,6 +575,9 @@
 		connection.on('HostState', (view: LiveGameHostView) => {
 			hostView = view;
 		});
+		connection.on('TvStatus', (status: TvStatus) => {
+			tvStatus = status;
+		});
 		connection.onreconnecting(() => (connectionLost = true));
 		connection.onreconnected(async () => {
 			const session = readHostSession();
@@ -511,6 +585,7 @@
 				try {
 					hostView = await connection.invoke<LiveGameHostView>('HostConnect', session.code, session.hostKey);
 					connectionLost = false;
+					void refreshTvStatus();
 				} catch {
 					connectionLost = true;
 				}
@@ -529,6 +604,7 @@
 			hostView = await conn.invoke<LiveGameHostView>('HostConnect', code, hostKey);
 			liveCode = code;
 			connectionLost = false;
+			void refreshTvStatus();
 			return true;
 		} catch (err) {
 			toast.error($t(hubErrorKey(err)));
@@ -539,6 +615,7 @@
 	async function createPhoneGame() {
 		if (!quizId) return;
 		isCreating = true;
+		rememberSetup();
 		const teams = teamMode ? teamNames.map((n) => n.trim()) : [];
 		const result = await createLiveGame(quizId, teams, { guessYear, speedBonus, doubleFinal });
 		if (!result.success) {
@@ -568,6 +645,37 @@
 	function startPhoneRound() {
 		hostInvoke('Start');
 		trackFunnel('host_start', { mode: 'phone', play: hostView?.mode ?? gameMode, players: hostView?.players.length ?? 0, teams: hostView?.teamMode ?? false });
+	}
+
+	async function refreshTvStatus() {
+		if (!connection) return;
+		try {
+			tvStatus = await connection.invoke<TvStatus>('HostGetTvStatus');
+		} catch {
+			tvStatus = { paired: false, connected: false };
+		}
+	}
+
+	/** Pairs the TV showing `code`; returns an i18n error key, or null on success. */
+	async function pairTv(code: string): Promise<string | null> {
+		if (!connection) return 'live.errors.connectionFailed';
+		try {
+			tvStatus = await connection.invoke<TvStatus>('HostPairTv', code);
+			toast.success($t('tv.dialog.pairedToast'));
+			tvDialogOpen = false;
+			return null;
+		} catch (err) {
+			return hubErrorKey(err);
+		}
+	}
+
+	async function unpairTv() {
+		if (!connection) return;
+		try {
+			tvStatus = await connection.invoke<TvStatus>('HostUnpairTv');
+		} catch (err) {
+			toast.error($t(hubErrorKey(err)));
+		}
 	}
 
 	async function hostInvoke(method: string, ...args: unknown[]) {
@@ -658,6 +766,7 @@
 				hostInvoke('Next');
 			} else if (
 				!finalIntroSeen &&
+				!tvActive &&
 				(phase === 'Reveal' || phase === 'Scoreboard' || phase === 'Standings') &&
 				hostView?.finalRoundStartIndex != null &&
 				hostView.finalRoundStartIndex === currentIndex + 1
@@ -930,6 +1039,8 @@
 
 <svelte:window onkeydown={handleKeydown} />
 
+<TvHelpDialog bind:open={tvHelpOpen} />
+
 <RemoteControlDialog
 	bind:open={remoteDialogOpen}
 	info={remoteInfo}
@@ -939,6 +1050,8 @@
 	onDisconnect={disconnectRemotes}
 />
 
+<TvPairDialog bind:open={tvDialogOpen} status={tvStatus} onPair={pairTv} onUnpair={unpairTv} />
+
 <svelte:head>
 	<title>{quiz?.title ? $t('host.pageTitle', { values: { title: quiz.title } }) : $t('host.pageTitleLoading')}</title>
 </svelte:head>
@@ -947,11 +1060,8 @@
 	{#if !isHosting}
 		<header class="border-b">
 			<div class="container flex h-14 items-center">
-				<a href="/" class="flex items-center gap-2">
-					<div class="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-						<Music class="h-4 w-4 text-primary-foreground" />
-					</div>
-					<span class="font-bold">{$t('common.brand')}</span>
+				<a href="/" class="flex items-center" aria-label={$t('common.brand')}>
+					<Logo class="h-8 w-auto" label="" />
 				</a>
 			</div>
 		</header>
@@ -1002,156 +1112,29 @@
 						</Badge>
 					</div>
 				</Card.Header>
-				<Card.Content class="space-y-6">
+				<Card.Content class="space-y-5">
 					{@render playModeSettings()}
-					{#if !showAllOptions}
-						<!-- Guided: two questions → one recommended way to play -->
-						<div class="space-y-5">
-							<div class="space-y-2">
-								<p id="host-q-size" class="font-semibold">{$t('flow.host.sizeQuestion')}</p>
-								<ToggleGroup.Root
-									type="single"
-									variant="outline"
-									class="w-full"
-									aria-labelledby="host-q-size"
-									value={groupSize ?? ''}
-									onValueChange={(v) => {
-										if (v) {
-											groupSize = v as GroupSize;
-											applyAnswers();
-										}
-									}}
-								>
-									{#each [['small', 'flow.host.sizeSmall'], ['medium', 'flow.host.sizeMedium'], ['large', 'flow.host.sizeLarge']] as [value, label] (value)}
-										<ToggleGroup.Item {value} class="h-12 flex-1 text-base data-[state=on]:bg-primary/10 aria-pressed:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">{$t(label)}</ToggleGroup.Item>
-									{/each}
-								</ToggleGroup.Root>
-							</div>
-							<div class="space-y-2">
-								<p id="host-q-phones" class="font-semibold">{$t('flow.host.phonesQuestion')}</p>
-								<ToggleGroup.Root
-									type="single"
-									variant="outline"
-									class="w-full"
-									aria-labelledby="host-q-phones"
-									value={allHavePhones === null ? '' : allHavePhones ? 'yes' : 'no'}
-									onValueChange={(v) => {
-										if (v) {
-											allHavePhones = v === 'yes';
-											applyAnswers();
-										}
-									}}
-								>
-									<ToggleGroup.Item value="yes" class="h-12 flex-1 text-base data-[state=on]:bg-primary/10 aria-pressed:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">{$t('flow.host.yes')}</ToggleGroup.Item>
-									<ToggleGroup.Item value="no" class="h-12 flex-1 text-base data-[state=on]:bg-primary/10 aria-pressed:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">{$t('flow.host.no')}</ToggleGroup.Item>
-								</ToggleGroup.Root>
-							</div>
-						</div>
 
-						{#if hasRecommendation}
-							{@const RecIcon = mode === 'phone' ? Smartphone : Monitor}
-							<div class="space-y-3 rounded-xl border-2 border-primary bg-primary/5 p-4" aria-live="polite">
-								<div class="flex items-start gap-3">
-									<RecIcon class="mt-0.5 size-6 shrink-0 text-primary" />
-									<div>
-										<p class="text-xs font-semibold uppercase tracking-wider text-primary">{$t('flow.host.recommendation')}</p>
-										<p class="text-lg font-semibold">{mode === 'phone' ? $t('flow.host.phoneRecTitle') : $t('flow.host.singleRecTitle')}</p>
-										<p class="text-sm text-muted-foreground">{mode === 'phone' ? $t('flow.host.phoneRecBody') : $t('flow.host.singleRecBody')}</p>
-									</div>
-								</div>
-								{#if mode === 'phone'}
-									{@render teamSettings()}
-								{:else if groupSize === 'large'}
-									<p class="flex items-start gap-2 text-sm"><Users class="mt-0.5 size-4 shrink-0 text-primary" />{$t('flow.host.teamsPaper')}</p>
-								{/if}
-								{#if mode === 'single'}
-									<Button variant="outline" size="sm" href="/quizzes/{quizId}/print">
-										<Printer class="mr-2 size-4" />
-										{$t('flow.host.printSheets')}
-									</Button>
-								{:else if !auth.isAuthenticated}
-									<p class="text-sm text-muted-foreground">{$t('live.host.phoneLoginRequired')}</p>
-								{/if}
-							</div>
-							{@render extrasSettings()}
-						{/if}
-					{:else}
-						<fieldset>
-							<legend class="mb-3 font-semibold">{$t('live.host.modeTitle')}</legend>
-							<div class="grid gap-3 sm:grid-cols-2">
-								{#each [
-									{ value: 'single' as Mode, icon: Monitor, title: 'live.host.singleTitle', description: 'live.host.singleDescription' },
-									{ value: 'phone' as Mode, icon: Smartphone, title: 'live.host.phoneTitle', description: 'live.host.phoneDescription' }
-								] as option (option.value)}
-									<button
-										type="button"
-										class="flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {mode === option.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}"
-										aria-pressed={mode === option.value}
-										onclick={() => (mode = option.value)}
-									>
-										<option.icon class="mt-0.5 size-6 shrink-0 text-primary" />
-										<span>
-											<span class="block font-semibold">{$t(option.title)}</span>
-											<span class="block text-sm text-muted-foreground">{$t(option.description)}</span>
-										</span>
-									</button>
-								{/each}
-							</div>
-						</fieldset>
-
-						{#if mode === 'phone'}
-							{#if !auth.isAuthenticated}
-								<div class="flex flex-col items-center gap-3 rounded-lg bg-muted/50 p-4 text-center sm:flex-row sm:justify-between sm:text-left">
-									<p class="text-sm">{$t('live.host.phoneLoginRequired')}</p>
-									<Button href={loginUrl(phonesUrl)} variant="outline">{$t('live.host.login')}</Button>
-								</div>
-							{:else}
-								<div class="rounded-lg bg-muted/50 p-4">
-									{@render teamSettings()}
-								</div>
+					<!-- One screen: how it works, one big Start. Everything else is in "Fler inställningar". -->
+					{@const ModeIcon = mode === 'phone' ? Smartphone : Monitor}
+					<div class="flex items-start gap-3 rounded-xl bg-muted/50 p-4">
+						<ModeIcon class="mt-0.5 size-6 shrink-0 text-primary" aria-hidden="true" />
+						<div class="min-w-0 space-y-1">
+							<p class="font-semibold">{mode === 'phone' ? $t('flow.host.phoneRecTitle') : $t('flow.host.singleRecTitle')}</p>
+							<p class="text-sm text-muted-foreground">{mode === 'phone' ? $t('flow.host.phoneRecBody') : $t('flow.host.singleRecBody')}</p>
+							{#if setupSummary}
+								<p class="text-sm text-muted-foreground">{setupSummary}</p>
 							{/if}
-						{:else}
-							<div class="flex flex-col items-center gap-2 rounded-lg bg-muted/50 p-4 text-center sm:flex-row sm:text-left">
-								<Printer class="size-5 shrink-0 text-primary" />
-								<p class="flex-1 text-sm text-muted-foreground">{$t('print.sheetHint')}</p>
-								<Button variant="outline" size="sm" href="/quizzes/{quizId}/print">{$t('flow.host.printSheets')}</Button>
-							</div>
-						{/if}
-
-						{@render extrasSettings()}
-
-						<Accordion.Root type="single" class="rounded-lg border px-3 text-sm">
-							<Accordion.Item value="shortcuts">
-								<Accordion.Trigger class="items-center gap-2 hover:no-underline">
-									<span class="flex items-center gap-2"><Keyboard class="size-4" />{$t('live.host.shortcutsTitle')}</span>
-								</Accordion.Trigger>
-								<Accordion.Content>
-								<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
-									{#each shortcuts as shortcut (shortcut.keys)}
-										<dt><kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{shortcut.keys}</kbd></dt>
-										<dd class="text-muted-foreground">{$t(shortcut.label)}</dd>
-									{/each}
-								</dl>
-								</Accordion.Content>
-							</Accordion.Item>
-						</Accordion.Root>
-					{/if}
-
-					{#if showAllOptions || (hasRecommendation && mode === 'single')}
-						<div class="flex flex-col items-center gap-2 rounded-lg border border-dashed p-4 text-center sm:flex-row sm:text-left">
-							<Gamepad2 class="size-6 shrink-0 text-primary" />
-							<p class="flex-1 text-sm text-muted-foreground">{$t('remote.intro.hint')}</p>
-							<Button variant="outline" onclick={openRemoteDialog}>
-								{remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
-							</Button>
+							{#if setupRemembered}
+								<p class="text-xs text-muted-foreground">{$t('hostIntro.remembered')}</p>
+							{/if}
 						</div>
-					{/if}
-				</Card.Content>
-				<Card.Footer class="flex flex-col items-center gap-3">
-					{#if showAllOptions || hasRecommendation}
+					</div>
+
+					<div class="flex flex-col items-center gap-3">
 						<div class="flex w-full flex-col justify-center gap-3 sm:flex-row">
 							{#if mode === 'single'}
-								<Button size="lg" class="h-14 px-10 text-lg" onclick={startSingle} disabled={totalQuestions === 0 || partyLoading}>
+								<Button size="lg" class="h-14 px-12 text-lg" onclick={startSingle} disabled={totalQuestions === 0 || partyLoading}>
 									<Play class="mr-2 h-5 w-5" />
 									{$t('flow.host.start')}
 								</Button>
@@ -1161,8 +1144,8 @@
 										{$t('live.host.resume')}
 									</Button>
 								{/if}
-								<Button size="lg" class="h-14 px-10 text-lg" onclick={createPhoneGame} disabled={isCreating || totalQuestions === 0 || partyLoading}>
-									<Smartphone class="mr-2 h-5 w-5" />
+								<Button size="lg" class="h-14 px-12 text-lg" onclick={createPhoneGame} disabled={isCreating || totalQuestions === 0 || partyLoading}>
+									<Play class="mr-2 h-5 w-5" />
 									{isCreating ? $t('live.host.creating') : $t('flow.host.start')}
 								</Button>
 							{:else}
@@ -1171,18 +1154,149 @@
 								</Button>
 							{/if}
 						</div>
-					{/if}
-					<Button variant="link" size="sm" onclick={() => (showAllOptions = !showAllOptions)}>
-						{showAllOptions ? $t('flow.host.helpMeChoose') : $t('flow.host.changeMode')}
-					</Button>
-				</Card.Footer>
+						{#if mode === 'phone' && !auth.isAuthenticated}
+							<p class="text-center text-sm text-muted-foreground">{$t('live.host.phoneLoginRequired')}</p>
+						{/if}
+						<Button variant="link" size="sm" onclick={() => (tvHelpOpen = true)}>
+							<Tv class="mr-1.5 size-4" aria-hidden="true" />
+							{$t('tvHelp.link')}
+						</Button>
+					</div>
+
+					<Collapsible.Root bind:open={moreSettingsOpen} class="rounded-xl border">
+						<Collapsible.Trigger class="flex w-full items-center gap-3 rounded-xl px-4 py-3 text-left hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+							<SlidersHorizontal class="size-5 shrink-0 text-primary" aria-hidden="true" />
+							<span class="min-w-0 flex-1">
+								<span class="block font-semibold">{$t('hostIntro.moreSettings')}</span>
+								<span class="block text-sm text-muted-foreground">{$t('hostIntro.moreSettingsHint')}</span>
+							</span>
+							<ChevronDown class="size-5 shrink-0 text-muted-foreground transition-transform {moreSettingsOpen ? 'rotate-180' : ''}" aria-hidden="true" />
+						</Collapsible.Trigger>
+						<Collapsible.Content>
+							<div class="space-y-5 border-t p-4">
+								<!-- Hjälp mig välja: two questions set the mode and teams -->
+								<div class="space-y-4 rounded-xl bg-muted/40 p-4">
+									<div>
+										<p class="font-semibold">{$t('hostIntro.helpTitle')}</p>
+										<p class="text-sm text-muted-foreground">{$t('hostIntro.helpHint')}</p>
+									</div>
+									<div class="space-y-2">
+										<p id="host-q-size" class="text-sm font-medium">{$t('flow.host.sizeQuestion')}</p>
+										<ToggleGroup.Root
+											type="single"
+											variant="outline"
+											class="w-full"
+											aria-labelledby="host-q-size"
+											value={groupSize ?? ''}
+											onValueChange={(v) => {
+												if (v) {
+													groupSize = v as GroupSize;
+													applyAnswers();
+												}
+											}}
+										>
+											{#each [['small', 'flow.host.sizeSmall'], ['medium', 'flow.host.sizeMedium'], ['large', 'flow.host.sizeLarge']] as [value, label] (value)}
+												<ToggleGroup.Item {value} class="h-10 flex-1 data-[state=on]:bg-primary/10 aria-pressed:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">{$t(label)}</ToggleGroup.Item>
+											{/each}
+										</ToggleGroup.Root>
+									</div>
+									<div class="space-y-2">
+										<p id="host-q-phones" class="text-sm font-medium">{$t('flow.host.phonesQuestion')}</p>
+										<ToggleGroup.Root
+											type="single"
+											variant="outline"
+											class="w-full"
+											aria-labelledby="host-q-phones"
+											value={allHavePhones === null ? '' : allHavePhones ? 'yes' : 'no'}
+											onValueChange={(v) => {
+												if (v) {
+													allHavePhones = v === 'yes';
+													applyAnswers();
+												}
+											}}
+										>
+											<ToggleGroup.Item value="yes" class="h-10 flex-1 data-[state=on]:bg-primary/10 aria-pressed:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">{$t('flow.host.yes')}</ToggleGroup.Item>
+											<ToggleGroup.Item value="no" class="h-10 flex-1 data-[state=on]:bg-primary/10 aria-pressed:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">{$t('flow.host.no')}</ToggleGroup.Item>
+										</ToggleGroup.Root>
+									</div>
+									{#if helpApplied}
+										<p class="text-sm text-primary" aria-live="polite">{$t('hostIntro.helpApplied')}</p>
+									{/if}
+								</div>
+
+								<fieldset>
+									<legend class="mb-3 font-semibold">{$t('hostIntro.modeTitle')}</legend>
+									<div class="grid gap-3 sm:grid-cols-2">
+										{#each [
+											{ value: 'phone' as Mode, icon: Smartphone, title: 'live.host.phoneTitle', description: 'live.host.phoneDescription' },
+											{ value: 'single' as Mode, icon: Monitor, title: 'live.host.singleTitle', description: 'live.host.singleDescription' }
+										] as option (option.value)}
+											<button
+												type="button"
+												class="flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {mode === option.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}"
+												aria-pressed={mode === option.value}
+												onclick={() => (mode = option.value)}
+											>
+												<option.icon class="mt-0.5 size-6 shrink-0 text-primary" />
+												<span>
+													<span class="block font-semibold">{$t(option.title)}</span>
+													<span class="block text-sm text-muted-foreground">{$t(option.description)}</span>
+												</span>
+											</button>
+										{/each}
+									</div>
+								</fieldset>
+
+								{#if mode === 'phone'}
+									<div class="rounded-xl border p-4">
+										{@render teamSettings()}
+									</div>
+								{:else}
+									<p class="flex items-start gap-2 text-sm text-muted-foreground"><Users class="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />{$t('flow.host.teamsPaper')}</p>
+								{/if}
+
+								{@render extrasSettings()}
+
+								<div class="flex flex-col items-center gap-2 rounded-xl border p-4 text-center sm:flex-row sm:text-left">
+									<Printer class="size-5 shrink-0 text-primary" aria-hidden="true" />
+									<p class="flex-1 text-sm text-muted-foreground">{$t('print.sheetHint')}</p>
+									<Button variant="outline" size="sm" href="/quizzes/{quizId}/print">{$t('flow.host.printSheets')}</Button>
+								</div>
+
+								<div class="flex flex-col items-center gap-2 rounded-xl border p-4 text-center sm:flex-row sm:text-left">
+									<Gamepad2 class="size-5 shrink-0 text-primary" aria-hidden="true" />
+									<p class="flex-1 text-sm text-muted-foreground">{$t('remote.intro.hint')}</p>
+									<Button variant="outline" size="sm" onclick={openRemoteDialog}>
+										{remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}
+									</Button>
+								</div>
+
+								<Accordion.Root type="single" class="rounded-xl border px-3 text-sm">
+									<Accordion.Item value="shortcuts" class="border-b-0">
+										<Accordion.Trigger class="items-center gap-2 hover:no-underline">
+											<span class="flex items-center gap-2"><Keyboard class="size-4" />{$t('live.host.shortcutsTitle')}</span>
+										</Accordion.Trigger>
+										<Accordion.Content>
+											<dl class="mt-1 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5">
+												{#each shortcuts as shortcut (shortcut.keys)}
+													<dt><kbd class="rounded border bg-muted px-1.5 py-0.5 font-mono text-xs">{shortcut.keys}</kbd></dt>
+													<dd class="text-muted-foreground">{$t(shortcut.label)}</dd>
+												{/each}
+											</dl>
+										</Accordion.Content>
+									</Accordion.Item>
+								</Accordion.Root>
+							</div>
+						</Collapsible.Content>
+					</Collapsible.Root>
+				</Card.Content>
 			</Card.Root>
 		</main>
 	{:else}
 		<!-- ───────────── Hosting (room-readable) ───────────── -->
 		<div class="flex min-h-dvh flex-col">
 			<div class="flex items-center gap-3 border-b px-4 py-2 md:px-8">
-				<span class="truncate font-semibold">{quiz.title}</span>
+				<span class="min-w-0 flex-1 truncate font-semibold">{quiz.title}</span>
 				{#if mode === 'phone' && liveCode}
 					<Badge variant="secondary" class="shrink-0 gap-1">
 						<Smartphone class="size-3" />
@@ -1195,7 +1309,26 @@
 						{$t('live.host.connectionLost')}
 					</Badge>
 				{/if}
-				<div class="ml-auto flex items-center gap-1">
+				{#if mode === 'phone' && tvStatus.paired && !tvStatus.connected}
+					<Badge variant="destructive" class="shrink-0 gap-1" role="status">
+						<Tv class="size-3" />
+						{$t('tv.host.disconnected')}
+					</Badge>
+				{/if}
+				<div class="ml-auto flex shrink-0 items-center gap-1">
+					{#if mode === 'phone' && hostView}
+						<Tip content={tvStatus.paired ? $t('tv.host.pairedTip') : $t('tv.host.showOnTv')}>
+							<Button
+								variant={tvStatus.paired ? 'secondary' : 'ghost'}
+								size="sm"
+								onclick={() => (tvDialogOpen = true)}
+								aria-label={tvStatus.paired ? $t('tv.host.pairedTip') : $t('tv.host.showOnTv')}
+							>
+								<Tv class="size-4 {tvStatus.paired && tvStatus.connected ? 'text-primary' : ''}" />
+								<span class="hidden md:inline">{tvStatus.paired ? $t('tv.host.pairedShort') : $t('tv.host.showOnTv')}</span>
+							</Button>
+						</Tip>
+					{/if}
 					<Tip content={remoteCount > 0 ? $t('remote.connectedShort') : $t('remote.useButton')}>
 						<Button
 							variant={remoteCount > 0 ? 'secondary' : 'ghost'}
@@ -1218,7 +1351,12 @@
 						</Button>
 					</Tip>
 					{#if mode === 'phone' && phase !== 'Finished'}
-						<Button variant="ghost" size="sm" onclick={endPhoneGame}>{$t('live.host.endGame')}</Button>
+						<Tip content={$t('live.host.endGame')}>
+							<Button variant="ghost" size="sm" onclick={endPhoneGame} aria-label={$t('live.host.endGame')}>
+								<X class="size-5 sm:hidden" aria-hidden="true" />
+								<span class="hidden sm:inline">{$t('live.host.endGame')}</span>
+							</Button>
+						</Tip>
 					{:else}
 						<Tip content={$t('live.host.exit')}>
 							<Button variant="ghost" size="icon" onclick={exitHosting} aria-label={$t('live.host.exit')}>
@@ -1239,15 +1377,33 @@
 
 			<div class="flex flex-1 flex-col gap-6 p-4 md:p-8 {mode === 'phone' && phase !== 'Lobby' && phase !== 'Ready' && phase !== 'Finished' ? 'lg:grid lg:grid-cols-[1fr_22rem]' : ''}">
 				<main id="main-content" class="flex min-w-0 flex-1 flex-col">
-					{#if mode === 'phone' && phase === 'Lobby' && hostView}
+					{#if tvActive && hostView && phase !== 'Finished'}
+						<TvControllerPanel
+							view={hostView}
+							quizTitle={quiz.title}
+							question={controllerQuestion}
+							onNext={next}
+							onPrevious={previous}
+							onReveal={reveal}
+							onStartCountdown={startCountdown}
+							onShowScoreboard={() => hostInvoke('ShowScoreboard')}
+							onOpenTv={() => (tvDialogOpen = true)}
+						/>
+					{:else if mode === 'phone' && phase === 'Lobby' && hostView}
 						<!-- Lobby: join instructions -->
 						<div class="grid flex-1 items-center gap-8 lg:grid-cols-[auto_1fr]">
 							<div class="flex flex-col items-center gap-4 text-center">
 								<JoinQrCode url={joinUrl} class="size-56 md:size-72" />
-								<Button variant="outline" size="sm" onclick={copyJoinLink}>
-									<Copy class="mr-2 size-4" />
-									{$t('live.host.copyLink')}
-								</Button>
+								<div class="flex flex-wrap justify-center gap-2">
+									<Button variant="outline" size="sm" onclick={copyJoinLink}>
+										<Copy class="mr-2 size-4" />
+										{$t('live.host.copyLink')}
+									</Button>
+									<Button variant="outline" size="sm" onclick={() => (tvDialogOpen = true)}>
+										<Tv class="mr-2 size-4" />
+										{$t('tv.host.showOnTv')}
+									</Button>
+								</div>
 							</div>
 							<div class="space-y-6 text-center lg:text-left">
 								<p class="text-[clamp(1.25rem,2.5vw,2rem)] text-muted-foreground">
@@ -1302,6 +1458,10 @@
 										{remoteCount > 0 ? $t('remote.connectedShort') : $t('flow.host.remoteButton')}
 									</Button>
 								</div>
+								<Button variant="link" size="sm" class="px-0" onclick={() => (tvHelpOpen = true)}>
+									<Tv class="mr-1.5 size-4" aria-hidden="true" />
+									{$t('tvHelp.link')}
+								</Button>
 							</div>
 						</div>
 					{:else if mode === 'phone' && phase === 'Ready' && hostView}

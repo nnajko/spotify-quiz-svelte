@@ -136,6 +136,8 @@ The Swedish site is the default; English is available through the language switc
 | `/join`, `/join/[code]` | Join a live game on a phone |
 | `/resultat` | Shared live-game result (`?k=&p=&n=&s=&q=`, numbers only; noindex) with an OG image from `/og?type=game` |
 | `/remote/[token]` | Phone remote control for the host |
+| `/tv` | "Visa på TV": a TV (or any big screen) shows a code, the host pairs it and the TV shows the game |
+| `/tv/pair/[code]` | Opened from the TV's QR code on the host's phone; pairs the TV with the running game |
 | `/daily` | Daily challenge (`?n=&r=` shared result links) |
 | `/[season]` | Seasonal page, e.g. `/julquiz` (server-rendered; the `season` param matcher only accepts the fixed slugs) |
 | `/quick-play` | Guess random songs |
@@ -182,6 +184,7 @@ The Swedish site is the default; English is available through the language switc
 - **End screen**: podium, each player's place and a share link (`/resultat`) on the phones
 - Large text readable across a room, fullscreen, keyboard shortcuts (Space play/pause, R/Enter reveal, ←/→ navigate, S scoreboard, F fullscreen)
 - **Phone remote**: pair your phone with a single-use QR code to control the game; the answer is blurred until tapped
+- **Visa på TV**: open quizlas.se/tv on the TV (no login), enter its code in the host screen or scan its QR code; the TV shows the game and plays the songs (after one press on OK to allow sound), and the host's screen becomes the controller with the answer key, scores and time away
 
 ### Party and Frågesport (multiple choice)
 

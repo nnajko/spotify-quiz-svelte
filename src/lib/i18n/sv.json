@@ -206,7 +206,6 @@
 			"retry": "Försök igen"
 		},
 		"host": {
-			"modeTitle": "Hur vill ni spela?",
 			"singleTitle": "En skärm",
 			"singleDescription": "Visa frågorna på en skärm. Alla skriver svar på papper.",
 			"phoneTitle": "Med mobiler",
@@ -2626,5 +2625,78 @@
 		"helpApplied": "Klart – inställningarna är anpassade efter era svar.",
 		"modeTitle": "Hur spelar ni?",
 		"remembered": "Dina senaste inställningar används."
+	},
+	"tv": {
+		"pageTitle": "Visa på TV | Quizlas",
+		"title": "Visa quizet här",
+		"instructions": "Öppna Quizlas i mobilen och tryck Visa på TV – ange koden.",
+		"codeLabel": "Koden är {code}",
+		"orScan": "Eller skanna QR-koden med mobilen. Öppna {host}/tv på valfri skärm.",
+		"retry": "Försök igen",
+		"connecting": "Ansluter…",
+		"fullscreen": "Helskärm",
+		"connectionLost": "Anslutningen bröts – försöker igen…",
+		"joinQrAlt": "QR-kod för att gå med i quizet",
+		"pairQrAlt": "QR-kod för att koppla den här skärmen till din quizkväll",
+		"sound": {
+			"title": "Nu visas quizet här",
+			"body": "Tryck OK på fjärrkontrollen (eller klicka) så att låtarna kan spelas på den här skärmen.",
+			"button": "Starta ljudet"
+		},
+		"pair": {
+			"pageTitle": "Koppla TV | Quizlas",
+			"title": "Koppla TV:n",
+			"working": "Kopplar TV:n till din quizkväll…",
+			"done": "Klart! TV:n visar nu quizet.",
+			"noGame": "Du har ingen quizkväll igång på den här enheten. Starta en quizkväll, tryck Visa på TV och ange koden som syns på TV:n.",
+			"toQuizzes": "Till Mina quiz",
+			"errorHint": "Kontrollera koden på TV:n och försök igen – TV:n byter kod efter 10 minuter."
+		},
+		"dialog": {
+			"title": "Visa på TV",
+			"description": "Öppna {url} på TV:n så visas quizet där. Du styr allt från den här skärmen.",
+			"connected": "TV:n är ansluten och visar quizet.",
+			"disconnected": "TV:n är frånkopplad. Quizet visas här tills den är tillbaka.",
+			"step1": "Öppna {url} i TV:ns webbläsare eller på en dator som är kopplad till TV:n.",
+			"step2": "Skriv in koden som visas på TV:n – eller skanna TV:ns QR-kod med mobilen.",
+			"codeLabel": "Kod från TV:n",
+			"replaceLabel": "Byt till en annan TV – ange dess kod",
+			"pair": "Koppla",
+			"controllerHint": "TV:n visar bara det alla får se. Svar, poängjustering och tid borta syns bara här.",
+			"unpair": "Koppla från TV:n",
+			"pairedToast": "TV:n visar nu quizet"
+		},
+		"controller": {
+			"label": "Styr quizet",
+			"showingOnTv": "Visas på TV:n",
+			"manage": "Hantera",
+			"players": "{connected} av {total} spelare anslutna",
+			"answerKey": "Facit (syns bara här)",
+			"stage": {
+				"Lobby": "Väntar på spelare",
+				"Ready": "Redo att starta",
+				"Question": "Frågan är öppen",
+				"Reveal": "Svaret visas",
+				"Standings": "Ställningen visas",
+				"Scoreboard": "Poängtavlan visas",
+				"Decisive": "Utslagsfråga",
+				"DecisiveReveal": "Utslagsfrågans svar",
+				"Finished": "Quizet är slut"
+			}
+		},
+		"host": {
+			"showOnTv": "Visa på TV",
+			"pairedShort": "TV ansluten",
+			"pairedTip": "TV:n visar quizet – hantera",
+			"disconnected": "TV frånkopplad"
+		},
+		"errors": {
+			"codeNotFound": "Ingen TV visar den koden. Kontrollera koden på TV:n.",
+			"codeExpired": "Koden har gått ut. TV:n visar en ny kod – ange den.",
+			"codeUsed": "Koden är redan använd. TV:n visar en ny kod om du laddar om den.",
+			"screenNotFound": "TV-skärmen är inte längre ansluten. Ladda om quizlas.se/tv.",
+			"notScreen": "Den här skärmen är inte en TV-skärm.",
+			"rateLimited": "För många försök. Vänta en stund och försök igen."
+		}
 	}
 }
