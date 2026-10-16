@@ -18,7 +18,7 @@
 	import * as RadioGroup from '$lib/components/ui/radio-group';
 	import { Badge } from '$lib/components/ui/badge';
 	import type { CreatePartyRequest, PartyDecades } from '$lib/types/api';
-	import { ChevronDown, ListMusic, Loader2, PartyPopper, Smartphone, Sparkles, Tv } from '@lucide/svelte';
+	import { ChevronDown, ListMusic, Loader2, PartyPopper, SlidersHorizontal, Smartphone, Sparkles, Tv } from '@lucide/svelte';
 
 	type Mode = 'party' | 'ai';
 	type Length = NonNullable<CreatePartyRequest['length']>;
@@ -28,6 +28,8 @@
 	let decades = $state<PartyDecades | null>(null);
 	let decade = $state<number | null>(null);
 	let length = $state<Length>('Medium');
+	/** Length is a default (Mellan) behind "Anpassa"; only the decade is chosen up front. */
+	let showCustomize = $state(false);
 
 	// Own playlist (secondary): paste a link, then choose party or AI questions
 	let showPlaylist = $state(false);
@@ -178,23 +180,39 @@
 						<p id="party-decade-label" class="text-base font-semibold">{$t('party.library.decadeLabel')}</p>
 						<DecadeChips {decades} value={decade} onchange={(d) => (decade = d)} label={$t('party.library.decadeLabel')} />
 					</div>
-					<div class="space-y-2">
-						<p id="party-length-label" class="text-base font-semibold">{$t('party.library.lengthLabel')}</p>
-						<div class="grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby="party-length-label">
-							{#each LENGTHS as option (option)}
-								<button
-									type="button"
-									role="radio"
-									aria-checked={length === option}
-									onclick={() => (length = option)}
-									class="rounded-lg border-2 px-2 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {length === option
-										? 'border-primary bg-primary/5 font-semibold'
-										: 'border-border hover:border-primary/50'}"
-								>
-									{$t(`party.library.length.${option}`)}
-								</button>
-							{/each}
-						</div>
+					<div class="rounded-lg border">
+						<button
+							type="button"
+							class="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							aria-expanded={showCustomize}
+							aria-controls="party-customize-panel"
+							onclick={() => (showCustomize = !showCustomize)}
+						>
+							<SlidersHorizontal class="size-4 shrink-0 text-primary" aria-hidden="true" />
+							<span class="font-medium">{$t('party.library.customize')}</span>
+							<span class="min-w-0 flex-1 truncate text-muted-foreground">{$t(`party.library.length.${length}`)}</span>
+							<ChevronDown class="size-4 shrink-0 text-muted-foreground transition-transform {showCustomize ? 'rotate-180' : ''}" aria-hidden="true" />
+						</button>
+						{#if showCustomize}
+							<div id="party-customize-panel" class="space-y-2 border-t p-3">
+								<p id="party-length-label" class="text-sm font-semibold">{$t('party.library.lengthLabel')}</p>
+								<div class="grid grid-cols-3 gap-2" role="radiogroup" aria-labelledby="party-length-label">
+									{#each LENGTHS as option (option)}
+										<button
+											type="button"
+											role="radio"
+											aria-checked={length === option}
+											onclick={() => (length = option)}
+											class="rounded-lg border-2 px-2 py-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {length === option
+												? 'border-primary bg-primary/5 font-semibold'
+												: 'border-border hover:border-primary/50'}"
+										>
+											{$t(`party.library.length.${option}`)}
+										</button>
+									{/each}
+								</div>
+							</div>
+						{/if}
 					</div>
 					<Button type="submit" size="lg" class="h-12 w-full text-base">
 						<PartyPopper class="mr-2 size-5" aria-hidden="true" />{$t('party.library.start')}

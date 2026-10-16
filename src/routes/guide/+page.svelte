@@ -20,7 +20,8 @@
 		Building2,
 		Lightbulb,
 		PartyPopper,
-		TreePine
+		TreePine,
+		Tv
 	} from '@lucide/svelte';
 	import GuideIllustration, { type GuideIllustrationKind } from './GuideIllustration.svelte';
 
@@ -42,6 +43,7 @@
 		{ id: 'leaderboards', icon: Trophy, key: 'leaderboards', illustrations: ['leaderboard'] },
 		{ id: 'daily', icon: CalendarDays, key: 'daily', illustrations: ['daily'] },
 		{ id: 'host', icon: Monitor, key: 'host', illustrations: ['host', 'ready'] },
+		{ id: 'tv', icon: Tv, key: 'tv' },
 		{ id: 'phone-game', icon: Gamepad2, key: 'phoneGame', illustrations: ['phone', 'standings'] },
 		{ id: 'remote', icon: Smartphone, key: 'remote', illustrations: ['remote'] },
 		{ id: 'share', icon: Share2, key: 'share' },

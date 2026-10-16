@@ -32,7 +32,9 @@
 		Music,
 		BarChart3,
 		Tv,
-		Ellipsis
+		Ellipsis,
+		PartyPopper,
+		X
 	} from '@lucide/svelte';
 
 	let quizzes = $state<Quiz[]>([]);
@@ -42,8 +44,13 @@
 	let shareDialogOpen = $state(false);
 	let quizToShare = $state<Quiz | null>(null);
 
+	// Parties are throwaway games (deleted after 30 days): they get their own small list below
+	// instead of crowding the quizzes the user made.
+	const ownQuizzes = $derived(quizzes.filter((quiz) => !quiz.isPartyOnly));
+	const recentParties = $derived(quizzes.filter((quiz) => quiz.isPartyOnly).slice(0, 5));
+
 	const filteredQuizzes = $derived(
-		quizzes.filter(
+		ownQuizzes.filter(
 			(quiz) =>
 				quiz.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
 				quiz.description.toLowerCase().includes(searchQuery.toLowerCase())
@@ -225,7 +232,7 @@
 				</Card.Root>
 			{/each}
 		</div>
-	{:else if quizzes.length === 0}
+	{:else if ownQuizzes.length === 0}
 		<Card.Root>
 			<Card.Content class="flex flex-col items-center justify-center py-16">
 				<div class="flex h-16 w-16 items-center justify-center rounded-full bg-muted mb-4">
@@ -358,8 +365,46 @@
 			{/each}
 		</div>
 		<p class="mt-4 text-sm text-muted-foreground">
-			{$t('quizzes.count', { values: { current: filteredQuizzes.length, total: quizzes.length } })}
+			{$t('quizzes.count', { values: { current: filteredQuizzes.length, total: ownQuizzes.length } })}
 		</p>
+	{/if}
+
+	{#if !isLoading && recentParties.length > 0}
+		<section class="mt-10" aria-labelledby="recent-parties-title">
+			<div class="mb-3 flex flex-wrap items-end justify-between gap-2">
+				<div>
+					<h2 id="recent-parties-title" class="flex items-center gap-2 text-lg font-semibold">
+						<PartyPopper class="size-5 text-primary" aria-hidden="true" />{$t('quizzes.parties.title')}
+					</h2>
+					<p class="text-sm text-muted-foreground">{$t('quizzes.parties.description')}</p>
+				</div>
+				<Button variant="link" size="sm" class="px-0" href="/party">{$t('quizzes.parties.newParty')}</Button>
+			</div>
+			<ul class="divide-y rounded-xl border">
+				{#each recentParties as party (party.id)}
+					<li class="flex items-center gap-3 px-3 py-2.5">
+						<div class="min-w-0 flex-1">
+							<p class="truncate font-medium">{party.title}</p>
+							<p class="truncate text-sm text-muted-foreground">
+								{[$t('ux.quizPage.songs', { values: { count: getTotalQuestions(party) } }), party.createdAt ? new Date(party.createdAt).toLocaleDateString($locale ?? 'sv') : null].filter(Boolean).join(' · ')}
+							</p>
+						</div>
+						<Button size="sm" variant="outline" class="shrink-0 gap-1.5" href={`/host/${party.id}?mode=phones`}>
+							<Play class="h-4 w-4" aria-hidden="true" />{$t('quizzes.parties.playAgain')}
+						</Button>
+						<Button
+							size="icon"
+							variant="ghost"
+							class="size-8 shrink-0"
+							aria-label={$t('quizzes.parties.remove', { values: { title: party.title } })}
+							onclick={() => remove(party)}
+						>
+							<X class="h-4 w-4" aria-hidden="true" />
+						</Button>
+					</li>
+				{/each}
+			</ul>
+		</section>
 	{/if}
 </div>
 

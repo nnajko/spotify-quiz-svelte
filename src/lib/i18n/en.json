@@ -711,6 +711,13 @@
 			"more": "More options",
 			"edit": "Edit questions",
 			"publicPage": "View quiz page"
+		},
+		"parties": {
+			"title": "Recent parties",
+			"description": "Party games are kept for 30 days so you can play again.",
+			"playAgain": "Play again",
+			"newParty": "Start a new party",
+			"remove": "Remove {title}"
 		}
 	},
 	"quizCreate": {
@@ -1269,7 +1276,10 @@
 		"points": "Points",
 		"song": "Song",
 		"decisive": "Tiebreaker",
-		"scriptConfidential": "Contains all answers – don't show it to the teams."
+		"scriptConfidential": "Contains all answers – don't show it to the teams.",
+		"mcSheetHint": "Print one answer sheet per team. The quiz master reads the questions and the teams circle the right letter.",
+		"circleHint": "Circle one letter per question. Right answers score points.",
+		"correctAnswer": "Correct answer"
 	},
 	"multiPlaylist": {
 		"addPlaylist": "Add another playlist",
@@ -1531,7 +1541,7 @@
 			},
 			"party": {
 				"title": "Party mode – start right away",
-				"body": "The fastest way to a quiz night: choose Party on the home page or Start a party, pick a decade and a length if you like, and press Start party. The songs are picked at random from our song library, so every party is new. No AI is needed, so the game is ready in seconds, and it's free – you only need an account.\n\nWould you rather play your own songs? Choose Use your own playlist and paste the link to a public Spotify playlist. It needs at least eight songs with previews, and starting the same playlist again within a day reuses the same game.\n\nFor each song a preview plays on the TV, and the question is either “Which song?” or “Which artist?”. Everyone picks from four options on their phone – the wrong options are other songs from the same party, preferably from the same era. The fastest correct answer scores the most, and the last round gives double points.\n\nYou can start at most ten party games per hour. Party games are private and cannot be published."
+				"body": "The fastest way to a quiz night: choose Party on the home page or Start a party, pick a decade if you like and press Start party (change the length under Customise). The songs are picked at random from our song library, so every party is new. No AI is needed, so the game is ready in seconds, and it's free – you only need an account.\n\nWould you rather play your own songs? Choose Use your own playlist and paste the link to a public Spotify playlist. It needs at least eight songs with previews, and starting the same playlist again within a day reuses the same game.\n\nFor each song a preview plays on the TV, and the question is either “Which song?” or “Which artist?”. Everyone picks from four options on their phone – the wrong options are other songs from the same party, preferably from the same era. The fastest correct answer scores the most, and the last round gives double points.\n\nYou can start at most ten party games per hour. Party games are private, cannot be published and are kept for 30 days – find them under My quizzes → Recent parties."
 			},
 			"create": {
 				"title": "Create a music quiz with AI questions",
@@ -1559,7 +1569,11 @@
 			},
 			"host": {
 				"title": "Run a quiz night on the TV",
-				"body": "Choose Run a quiz night on a quiz and show the page on a TV or projector. Answer two quick questions – how many you are and whether everyone has a phone – and Quizlas suggests a setup: everyone answers on their phone, or one shared screen where you reveal the answers. Under Change mode you see all the options.\n\nIf you are many you can play in teams: turn on Play in teams and type the team names right there (2–8 teams). Under Extra fun you choose Guess the year, Speed bonus and Double points in the final – everything is on from the start.\n\nWhen everyone has joined, press Start. A Ready screen shows the quiz name, how many are playing and tonight's rules. Press Start the first question and the TV counts down 3-2-1 before the first question opens.\n\nOn a shared screen you control the quiz with the keyboard: space plays and pauses the song, R or Enter reveals the answer, the arrows go forward and back, S shows the scoreboard and F toggles fullscreen. If your guests prefer pen and paper, there are answer sheets for the teams and a host script with all questions and answers under Print."
+				"body": "Choose Run a quiz night on a quiz and show the page on a TV or projector. Everything is set up already: everyone answers on their phone and Extra fun is on – just press Start. Quizlas remembers your latest choices for next time.\n\nTo change something, open More settings. There you choose teams (turn on Play in teams and type the team names, 2–8 teams), Guess the year, Speed bonus and Double points in the final, or one shared screen where guests answer on paper. Under Help me choose you answer two questions – how many you are and whether everyone has a phone – and the rest is set up for you.\n\nWhen everyone has joined, press Start. A Ready screen shows the quiz name, how many are playing and tonight's rules. Press Start the first question and the TV counts down 3-2-1 before the first question opens.\n\nOn a shared screen you control everything with the keyboard: space plays and pauses the song, R or Enter shows the answer, the arrows go forward and back, S shows the scoreboard and F toggles fullscreen. If guests prefer paper, Print has answer sheets for the teams and a host script with all questions and answers – for trivia and party with the options A–D to circle."
+			},
+			"tv": {
+				"title": "Show the quiz on the TV",
+				"body": "The easiest way is to open quizlas.se/tv in the TV's browser – or on a computer connected to the TV. A code appears on the TV. As the host, tap Show on TV and enter the code, and the TV shows the quiz while you control everything from your phone.\n\nYou can also cast a Chrome tab to a Chromecast or Google TV (Chrome's menu → Cast…), use AirPlay from a Mac, iPhone or iPad to an Apple TV, or connect a computer with an HDMI cable – the most reliable way. Press F for fullscreen.\n\nThe sound comes from the screen showing the quiz. No sound? Check the TV volume. The same tips are under How do I show it on the TV? when you start a quiz night."
 			},
 			"phoneGame": {
 				"title": "Everyone answers on their phone",
@@ -1985,7 +1999,6 @@
 			"phonesQuestion": "Does everyone have a phone?",
 			"yes": "Yes",
 			"no": "No",
-			"recommendation": "We suggest",
 			"phoneRecTitle": "Everyone answers on their phone",
 			"phoneRecBody": "Show the quiz on the TV. Everyone joins with a QR code, answers on their phone and scores are counted automatically.",
 			"singleRecTitle": "One screen, answers on paper",
@@ -1994,8 +2007,6 @@
 			"printSheets": "Print answer sheets",
 			"start": "Start",
 			"loginAndStart": "Log in and start",
-			"changeMode": "Change mode",
-			"helpMeChoose": "Help me choose",
 			"remoteTitle": "Control from your phone",
 			"remoteBody": "Optional: play the song, reveal the answer and move on from your phone while the TV shows the quiz.",
 			"remoteButton": "Connect phone"
@@ -2489,6 +2500,7 @@
 			"decadeLabel": "Pick a decade",
 			"all": "All",
 			"decade": "{decade}s",
+			"customize": "Customise",
 			"lengthLabel": "Length (songs)",
 			"length": {
 				"Short": "Short · 10",
@@ -2566,5 +2578,53 @@
 			"timeUp": "Time's up",
 			"noAnswerPoints": "No answer – 0 points"
 		}
+	},
+	"tvHelp": {
+		"link": "How do I show it on the TV?",
+		"title": "Show the quiz on the TV",
+		"description": "Pick what suits you – the easiest way comes first.",
+		"easiest": "Easiest",
+		"fitsDevice": "Fits your device",
+		"soundTip": "The sound comes from the screen showing the quiz. No sound? Check the TV volume, or use an HDMI cable.",
+		"methods": {
+			"code": {
+				"title": "With a code",
+				"needs": "Smart TV or a computer connected to the TV",
+				"step1": "Open quizlas.se/tv in the TV’s browser (or on a computer connected to the TV).",
+				"step2": "A code appears on the TV. Tap Show on TV here and enter the code – or scan the QR code on the TV.",
+				"step3": "Done! The TV shows the quiz and you control everything from your phone."
+			},
+			"cast": {
+				"title": "Cast from Chrome",
+				"needs": "Chromecast or Google TV",
+				"step1": "Open the quiz in Chrome on your computer.",
+				"step2": "Open Chrome’s menu (⋮) and choose Cast…",
+				"step3": "Choose the TV and Cast tab. Press F for fullscreen."
+			},
+			"airplay": {
+				"title": "AirPlay",
+				"needs": "Mac, iPhone or iPad and an Apple TV or AirPlay TV",
+				"step1": "Make sure the device and the TV are on the same Wi-Fi.",
+				"step2": "Mac: click Screen Mirroring in the menu bar. iPhone/iPad: open Control Centre and choose Screen Mirroring.",
+				"step3": "Choose the TV and open the quiz in fullscreen."
+			},
+			"hdmi": {
+				"title": "HDMI cable",
+				"needs": "A computer and an HDMI cable",
+				"step1": "Connect the computer to the TV with an HDMI cable.",
+				"step2": "Choose the right input on the TV (HDMI 1, HDMI 2 …).",
+				"step3": "Open the quiz and press F for fullscreen. The most reliable way."
+			}
+		}
+	},
+	"hostIntro": {
+		"moreSettings": "More settings",
+		"moreSettingsHint": "Teams, extra fun, mode, printing and shortcuts",
+		"teamsSummary": "{count} teams",
+		"helpTitle": "Help me choose",
+		"helpHint": "Answer two questions and we’ll set up the rest.",
+		"helpApplied": "Done – the settings now match your answers.",
+		"modeTitle": "How are you playing?",
+		"remembered": "Your latest settings are used."
 	}
 }

@@ -31,7 +31,8 @@
 		credits.fetch();
 		getQuizzes().then((r) => {
 			// On failure just leave the list out rather than pushing the first-quiz card.
-			if (r.success) quizzes = r.data;
+			// Parties are throwaway games; they're listed under Mina quiz → Senaste partyn.
+			if (r.success) quizzes = r.data.filter((q) => !q.isPartyOnly);
 			else quizzesFailed = true;
 		});
 		const result = await getMyUsername();

@@ -34,7 +34,7 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Innehåll du skapar',
-							'Quiz, frågor, svar, titlar och beskrivningar, ämnen du anger för frågesporter, betyg, favoriter och remixar. Partyspel du startar sparas som privata quiz – med en referens till spellistan om du använde en – så att du kan köra dem igen. Publicerade quiz visas för alla. Väljer du ett användarnamn får du en publik profilsida som visar ditt namn och dina publicerade quiz.'
+							'Quiz, frågor, svar, titlar och beskrivningar, ämnen du anger för frågesporter, betyg, favoriter och remixar. Partyspel du startar sparas i 30 dagar som privata quiz – med en referens till spellistan om du använde en – så att du kan köra dem igen. Publicerade quiz visas för alla. Väljer du ett användarnamn får du en publik profilsida som visar ditt namn och dina publicerade quiz.'
 						],
 						[
 							'Spel och resultat',
@@ -191,8 +191,9 @@ const sv: LegalDocumentContent = {
 						['Konto', 'Så länge du har ditt konto. Konton som aldrig bekräftas raderas automatiskt efter 90 dagar.'],
 						[
 							'När du raderar ditt konto',
-							'Kontouppgifter, krediter och inloggningar raderas direkt. Quiz du har skapat finns kvar utan koppling till dig. Vill du att de också tas bort, radera dem innan du tar bort kontot eller kontakta oss.'
+							'Kontouppgifter, krediter, inloggningar och dina partyspel raderas direkt. Quiz du har skapat finns kvar utan koppling till dig. Vill du att de också tas bort, radera dem innan du tar bort kontot eller kontakta oss.'
 						],
+						['Partyspel', 'Raderas automatiskt 30 dagar efter att de startades, och direkt om du raderar ditt konto.'],
 						['Köp', 'Sju år efter utgången av det kalenderår köpet gjordes, enligt bokföringslagen.'],
 						['Kontaktmeddelanden', '12 månader. IP-adressen tas bort efter 30 dagar.'],
 						['Rapporter', '12 månader efter att de hanterats. Ohanterade rapporter sparas tills de hanteras.'],
@@ -213,7 +214,7 @@ const sv: LegalDocumentContent = {
 					dl: [
 						[
 							'Nödvändigt (alltid)',
-							'Inloggning (inloggningsnycklar sparas i webbläsarens lokala lagring och gäller i upp till sju dagar), språk, ljust/mörkt läge, ditt val om cookies, ditt anonyma ID för dagens utmaning, pågående spel (så att du kan återansluta till ett live-spel eller fortsätta ett quiz), om du har stängt en informationsbanner, visningsval (till exempel om ”tid borta” visas på värdskärmen) och – tills du har bekräftat ditt konto – den e-postadress du registrerade dig med, så att vi kan fylla i den när du loggar in. Under registreringen sparas också tillfälligt (bara tills du stänger fliken) varifrån du kom, till exempel en länk från ett quizspel. Det skickas till Google Analytics bara om du har samtyckt.'
+							'Inloggning (inloggningsnycklar sparas i webbläsarens lokala lagring och gäller i upp till sju dagar), språk, ljust/mörkt läge, ditt val om cookies, ditt anonyma ID för dagens utmaning, pågående spel (så att du kan återansluta till ett live-spel eller fortsätta ett quiz), om du har stängt en informationsbanner, visningsval (till exempel om ”tid borta” visas på värdskärmen), dina senaste inställningar som värd (läge, lag och extra skoj) och – tills du har bekräftat ditt konto – den e-postadress du registrerade dig med, så att vi kan fylla i den när du loggar in. Under registreringen sparas också tillfälligt (bara tills du stänger fliken) varifrån du kom, till exempel en länk från ett quizspel. Det skickas till Google Analytics bara om du har samtyckt.'
 						],
 						[
 							'Analys (endast med samtycke)',
@@ -311,7 +312,7 @@ const en: LegalDocumentContent = {
 						],
 						[
 							'Content you create',
-							'Quizzes, questions, answers, titles and descriptions, topics you enter for trivia quizzes, ratings, favourites and remixes. Party games you start are saved as private quizzes – with a reference to the playlist if you used one – so you can run them again. Published quizzes are visible to everyone. If you choose a username you get a public profile page showing your name and your published quizzes.'
+							'Quizzes, questions, answers, titles and descriptions, topics you enter for trivia quizzes, ratings, favourites and remixes. Party games you start are saved for 30 days as private quizzes – with a reference to the playlist if you used one – so you can run them again. Published quizzes are visible to everyone. If you choose a username you get a public profile page showing your name and your published quizzes.'
 						],
 						[
 							'Games and results',
@@ -462,8 +463,9 @@ const en: LegalDocumentContent = {
 						['Account', 'As long as you have your account. Accounts that are never confirmed are deleted automatically after 90 days.'],
 						[
 							'When you delete your account',
-							'Account data, credits and sessions are deleted immediately. Quizzes you created remain without any link to you. If you want them removed too, delete them before deleting your account or contact us.'
+							'Account data, credits, sessions and your party games are deleted immediately. Quizzes you created remain without any link to you. If you want them removed too, delete them before deleting your account or contact us.'
 						],
+						['Party games', 'Deleted automatically 30 days after they were started, and immediately if you delete your account.'],
 						['Purchases', 'Seven years after the end of the calendar year of the purchase, as required by the Swedish Bookkeeping Act.'],
 						['Contact messages', '12 months. The IP address is removed after 30 days.'],
 						['Reports', '12 months after they were handled. Unhandled reports are kept until they are handled.'],
@@ -484,7 +486,7 @@ const en: LegalDocumentContent = {
 					dl: [
 						[
 							'Necessary (always)',
-							'Sign-in (sign-in keys are stored in your browser’s local storage and last up to seven days), language, light/dark mode, your cookie choice, your anonymous daily challenge ID, games in progress (so you can rejoin a live game or continue a quiz), whether you closed an information banner, display choices (for example whether “time away” is shown on the host screen) and – until you have confirmed your account – the email address you registered with, so we can fill it in when you log in. During sign-up we also temporarily store (only until you close the tab) where you came from, for example a link from a quiz game. It is sent to Google Analytics only if you have consented.'
+							'Sign-in (sign-in keys are stored in your browser’s local storage and last up to seven days), language, light/dark mode, your cookie choice, your anonymous daily challenge ID, games in progress (so you can rejoin a live game or continue a quiz), whether you closed an information banner, display choices (for example whether “time away” is shown on the host screen), your latest host settings (mode, teams and extra fun) and – until you have confirmed your account – the email address you registered with, so we can fill it in when you log in. During sign-up we also temporarily store (only until you close the tab) where you came from, for example a link from a quiz game. It is sent to Google Analytics only if you have consented.'
 						],
 						['Analytics (only with consent)', 'Google Analytics cookies (_ga, _ga_*). They are set only after you accept them.']
 					]

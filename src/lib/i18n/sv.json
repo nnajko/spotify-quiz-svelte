@@ -711,6 +711,13 @@
 			"more": "Fler val",
 			"edit": "Redigera frågorna",
 			"publicPage": "Visa quizsidan"
+		},
+		"parties": {
+			"title": "Senaste partyn",
+			"description": "Partyspel sparas i 30 dagar så att ni kan spela igen.",
+			"playAgain": "Spela igen",
+			"newParty": "Starta nytt party",
+			"remove": "Ta bort {title}"
 		}
 	},
 	"quizCreate": {
@@ -1269,7 +1276,10 @@
 		"points": "Poäng",
 		"song": "Låt",
 		"decisive": "Utslagsfråga",
-		"scriptConfidential": "Innehåller alla svar – visa inte för lagen."
+		"scriptConfidential": "Innehåller alla svar – visa inte för lagen.",
+		"mcSheetHint": "Skriv ut ett svarsblad per lag. Quizledaren läser upp frågorna och lagen ringar in rätt bokstav.",
+		"circleHint": "Ringa in en bokstav per fråga. Rätt svar ger poäng.",
+		"correctAnswer": "Rätt svar"
 	},
 	"multiPlaylist": {
 		"addPlaylist": "Lägg till en spellista till",
@@ -1531,7 +1541,7 @@
 			},
 			"party": {
 				"title": "Partyläge – starta direkt",
-				"body": "Snabbaste vägen till en quizkväll: välj Party på startsidan eller Starta party, välj gärna ett årtionde och en längd, och tryck Starta party. Låtarna väljs slumpvis ur vårt låtbibliotek, så varje party blir ny. Ingen AI behövs, så spelet är klart på några sekunder, och det är gratis – du behöver bara ett konto.\n\nVill ni hellre ha era egna låtar? Välj Använd en egen spellista och klistra in länken till en publik Spotify-spellista. Den behöver minst åtta låtar med smakprov, och startar du samma spellista igen inom ett dygn används samma spel.\n\nFör varje låt spelas ett smakprov på TV:n, och frågan är antingen ”Vilken låt?” eller ”Vilken artist?”. Alla väljer bland fyra alternativ i mobilen – de felaktiga alternativen är andra låtar från samma party, helst från samma tid. Snabbast rätt svar ger mest poäng, och sista omgången ger dubbla poäng.\n\nDu kan starta högst tio partyspel i timmen. Partyspel är privata och kan inte publiceras."
+				"body": "Snabbaste vägen till en quizkväll: välj Party på startsidan eller Starta party, välj gärna ett årtionde och tryck Starta party (längden ändrar du under Anpassa). Låtarna väljs slumpvis ur vårt låtbibliotek, så varje party blir ny. Ingen AI behövs, så spelet är klart på några sekunder, och det är gratis – du behöver bara ett konto.\n\nVill ni hellre ha era egna låtar? Välj Använd en egen spellista och klistra in länken till en publik Spotify-spellista. Den behöver minst åtta låtar med smakprov, och startar du samma spellista igen inom ett dygn används samma spel.\n\nFör varje låt spelas ett smakprov på TV:n, och frågan är antingen ”Vilken låt?” eller ”Vilken artist?”. Alla väljer bland fyra alternativ i mobilen – de felaktiga alternativen är andra låtar från samma party, helst från samma tid. Snabbast rätt svar ger mest poäng, och sista omgången ger dubbla poäng.\n\nDu kan starta högst tio partyspel i timmen. Partyspel är privata, kan inte publiceras och sparas i 30 dagar – du hittar dem under Mina quiz → Senaste partyn."
 			},
 			"create": {
 				"title": "Skapa ett musikquiz med AI-frågor",
@@ -1559,7 +1569,11 @@
 			},
 			"host": {
 				"title": "Kör quizkväll på TV:n",
-				"body": "Välj Kör quizkväll på ett quiz och visa sidan på en TV eller projektor. Svara på två snabba frågor – hur många ni är och om alla har en mobil – så föreslår Quizlas ett upplägg: alla svarar i mobilen, eller en gemensam skärm där du visar svaren. Under Byt läge ser du alla alternativ.\n\nÄr ni många kan ni spela i lag: slå på Spela i lag och skriv lagens namn direkt i rutan (2–8 lag). Under Extra skoj väljer du Gissa året, Snabbhetsbonus och Dubbla poäng i finalen – allt är påslaget från början.\n\nNär alla har gått med trycker du Starta. Då visas en Redo-skärm med quizets namn, hur många som är med och kvällens regler. Tryck Starta första frågan så räknar TV:n ner 3-2-1 innan första frågan öppnas.\n\nPå en gemensam skärm styr du med tangentbordet: mellanslag spelar och pausar låten, R eller Enter visar svaret, pilarna går framåt och bakåt, S visar poängtavlan och F växlar fullskärm. Vill gästerna hellre skriva på papper finns svarsblad för lagen och ett värdmanus med alla frågor och svar under Skriv ut."
+				"body": "Välj Kör quizkväll på ett quiz och visa sidan på en TV eller projektor. Allt är förinställt: alla svarar i mobilen och Extra skoj är påslaget – tryck bara Starta. Quizlas kommer ihåg dina senaste val till nästa gång.\n\nVill du ändra något öppnar du Fler inställningar. Där väljer du lag (slå på Spela i lag och skriv lagens namn, 2–8 lag), Gissa året, Snabbhetsbonus och Dubbla poäng i finalen, eller en gemensam skärm där gästerna svarar på papper. Under Hjälp mig välja svarar du på två frågor – hur många ni är och om alla har en mobil – så ställs resten in åt dig.\n\nNär alla har gått med trycker du Starta. Då visas en Redo-skärm med quizets namn, hur många som är med och kvällens regler. Tryck Starta första frågan så räknar TV:n ner 3-2-1 innan första frågan öppnas.\n\nPå en gemensam skärm styr du med tangentbordet: mellanslag spelar och pausar låten, R eller Enter visar svaret, pilarna går framåt och bakåt, S visar poängtavlan och F växlar fullskärm. Vill gästerna hellre skriva på papper finns svarsblad för lagen och ett värdmanus med alla frågor och svar under Skriv ut – för frågesport och party med svarsalternativen A–D att ringa in."
+			},
+			"tv": {
+				"title": "Visa quizet på TV:n",
+				"body": "Det enklaste är att öppna quizlas.se/tv i TV:ns webbläsare – eller på en dator som är kopplad till TV:n. En kod visas på TV:n. Tryck Visa på TV som värd och skriv in koden, så visar TV:n quizet medan du styr allt från mobilen.\n\nDu kan också casta en Chrome-flik till en Chromecast eller Google TV (Chromes meny → Casta…), använda AirPlay från en Mac, iPhone eller iPad till en Apple TV, eller koppla en dator med HDMI-sladd – det mest pålitliga sättet. Tryck F för helskärm.\n\nLjudet kommer från skärmen som visar quizet. Hörs inget, kontrollera volymen på TV:n. Du hittar samma tips under Hur visar jag på TV:n? när du startar en quizkväll."
 			},
 			"phoneGame": {
 				"title": "Alla svarar i mobilen",
@@ -1985,7 +1999,6 @@
 			"phonesQuestion": "Har alla en mobil?",
 			"yes": "Ja",
 			"no": "Nej",
-			"recommendation": "Vi föreslår",
 			"phoneRecTitle": "Alla svarar i mobilen",
 			"phoneRecBody": "Visa quizet på TV:n. Alla går med via en QR-kod, svarar i mobilen och poängen räknas automatiskt.",
 			"singleRecTitle": "En skärm, svar på papper",
@@ -1994,8 +2007,6 @@
 			"printSheets": "Skriv ut svarsblad",
 			"start": "Starta",
 			"loginAndStart": "Logga in och starta",
-			"changeMode": "Byt läge",
-			"helpMeChoose": "Hjälp mig välja",
 			"remoteTitle": "Styr från mobilen",
 			"remoteBody": "Valfritt: spela låten, visa svaret och gå vidare från mobilen medan TV:n visar quizet.",
 			"remoteButton": "Koppla mobilen"
@@ -2489,6 +2500,7 @@
 			"decadeLabel": "Välj årtionde",
 			"all": "Alla",
 			"decade": "{decade}-tal",
+			"customize": "Anpassa",
 			"lengthLabel": "Längd (antal låtar)",
 			"length": {
 				"Short": "Kort · 10",
@@ -2566,5 +2578,53 @@
 			"timeUp": "Tiden är ute",
 			"noAnswerPoints": "Inget svar – 0 poäng"
 		}
+	},
+	"tvHelp": {
+		"link": "Hur visar jag på TV:n?",
+		"title": "Visa quizet på TV:n",
+		"description": "Välj det sätt som passar er – det enklaste står först.",
+		"easiest": "Enklast",
+		"fitsDevice": "Passar din enhet",
+		"soundTip": "Ljudet kommer från skärmen som visar quizet. Hörs inget? Kontrollera volymen på TV:n, eller använd HDMI-sladd.",
+		"methods": {
+			"code": {
+				"title": "Med en kod",
+				"needs": "Smart-TV eller dator kopplad till TV:n",
+				"step1": "Öppna quizlas.se/tv i TV:ns webbläsare (eller på en dator som är kopplad till TV:n).",
+				"step2": "En kod visas på TV:n. Tryck Visa på TV här och skriv in koden – eller skanna QR-koden på TV:n.",
+				"step3": "Klart! TV:n visar quizet och du styr allt från mobilen."
+			},
+			"cast": {
+				"title": "Casta från Chrome",
+				"needs": "Chromecast eller Google TV",
+				"step1": "Öppna quizet i Chrome på datorn.",
+				"step2": "Öppna Chromes meny (⋮) och välj Casta…",
+				"step3": "Välj TV:n och Casta flik. Tryck F för helskärm."
+			},
+			"airplay": {
+				"title": "AirPlay",
+				"needs": "Mac, iPhone eller iPad och Apple TV eller AirPlay-TV",
+				"step1": "Se till att enheten och TV:n är på samma wifi.",
+				"step2": "Mac: klicka på Skärmdubblering i menyraden. iPhone/iPad: öppna Kontrollcenter och välj Skärmdubblering.",
+				"step3": "Välj TV:n och öppna quizet i helskärm."
+			},
+			"hdmi": {
+				"title": "HDMI-sladd",
+				"needs": "Dator och en HDMI-sladd",
+				"step1": "Koppla datorn till TV:n med en HDMI-sladd.",
+				"step2": "Välj rätt ingång på TV:n (HDMI 1, HDMI 2 …).",
+				"step3": "Öppna quizet och tryck F för helskärm. Det mest pålitliga sättet."
+			}
+		}
+	},
+	"hostIntro": {
+		"moreSettings": "Fler inställningar",
+		"moreSettingsHint": "Lag, extra skoj, läge, utskrift och kortkommandon",
+		"teamsSummary": "{count} lag",
+		"helpTitle": "Hjälp mig välja",
+		"helpHint": "Svara på två frågor så ställer vi in resten.",
+		"helpApplied": "Klart – inställningarna är anpassade efter era svar.",
+		"modeTitle": "Hur spelar ni?",
+		"remembered": "Dina senaste inställningar används."
 	}
 }

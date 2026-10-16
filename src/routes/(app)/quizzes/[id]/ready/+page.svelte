@@ -10,6 +10,7 @@
 	import ErrorState, { errorKindFromCode } from '$lib/components/app/ErrorState.svelte';
 	import ResponsiveDialog from '$lib/components/app/ResponsiveDialog.svelte';
 	import ShareLinkPanel from '$lib/components/app/ShareLinkPanel.svelte';
+	import TvHelpDialog from '$lib/components/host/TvHelpDialog.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
@@ -24,6 +25,7 @@
 	let errorCode = $state<string | null>(null);
 	let shareOpen = $state(false);
 	let isSubmitting = $state(false);
+	let tvHelpOpen = $state(false);
 
 	const songCount = $derived(quiz?.sections.reduce((sum, s) => sum + s.questions.length, 0) ?? 0);
 	const styleKey = $derived(
@@ -157,6 +159,12 @@
 					</div>
 					<ChevronRight class="size-6 shrink-0 text-primary transition-transform group-hover:translate-x-0.5" />
 				</a>
+				<div class="-mt-1 text-center">
+					<Button variant="link" size="sm" onclick={() => (tvHelpOpen = true)}>
+						<Tv class="mr-1.5 size-4" aria-hidden="true" />
+						{$t('tvHelp.link')}
+					</Button>
+				</div>
 
 				<a
 					href="/play/{quiz.id}?start=1"
@@ -229,3 +237,5 @@
 		{/if}
 	{/snippet}
 </ResponsiveDialog>
+
+<TvHelpDialog bind:open={tvHelpOpen} />
