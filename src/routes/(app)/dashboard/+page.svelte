@@ -120,7 +120,7 @@
 									<p class="truncate font-semibold">{quiz.title}</p>
 									<div class="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
 										<QuizStatusBadge status={quiz.publicationStatus} />
-										<span>{$t('ux.quizPage.songs', { values: { count: songCount(quiz) } })}</span>
+										<span>{$t(quiz?.kind === 'Trivia' ? 'mc.questionCount' : 'ux.quizPage.songs', { values: { count: songCount(quiz) } })}</span>
 									</div>
 								</div>
 							</a>

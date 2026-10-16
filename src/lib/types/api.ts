@@ -142,6 +142,7 @@ export interface PublicQuizSummaryListItem {
 	coverImageThumbUrl?: string | null;
 	coverImageAuthor?: string | null;
 	coverImageAuthorUrl?: string | null;
+	kind?: QuizKind;
 }
 
 // Song
@@ -172,7 +173,14 @@ export interface Question {
 	question: string;
 	answer: string;
 	song?: Song;
+	/** Trivia only: the three wrong answers (`answer` is the correct one). Trivia questions have no song. */
+	wrongAnswers?: string[] | null;
+	/** Trivia only: all four answers in the fixed A–D order. */
+	options?: string[] | null;
 }
+
+/** "Music" (songs from playlists) or "Trivia" (multiple-choice questions from a topic). */
+export type QuizKind = 'Music' | 'Trivia';
 
 export interface CreateQuestionRequest {
 	songId: string;
@@ -250,6 +258,11 @@ export interface Quiz {
 	theme?: string | null;
 	/** Extra AI instructions from the backoffice; only returned to admins. */
 	generationGuidance?: string | null;
+	kind?: QuizKind;
+	/** The topic a trivia quiz was generated from. */
+	topic?: string | null;
+	/** A party started straight from a playlist: party mode only, never published. */
+	isPartyOnly?: boolean;
 }
 
 // Google sign-in
@@ -280,6 +293,7 @@ export interface PublicQuizSummary {
 	ratingAverage?: number | null;
 	ratingCount?: number;
 	favoriteCount?: number;
+	kind?: QuizKind;
 }
 
 export interface PublicQuizzesResponse {
@@ -299,6 +313,8 @@ export interface GetPublicQuizzesParams {
 	pageSize?: number;
 	search?: string;
 	sort?: PublicQuizSort;
+	/** Only this kind of quiz (e.g. 'Trivia' for /explore?kind=Trivia). */
+	kind?: QuizKind;
 }
 
 export interface QuizRating {
@@ -389,6 +405,55 @@ export interface GenerateQuizRequest {
 
 export interface GenerateQuizResponse {
 	identifier: string; // Job ID
+}
+
+export interface GenerateTriviaQuizRequest {
+	topic: string;
+	style?: QuizStyle;
+	length?: 'Short' | 'Medium' | 'Long';
+	/** Optional season slug, e.g. "julquiz". */
+	theme?: string;
+}
+
+export interface GenerateTriviaQuizResponse {
+	identifier: string;
+	quizId: string | null;
+}
+
+export interface UpdateTriviaQuestionRequest {
+	text: string;
+	correctAnswer: string;
+	wrongAnswers: string[];
+}
+
+// Party mode
+export type PartyPrompt = 'Title' | 'Artist';
+
+export interface CreatedParty {
+	quizId: string;
+	songCount: number;
+	/** True when a recent party from the same playlist was reused. */
+	reused: boolean;
+}
+
+/** A music quiz prepared for solo party play (multiple choice). */
+export interface PartyRound {
+	quizId: string;
+	title: string;
+	questions: PartyRoundQuestion[];
+}
+
+export interface PartyRoundQuestion {
+	questionId: string;
+	sectionTitle: string;
+	sectionIndex: number;
+	prompt: PartyPrompt;
+	options: string[];
+	correctIndex: number;
+	songTitle: string;
+	artist: string;
+	previewUrl: string | null;
+	spotifyId: string | null;
 }
 
 export interface PendingQuiz {

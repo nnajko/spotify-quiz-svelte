@@ -341,8 +341,6 @@
 		"play": "Play",
 		"myQuizzes": "My quizzes",
 		"createQuiz": "Create quiz",
-		"howItWorks": "How it works",
-		"getStartedFree": "Get started free",
 		"creditsMenu": "Credits",
 		"themeLabel": "Theme",
 		"theme": {
@@ -359,57 +357,62 @@
 		"label": "Language"
 	},
 	"landing": {
-		"pageTitle": "Music quiz from your playlist – quiz night or play solo",
-		"hero": {
-			"titleStart": "Turn your playlists into",
-			"titleHighlight": "epic quiz nights",
-			"description": "Play music quizzes on your own, run a quiz night where everyone answers on their phone – or turn your own Spotify playlist into a song quiz in minutes."
-		},
+		"pageTitle": "Music quiz from your playlist – quiz night or solo",
 		"faq": {
 			"title": "Frequently Asked Questions",
 			"items": [
 				{
 					"question": "What is Quizlas?",
-					"answer": "Quizlas is a free music quiz service. Play ready-made music quizzes on your own, or turn a public Spotify playlist into your own song quiz – AI writes the questions about artists, albums and songs. Perfect for quiz nights, pub quizzes and parties."
+					"answer": "Quizlas turns Spotify playlists into music quizzes. Paste a public playlist and run a quiz night right away: the quiz shows on the TV, everyone answers on their phone and the fastest right answer scores the most. You can also play ready-made quizzes on your own."
 				},
 				{
 					"question": "Can I play a music quiz on my own?",
-					"answer": "Yes. Pick a ready-made quiz under Explore, take the daily quiz or try quick play. You hear a 30-second preview, guess the artist and answer a question about the song – and can compare your score on the leaderboard. No account needed."
+					"answer": "Yes. Pick a ready-made quiz under Explore, take the daily quiz or play quick play. You listen to a 30-second preview and answer – and can compare your result on the leaderboard. No account needed."
 				},
 				{
 					"question": "How do I run a music quiz night with friends?",
-					"answer": "Open a quiz and choose to run it for a group. Show the quiz on a TV or computer – players join with a code and answer on their phones, alone or in teams. The music plays from the big screen, scores are counted automatically and you can control the quiz from your own phone."
+					"answer": "Paste a playlist and start, or pick a ready-made quiz. Show the quiz on a TV or computer – players scan the QR code and answer on their phones, alone or in teams. The music plays from the big screen, points are counted automatically and the leaderboard shows after every question."
 				},
 				{
-					"question": "Do players need an account?",
-					"answer": "No. Neither quiz-night players nor solo players need an account. A free account is only needed to create your own quizzes."
+					"question": "Do players need an account or an app?",
+					"answer": "No. Players join through the browser on their phone – no app and no account. Only the person who starts the quiz needs a free account."
 				},
 				{
-					"question": "Is Quizlas free to use?",
-					"answer": "Yes, playing all public quizzes is free. When you sign up you get a free credit to create your first quiz, and more credits can be bought when you need them."
+					"question": "What does it cost?",
+					"answer": "Starting a quiz straight from a playlist and playing all public quizzes is free. Having AI write your own questions about the songs, or making a trivia quiz on any topic, costs a credit – and your first quiz is on us."
 				},
 				{
 					"question": "Do I need a Spotify account?",
-					"answer": "No. Quizlas reads public Spotify playlists server-side and plays 30-second previews during the quiz – you never log in to Spotify. Each track also has an 'Open in Spotify' link if you want to hear the full song there."
+					"answer": "No. Quizlas reads public Spotify playlists and plays 30-second previews during the quiz – you never sign in to Spotify. Each song has a link if you want to hear the whole song in Spotify."
 				},
 				{
-					"question": "How do I make a song quiz from my playlist?",
-					"answer": "Paste the link to a public Spotify playlist, choose a style and length, and AI writes the questions in a few minutes. You can edit the questions before you play or share the quiz."
+					"question": "Which playlists work?",
+					"answer": "Any public Spotify playlist with at least eight songs. Playlists made by Spotify, like Top 50 and Discover Weekly, can't be used – save the songs to a playlist of your own first."
 				},
 				{
 					"question": "Can I share my quiz with others?",
-					"answer": "Absolutely! Share your music quiz with a link. Your friends don't need an account to play – perfect for the quiz night or party."
+					"answer": "Absolutely! Share the quiz with a link, or share the result after the quiz night. Your friends don't need an account to play."
 				}
 			]
 		}
 	},
 	"home": {
-		"seoDescription": "Turn any playlist into a music quiz or song quiz. Run a quiz night where everyone answers on their phone – or play on your own. Free to try.",
+		"seoDescription": "Turn your Spotify playlist into a music quiz in seconds. Run a quiz night where everyone answers on their phone and the fastest wins – or play on your own.",
 		"hero": {
-			"ctaCreate": "Get started free",
-			"ctaPlay": "Play a ready-made quiz",
-			"ctaCreateSignedIn": "Create quiz",
-			"freeNote": "Free to play – your first own quiz is on us."
+			"titleStart": "Turn",
+			"titleHighlight": "your playlist into a music quiz",
+			"subline": "Paste a Spotify playlist and start. Everyone answers on their phone – the fastest right answer wins.",
+			"inputLabel": "Link to a Spotify playlist",
+			"inputPlaceholder": "Paste a Spotify playlist",
+			"submit": "Start quiz",
+			"reassurance": "Free · No app · Everyone answers on their phone",
+			"tryDemo": "or try a ready-made quiz first",
+			"season": "{name} – see ready-made quizzes",
+			"hint": {
+				"empty": "Paste a playlist link first – it starts with open.spotify.com/playlist/.",
+				"invalid": "That doesn't look like a Spotify playlist. Copy the link via Share → Copy link in Spotify.",
+				"spotifyOwned": "Playlists made by Spotify (e.g. Top 50 and Discover Weekly) can't be used. Save the songs to a playlist of your own and paste that."
+			}
 		},
 		"demo": {
 			"badge": "Try it now – no account",
@@ -462,30 +465,31 @@
 			}
 		},
 		"steps": {
-			"title": "How to make a music quiz from your playlist",
+			"title": "How a music quiz works on Quizlas",
 			"items": [
 				{
-					"title": "Paste a playlist",
-					"description": "Copy the link to a public Spotify playlist. No Spotify login needed."
+					"title": "Paste the playlist",
+					"description": "Any public Spotify playlist – your own favourites, a party playlist or 80s hits."
 				},
 				{
-					"title": "AI writes the questions",
-					"description": "Choose a style and length – the quiz is ready in a few minutes, and you can edit everything."
+					"title": "Everyone joins on their phone",
+					"description": "Show the quiz on the TV. Everyone scans the QR code and answers on their phone – no app, no account."
 				},
 				{
-					"title": "Play solo or run a quiz night",
-					"description": "Play right away, share the link or show the quiz on the TV while everyone answers on their phone."
+					"title": "Fastest wins",
+					"description": "Guess the song or artist from four answers. Fast right answers score the most, and the leaderboard shows after every question."
 				}
 			]
 		},
-		"links": {
-			"label": "More from Quizlas",
-			"daily": "Daily quiz",
-			"explore": "All quizzes",
-			"guide": "Guide",
-			"business": "Quizlas for business"
+		"dashboardDoorsTitle": "What do you want to do?",
+		"illustration": {
+			"hero": "A music quiz on the TV with four answer options, and a phone where a player taps the answer.",
+			"paste": "A pasted Spotify playlist link and the Start quiz button.",
+			"join": "A QR code on the TV and two phones with four answer buttons.",
+			"win": "The leaderboard after a question, with Anna in the lead.",
+			"whichSong": "Which song is this?"
 		},
-		"dashboardDoorsTitle": "What do you want to do?"
+		"proof": "{quizzes} quizzes created · {plays} rounds played"
 	},
 	"auth": {
 		"login": {
@@ -1466,8 +1470,11 @@
 			"register": "Register",
 			"privacy": "Privacy Policy",
 			"terms": "Terms of Service",
-			"cookieSettings": "Cookie settings"
-		}
+			"cookieSettings": "Cookie settings",
+			"trivia": "Trivia"
+		},
+		"tagline": "Turn your Spotify playlist into a music quiz. Run a quiz night where everyone answers on their phone – or play on your own.",
+		"play": "Play"
 	},
 	"guide": {
 		"pageTitle": "How Quizlas works – music quiz solo or at a quiz night",
@@ -1680,7 +1687,17 @@
 		"QuizReport.NotAuthorized": "You're not allowed to handle this report.",
 		"QuizReport.AlreadyClosed": "The report has already been handled.",
 		"Quiz.NoSourcePlaylists": "This quiz was created before playlist information was saved, so the song can't be swapped. Delete the question instead.",
-		"Quiz.NoReplacementSongs": "All songs from the quiz's playlists are already in the quiz."
+		"Quiz.NoReplacementSongs": "All songs from the quiz's playlists are already in the quiz.",
+		"Party.NotEnoughSongs": "The playlist needs at least eight songs with audio clips to start a party.",
+		"Party.RateLimited": "You've started many parties in a short time. Please wait a little and try again.",
+		"Party.CannotPublish": "A party started from a playlist can't be published. Create a quiz from the playlist instead.",
+		"Trivia.InvalidTopic": "Write a topic of 2–200 characters.",
+		"Trivia.TopicNotAllowed": "That topic can't be used. Try another one.",
+		"Trivia.TooFewValidQuestions": "The AI couldn't write enough good questions on that topic. Try a broader topic.",
+		"Trivia.InvalidQuestion": "A question needs text, one correct answer and three different wrong answers.",
+		"LiveGame.InvalidAnswer": "That answer doesn't fit this question.",
+		"LiveGame.NotEnoughSongsForParty": "Party mode needs more songs with audio clips.",
+		"LiveGame.PartyNotForTrivia": "Party mode is only for music quizzes."
 	},
 	"terms": {
 		"pageTitle": "Terms of Service - Quizlas"
@@ -2316,5 +2333,117 @@
 		"noPoints": "No points this time",
 		"behind": "{gap} points behind {name}",
 		"leading": "You're in the lead!"
+	},
+	"mc": {
+		"optionsLabel": "Answer options",
+		"optionAria": "{letter}: {text}",
+		"countAria": "{count, plural, one {# answer} other {# answers}}",
+		"secondsLeft": "{seconds} seconds left",
+		"whichSong": "Which song?",
+		"whichArtist": "Which artist?",
+		"listenOnTv": "Listen to the TV",
+		"locked": "Answer locked – waiting for the others",
+		"tapToAnswer": "Tap your answer – faster answers score more",
+		"songWas": "The song was {title} – {artist}",
+		"questionCount": "{count, plural, one {# question} other {# questions}}",
+		"speedBonusDescription": "A right answer scores 10 points, plus up to 10 more the faster it comes.",
+		"host": {
+			"triviaMode": "Trivia – everyone picks from four options, the fastest score most.",
+			"partyOnlyMode": "Party – guess the song or artist from four options, the fastest score most.",
+			"playModeQuestion": "How do you want to play?",
+			"classicTitle": "Classic",
+			"classicDescription": "Type the artist and answer the question about the song.",
+			"partyTitle": "Party",
+			"partyDescription": "Which song or artist? Four options – the fastest right answer scores most.",
+			"preparingParty": "Preparing the party…"
+		},
+		"solo": {
+			"correct": "Correct!",
+			"wrong": "Wrong – the answer is {answer}",
+			"tryParty": "Or play as a party – four options, fastest wins",
+			"partyPageTitle": "{title} – party",
+			"partyTitle": "Party",
+			"partyDescription": "Guess the song or artist from four options – faster answers score more.",
+			"partyUnavailable": "This quiz can't be played as a party",
+			"partyIntro": "Guess the song or artist from four options. The faster you answer right, the more points you get.",
+			"startParty": "Start",
+			"partyOnTv": "Run a party on the TV",
+			"score": "{score} points",
+			"plusPoints": "+{points} points",
+			"noPoints": "No points this time",
+			"seeResult": "See the result",
+			"summary": "{correct} of {total} right · max {max} points",
+			"playAgain": "Play again",
+			"ownParty": "Make your own party"
+		},
+		"ready": {
+			"partyTitle": "Party – four options",
+			"partyBody": "The same songs as multiple choice on the TV. The fastest right answer wins."
+		},
+		"lobby": {
+			"party": "Tonight: party! Listen and pick the right song or artist – fastest wins.",
+			"trivia": "Tonight: trivia! Pick the right option – fastest wins."
+		}
+	},
+	"party": {
+		"seo": {
+			"title": "Start a party from your playlist – free",
+			"description": "Paste a Spotify playlist and start a music party right away: everyone guesses the song on their phone, the fastest right answer wins. Free with an account."
+		},
+		"title": "Start a party from your playlist",
+		"subtitle": "Paste a playlist and you're playing in seconds. Everyone guesses the song or artist on their phone.",
+		"inputLabel": "Link to a public Spotify playlist",
+		"inputHint": "At least eight songs. Spotify's own playlists (e.g. Top 50) don't work.",
+		"startButton": "Start party",
+		"free": "Free – no AI and no credits. You just need an account.",
+		"starting": "Preparing your party…",
+		"startingHint": "We're reading the playlist and finding the audio clips. It takes a few seconds.",
+		"steps": {
+			"paste": "Paste the playlist",
+			"tv": "Show the quiz on the TV",
+			"phones": "Everyone answers on their phone"
+		},
+		"wantQuestions": "Would you rather have AI-written questions about the songs?",
+		"wantQuestionsLink": "Create a music quiz",
+		"createHint": "Just want to play right away?",
+		"createLink": "Start a party – free, no AI",
+		"errors": {
+			"invalidLink": "That doesn't look like a Spotify playlist link.",
+			"spotifyOwned": "Spotify's own playlists can't be used – copy the songs to a playlist of your own."
+		}
+	},
+	"trivia": {
+		"badge": "Trivia",
+		"create": {
+			"kindLabel": "Kind of quiz",
+			"music": "Music quiz",
+			"trivia": "Trivia",
+			"title": "What should the trivia quiz be about?",
+			"subtitle": "Write a topic and the AI writes the questions – four answer options per question.",
+			"placeholder": "E.g. Sweden, the 80s or Harry Potter",
+			"examplesLabel": "Example topics",
+			"hint": "The clearer the topic, the better the questions. Costs one credit, just like a music quiz.",
+			"submit": "Create trivia quiz",
+			"startedDescription": "The AI is writing the questions – it takes a little while.",
+			"examples": {
+				"sweden": "Sweden",
+				"eighties": "The 80s",
+				"harryPotter": "Harry Potter",
+				"officeChristmas": "Office Christmas quiz",
+				"sport": "Sport",
+				"film": "Film"
+			}
+		},
+		"editor": {
+			"wrong": "Wrong answers:",
+			"wrongLegend": "Wrong answer options",
+			"wrongLabel": "Wrong answer {number}",
+			"wrongHint": "Three plausible but clearly wrong answers, all different."
+		},
+		"explore": {
+			"filterLabel": "Kind of quiz",
+			"all": "All quizzes",
+			"onlyTrivia": "Trivia"
+		}
 	}
 }

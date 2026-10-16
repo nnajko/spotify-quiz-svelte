@@ -1,23 +1,31 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
-	import { auth } from '$lib/stores/auth.svelte';
-	import { t } from '$lib/i18n';
+	import { goto } from '$app/navigation';
+	import { t, locale } from '$lib/i18n';
 	import { trackFunnel } from '$lib/analytics';
 	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
 	import * as Accordion from '$lib/components/ui/accordion';
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
 	import DemoQuiz from '$lib/components/app/DemoQuiz.svelte';
-	import IntentDoors from '$lib/components/app/IntentDoors.svelte';
-	import SeasonPromo from '$lib/components/app/SeasonPromo.svelte';
-	import { ListMusic, Wand, PartyPopper } from '@lucide/svelte';
+	import LandingIllustration from '$lib/components/app/LandingIllustration.svelte';
 	import { SEO, JsonLd } from '$lib/components/seo';
+	import { getSeason } from '$lib/seasons';
+	import { parsePlaylistId, isSpotifyOwnedPlaylist } from '$lib/utils/spotify-playlist';
+	import { ArrowRight, Play } from '@lucide/svelte';
 
-	// Server-loaded: the demo quiz (null when no published quiz has enough previews)
+	// Server-loaded: the demo quiz (or null), the running season (or null) and the social-proof totals (or null)
 	let { data } = $props();
 
 	const FAQ_COUNT = 8;
-	const createHref = $derived(auth.isAuthenticated ? '/quizzes/new' : '/register');
+	const STEPS = ['paste', 'join', 'win'] as const;
+
+	let playlistUrl = $state('');
+	let hint = $state<'empty' | 'invalid' | 'spotifyOwned' | null>(null);
+
+	const season = $derived(data.activeSeason ? getSeason(data.activeSeason.slug) : null);
+	const numberFormat = $derived(new Intl.NumberFormat($locale === 'en' ? 'en' : 'sv-SE'));
 
 	const webAppSchema = {
 		'@type': 'WebApplication',
@@ -27,20 +35,19 @@
 		operatingSystem: 'Web',
 		inLanguage: 'sv',
 		description:
-			'Skapa musikquiz och låtquiz från publika Spotify-spellistor. Kör quizkväll där alla svarar i mobilen, eller spela musikquiz själv.',
+			'Gör ett musikquiz av din Spotify-spellista. Kör quizkväll där alla svarar i mobilen och snabbast vinner, eller spela själv.',
 		offers: {
 			'@type': 'Offer',
 			price: '0',
 			priceCurrency: 'SEK'
 		},
 		featureList: [
-			'Spela musikquiz själv – färdiga quiz, dagens quiz och snabbspel',
+			'Musikquiz från valfri publik Spotify-spellista',
 			'Quizkväll och pubquiz där alla svarar i mobilen',
-			'Skapa låtquiz från valfri publik Spotify-spellista',
-			'AI-genererade quizfrågor',
-			'30-sekunders låtsmakprover',
-			'Styr quizet från mobilen',
-			'Dela quiz med en länk'
+			'Flervalsfrågor – snabbast rätt svar vinner',
+			'Spela musikquiz själv – färdiga quiz och dagens quiz',
+			'AI-skrivna frågor om låtarna och frågesport om valfritt ämne',
+			'Styr quizet från mobilen'
 		]
 	};
 
@@ -54,7 +61,31 @@
 		}))
 	});
 
-	const stepIcons = [ListMusic, Wand, PartyPopper];
+	function onPlaylistInput() {
+		// Only point out a Spotify-made playlist as soon as it's pasted; other problems wait for submit
+		const id = parsePlaylistId(playlistUrl);
+		hint = id && isSpotifyOwnedPlaylist(id) ? 'spotifyOwned' : null;
+	}
+
+	function startQuiz(event: SubmitEvent) {
+		event.preventDefault();
+		const id = parsePlaylistId(playlistUrl);
+		trackFunnel('hero_submit', { has_playlist: !!id });
+		if (!playlistUrl.trim()) {
+			hint = 'empty';
+			return;
+		}
+		if (!id) {
+			hint = 'invalid';
+			return;
+		}
+		if (isSpotifyOwnedPlaylist(id)) {
+			hint = 'spotifyOwned';
+			return;
+		}
+		hint = null;
+		void goto(`/party?playlist=${encodeURIComponent(playlistUrl.trim())}`);
+	}
 
 	onMount(() => trackFunnel('landing_view', { has_demo: !!data.demo }));
 </script>
@@ -67,100 +98,114 @@
 	<Navbar />
 
 	<main id="main-content" class="flex-1">
-		<!-- Hero: the promise, plus a playable demo beside it on desktop -->
-		<section class="hero-glow container pb-12 pt-10 md:pt-16 lg:pt-20">
-			<div
-				class="mx-auto grid items-center gap-10 {data.demo
-					? 'max-w-6xl lg:grid-cols-[1.1fr_1fr] lg:gap-14'
-					: 'max-w-3xl text-center'}"
-			>
-				<div class="flex flex-col gap-5 {data.demo ? 'items-center text-center lg:items-start lg:text-left' : 'items-center'}">
-					<picture>
-						<source srcset="/logo.webp" type="image/webp" />
-						<img
-							src="/logo.png"
-							alt={$t('common.brand')}
-							class="h-auto w-52 md:w-64"
-							width="570"
-							height="184"
-							fetchpriority="high"
-						/>
-					</picture>
-					<h1 class="text-3xl font-bold leading-tight tracking-tighter md:text-5xl">
-						{$t('landing.hero.titleStart')}
-						<span class="text-primary">{$t('landing.hero.titleHighlight')}</span>
+		<!-- Hero: one thing to do – paste a playlist and start -->
+		<section class="hero-glow container pb-16 pt-10 md:pb-24 md:pt-16">
+			<div class="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-16">
+				<div class="flex flex-col items-center text-center lg:items-start lg:text-left">
+					{#if season && data.activeSeason}
+						<a
+							href="/{season.slug}"
+							class="mb-5 inline-flex items-center gap-1.5 rounded-full border bg-background/80 px-3 py-1 text-sm text-muted-foreground transition-colors hover:border-primary hover:text-foreground"
+						>
+							<season.icon class="h-4 w-4 text-primary" aria-hidden="true" />
+							{$t('home.hero.season', { values: { name: $t(`seasons.${season.slug}.name`) } })}
+							<ArrowRight class="h-3.5 w-3.5" aria-hidden="true" />
+						</a>
+					{/if}
+
+					<h1 class="text-4xl font-extrabold leading-[1.1] tracking-tight md:text-6xl">
+						{$t('home.hero.titleStart')}
+						<span class="text-primary">{$t('home.hero.titleHighlight')}</span>
 					</h1>
-					<p class="max-w-[620px] text-lg text-muted-foreground">
-						{$t('landing.hero.description')}
-					</p>
-					<div class="flex flex-col gap-3 sm:flex-row">
-						{#if auth.isAuthenticated}
-							<Button size="lg" href="/quizzes/new">{$t('home.hero.ctaCreateSignedIn')}</Button>
-						{:else}
-							<Button size="lg" href="/register">{$t('home.hero.ctaCreate')}</Button>
-						{/if}
-						<Button size="lg" variant="outline" href="/explore">{$t('home.hero.ctaPlay')}</Button>
-					</div>
-					{#if !auth.isAuthenticated}
-						<p class="text-sm text-muted-foreground">{$t('home.hero.freeNote')}</p>
-					{/if}
-					{#if data.activeSeason}
-						<SeasonPromo slug={data.activeSeason.slug} year={data.activeSeason.year} class="w-full max-w-md" />
+					<p class="mt-5 max-w-xl text-lg text-muted-foreground md:text-xl">{$t('home.hero.subline')}</p>
+
+					<form class="mt-8 w-full max-w-xl" onsubmit={startQuiz} novalidate>
+						<label for="hero-playlist" class="sr-only">{$t('home.hero.inputLabel')}</label>
+						<div class="flex flex-col gap-2 rounded-2xl border bg-background p-2 shadow-lg sm:flex-row">
+							<Input
+								id="hero-playlist"
+								type="url"
+								inputmode="url"
+								autocomplete="off"
+								spellcheck={false}
+								placeholder={$t('home.hero.inputPlaceholder')}
+								bind:value={playlistUrl}
+								oninput={onPlaylistInput}
+								aria-invalid={hint === 'invalid' || hint === 'empty' ? 'true' : undefined}
+								aria-describedby="hero-hint"
+								class="h-12 flex-1 border-0 bg-transparent text-base shadow-none focus-visible:ring-0"
+							/>
+							<Button type="submit" size="lg" class="h-12 gap-2 px-6 text-base">
+								<Play class="h-4 w-4" aria-hidden="true" />
+								{$t('home.hero.submit')}
+							</Button>
+						</div>
+						<p id="hero-hint" class="mt-2 min-h-5 text-sm {hint ? 'text-destructive' : 'text-muted-foreground'}" aria-live="polite">
+							{#if hint}
+								{$t(`home.hero.hint.${hint}`)}
+							{:else}
+								{$t('home.hero.reassurance')}
+							{/if}
+						</p>
+					</form>
+
+					{#if data.demo}
+						<a href="#demo" class="mt-3 text-sm font-medium text-muted-foreground underline-offset-4 hover:text-primary hover:underline">
+							{$t('home.hero.tryDemo')}
+						</a>
 					{/if}
 				</div>
 
-				{#if data.demo}
-					<div class="mx-auto w-full max-w-md lg:max-w-none">
-						<DemoQuiz demo={data.demo} />
-					</div>
-				{/if}
+				<LandingIllustration kind="hero" class="w-full" />
 			</div>
 		</section>
 
-		<!-- Three doors: play solo, create from a playlist, run a quiz night -->
-		<section class="border-t bg-muted/30" aria-labelledby="doors-title">
-			<div class="container py-14 md:py-20">
-				<div class="mx-auto max-w-6xl">
-					<div class="mb-8 text-center">
-						<h2 id="doors-title" class="text-2xl font-bold tracking-tight md:text-3xl">{$t('home.doors.title')}</h2>
-						<p class="mt-2 text-muted-foreground">{$t('home.doors.description')}</p>
-					</div>
-					<IntentDoors {createHref} />
-				</div>
-			</div>
-		</section>
-
-		<!-- How it works, in three steps -->
-		<section class="border-t" aria-labelledby="steps-title">
+		<!-- How it works: three steps, no buttons -->
+		<section class="border-t bg-muted/30" aria-labelledby="steps-title">
 			<div class="container py-14 md:py-20">
 				<div class="mx-auto max-w-5xl">
-					<h2 id="steps-title" class="mb-10 text-center text-2xl font-bold tracking-tight md:text-3xl">
+					<h2 id="steps-title" class="mb-12 text-center text-2xl font-bold tracking-tight md:text-3xl">
 						{$t('home.steps.title')}
 					</h2>
-					<ol class="grid gap-8 md:grid-cols-3">
-						{#each stepIcons as Icon, i (i)}
-							<li class="flex flex-col items-center gap-3 text-center">
-								<div class="relative flex h-16 w-16 items-center justify-center rounded-full border-2 border-primary bg-background">
-									<span
-										class="absolute -right-2 -top-2 flex h-6 w-6 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground"
-									>
-										{i + 1}
-									</span>
-									<Icon class="h-7 w-7 text-primary" aria-hidden="true" />
+					<ol class="grid gap-12 md:grid-cols-3 md:gap-8">
+						{#each STEPS as step, i (step)}
+							<li class="flex flex-col items-center gap-5 text-center">
+								<div class="flex h-36 w-full items-center justify-center">
+									<LandingIllustration kind={step} class="w-full" />
 								</div>
-								<h3 class="text-lg font-bold">{$t(`home.steps.items.${i}.title`)}</h3>
-								<p class="text-sm leading-relaxed text-muted-foreground">{$t(`home.steps.items.${i}.description`)}</p>
+								<div>
+									<p class="mb-1 text-sm font-semibold text-primary">{i + 1}</p>
+									<h3 class="text-lg font-bold">{$t(`home.steps.items.${i}.title`)}</h3>
+									<p class="mt-1 text-sm leading-relaxed text-muted-foreground">{$t(`home.steps.items.${i}.description`)}</p>
+								</div>
 							</li>
 						{/each}
 					</ol>
-					{#if !auth.isAuthenticated}
-						<div class="mt-10 flex justify-center">
-							<Button size="lg" href="/register">{$t('home.hero.ctaCreate')}</Button>
-						</div>
+					{#if data.proof}
+						<p class="mt-14 text-center text-sm text-muted-foreground">
+							{$t('home.proof', {
+								values: {
+									quizzes: numberFormat.format(data.proof.quizzesCreated),
+									plays: numberFormat.format(data.proof.plays)
+								}
+							})}
+						</p>
 					{/if}
 				</div>
 			</div>
 		</section>
+
+		<!-- A playable sample, below the fold so it doesn't compete with the hero -->
+		{#if data.demo}
+			<!-- DemoQuiz renders its own heading (#demo-title) -->
+			<section id="demo" class="scroll-mt-20 border-t" aria-labelledby="demo-title">
+				<div class="container py-14 md:py-20">
+					<div class="mx-auto max-w-md">
+						<DemoQuiz demo={data.demo} />
+					</div>
+				</div>
+			</section>
+		{/if}
 
 		<!-- FAQ -->
 		<section class="border-t bg-muted/30" aria-labelledby="faq-title">
@@ -187,16 +232,6 @@
 				</div>
 			</div>
 		</section>
-
-		<!-- One row of links to the rest of the site -->
-		<nav class="border-t" aria-label={$t('home.links.label')}>
-			<ul class="container flex flex-wrap items-center justify-center gap-x-6 gap-y-2 py-8 text-sm font-medium">
-				<li><a href="/daily" class="text-primary hover:underline">{$t('home.links.daily')}</a></li>
-				<li><a href="/explore" class="text-primary hover:underline">{$t('home.links.explore')}</a></li>
-				<li><a href="/guide" class="text-primary hover:underline">{$t('home.links.guide')}</a></li>
-				<li><a href="/foretag" class="text-primary hover:underline">{$t('home.links.business')}</a></li>
-			</ul>
-		</nav>
 	</main>
 
 	<Footer />

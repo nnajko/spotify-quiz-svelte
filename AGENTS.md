@@ -74,6 +74,7 @@ Use the shared building blocks instead of hand-rolling:
 | Radio cards / toggles | shadcn `RadioGroup` / `ToggleGroup` |
 | Progress | shadcn `Progress` |
 | Admin page | `PageHeader`, `DataTable` (server-side, URL-synced) and a `Sheet` for details – see `src/lib/components/admin` |
+| Logo | `Logo` from `$lib/components/brand` (`variant="full" | "mark"`, follows the theme). Static copies: `static/logo*.svg`, `logo.png` (JSON-LD), `logo-email.png` (emails), favicons/app icons; sources in `design/` |
 
 Use theme tokens (`bg-primary`, `text-primary`, `text-muted-foreground`, …), never hard-coded greens. `layout.css` maps the newer shadcn `data-open:`/`data-checked:` variants to bits-ui's `data-state` attributes – keep that block when updating components. Add components with the shadcn-svelte CLI version that matches bits-ui.
 
@@ -112,6 +113,8 @@ Privacy policy and terms live in `src/lib/legal/` (structured sv/en content rend
 - **Time away** (host only): phones report `ReportPageHidden`/`ReportPageVisible` from the Page Visibility API; the server counts it only while a question is open and puts it in the host view (and the host's remote), never in player views or share links. "Visa tid borta" only hides it on the TV. On becoming visible, the phone reconnects at once (`connectionActionOnVisible`)
 - **Extras** (`extras.*` texts): *Gissa året* only for songs with `song.yearVerified`; speed bonus (phones) and the double-points final come from the server's `LiveGameExtras`/`LiveGamePointsBreakdown`. Solo mirrors the server with `src/lib/utils/solo-scoring.ts` and `year-guess.ts` – change both sides together
 - **Daily** `/daily`: 5 songs per day; shared links `?n=&r=` drive the social preview
+- **Multiple choice** (party and trivia): use `McOptions`/`McCountdown` from `src/lib/components/mc` (theme tokens `mc-a`…`mc-d`, each with a shape). Live games get options from the server (`view.options`, `hostView.options`; the right one only after the reveal) and the host page matches the current question by `hostView.currentQuestionId`, since party rounds skip songs without a clip. Trivia questions carry `wrongAnswers` and `options` (fixed A–D order) on the shared `Question` type; `solo-scoring.ts` counts them as 1 point with no artist part, mirroring the server
+- **Party**: `/party?playlist=` is the contract the landing hero uses; party-only quizzes (`quiz.isPartyOnly`) always play as party and can't be published
 - The "Open in Spotify" link is hidden until a question is answered
 
 ## Common Pitfalls

@@ -341,8 +341,6 @@
 		"play": "Spela",
 		"myQuizzes": "Mina quiz",
 		"createQuiz": "Skapa quiz",
-		"howItWorks": "Så funkar det",
-		"getStartedFree": "Kom igång gratis",
 		"creditsMenu": "Krediter",
 		"themeLabel": "Tema",
 		"theme": {
@@ -360,56 +358,61 @@
 	},
 	"landing": {
 		"pageTitle": "Musikquiz av din spellista – quizkväll eller spela själv",
-		"hero": {
-			"titleStart": "Skapa gratis musikquiz från",
-			"titleHighlight": "dina Spotify-spellistor",
-			"description": "Spela musikquiz själv, kör quizkväll där alla svarar i mobilen – eller gör ett låtquiz av din egen Spotify-spellista på några minuter."
-		},
 		"faq": {
 			"title": "Vanliga frågor om Quizlas",
 			"items": [
 				{
 					"question": "Vad är Quizlas?",
-					"answer": "Quizlas är en gratis tjänst för musikquiz. Spela färdiga musikquiz själv, eller gör ett eget låtquiz av en publik Spotify-spellista – AI skriver frågorna om artister, album och låtar. Perfekt för quizkvällar, pubquiz och fester."
+					"answer": "Quizlas gör musikquiz av Spotify-spellistor. Klistra in en publik spellista så kan ni köra quizkväll direkt: quizet visas på TV:n, alla svarar i mobilen och den som svarar snabbast rätt får mest poäng. Du kan också spela färdiga quiz själv."
 				},
 				{
 					"question": "Kan jag spela musikquiz själv?",
-					"answer": "Ja. Välj ett färdigt quiz under Utforska, ta dagens quiz eller kör snabbspel. Du lyssnar på ett 30-sekunders smakprov, gissar artisten och svarar på en fråga om låten – och kan jämföra ditt resultat på topplistan. Inget konto behövs."
+					"answer": "Ja. Välj ett färdigt quiz under Utforska, ta dagens quiz eller kör snabbspel. Du lyssnar på ett 30-sekunders smakprov och svarar – och kan jämföra ditt resultat på topplistan. Inget konto behövs."
 				},
 				{
 					"question": "Hur kör jag en musikquizkväll med vänner?",
-					"answer": "Öppna ett quiz och välj att köra det för en grupp. Visa quizet på en TV eller dator – deltagarna går med med en kod och svarar i sina mobiler, ensamma eller i lag. Musiken spelas från storskärmen, poängen räknas automatiskt och du kan styra quizet från din egen mobil."
+					"answer": "Klistra in en spellista och starta, eller välj ett färdigt quiz. Visa quizet på en TV eller dator – deltagarna skannar QR-koden och svarar i sina mobiler, ensamma eller i lag. Musiken spelas från storskärmen, poängen räknas automatiskt och topplistan visas efter varje fråga."
 				},
 				{
-					"question": "Behöver deltagarna ett konto?",
-					"answer": "Nej. Varken deltagare på en quizkväll eller du som spelar själv behöver ett konto. Ett gratis konto behövs bara för att skapa egna quiz."
+					"question": "Behöver deltagarna ett konto eller en app?",
+					"answer": "Nej. Deltagarna går med via webbläsaren i mobilen – ingen app och inget konto. Bara den som startar quizet behöver ett gratis konto."
 				},
 				{
-					"question": "Är det gratis att använda Quizlas?",
-					"answer": "Ja, det är gratis att spela alla publika quiz. När du registrerar dig får du en gratis kredit för att skapa ditt första quiz, och fler krediter kan köpas vid behov."
+					"question": "Vad kostar det?",
+					"answer": "Att starta ett quiz direkt från en spellista och att spela alla publika quiz är gratis. Vill du att AI skriver egna frågor om låtarna, eller göra frågesport om valfritt ämne, kostar det en kredit – och ditt första quiz bjuder vi på."
 				},
 				{
 					"question": "Behöver jag ett Spotify-konto?",
-					"answer": "Nej. Quizlas läser publika Spotify-spellistor på serversidan och spelar 30-sekunders smakprover under quizet – du loggar aldrig in på Spotify. Varje låt har också en 'Öppna i Spotify'-länk om du vill lyssna på hela låten där."
+					"answer": "Nej. Quizlas läser publika Spotify-spellistor och spelar 30-sekunders smakprover under quizet – du loggar aldrig in på Spotify. Varje låt har en länk om du vill lyssna på hela låten i Spotify."
 				},
 				{
-					"question": "Hur gör jag ett låtquiz av min spellista?",
-					"answer": "Klistra in länken till en publik Spotify-spellista, välj stil och längd, så skriver AI frågorna på några minuter. Du kan redigera frågorna innan du spelar eller delar quizet."
+					"question": "Vilka spellistor fungerar?",
+					"answer": "Alla publika Spotify-spellistor med minst åtta låtar. Spellistor som Spotify själva gör, som Topplistan och Discover Weekly, går inte att använda – spara låtarna i en egen spellista först."
 				},
 				{
 					"question": "Kan jag dela mitt quiz med andra?",
-					"answer": "Absolut! Dela ditt musikquiz med en länk. Dina vänner behöver inget konto för att spela – perfekt inför quizkvällen eller festen."
+					"answer": "Absolut! Dela quizet med en länk, eller dela resultatet efter quizkvällen. Dina vänner behöver inget konto för att spela."
 				}
 			]
 		}
 	},
 	"home": {
-		"seoDescription": "Skapa ett musikquiz eller låtquiz av vilken spellista som helst. Kör quizkväll där alla svarar i mobilen – eller spela själv. Gratis att testa.",
+		"seoDescription": "Gör ett musikquiz av din Spotify-spellista på sekunder. Kör quizkväll där alla svarar i mobilen och snabbast vinner – eller spela själv. Gratis.",
 		"hero": {
-			"ctaCreate": "Kom igång gratis",
-			"ctaPlay": "Spela ett färdigt quiz",
-			"ctaCreateSignedIn": "Skapa quiz",
-			"freeNote": "Gratis att spela – första egna quizet bjuder vi på."
+			"titleStart": "Gör ett musikquiz av",
+			"titleHighlight": "din spellista",
+			"subline": "Klistra in en Spotify-spellista och starta. Alla svarar i mobilen – snabbast rätt svar vinner.",
+			"inputLabel": "Länk till en Spotify-spellista",
+			"inputPlaceholder": "Klistra in en Spotify-spellista",
+			"submit": "Starta quiz",
+			"reassurance": "Gratis · Ingen app · Alla svarar i mobilen",
+			"tryDemo": "eller testa ett färdigt quiz först",
+			"season": "{name} – se färdiga quiz",
+			"hint": {
+				"empty": "Klistra in länken till en spellista först – den börjar med open.spotify.com/playlist/.",
+				"invalid": "Det där ser inte ut som en Spotify-spellista. Kopiera länken via Dela → Kopiera länk i Spotify.",
+				"spotifyOwned": "Spellistor som Spotify själva gör (t.ex. Topplistan och Discover Weekly) går inte att använda. Spara låtarna i en egen spellista och klistra in den."
+			}
 		},
 		"demo": {
 			"badge": "Testa direkt – inget konto",
@@ -462,30 +465,31 @@
 			}
 		},
 		"steps": {
-			"title": "Så gör du ett musikquiz av din spellista",
+			"title": "Så funkar ett musikquiz på Quizlas",
 			"items": [
 				{
-					"title": "Klistra in en spellista",
-					"description": "Kopiera länken till en publik Spotify-spellista. Ingen Spotify-inloggning behövs."
+					"title": "Klistra in spellistan",
+					"description": "Vilken publik Spotify-spellista som helst – era egna favoriter, en fest-lista eller 80-talshits."
 				},
 				{
-					"title": "AI skriver frågorna",
-					"description": "Välj stil och längd – på några minuter är quizet klart, och du kan redigera allt."
+					"title": "Alla går med i mobilen",
+					"description": "Visa quizet på TV:n. Alla skannar QR-koden och svarar i mobilen – ingen app och inget konto."
 				},
 				{
-					"title": "Spela själv eller kör quizkväll",
-					"description": "Spela direkt, dela länken eller visa quizet på TV:n medan alla svarar i mobilen."
+					"title": "Snabbast vinner",
+					"description": "Gissa låten eller artisten bland fyra svar. Snabba rätt svar ger mest poäng, och topplistan visas efter varje fråga."
 				}
 			]
 		},
-		"links": {
-			"label": "Mer från Quizlas",
-			"daily": "Dagens quiz",
-			"explore": "Alla quiz",
-			"guide": "Guide",
-			"business": "Quizlas för företag"
+		"dashboardDoorsTitle": "Vad vill du göra?",
+		"illustration": {
+			"hero": "Ett musikquiz på TV:n med fyra svarsalternativ, och en mobil där spelaren trycker på svaret.",
+			"paste": "En inklistrad länk till en Spotify-spellista och knappen Starta quiz.",
+			"join": "En QR-kod på TV:n och två mobiler med fyra svarsknappar.",
+			"win": "Topplistan efter en fråga, där Anna leder.",
+			"whichSong": "Vilken låt är det här?"
 		},
-		"dashboardDoorsTitle": "Vad vill du göra?"
+		"proof": "{quizzes} quiz skapade · {plays} spelade omgångar"
 	},
 	"auth": {
 		"login": {
@@ -1466,8 +1470,11 @@
 			"register": "Registrera",
 			"privacy": "Integritetspolicy",
 			"terms": "Användarvillkor",
-			"cookieSettings": "Cookieinställningar"
-		}
+			"cookieSettings": "Cookieinställningar",
+			"trivia": "Frågesport"
+		},
+		"tagline": "Gör ett musikquiz av din Spotify-spellista. Kör quizkväll där alla svarar i mobilen – eller spela själv.",
+		"play": "Spela"
 	},
 	"guide": {
 		"pageTitle": "Så funkar Quizlas – musikquiz själv eller på quizkväll",
@@ -1680,7 +1687,17 @@
 		"QuizReport.NotAuthorized": "Du får inte hantera den här rapporten.",
 		"QuizReport.AlreadyClosed": "Rapporten är redan hanterad.",
 		"Quiz.NoSourcePlaylists": "Quizet skapades innan spellisteinformation sparades, så låten kan inte bytas. Ta bort frågan i stället.",
-		"Quiz.NoReplacementSongs": "Alla låtar från quizets spellistor finns redan med i quizet."
+		"Quiz.NoReplacementSongs": "Alla låtar från quizets spellistor finns redan med i quizet.",
+		"Party.NotEnoughSongs": "Spellistan behöver minst åtta låtar med ljudklipp för att starta en party.",
+		"Party.RateLimited": "Du har startat många partyn på kort tid. Vänta en stund och försök igen.",
+		"Party.CannotPublish": "En party från en spellista kan inte publiceras. Skapa ett quiz från spellistan i stället.",
+		"Trivia.InvalidTopic": "Skriv ett ämne på 2–200 tecken.",
+		"Trivia.TopicNotAllowed": "Det ämnet går inte att använda. Prova ett annat.",
+		"Trivia.TooFewValidQuestions": "AI:n kunde inte skriva tillräckligt många bra frågor om ämnet. Prova ett bredare ämne.",
+		"Trivia.InvalidQuestion": "En fråga behöver text, ett rätt svar och tre olika felaktiga svar.",
+		"LiveGame.InvalidAnswer": "Det svaret passar inte den här frågan.",
+		"LiveGame.NotEnoughSongsForParty": "Party kräver fler låtar med ljudklipp.",
+		"LiveGame.PartyNotForTrivia": "Party fungerar bara för musikquiz."
 	},
 	"terms": {
 		"pageTitle": "Användarvillkor - Quizlas"
@@ -2316,5 +2333,117 @@
 		"noPoints": "Inga poäng den här gången",
 		"behind": "{gap} poäng efter {name}",
 		"leading": "Du leder!"
+	},
+	"mc": {
+		"optionsLabel": "Svarsalternativ",
+		"optionAria": "{letter}: {text}",
+		"countAria": "{count, plural, one {# svar} other {# svar}}",
+		"secondsLeft": "{seconds} sekunder kvar",
+		"whichSong": "Vilken låt?",
+		"whichArtist": "Vilken artist?",
+		"listenOnTv": "Lyssna på TV:n",
+		"locked": "Svar låst – vänta på de andra",
+		"tapToAnswer": "Tryck på ditt svar – snabba svar ger mer poäng",
+		"songWas": "Låten var {title} – {artist}",
+		"questionCount": "{count, plural, one {# fråga} other {# frågor}}",
+		"speedBonusDescription": "Rätt svar ger 10 poäng, plus upp till 10 till ju snabbare man svarar.",
+		"host": {
+			"triviaMode": "Frågesport – alla väljer bland fyra alternativ, snabbast vinner mest.",
+			"partyOnlyMode": "Party – gissa låten eller artisten bland fyra alternativ, snabbast vinner mest.",
+			"playModeQuestion": "Hur vill ni spela?",
+			"classicTitle": "Klassiskt",
+			"classicDescription": "Skriv artisten och svara på frågan om låten.",
+			"partyTitle": "Party",
+			"partyDescription": "Vilken låt eller artist? Fyra alternativ – snabbast rätt vinner mest.",
+			"preparingParty": "Förbereder party…"
+		},
+		"solo": {
+			"correct": "Rätt!",
+			"wrong": "Fel – rätt svar är {answer}",
+			"tryParty": "Eller spela som party – fyra alternativ, snabbast vinner",
+			"partyPageTitle": "{title} – party",
+			"partyTitle": "Party",
+			"partyDescription": "Gissa låten eller artisten bland fyra alternativ – snabba svar ger mer poäng.",
+			"partyUnavailable": "Det här quizet kan inte spelas som party",
+			"partyIntro": "Gissa låten eller artisten bland fyra alternativ. Ju snabbare du svarar rätt, desto fler poäng.",
+			"startParty": "Starta",
+			"partyOnTv": "Kör party på TV:n",
+			"score": "{score} poäng",
+			"plusPoints": "+{points} poäng",
+			"noPoints": "Inga poäng den här gången",
+			"seeResult": "Se resultatet",
+			"summary": "{correct} av {total} rätt · max {max} poäng",
+			"playAgain": "Spela igen",
+			"ownParty": "Gör en egen party"
+		},
+		"ready": {
+			"partyTitle": "Party – fyra alternativ",
+			"partyBody": "Samma låtar men som flerval på TV:n. Snabbast rätt svar vinner."
+		},
+		"lobby": {
+			"party": "I kväll: party! Lyssna och välj rätt låt eller artist – snabbast vinner.",
+			"trivia": "I kväll: frågesport! Välj rätt alternativ – snabbast vinner."
+		}
+	},
+	"party": {
+		"seo": {
+			"title": "Starta party från din spellista – gratis",
+			"description": "Klistra in en Spotify-spellista och starta en musikparty direkt: alla gissar låten i mobilen, snabbast rätt vinner. Gratis med konto."
+		},
+		"title": "Starta party från din spellista",
+		"subtitle": "Klistra in en spellista – på några sekunder är ni igång. Alla gissar låten eller artisten i mobilen.",
+		"inputLabel": "Länk till en publik Spotify-spellista",
+		"inputHint": "Minst åtta låtar. Spotifys egna listor (t.ex. Topplistan) fungerar inte.",
+		"startButton": "Starta party",
+		"free": "Gratis – ingen AI och inga krediter. Du behöver bara ett konto.",
+		"starting": "Förbereder din party…",
+		"startingHint": "Vi läser spellistan och letar fram ljudklipp. Det tar några sekunder.",
+		"steps": {
+			"paste": "Klistra in spellistan",
+			"tv": "Visa quizet på TV:n",
+			"phones": "Alla svarar i mobilen"
+		},
+		"wantQuestions": "Vill du hellre ha AI-skrivna frågor om låtarna?",
+		"wantQuestionsLink": "Skapa ett musikquiz",
+		"createHint": "Vill ni bara köra direkt?",
+		"createLink": "Starta party – gratis, utan AI",
+		"errors": {
+			"invalidLink": "Det där ser inte ut som en länk till en Spotify-spellista.",
+			"spotifyOwned": "Spotifys egna spellistor går inte att använda – kopiera låtarna till en egen spellista."
+		}
+	},
+	"trivia": {
+		"badge": "Frågesport",
+		"create": {
+			"kindLabel": "Typ av quiz",
+			"music": "Musikquiz",
+			"trivia": "Frågesport",
+			"title": "Vad ska frågesporten handla om?",
+			"subtitle": "Skriv ett ämne så skriver AI:n frågorna – fyra svarsalternativ per fråga.",
+			"placeholder": "T.ex. Sverige, 80-talet eller Harry Potter",
+			"examplesLabel": "Exempel på ämnen",
+			"hint": "Ju tydligare ämne, desto bättre frågor. Kostar en kredit, precis som ett musikquiz.",
+			"submit": "Skapa frågesport",
+			"startedDescription": "AI:n skriver frågorna – det tar en liten stund.",
+			"examples": {
+				"sweden": "Sverige",
+				"eighties": "80-talet",
+				"harryPotter": "Harry Potter",
+				"officeChristmas": "Kontorets julquiz",
+				"sport": "Sport",
+				"film": "Film"
+			}
+		},
+		"editor": {
+			"wrong": "Fel svar:",
+			"wrongLegend": "Fel svarsalternativ",
+			"wrongLabel": "Fel svar {number}",
+			"wrongHint": "Tre rimliga men tydligt felaktiga svar, alla olika."
+		},
+		"explore": {
+			"filterLabel": "Typ av quiz",
+			"all": "Alla quiz",
+			"onlyTrivia": "Frågesport"
+		}
 	}
 }

@@ -26,6 +26,8 @@
 	import { trackFunnel } from '$lib/analytics';
 	import type { GameResult } from '$lib/utils/game-result';
 	import { connectionActionOnVisible } from '$lib/live/away-time';
+	import McOptions from '$lib/components/mc/McOptions.svelte';
+	import McCountdown from '$lib/components/mc/McCountdown.svelte';
 
 	type Screen = 'loading' | 'join' | 'game' | 'kicked' | 'notFound';
 	interface StoredPlayer {
@@ -241,6 +243,20 @@
 		}
 	}
 
+	/** Multiple choice (party and trivia): one tap locks the answer. */
+	async function submitChoice(option: number) {
+		if (!connection || isBusy) return;
+		isBusy = true;
+		actionError = null;
+		try {
+			await connection.invoke('SubmitChoice', option);
+		} catch (error) {
+			actionError = $t(hubErrorKey(error));
+		} finally {
+			isBusy = false;
+		}
+	}
+
 	async function submitDecisive(event: SubmitEvent) {
 		event.preventDefault();
 		if (!connection || !decisive.trim()) return;
@@ -447,6 +463,11 @@
 						<Users class="size-4" />
 						{$t('live.player.playersInGame', { values: { count: view.playerCount } })}
 					</p>
+					{#if view.mode !== 'Classic'}
+						<p class="mx-auto max-w-xs text-sm text-muted-foreground">
+							{view.mode === 'Party' ? $t('mc.lobby.party') : $t('mc.lobby.trivia')}
+						</p>
+					{/if}
 					{#if tonightLine(view.extras)}
 						<p class="mx-auto flex w-fit items-center gap-1.5 rounded-full bg-primary/10 px-3 py-1.5 text-sm font-medium text-primary">
 							<Sparkles class="size-4" aria-hidden="true" />{tonightLine(view.extras)}
@@ -463,7 +484,26 @@
 						<Badge class="shrink-0 font-bold">{$t('extras.finalBadge')}</Badge>
 					{/if}
 				</div>
-				{#if view.hasAnswered}
+				{#if view.options}
+					{@const options = view.options}
+					<p class="text-2xl font-bold leading-snug">
+						{view.prompt === 'Title' ? $t('mc.whichSong') : view.prompt === 'Artist' ? $t('mc.whichArtist') : view.questionText}
+					</p>
+					{#if view.prompt}
+						<p class="flex items-center gap-2 text-sm text-muted-foreground">
+							<Music class="size-4 text-primary" aria-hidden="true" />
+							{$t('mc.listenOnTv')}
+						</p>
+					{/if}
+					<McCountdown questionKey={`${view.currentIndex}`} />
+					<McOptions {options} size="phone" selected={view.yourChoice} disabled={isBusy} onSelect={submitChoice} />
+					<p class="text-center text-muted-foreground" aria-live="polite">
+						{view.yourChoice !== null ? $t('mc.locked') : $t('mc.tapToAnswer')}
+					</p>
+					{#if actionError}
+						<p class="text-sm text-destructive" role="alert">{actionError}</p>
+					{/if}
+				{:else if view.hasAnswered}
 					<div class="my-auto space-y-3 text-center">
 						<Hourglass class="mx-auto size-14 text-primary" />
 						<p class="text-2xl font-bold">{$t('live.player.answered')}</p>
@@ -572,6 +612,22 @@
 						{$t('live.player.rank', { values: { rank: view.rank, total: view.playerCount } })}
 					</p>
 				</div>
+				{#if view.options && result.correctOption !== null}
+					<div class="space-y-3">
+						<p class="text-lg font-semibold">
+							{view.prompt === 'Title' ? $t('mc.whichSong') : view.prompt === 'Artist' ? $t('mc.whichArtist') : view.questionText}
+						</p>
+						<McOptions options={view.options} size="phone" selected={result.yourChoice} correct={result.correctOption} />
+						{#if result.songTitle}
+							<p class="text-center text-sm text-muted-foreground">
+								{$t('mc.songWas', { values: { title: result.songTitle, artist: result.correctArtist ?? '' } })}
+							</p>
+						{/if}
+						{#if result.yourChoice === null}
+							<p class="text-center text-sm text-muted-foreground">{$t('live.player.noAnswer')}</p>
+						{/if}
+					</div>
+				{:else}
 				<Card.Root>
 					<Card.Content class="space-y-4 pt-6">
 						{#each [
@@ -623,6 +679,7 @@
 						{/if}
 					</Card.Content>
 				</Card.Root>
+				{/if}
 				{#if view.phase === 'Scoreboard'}
 					{@render leaderboard()}
 				{/if}

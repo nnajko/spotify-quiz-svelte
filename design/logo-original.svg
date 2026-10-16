@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" width="100%" height="100%">
+  <style>
+    :root {
+      /* Swap these hex codes to match quizlas.se! */
+      --logo-primary: #1DB954; /* Main brand/button color (e.g., Spotify Green, Amber, or Indigo) */
+      --logo-accent:  #1DB954; /* Secondary accent (keep same as primary for a strict 2-color look) */
+      --logo-text:    #FFFFFF; /* Use #FFFFFF for dark mode, or #0F172A for light backgrounds */
+    }
+  </style>
+
+  <!-- Icon: Stylized 'Q' + Soundwave -->
+  <g transform="translate(8, 6)">
+    <!-- Outer 'Q' Ring -->
+    <circle 
+      cx="26" cy="26" r="21" 
+      fill="none" 
+      stroke="var(--logo-primary)" 
+      stroke-width="6" 
+      stroke-linecap="round" 
+      stroke-dasharray="110 25" 
+      transform="rotate(-35 26 26)" 
+    />
+    
+    <!-- Equalizer / Soundwave Bars inside the Q -->
+    <rect x="17" y="20" width="4" height="12" rx="2" fill="var(--logo-primary)" />
+    <rect x="24" y="14" width="4" height="24" rx="2" fill="var(--logo-primary)" />
+    <rect x="31" y="18" width="4" height="16" rx="2" fill="var(--logo-primary)" />
+    
+    <!-- 'Q' Tail -->
+    <path d="M 38 38 L 49 49" stroke="var(--logo-accent)" stroke-width="6" stroke-linecap="round" />
+  </g>
+
+  <!-- Wordmark: Quizlas -->
+  <text 
+    x="72" y="43" 
+    font-family="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" 
+    font-size="34" 
+    font-weight="800" 
+    fill="var(--logo-text)" 
+    letter-spacing="-0.5"
+  >
+    Quiz<tspan fill="var(--logo-primary)">las</tspan>
+  </text>
+</svg>

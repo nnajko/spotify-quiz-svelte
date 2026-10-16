@@ -45,6 +45,7 @@ export async function getPublicQuizzes(
 	if (params?.sort && params.sort !== 'latest') {
 		searchParams.set('sort', params.sort);
 	}
+	if (params?.kind) searchParams.set('kind', params.kind);
 
 	const queryString = searchParams.toString();
 	const url = `/api/quizzes/public${queryString ? `?${queryString}` : ''}`;

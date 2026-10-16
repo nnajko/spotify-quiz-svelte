@@ -35,7 +35,8 @@
 	import { Switch } from '$lib/components/ui/switch';
 	import YearSlider from '$lib/components/live/YearSlider.svelte';
 	import { eligibleYear, yearGuessPoints } from '$lib/utils/year-guess';
-	import { finalSectionId, type SoloAnswer } from '$lib/utils/solo-scoring';
+	import { finalSectionId, isTriviaQuestion, type SoloAnswer } from '$lib/utils/solo-scoring';
+	import McOptions from '$lib/components/mc/McOptions.svelte';
 
 	// Answer type for storing the question answer, the artist guess and (with the year step) the year
 	type QuestionAnswer = SoloAnswer;
@@ -111,6 +112,11 @@
 
 		const result = await getPublicQuiz(id);
 		if (result.success) {
+			// Party-only quizzes (started from a playlist) and ?mode=party are played as party rounds.
+			if (result.data.isPartyOnly || (result.data.kind !== 'Trivia' && page.url.searchParams.get('mode') === 'party')) {
+				goto(`/play/${id}/party`, { replaceState: true });
+				return;
+			}
 			quiz = result.data;
 			// Record the play session for creator analytics. Fire-and-forget — failures
 			// shouldn't block gameplay. The sessionId is stashed so the results page can
@@ -136,7 +142,7 @@
 	// on-screen keyboard and pushes the audio player out of view.
 	$effect(() => {
 		const target =
-			gameState === 'playing' && !showAnswer
+			gameState === 'playing' && !showAnswer && !(currentQuestion && isTriviaQuestion(currentQuestion))
 				? 'artist-input'
 				: gameState === 'decisive'
 					? 'decisive-input'
@@ -156,6 +162,22 @@
 		showAnswer = false;
 		if (quizId) trackQuizStart(quizId, 'solo');
 		gameState = (quiz && quiz.sections.length > 1) ? 'section-intro' : 'playing';
+	}
+
+	/** Trivia: picking an option answers the question and reveals the right one. */
+	function chooseOption(index: number) {
+		const options = currentQuestion?.options;
+		if (!currentQuestion || !options || showAnswer) return;
+		answers.set(currentQuestion.id, { answer: options[index] ?? '', artist: '' });
+		answers = new Map(answers);
+		showAnswer = true;
+	}
+
+	function skipOption() {
+		if (!currentQuestion || showAnswer) return;
+		answers.set(currentQuestion.id, { answer: '', artist: '' });
+		answers = new Map(answers);
+		showAnswer = true;
 	}
 
 	function startSection() {
@@ -287,7 +309,9 @@
 				</Card.Header>
 				<Card.Content>
 					<p class="text-center text-sm text-muted-foreground">
-						{$t('ux.quizPage.songs', { values: { count: totalQuestions } })} · {$t('quizLength.soloShort', {
+						{quiz.kind === 'Trivia'
+							? $t('mc.questionCount', { values: { count: totalQuestions } })
+							: $t('ux.quizPage.songs', { values: { count: totalQuestions } })} · {$t('quizLength.soloShort', {
 							values: { solo: estimateSoloMinutes(totalQuestions) }
 						})}
 					</p>
@@ -325,11 +349,14 @@
 						</div>
 					{/if}
 				</Card.Content>
-				<Card.Footer class="justify-center">
+				<Card.Footer class="flex-col items-center gap-3">
 					<Button size="lg" onclick={startQuiz}>
 						<Play class="mr-2 h-5 w-5" />
 						{$t('play.intro.startButton')}
 					</Button>
+					{#if quiz.kind !== 'Trivia'}
+						<Button variant="link" size="sm" href="/play/{quizId}/party">{$t('mc.solo.tryParty')}</Button>
+					{/if}
 				</Card.Footer>
 			</Card.Root>
 		{:else if quiz && gameState === 'section-intro' && currentSection}
@@ -408,7 +435,29 @@
 				<!-- Question Card -->
 				<Card.Root>
 					<Card.Content class="pt-6">
-						{#if !showAnswer}
+						{#if isTriviaQuestion(currentQuestion) && currentQuestion.options}
+							{@const options = currentQuestion.options}
+							{@const given = answers.get(currentQuestion.id)}
+							{@const chosen = given && given.answer ? options.indexOf(given.answer) : null}
+							{@const right = options.indexOf(currentQuestion.answer)}
+							<div class="space-y-5" aria-live="polite">
+								<p class="text-xl font-semibold leading-snug">{currentQuestion.question}</p>
+								<McOptions {options} selected={chosen} correct={showAnswer ? right : null} onSelect={chooseOption} />
+								{#if showAnswer}
+									<p class="text-center font-medium {chosen === right ? 'text-primary' : 'text-destructive'}">
+										{chosen === right
+											? $t('mc.solo.correct')
+											: $t('mc.solo.wrong', { values: { answer: currentQuestion.answer } })}
+									</p>
+									<Button class="w-full" onclick={nextQuestion}>
+										{$t('play.game.nextQuestion')}
+										<ChevronRight class="ml-2 h-4 w-4" />
+									</Button>
+								{:else}
+									<Button class="w-full" variant="outline" onclick={skipOption}>{$t('play.game.skipQuestion')}</Button>
+								{/if}
+							</div>
+						{:else if !showAnswer}
 							<!-- Preview Player at top -->
 							{#if previewUrl || spotifyTrackId}
 								<div class="mb-6">

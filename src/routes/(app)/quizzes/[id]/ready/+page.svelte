@@ -14,7 +14,7 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { toast } from 'svelte-sonner';
-	import { Tv, User, Share2, Pencil, Music, Clock, ChevronRight, Loader2, Send, Hourglass } from '@lucide/svelte';
+	import { Tv, User, Share2, Pencil, Music, Clock, ChevronRight, Loader2, Send, Hourglass, PartyPopper } from '@lucide/svelte';
 
 	const quizId = $derived(page.params.id ?? '');
 
@@ -120,7 +120,12 @@
 					<p class="text-sm font-semibold uppercase tracking-wider text-primary">{isFresh ? $t('flow.ready.eyebrow') : $t('flow.ready.eyebrowLater')}</p>
 					<h1 class="text-2xl font-bold tracking-tight md:text-3xl">{quiz.title}</h1>
 					<div class="flex flex-wrap justify-center gap-2 sm:justify-start">
-						<Badge variant="secondary">{$t('quizLength.songs', { values: { count: songCount } })}</Badge>
+						<Badge variant="secondary">
+							{quiz.kind === 'Trivia' ? $t('mc.questionCount', { values: { count: songCount } }) : $t('quizLength.songs', { values: { count: songCount } })}
+						</Badge>
+						{#if quiz.kind === 'Trivia'}
+							<Badge variant="outline">{$t('trivia.badge')}</Badge>
+						{/if}
 						{#if styleKey}
 							<Badge variant="outline">{$t(`quizStyle.${styleKey}.name`)}</Badge>
 						{/if}
@@ -155,7 +160,7 @@
 
 				<a
 					href="/play/{quiz.id}?start=1"
-					onclick={() => trackFunnel('play_solo', { source: 'ready' })}
+					onclick={() => trackFunnel('play_solo', { source: 'ready', mode: quiz?.kind === 'Trivia' ? 'Trivia' : 'Classic' })}
 					class="group flex items-center gap-4 rounded-2xl border-2 p-5 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					<div class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-muted">
@@ -167,6 +172,23 @@
 					</div>
 					<ChevronRight class="size-6 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
 				</a>
+
+				{#if quiz.kind !== 'Trivia'}
+					<!-- Party: the same songs as multiple choice, fastest right answer wins -->
+					<a
+						href="/host/{quiz.id}?mode=phones&play=party"
+						class="group flex items-center gap-4 rounded-2xl border-2 p-5 transition-colors hover:border-primary/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					>
+						<div class="flex size-14 shrink-0 items-center justify-center rounded-xl bg-muted">
+							<PartyPopper class="size-7 text-primary" />
+						</div>
+						<div class="min-w-0 flex-1">
+							<p class="text-lg font-semibold leading-tight">{$t('mc.ready.partyTitle')}</p>
+							<p class="text-sm text-muted-foreground">{$t('mc.ready.partyBody')}</p>
+						</div>
+						<ChevronRight class="size-6 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />
+					</a>
+				{/if}
 
 				<button
 					type="button"

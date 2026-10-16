@@ -15,7 +15,7 @@
 	import { getMyFavoriteIds, favoriteQuiz, unfavoriteQuiz } from '$lib/api/favorites';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { toast } from 'svelte-sonner';
-	import type { PublicQuizSummary, PublicQuizSort } from '$lib/types/api';
+	import type { PublicQuizSummary, PublicQuizSort, QuizKind } from '$lib/types/api';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { replaceState } from '$app/navigation';
@@ -35,6 +35,7 @@
 	let loadError = $derived<string | null>(data.loadFailed ? '' : null);
 	let searchQuery = $derived(data.search);
 	let sort = $derived<PublicQuizSort>(data.sort);
+	let kind = $derived<QuizKind | null>(data.kind);
 	let isLoading = $state(false);
 	let isLoadingMore = $state(false);
 	let favoritedIds = $state<Set<string>>(new Set());
@@ -42,13 +43,14 @@
 
 	const PAGE_SIZE = 12;
 
-	const isFiltered = $derived(searchQuery.trim() !== '' || sort !== 'latest');
+	const isFiltered = $derived(searchQuery.trim() !== '' || sort !== 'latest' || kind !== null);
 
 	/** Builds an /explore URL for the current filters, optionally at a given page. */
 	function exploreHref(pageNumber?: number): string {
 		const params = new URLSearchParams();
 		if (searchQuery.trim()) params.set('q', searchQuery.trim());
 		if (sort !== 'latest') params.set('sort', sort);
+		if (kind) params.set('kind', kind);
 		if (pageNumber && pageNumber > 1) params.set('page', String(pageNumber));
 		const query = params.toString();
 		return query ? `/explore?${query}` : '/explore';
@@ -71,7 +73,8 @@
 			page: pageNumber,
 			pageSize: PAGE_SIZE,
 			search: searchQuery.trim() || undefined,
-			sort
+			sort,
+			kind: kind ?? undefined
 		});
 
 		if (result.success) {
@@ -132,6 +135,12 @@
 			toast.error(translateError(result.error));
 		}
 		togglingFavoriteId = null;
+	}
+
+	function setKind(value: QuizKind | null) {
+		kind = value;
+		syncFiltersToUrl();
+		loadQuizzes(1, false);
 	}
 
 	function handleSortChange(event: Event) {
@@ -218,6 +227,20 @@
 					<option value="latest">{$t('explore.sort.latest')}</option>
 					<option value="top_rated">{$t('explore.sort.topRated')}</option>
 				</select>
+			</div>
+
+			<!-- Kind: all quizzes or only Frågesport -->
+			<div class="mb-6 flex justify-center gap-2" role="group" aria-label={$t('trivia.explore.filterLabel')}>
+				{#each [{ value: null, label: 'trivia.explore.all' }, { value: 'Trivia' as QuizKind, label: 'trivia.explore.onlyTrivia' }] as option (option.label)}
+					<Button
+						variant={kind === option.value ? 'default' : 'outline'}
+						size="sm"
+						aria-pressed={kind === option.value}
+						onclick={() => setKind(option.value)}
+					>
+						{$t(option.label)}
+					</Button>
+				{/each}
 			</div>
 
 			<!-- Results count -->

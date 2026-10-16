@@ -4,7 +4,7 @@
 <br />
 <div align="center">
   <a href="https://github.com/nnajko/spotify-quiz">
-    <img src="static/logo.webp" alt="Logo" width="80" height="80">
+    <img src="static/logo.svg" alt="Quizlas" width="240">
   </a>
 
 <h3 align="center">Quizlas Frontend</h3>
@@ -129,7 +129,9 @@ The Swedish site is the default; English is available through the language switc
 | `/` | Landing page (server-rendered) |
 | `/explore` | Published quizzes (server-rendered, `?page=N`); old `/explore/<theme>` links 301 here |
 | `/quiz/[quizId]` | Quiz page: play, host, leaderboard, rating, remix, report (server-rendered; drafts open with `?preview=1`) |
-| `/play/[quizId]`, `/play/[quizId]/results` | Solo play and results |
+| `/play/[quizId]`, `/play/[quizId]/results` | Solo play and results (`?mode=party` and party-only quizzes go to the party round) |
+| `/play/[quizId]/party` | Solo party: four options per song, scored in the browser |
+| `/party` | Start a party straight from a playlist (`?playlist=<url>` starts at once; signed-out users go via `/register` and come back) |
 | `/host/[quizId]`, `/host/[quizId]/summary` | Host on one screen or with phones, and the answer summary |
 | `/join`, `/join/[code]` | Join a live game on a phone |
 | `/resultat` | Shared live-game result (`?k=&p=&n=&s=&q=`, numbers only; noindex) with an OG image from `/og?type=game` |
@@ -180,6 +182,12 @@ The Swedish site is the default; English is available through the language switc
 - **End screen**: podium, each player's place and a share link (`/resultat`) on the phones
 - Large text readable across a room, fullscreen, keyboard shortcuts (Space play/pause, R/Enter reveal, ←/→ navigate, S scoreboard, F fullscreen)
 - **Phone remote**: pair your phone with a single-use QR code to control the game; the answer is blurred until tapped
+
+### Party and Frågesport (multiple choice)
+
+- **Party** (music quizzes): "Vilken låt?" / "Vilken artist?" with four options, wrong options taken from the quiz's other songs. Chosen in the host intro and the solo intro (Klassiskt / Party) or started straight from a playlist at `/party` (free, needs an account, at least 8 songs with clips)
+- **Frågesport** (trivia quizzes): pick "Frågesport" on `/quizzes/new`, write a topic, and the AI writes multiple-choice questions (one credit). The editor edits the question, the right answer and three wrong ones. `/explore?kind=Trivia` lists only trivia
+- The TV shows A–D with colours and shapes (`McOptions`), a countdown and, after the reveal, how many picked each option; phones lock the first tap. A right answer is 10 points plus up to 10 for speed (live), the final round counts double
 
 The "Open in Spotify" link is only shown after a question is answered, since it would reveal the song.
 

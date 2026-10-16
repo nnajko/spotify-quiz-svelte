@@ -11,6 +11,10 @@
 	import type { HubConnection } from '@microsoft/signalr';
 	import { toast } from 'svelte-sonner';
 	import { getPublicQuiz } from '$lib/api/quizzes';
+	import { getPartyRound } from '$lib/api/party';
+	import McOptions from '$lib/components/mc/McOptions.svelte';
+	import McCountdown from '$lib/components/mc/McCountdown.svelte';
+	import { MC_OPTIONS } from '$lib/components/mc/options';
 	import { startQuizPlay, completeQuizPlay } from '$lib/api/play-tracking';
 	import { createLiveGame } from '$lib/api/live-games';
 	import { createGameConnection, ensureStarted, hubErrorKey } from '$lib/live/game-connection';
@@ -18,8 +22,8 @@
 	import { t } from '$lib/i18n';
 	import { translateError } from '$lib/utils/translate-error';
 	import { trackFunnel, trackQuizStart } from '$lib/analytics';
-	import type { Quiz, Question, Section } from '$lib/types/api';
-	import type { LiveGameHostView } from '$lib/types/live-game';
+	import type { PartyPrompt, PartyRound, Quiz, Question, Section } from '$lib/types/api';
+	import type { LiveGameHostView, LiveGameMode } from '$lib/types/live-game';
 	import { Button } from '$lib/components/ui/button';
 	import * as Accordion from '$lib/components/ui/accordion';
 	import * as ToggleGroup from '$lib/components/ui/toggle-group';
@@ -78,6 +82,8 @@
 		section: Section;
 		sectionIndex: number;
 		question: Question;
+		/** Multiple choice (party and trivia): the options and which one is right. */
+		mc?: { options: string[]; correctIndex: number; prompt: PartyPrompt | null };
 	}
 
 	const quizId = $derived(page.params.quizId);
@@ -112,7 +118,7 @@
 	/** Coming from "Kör på TV" (?mode=phones): go straight to the join screen. */
 	let autoStarting = $state(false);
 	const hasRecommendation = $derived(groupSize !== null && allHavePhones !== null);
-	const phonesUrl = $derived(`/host/${quizId}?mode=phones`);
+	const phonesUrl = $derived(`/host/${quizId}?mode=phones${page.url.searchParams.get('play') === 'party' ? '&play=party' : ''}`);
 
 	// Single-screen state
 	let singleState = $state<SingleState>('intro');
@@ -161,11 +167,59 @@
 	let remoteDialogOpen = $state(false);
 	let remoteBusy = $state(false);
 
-	const flat = $derived<FlatQuestion[]>(
-		quiz?.sections.flatMap((section, sectionIndex) =>
-			section.questions.map((question) => ({ section, sectionIndex, question }))
-		) ?? []
-	);
+	// ── Play mode: classic (type answers), party (which song/artist, four options) or trivia ──
+	let playMode = $state<'Classic' | 'Party'>('Classic');
+	let partyRound = $state<PartyRound | null>(null);
+	let partyLoading = $state(false);
+	let partyError = $state<string | null>(null);
+	const isTrivia = $derived(quiz?.kind === 'Trivia');
+	const isPartyOnly = $derived(quiz?.isPartyOnly === true);
+	const gameMode = $derived<LiveGameMode>(isTrivia ? 'Trivia' : isPartyOnly || playMode === 'Party' ? 'Party' : 'Classic');
+	const isMultipleChoice = $derived(gameMode !== 'Classic');
+
+	const flat = $derived.by<FlatQuestion[]>(() => {
+		if (!quiz) return [];
+		if (gameMode === 'Party') {
+			// Party questions come from the server (wrong options are other songs in the quiz) and
+			// skip songs without a clip, so the order is the party round's, matched by id.
+			if (!partyRound) return [];
+			const byId = new Map(
+				quiz.sections.flatMap((section, sectionIndex) => section.questions.map((question) => [question.id, { section, sectionIndex, question }] as const))
+			);
+			return partyRound.questions.flatMap((q) => {
+				const found = byId.get(q.questionId);
+				return found ? [{ ...found, mc: { options: q.options, correctIndex: q.correctIndex, prompt: q.prompt } }] : [];
+			});
+		}
+		return quiz.sections.flatMap((section, sectionIndex) =>
+			section.questions.map((question) => {
+				const options = question.options;
+				const mc = gameMode === 'Trivia' && options && options.length === 4
+					? { options, correctIndex: options.indexOf(question.answer), prompt: null }
+					: undefined;
+				return { section, sectionIndex, question, mc };
+			})
+		);
+	});
+
+	async function setPlayMode(value: 'Classic' | 'Party') {
+		playMode = value;
+		if (value === 'Party' && !partyRound) await loadPartyRound();
+	}
+
+	async function loadPartyRound() {
+		if (!quizId) return;
+		partyLoading = true;
+		partyError = null;
+		const result = await getPartyRound(quizId);
+		if (result.success) {
+			partyRound = result.data;
+		} else {
+			partyError = translateError(result.error);
+			if (!isPartyOnly) playMode = 'Classic';
+		}
+		partyLoading = false;
+	}
 	const totalQuestions = $derived(flat.length);
 	/** Index (in quiz.sections) of the last round that has questions, when there are at least two. */
 	const finalSectionIndex = $derived.by(() => {
@@ -177,7 +231,20 @@
 	const isHosting = $derived(mode === 'phone' ? hostView !== null : singleState !== 'intro');
 	const phase = $derived(hostView?.phase ?? null);
 	const currentIndex = $derived(mode === 'phone' ? (hostView?.currentIndex ?? -1) : index);
-	const current = $derived(currentIndex >= 0 ? (flat[currentIndex] ?? null) : null);
+	// Phones: the server says which question is current (by id, since party rounds skip songs).
+	const current = $derived.by(() => {
+		if (mode === 'phone' && hostView?.currentQuestionId) {
+			const byId = flat.find((f) => f.question.id === hostView!.currentQuestionId);
+			if (byId) return byId;
+		}
+		return currentIndex >= 0 ? (flat[currentIndex] ?? null) : null;
+	});
+	/** The right option on the TV: from the server in phone mode (only once revealed), locally otherwise. */
+	const correctOption = $derived(
+		mode === 'phone' ? (hostView?.correctOption ?? null) : current?.mc && showAnswer ? current.mc.correctIndex : null
+	);
+	const currentOptions = $derived(mode === 'phone' ? (hostView?.options ?? current?.mc?.options ?? null) : (current?.mc?.options ?? null));
+	const currentPrompt = $derived(mode === 'phone' ? (hostView?.prompt ?? current?.mc?.prompt ?? null) : (current?.mc?.prompt ?? null));
 	const isQuestionStage = $derived(
 		mode === 'phone'
 			? phase === 'Question' || phase === 'Reveal'
@@ -202,7 +269,7 @@
 	const currentHasYear = $derived(
 		mode === 'phone'
 			? (hostView?.hasYearStep ?? false)
-			: guessYear && eligibleYear(current?.question.song) !== null
+			: guessYear && !current?.mc && eligibleYear(current?.question.song) !== null
 	);
 	const currentIsFinal = $derived(
 		mode === 'phone'
@@ -279,6 +346,10 @@
 		const result = await getPublicQuiz(id);
 		if (result.success) {
 			quiz = result.data;
+			if (quiz.isPartyOnly || (quiz.kind !== 'Trivia' && page.url.searchParams.get('play') === 'party')) {
+				playMode = 'Party';
+				await loadPartyRound();
+			}
 			teamNames = [1, 2].map((n) => $t('live.host.teamName', { values: { number: n } }));
 			// One hosted session = one analytics row, regardless of participant count.
 			startQuizPlay(id, 'hosted').then((r) => {
@@ -302,7 +373,7 @@
 		index = 0;
 		showAnswer = false;
 		if (quizId) trackQuizStart(quizId, 'host');
-		trackFunnel('host_start', { mode: 'single' });
+		trackFunnel('host_start', { mode: 'single', play: gameMode });
 		singleState = quiz && quiz.sections.length > 1 ? 'section-intro' : 'playing';
 	}
 
@@ -418,7 +489,7 @@
 		if (!quizId) return;
 		isCreating = true;
 		const teams = teamMode ? teamNames.map((n) => n.trim()) : [];
-		const result = await createLiveGame(quizId, teams, { guessYear, speedBonus, doubleFinal });
+		const result = await createLiveGame(quizId, teams, { guessYear, speedBonus, doubleFinal }, gameMode === 'Party' ? 'Party' : 'Classic');
 		if (!result.success) {
 			isCreating = false;
 			const key = `live.errors.${result.error.code.replace('LiveGame.', '').replace(/^./, (c) => c.toLowerCase())}`;
@@ -445,7 +516,7 @@
 
 	function startPhoneRound() {
 		hostInvoke('Start');
-		trackFunnel('host_start', { mode: 'phone', players: hostView?.players.length ?? 0, teams: hostView?.teamMode ?? false });
+		trackFunnel('host_start', { mode: 'phone', play: hostView?.mode ?? gameMode, players: hostView?.players.length ?? 0, teams: hostView?.teamMode ?? false });
 	}
 
 	async function hostInvoke(method: string, ...args: unknown[]) {
@@ -771,7 +842,11 @@
 			revealed: decisive ? decisiveRevealed : revealed,
 			songTitle: decisive ? null : (current?.question.song?.title ?? null),
 			songArtist: decisive ? null : (current?.question.song?.artist ?? null),
-			answer: decisive ? (quiz.decisiveAnswer ?? null) : (current?.question.answer ?? null),
+			answer: decisive
+				? (quiz.decisiveAnswer ?? null)
+				: current?.mc
+					? (current.mc.options[current.mc.correctIndex] ?? null)
+					: (current?.question.answer ?? null),
 			canGoPrevious: isHosting && (mode === 'phone' ? currentIndex > 0 : index > 0 || singleState === 'decisive'),
 			canGoNext: isHosting ? phase !== 'Finished' : mode === 'single',
 			// The remote is the host's own phone, so time away belongs there even when hidden on the TV
@@ -866,10 +941,13 @@
 						<Card.Description class="text-base">{quiz.description}</Card.Description>
 					{/if}
 					<div class="mt-3 flex justify-center gap-2">
-						<Badge variant="secondary">{$t('ux.quizPage.songs', { values: { count: totalQuestions } })}</Badge>
+						<Badge variant="secondary">
+							{isTrivia ? $t('mc.questionCount', { values: { count: totalQuestions } }) : $t('ux.quizPage.songs', { values: { count: totalQuestions } })}
+						</Badge>
 					</div>
 				</Card.Header>
 				<Card.Content class="space-y-6">
+					{@render playModeSettings()}
 					{#if !showAllOptions}
 						<!-- Guided: two questions → one recommended way to play -->
 						<div class="space-y-5">
@@ -1017,7 +1095,7 @@
 					{#if showAllOptions || hasRecommendation}
 						<div class="flex w-full flex-col justify-center gap-3 sm:flex-row">
 							{#if mode === 'single'}
-								<Button size="lg" class="h-14 px-10 text-lg" onclick={startSingle}>
+								<Button size="lg" class="h-14 px-10 text-lg" onclick={startSingle} disabled={totalQuestions === 0 || partyLoading}>
 									<Play class="mr-2 h-5 w-5" />
 									{$t('flow.host.start')}
 								</Button>
@@ -1027,7 +1105,7 @@
 										{$t('live.host.resume')}
 									</Button>
 								{/if}
-								<Button size="lg" class="h-14 px-10 text-lg" onclick={createPhoneGame} disabled={isCreating}>
+								<Button size="lg" class="h-14 px-10 text-lg" onclick={createPhoneGame} disabled={isCreating || totalQuestions === 0 || partyLoading}>
 									<Smartphone class="mr-2 h-5 w-5" />
 									{isCreating ? $t('live.host.creating') : $t('flow.host.start')}
 								</Button>
@@ -1219,7 +1297,9 @@
 							</div>
 
 							<div class="flex flex-1 flex-col justify-center gap-8">
-								{#if !revealed}
+								{#if currentOptions}
+									{@render mcQuestion(currentOptions)}
+								{:else if !revealed}
 									<div class="flex flex-col items-center gap-8 md:flex-row md:items-center">
 										<HostAudioPlayer bind:this={player} previewUrl={current.question.song?.previewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
 										<div class="min-w-0 flex-1 space-y-6 text-center md:text-left">
@@ -1361,6 +1441,13 @@
 												<li class="flex items-start justify-between gap-2">
 													<span class="min-w-0">
 														<span class="font-medium">{r.nickname}</span>
+														{#if r.choice !== null && hostView.options}
+															<span class="flex items-center gap-1 text-muted-foreground">
+																{#if r.answerCorrect}<CheckCircle2 class="size-3.5 shrink-0 text-primary" />{:else}<XCircle class="size-3.5 shrink-0 text-destructive" />{/if}
+																<span class="font-semibold {MC_OPTIONS[r.choice]?.text ?? ''}">{MC_OPTIONS[r.choice]?.letter}</span>
+																<span class="truncate">{hostView.options[r.choice]}</span>
+															</span>
+														{:else}
 														<span class="flex items-center gap-1 text-muted-foreground">
 															{#if r.artistCorrect}<CheckCircle2 class="size-3.5 shrink-0 text-primary" />{:else}<XCircle class="size-3.5 shrink-0 text-destructive" />{/if}
 															<span class="truncate">{r.artist || '–'}</span>
@@ -1374,6 +1461,7 @@
 																<CalendarDays class="size-3.5 shrink-0 {r.breakdown.year > 0 ? 'text-primary' : ''}" />
 																<span class="tabular-nums">{r.year}</span>
 															</span>
+														{/if}
 														{/if}
 														<span class="mt-1 block"><PointsBreakdown breakdown={r.breakdown} size="sm" /></span>
 													</span>
@@ -1438,13 +1526,79 @@
 	</div>
 {/snippet}
 
+{#snippet playModeSettings()}
+	{#if isTrivia}
+		<p class="flex items-center justify-center gap-2 rounded-lg bg-muted/50 p-3 text-sm">
+			<Sparkles class="size-4 shrink-0 text-primary" aria-hidden="true" />{$t('mc.host.triviaMode')}
+		</p>
+	{:else if isPartyOnly}
+		<p class="flex items-center justify-center gap-2 rounded-lg bg-muted/50 p-3 text-sm">
+			<Music class="size-4 shrink-0 text-primary" aria-hidden="true" />{$t('mc.host.partyOnlyMode')}
+		</p>
+	{:else}
+		<div class="space-y-2">
+			<p id="host-play-mode" class="font-semibold">{$t('mc.host.playModeQuestion')}</p>
+			<div class="grid gap-3 sm:grid-cols-2" role="radiogroup" aria-labelledby="host-play-mode">
+				{#each [
+					{ value: 'Classic' as const, title: 'mc.host.classicTitle', description: 'mc.host.classicDescription' },
+					{ value: 'Party' as const, title: 'mc.host.partyTitle', description: 'mc.host.partyDescription' }
+				] as option (option.value)}
+					<button
+						type="button"
+						role="radio"
+						aria-checked={playMode === option.value}
+						class="flex flex-col items-start gap-1 rounded-xl border-2 p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {playMode === option.value ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}"
+						onclick={() => setPlayMode(option.value)}
+					>
+						<span class="font-semibold">{$t(option.title)}</span>
+						<span class="text-sm text-muted-foreground">{$t(option.description)}</span>
+					</button>
+				{/each}
+			</div>
+			{#if partyLoading}
+				<p class="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 class="size-4 animate-spin" aria-hidden="true" />{$t('mc.host.preparingParty')}</p>
+			{:else if partyError}
+				<p class="text-sm text-destructive" role="alert">{partyError}</p>
+			{/if}
+		</div>
+	{/if}
+{/snippet}
+
+{#snippet mcQuestion(options: string[])}
+	<div class="space-y-6">
+		{#if current}
+			{#if currentPrompt}
+				<div class="flex flex-col items-center gap-6 md:flex-row">
+					{#if current.question.song}
+						<HostAudioPlayer bind:this={player} previewUrl={current.question.song.previewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
+					{/if}
+					<p class="text-[clamp(2rem,5vw,4.5rem)] font-extrabold leading-tight">
+						{currentPrompt === 'Title' ? $t('mc.whichSong') : $t('mc.whichArtist')}
+					</p>
+				</div>
+			{:else}
+				<p class="text-[clamp(1.75rem,4.5vw,4rem)] font-extrabold leading-tight">{current.question.question}</p>
+			{/if}
+		{/if}
+		{#if mode === 'phone' && phase === 'Question'}
+			<McCountdown questionKey={`${currentIndex}`} size="lg" />
+		{/if}
+		<McOptions {options} size="tv" correct={revealed ? correctOption : null} counts={mode === 'phone' && revealed ? (hostView?.optionCounts ?? null) : null} />
+		{#if revealed && current?.question.song}
+			<p class="text-center text-xl text-muted-foreground">
+				<span class="font-semibold text-foreground">{current.question.song.title}</span> · {current.question.song.artist}
+			</p>
+		{/if}
+	</div>
+{/snippet}
+
 {#snippet extrasSettings()}
 	<fieldset class="space-y-3 rounded-xl border p-4">
 		<legend class="flex items-center gap-2 px-1 font-semibold"><Sparkles class="size-4 text-primary" aria-hidden="true" />{$t('extras.title')}</legend>
 		<p class="-mt-1 text-sm text-muted-foreground">{$t('extras.description')}</p>
 		{#each [
-			{ key: 'guessYear', show: true, description: mode === 'phone' ? 'extras.guessYear.description' : 'extras.guessYear.singleDescription' },
-			{ key: 'speedBonus', show: mode === 'phone', description: 'extras.speedBonus.description' },
+			{ key: 'guessYear', show: !isMultipleChoice, description: mode === 'phone' ? 'extras.guessYear.description' : 'extras.guessYear.singleDescription' },
+			{ key: 'speedBonus', show: mode === 'phone', description: isMultipleChoice ? 'mc.speedBonusDescription' : 'extras.speedBonus.description' },
 			{ key: 'doubleFinal', show: true, description: hasFinal ? 'extras.doubleFinal.description' : 'extras.doubleFinal.needsRounds' }
 		] as option (option.key)}
 			{#if option.show}

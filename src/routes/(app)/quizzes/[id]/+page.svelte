@@ -13,6 +13,7 @@
 		reorderQuestions
 	} from '$lib/api/sections';
 	import { updateQuestion, deleteQuestion, regenerateQuestion, replaceQuestionSong } from '$lib/api/questions';
+	import { updateTriviaQuestion, regenerateTriviaQuestion, deleteTriviaQuestion, reorderTriviaQuestions } from '$lib/api/trivia';
 	import { getQuizReports, resolveQuizReports, type QuestionReportGroup, type QuizReportSummary } from '$lib/api/reports';
 	import { t } from '$lib/i18n';
 	import { auth } from '$lib/stores/auth.svelte';
@@ -103,7 +104,24 @@
 	// Edit form states
 	let editQuizForm = $state({ title: '', description: '', decisiveQuestion: '', decisiveAnswer: '' });
 	let editSectionForm = $state({ id: '', title: '', description: '' });
-	let editQuestionForm = $state({ id: '', question: '', answer: '' });
+	let editQuestionForm = $state({ id: '', question: '', answer: '', wrong: ['', '', ''] });
+	// Trivia quizzes: multiple-choice questions with three wrong answers and no song.
+	const isTrivia = $derived(quiz?.kind === 'Trivia');
+
+	/** Writes a trivia question returned by the API back into the local quiz. */
+	function applyTriviaQuestion(updated: Question) {
+		if (!quiz) return;
+		for (const section of quiz.sections) {
+			const target = section.questions.find((q) => q.id === updated.id);
+			if (target) {
+				target.question = updated.question;
+				target.answer = updated.answer;
+				target.wrongAnswers = updated.wrongAnswers;
+				target.options = updated.options;
+				return;
+			}
+		}
+	}
 
 	const quizId = $derived(page.params.id);
 	const shareUrl = $derived(
@@ -293,7 +311,8 @@
 		editQuestionForm = {
 			id: question.id,
 			question: question.question,
-			answer: question.answer
+			answer: question.answer,
+			wrong: [...(question.wrongAnswers ?? ['', '', ''])]
 		};
 		editQuestionDialogOpen = true;
 	}
@@ -301,6 +320,24 @@
 	async function handleUpdateQuestion() {
 		if (!quiz) return;
 		isUpdating = true;
+
+		if (isTrivia) {
+			const trivia = await updateTriviaQuestion(editQuestionForm.id, {
+				text: editQuestionForm.question,
+				correctAnswer: editQuestionForm.answer,
+				wrongAnswers: editQuestionForm.wrong
+			});
+			if (trivia.success) {
+				applyTriviaQuestion(trivia.data);
+				toast.success($t('quizDetail.toast.questionUpdated'));
+				editQuestionDialogOpen = false;
+				void refreshStatusAfterEdit();
+			} else {
+				toast.error($t('quizDetail.toast.updateError'), { description: translateError(trivia.error) });
+			}
+			isUpdating = false;
+			return;
+		}
 
 		const result = await updateQuestion(editQuestionForm.id, {
 			question: editQuestionForm.question,
@@ -370,7 +407,9 @@
 	async function handleDeleteQuestion() {
 		if (!quiz || !questionToDelete) return;
 		isDeletingQuestion = true;
-		const result = await deleteQuestion(questionToDelete.question.id);
+		const result = isTrivia
+			? await deleteTriviaQuestion(questionToDelete.question.id)
+			: await deleteQuestion(questionToDelete.question.id);
 		if (result.success) {
 			const sectionIndex = quiz.sections.findIndex((s) => s.id === questionToDelete!.sectionId);
 			if (sectionIndex !== -1) {
@@ -398,6 +437,30 @@
 	async function handleRegenerateQuestion(question: Question) {
 		if (!quiz || regeneratingQuestionId) return;
 		regeneratingQuestionId = question.id;
+		if (isTrivia) {
+			const previousTrivia = { text: question.question, correctAnswer: question.answer, wrongAnswers: [...(question.wrongAnswers ?? [])] };
+			const trivia = await regenerateTriviaQuestion(question.id);
+			if (trivia.success) {
+				applyTriviaQuestion(trivia.data);
+				quiz.regenerationsUsed = (quiz.regenerationsUsed ?? 0) + 1;
+				toast.success($t('quizDetail.toast.regenerated'), {
+					duration: 10000,
+					action: {
+						label: $t('ux.editor.undo'),
+						onClick: () => {
+							void updateTriviaQuestion(question.id, previousTrivia).then((r) => {
+								if (r.success) applyTriviaQuestion(r.data);
+							});
+						}
+					}
+				});
+				void refreshStatusAfterEdit();
+			} else {
+				toast.error($t('quizDetail.toast.regenerateError'), { description: translateError(trivia.error) });
+			}
+			regeneratingQuestionId = null;
+			return;
+		}
 		const previous = { question: question.question, answer: question.answer };
 		const result = await regenerateQuestion(question.id);
 		if (result.success) {
@@ -573,7 +636,9 @@
 		const movedSectionId = sectionId;
 		draggedQuestion = null;
 
-		const result = await reorderQuestions(movedSectionId, reordered);
+		const result = isTrivia
+			? await reorderTriviaQuestions(movedSectionId, reordered)
+			: await reorderQuestions(movedSectionId, reordered);
 		if (!result.success) {
 			toast.error($t('quizDetail.toast.reorderError'), { description: translateError(result.error) });
 			quiz.sections[sectionIndex].questions = previousQuestions;
@@ -684,7 +749,7 @@
 				<div class="flex flex-wrap items-center gap-2 mt-3">
 					<QuizStatusBadge status={quiz.publicationStatus} />
 					<Badge variant="outline">
-						{$t('ux.quizPage.songs', { values: { count: totalQuestions } })}
+						{$t(quiz?.kind === 'Trivia' ? 'mc.questionCount' : 'ux.quizPage.songs', { values: { count: totalQuestions } })}
 					</Badge>
 					{#if totalQuestions > 0}
 						<Badge variant="outline">
@@ -1017,10 +1082,17 @@
 															{qIndex + 1}
 														</div>
 														<div class="flex-1 min-w-0">
-															<p class="font-medium">{question.question}</p>
-															<p class="text-sm text-muted-foreground mt-1">
-																{$t('quizDetail.answer')} <span class="font-medium">{question.answer}</span>
-															</p>
+															{#if !quiz.isPartyOnly}
+																<p class="font-medium">{question.question}</p>
+																<p class="text-sm text-muted-foreground mt-1">
+																	{$t('quizDetail.answer')} <span class="font-medium">{question.answer}</span>
+																</p>
+															{/if}
+															{#if question.wrongAnswers?.length}
+																<p class="mt-1 text-sm text-muted-foreground">
+																	{$t('trivia.editor.wrong')} <span>{question.wrongAnswers.join(' · ')}</span>
+																</p>
+															{/if}
 															{#if question.song}
 																<div class="flex items-center gap-2 mt-2 text-sm text-muted-foreground">
 																	<Music class="h-4 w-4 shrink-0" />
@@ -1091,6 +1163,7 @@
 																		</Button>
 																	</Tip>
 																{/if}
+																{#if !isTrivia}
 																<Tip content={!canReplaceSongs
 																		? $t('songSwap.unavailable')
 																		: canRegenerate
@@ -1112,6 +1185,7 @@
 																		{/if}
 																	</Button>
 																</Tip>
+																{/if}
 																<Tip content={canRegenerate
 																		? $t('quizDetail.editor.regenerate', { values: { remaining: regenerationsRemaining } })
 																		: $t('quizDetail.editor.regenLimitTooltip', { values: { cap: REGEN_CAP } })}>
@@ -1357,6 +1431,16 @@
 					placeholder={$t('quizDetail.edit.form.answerPlaceholder')}
 				/>
 			</div>
+			{#if isTrivia}
+				<fieldset class="grid gap-2">
+					<legend class="mb-1 text-sm font-medium">{$t('trivia.editor.wrongLegend')}</legend>
+					{#each editQuestionForm.wrong as _, i (i)}
+						<Label for="question-wrong-{i}" class="sr-only">{$t('trivia.editor.wrongLabel', { values: { number: i + 1 } })}</Label>
+						<Input id="question-wrong-{i}" bind:value={editQuestionForm.wrong[i]} placeholder={$t('trivia.editor.wrongLabel', { values: { number: i + 1 } })} />
+					{/each}
+					<p class="text-xs text-muted-foreground">{$t('trivia.editor.wrongHint')}</p>
+				</fieldset>
+			{/if}
 		</div>
 		<Dialog.Footer>
 			<Button variant="outline" onclick={() => (editQuestionDialogOpen = false)} disabled={isUpdating}>

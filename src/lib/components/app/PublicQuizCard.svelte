@@ -3,7 +3,8 @@
 	import { t } from '$lib/i18n';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
-	import { Play, Music } from '@lucide/svelte';
+	import { Play, Music, Lightbulb } from '@lucide/svelte';
+	import { Badge } from '$lib/components/ui/badge';
 	import StarRating from '$lib/components/app/StarRating.svelte';
 	import FavoriteButton from '$lib/components/app/FavoriteButton.svelte';
 	import { estimateSoloMinutes } from '$lib/utils/quiz-duration';
@@ -77,8 +78,13 @@
 		</div>
 	</Card.Header>
 	<Card.Content class="flex-1">
-		<p class="text-sm text-muted-foreground">
-			{$t('ux.quizPage.songs', { values: { count: quiz.questionCount } })}
+		<p class="flex flex-wrap items-center gap-x-1.5 text-sm text-muted-foreground">
+			{#if quiz.kind === 'Trivia'}
+				<Badge variant="secondary" class="gap-1 text-xs"><Lightbulb class="size-3" aria-hidden="true" />{$t('trivia.badge')}</Badge>
+				{$t('mc.questionCount', { values: { count: quiz.questionCount } })}
+			{:else}
+				{$t('ux.quizPage.songs', { values: { count: quiz.questionCount } })}
+			{/if}
 			{#if quiz.questionCount > 0}
 				· {$t('quizLength.soloShort', { values: { solo: estimateSoloMinutes(quiz.questionCount) } })}
 			{/if}

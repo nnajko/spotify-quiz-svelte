@@ -3,6 +3,7 @@
 	import { page } from '$app/state';
 	import { safeRedirect, rememberPendingEmail } from '$lib/utils/redirect';
 	import { Gift } from '@lucide/svelte';
+	import Logo from '$lib/components/brand/Logo.svelte';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { t } from '$lib/i18n';
 	import { trackSignUp, trackFunnel, captureSignupSource, signupSourceParams, type SignupSource } from '$lib/analytics';
@@ -82,9 +83,7 @@
 	<main id="main-content" class="flex flex-1 items-center justify-center px-4 py-8">
 		<Card.Root class="w-full max-w-md">
 			<Card.Header class="space-y-1 text-center">
-				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
-					<Music class="h-6 w-6 text-primary-foreground" />
-				</div>
+				<Logo variant="mark" label="" class="mx-auto mb-4 h-12 w-12" />
 				<Card.Title class="text-2xl font-bold">{$t('auth.register.title')}</Card.Title>
 				<Card.Description>{$t('auth.register.description')}</Card.Description>
 				<p class="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">

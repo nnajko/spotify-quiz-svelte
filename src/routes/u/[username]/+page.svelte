@@ -154,7 +154,7 @@
 								</Card.Header>
 								<Card.Content class="flex-1">
 									<p class="text-sm text-muted-foreground">
-										{$t('ux.quizPage.songs', { values: { count: quiz.questionCount } })}
+										{$t(quiz?.kind === 'Trivia' ? 'mc.questionCount' : 'ux.quizPage.songs', { values: { count: quiz.questionCount } })}
 										{#if quiz.questionCount > 0}
 											· {$t('quizLength.soloShort', { values: { solo: estimateSoloMinutes(quiz.questionCount) } })}
 										{/if}

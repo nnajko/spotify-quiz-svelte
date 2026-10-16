@@ -5,7 +5,8 @@
 	import { useSidebar } from '$lib/components/ui/sidebar';
 	import { adminNav } from './nav';
 	import { adminBadges } from '$lib/stores/admin-badges.svelte';
-	import { ArrowLeft, Music } from '@lucide/svelte';
+	import { ArrowLeft } from '@lucide/svelte';
+	import Logo from '$lib/components/brand/Logo.svelte';
 
 	const sidebar = useSidebar();
 
@@ -21,11 +22,7 @@
 				<Sidebar.MenuButton size="lg" tooltipContent="Quizlas Admin">
 					{#snippet child({ props })}
 						<a href="/admin" {...props} onclick={closeOnMobile}>
-							<span
-								class="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-							>
-								<Music class="size-4" aria-hidden="true" />
-							</span>
+							<Logo variant="mark" label="" class="size-8 shrink-0" />
 							<span class="grid flex-1 text-left leading-tight">
 								<span class="truncate font-semibold">Quizlas</span>
 								<span class="truncate text-xs text-muted-foreground">{$t('admin.shell.subtitle')}</span>

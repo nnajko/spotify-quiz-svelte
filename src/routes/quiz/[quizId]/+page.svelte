@@ -51,7 +51,7 @@
 	const totalQuestions = $derived(quiz?.sections.reduce((sum, s) => sum + s.questionCount, 0) ?? 0);
 	const lengthSummary = $derived(
 		totalQuestions > 0
-			? `${$t('ux.quizPage.songs', { values: { count: totalQuestions } })} · ${$t('quizLength.playTime', {
+			? `${$t(quiz?.kind === 'Trivia' ? 'mc.questionCount' : 'ux.quizPage.songs', { values: { count: totalQuestions } })} · ${$t('quizLength.playTime', {
 					values: { solo: estimateSoloMinutes(totalQuestions), guests: estimateGuestMinutes(totalQuestions) }
 				})}`
 			: ''
@@ -417,7 +417,7 @@
 									<div>
 										<p class="font-medium">{section.title}</p>
 										<p class="text-sm text-muted-foreground">
-											{$t('ux.quizPage.songs', { values: { count: section.questionCount } })}
+											{$t(quiz?.kind === 'Trivia' ? 'mc.questionCount' : 'ux.quizPage.songs', { values: { count: section.questionCount } })}
 										</p>
 									</div>
 								</div>

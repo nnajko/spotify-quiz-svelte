@@ -9,9 +9,11 @@
 		maxSongs: number;
 		/** Called when the user picks a length themselves. */
 		onUserChange?: () => void;
+		/** Count songs (music quizzes) or questions (trivia). */
+		unit?: 'songs' | 'questions';
 	}
 
-	let { value = $bindable(), maxSongs, onUserChange }: Props = $props();
+	let { value = $bindable(), maxSongs, onUserChange, unit = 'songs' }: Props = $props();
 
 	const options: { value: QuizLength; key: string }[] = [
 		{ value: 'Short', key: 'short' },
@@ -47,7 +49,7 @@
 			>
 				<span class="font-semibold">{$t(`quizLength.${option.key}`)}</span>
 				<span class="text-xs text-muted-foreground">
-					{$t('quizLength.songs', { values: { count: QUIZ_LENGTH_SONGS[option.value] } })}
+					{$t(unit === 'questions' ? 'mc.questionCount' : 'quizLength.songs', { values: { count: QUIZ_LENGTH_SONGS[option.value] } })}
 				</span>
 			</ToggleGroup.Item>
 		{/each}

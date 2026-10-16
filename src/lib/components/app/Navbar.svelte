@@ -10,15 +10,13 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import LanguageSwitcher from './LanguageSwitcher.svelte';
+	import Logo from '$lib/components/brand/Logo.svelte';
 	import {
-		Music,
 		LayoutDashboard,
 		Trophy,
 		LogOut,
 		User,
 		Menu,
-		Sun,
-		Moon,
 		Coins,
 		Shield,
 		Mail,
@@ -30,7 +28,6 @@
 		Plus,
 		Play,
 		ChevronDown,
-		CircleHelp,
 		LoaderCircle
 	} from '@lucide/svelte';
 	import { setMode, userPrefersMode } from 'mode-watcher';
@@ -55,12 +52,6 @@
 		{ href: '/explore', labelKey: 'nav.explore', icon: Compass },
 		{ href: '/daily', labelKey: 'nav.daily', icon: CalendarDays },
 		{ href: '/quick-play', labelKey: 'nav.quickPlay', icon: Zap }
-	];
-
-	const publicLinks: NavLink[] = [
-		{ href: '/explore', labelKey: 'nav.explore', icon: Compass },
-		{ href: '/daily', labelKey: 'nav.daily', icon: CalendarDays },
-		{ href: '/guide', labelKey: 'nav.howItWorks', icon: CircleHelp }
 	];
 
 	const languages = [
@@ -137,12 +128,10 @@
 
 <header class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
 	<div class="container flex h-14 items-center gap-2">
-		<!-- Logo -->
-		<a href="/" class="mr-2 flex shrink-0 items-center space-x-2 lg:mr-4">
-			<div class="flex h-8 w-8 items-center justify-center rounded-md bg-primary">
-				<Music class="h-4 w-4 text-primary-foreground" />
-			</div>
-			<span class="hidden font-bold sm:inline-block">{$t('common.brand')}</span>
+		<!-- Logo: the Q mark on small screens, the full logo from sm -->
+		<a href="/" class="mr-2 flex shrink-0 items-center lg:mr-4" aria-label={$t('common.brand')}>
+			<Logo variant="mark" label="" class="h-8 w-8 sm:hidden" />
+			<Logo label="" class="hidden h-8 w-auto sm:block" />
 		</a>
 
 		{#if auth.isAuthenticated}
@@ -273,64 +262,16 @@
 				</DropdownMenu.Root>
 			</div>
 		{:else}
-			<nav aria-label={$t('nav.mainNavigation')} class="hidden flex-1 items-center gap-6 md:flex">
-				{#each publicLinks as link (link.href)}
-					<a href={link.href} class={linkClass(isActive(link.href))}>
-						<link.icon class="h-4 w-4" aria-hidden="true" />
-						{$t(link.labelKey)}
-					</a>
-				{/each}
-			</nav>
-
-			<div class="flex flex-1 items-center justify-end gap-1.5 sm:gap-2 md:flex-none">
+			<!-- Logged out: one way in. Everything else lives in the footer. -->
+			<div class="flex flex-1 items-center justify-end gap-2">
 				<LanguageSwitcher />
-
-				<!-- Theme -->
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<Button variant="ghost" size="icon" {...props}>
-								<Sun class="h-4 w-4 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0" />
-								<Moon class="absolute h-4 w-4 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100" />
-								<span class="sr-only">{$t('nav.toggleTheme')}</span>
-							</Button>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content align="end" class="w-44">
-						{@render preferenceItems()}
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
-
 				<a
 					href="/login"
-					class="hidden whitespace-nowrap px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary sm:inline"
+					class="whitespace-nowrap px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
 				>
 					{$t('nav.signIn')}
 				</a>
-				<Button href="/register" size="sm" class="whitespace-nowrap">{$t('nav.getStartedFree')}</Button>
-
-				<!-- Mobile menu -->
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<Button variant="ghost" size="icon" class="md:hidden" {...props}>
-								<Menu class="h-5 w-5" />
-								<span class="sr-only">{$t('nav.toggleMenu')}</span>
-							</Button>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content class="w-56" align="end">
-						{#each seasonLinks as link (link.href)}
-							{@render menuLink(link)}
-						{/each}
-						{#each publicLinks as link (link.href)}
-							{@render menuLink(link)}
-						{/each}
-						{@render menuLink({ href: '/quick-play', labelKey: 'nav.quickPlay', icon: Zap })}
-						<DropdownMenu.Separator />
-						{@render menuLink({ href: '/login', labelKey: 'nav.signIn', icon: User })}
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
+				<Button href="/register" size="sm" class="whitespace-nowrap">{$t('nav.getStarted')}</Button>
 			</div>
 		{/if}
 	</div>

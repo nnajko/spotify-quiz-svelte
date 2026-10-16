@@ -10,7 +10,8 @@
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
 	import * as Card from '$lib/components/ui/card';
-	import { Music } from '@lucide/svelte';
+	
+	import Logo from '$lib/components/brand/Logo.svelte';
 	import { SEO } from '$lib/components/seo';
 	import Navbar from '$lib/components/app/Navbar.svelte';
 	import Footer from '$lib/components/app/Footer.svelte';
@@ -70,9 +71,7 @@
 	<main id="main-content" class="flex flex-1 items-center justify-center px-4 py-8">
 		<Card.Root class="w-full max-w-md">
 			<Card.Header class="space-y-1 text-center">
-				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
-					<Music class="h-6 w-6 text-primary-foreground" />
-				</div>
+				<Logo variant="mark" label="" class="mx-auto mb-4 h-12 w-12" />
 				<Card.Title class="text-2xl font-bold">{$t('auth.login.title')}</Card.Title>
 				<Card.Description>{$t('auth.login.description')}</Card.Description>
 			</Card.Header>

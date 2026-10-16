@@ -5,6 +5,8 @@
 	import { t } from '$lib/i18n';
 	import { trackFunnel, trackQuizCreate } from '$lib/analytics';
 	import { generateQuiz } from '$lib/api/quizzes';
+	import { generateTriviaQuiz } from '$lib/api/trivia';
+	import * as ToggleGroup from '$lib/components/ui/toggle-group';
 	import QuizStyleSelector from '$lib/components/app/QuizStyleSelector.svelte';
 	import QuizLengthSelector from '$lib/components/app/QuizLengthSelector.svelte';
 	import { QUIZ_LENGTH_SONGS, type QuizLength } from '$lib/utils/quiz-duration';
@@ -59,6 +61,15 @@
 
 	// Customize selection
 	let customizing = $state(false);
+
+	// Musikquiz (from a playlist) or Frågesport (AI questions from a topic). ?kind=Trivia preselects it.
+	let kind = $state<'Music' | 'Trivia'>(page.url.searchParams.get('kind') === 'Trivia' ? 'Trivia' : 'Music');
+	let topic = $state(page.url.searchParams.get('topic') ?? '');
+	const TOPIC_MIN = 2;
+	const TOPIC_MAX = 200;
+	const trimmedTopic = $derived(topic.trim());
+	const topicValid = $derived(trimmedTopic.length >= TOPIC_MIN && trimmedTopic.length <= TOPIC_MAX);
+	const TOPIC_EXAMPLES = ['sweden', 'eighties', 'harryPotter', 'officeChristmas', 'sport', 'film'] as const;
 	let selectedIds = $state<Set<string>>(new Set());
 	let trackSearch = $state('');
 
@@ -110,7 +121,9 @@
 	const settingsSummary = $derived(
 		[
 			$t(`quizStyle.${styleKey}.name`),
-			customizing
+			kind === 'Trivia'
+				? $t('mc.questionCount', { values: { count: targetSongs } })
+				: customizing
 				? $t('flow.create.customSongs', { values: { count: selectedIds.size } })
 				: $t('quizLength.songs', { values: { count: targetSongs } }),
 			...(validExtraUrls.length > 0 && !customizing
@@ -133,8 +146,11 @@
 	);
 
 	const canSubmit = $derived(
-		isValidUrl && !isGenerating && !tooFewSongs && !customSelectionInvalid && credits.canGenerate
+		kind === 'Trivia'
+			? topicValid && !isGenerating && credits.canGenerate
+			: isValidUrl && !isGenerating && !tooFewSongs && !customSelectionInvalid && credits.canGenerate
 	);
+	const partyHref = $derived(isValidUrl ? `/party?playlist=${encodeURIComponent(trimmedUrl)}` : '/party');
 
 	onMount(() => {
 		credits.fetch();
@@ -212,7 +228,36 @@
 		selectedIds = new Set(all.slice(0, Math.min(maxSongs, all.length)).map((t) => t.identifier));
 	}
 
+	async function startTrivia() {
+		if (!topicValid) return;
+		isGenerating = true;
+		await credits.fetch();
+		if (!credits.canGenerate) {
+			isGenerating = false;
+			toast.error(credits.hasCredits ? $t('quizCreate.credits.rateLimit') : $t('quizCreate.credits.noCredits'));
+			return;
+		}
+
+		const result = await generateTriviaQuiz({ topic: trimmedTopic, style: quizStyle, length: quizLength, theme: theme?.slug });
+		if (result.success) {
+			trackQuizCreate(targetSongs);
+			trackFunnel('trivia_create', { length: quizLength, style: quizStyle });
+			toast.success($t('quizCreate.toast.started'), { description: $t('trivia.create.startedDescription') });
+			credits.fetch();
+			generations.kick();
+			goto('/quizzes');
+			return;
+		}
+		credits.fetch();
+		toast.error($t('quizCreate.toast.generateError'), { description: translateError(result.error) });
+		isGenerating = false;
+	}
+
 	async function startGeneration() {
+		if (kind === 'Trivia') {
+			await startTrivia();
+			return;
+		}
 		if (!isValidUrl) {
 			toast.error($t('quizCreate.generate.invalidUrl'));
 			return;
@@ -293,13 +338,34 @@
 		}}
 	>
 		<div class="space-y-3 text-center">
-			<div class="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/15">
-				<ListMusic class="size-8 text-primary" />
-			</div>
+			<ToggleGroup.Root
+				type="single"
+				variant="outline"
+				class="mx-auto w-full max-w-sm"
+				aria-label={$t('trivia.create.kindLabel')}
+				value={kind}
+				onValueChange={(v) => {
+					if (v) kind = v as 'Music' | 'Trivia';
+				}}
+			>
+				<ToggleGroup.Item value="Music" class="h-11 flex-1 gap-2 data-[state=on]:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">
+					<ListMusic class="size-4" aria-hidden="true" />{$t('trivia.create.music')}
+				</ToggleGroup.Item>
+				<ToggleGroup.Item value="Trivia" class="h-11 flex-1 gap-2 data-[state=on]:bg-primary/10 data-[state=on]:font-semibold data-[state=on]:text-primary">
+					<Lightbulb class="size-4" aria-hidden="true" />{$t('trivia.create.trivia')}
+				</ToggleGroup.Item>
+			</ToggleGroup.Root>
+			{#if kind === 'Trivia'}
+				<h1 class="text-2xl font-bold tracking-tight md:text-3xl">
+					<label for="trivia-topic">{$t('trivia.create.title')}</label>
+				</h1>
+				<p class="text-muted-foreground">{$t('trivia.create.subtitle')}</p>
+			{:else}
 			<h1 class="text-2xl font-bold tracking-tight md:text-3xl">
 				<label for="playlist-url">{$t('flow.create.title')}</label>
 			</h1>
 			<p class="text-muted-foreground">{$t('flow.create.subtitle')}</p>
+			{/if}
 			{#if theme}
 				{@const ThemeIcon = theme.icon}
 				<div class="flex flex-col items-center gap-1">
@@ -322,6 +388,31 @@
 			{/if}
 		</div>
 
+		{#if kind === 'Trivia'}
+			<div class="space-y-3">
+				<Input
+					id="trivia-topic"
+					bind:value={topic}
+					maxlength={TOPIC_MAX}
+					autocomplete="off"
+					placeholder={$t('trivia.create.placeholder')}
+					class="h-14 text-base md:text-lg"
+					aria-describedby="trivia-topic-hint"
+				/>
+				<div class="flex flex-wrap justify-center gap-2" role="group" aria-label={$t('trivia.create.examplesLabel')}>
+					{#each TOPIC_EXAMPLES as example (example)}
+						<button
+							type="button"
+							class="rounded-full border px-3 py-1 text-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							onclick={() => (topic = $t(`trivia.create.examples.${example}`))}
+						>
+							{$t(`trivia.create.examples.${example}`)}
+						</button>
+					{/each}
+				</div>
+				<p id="trivia-topic-hint" class="text-center text-xs text-muted-foreground">{$t('trivia.create.hint')}</p>
+			</div>
+		{:else}
 		<div class="space-y-2">
 			<Input
 				id="playlist-url"
@@ -390,6 +481,7 @@
 				<Alert.Description>{$t('quizCreate.playlistInput.publicTipBody')}</Alert.Description>
 			</Alert.Root>
 		{/if}
+		{/if}
 
 		<Button type="submit" size="lg" class="h-14 w-full text-lg" disabled={!canSubmit}>
 			{#if isGenerating}
@@ -397,9 +489,16 @@
 				{$t('flow.create.submitting')}
 			{:else}
 				<Sparkles class="mr-2 size-5" />
-				{$t('flow.create.submit')}
+				{kind === 'Trivia' ? $t('trivia.create.submit') : $t('flow.create.submit')}
 			{/if}
 		</Button>
+
+		{#if kind === 'Music'}
+			<p class="text-center text-sm text-muted-foreground">
+				{$t('party.createHint')}
+				<a class="font-medium text-primary underline-offset-4 hover:underline" href={partyHref}>{$t('party.createLink')}</a>
+			</p>
+		{/if}
 
 		<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
 			<span class="flex items-center gap-1.5">
@@ -449,8 +548,8 @@
 					<div class="space-y-6 pb-2 pt-1">
 						<QuizStyleSelector bind:value={quizStyle} />
 
-						{#if !customizing}
-							<QuizLengthSelector bind:value={quizLength} {maxSongs} onUserChange={() => (lengthChosen = true)} />
+						{#if !customizing || kind === 'Trivia'}
+							<QuizLengthSelector bind:value={quizLength} {maxSongs} onUserChange={() => (lengthChosen = true)} unit={kind === 'Trivia' ? 'questions' : 'songs'} />
 						{/if}
 
 						{#if isFreeTier && credits.hasCredits}
@@ -466,6 +565,8 @@
 								</Alert.Description>
 							</Alert.Root>
 						{/if}
+
+						{#if kind === 'Music'}
 
 						<!-- More playlists: each becomes its own round -->
 						{#if !customizing}
@@ -618,6 +719,7 @@
 								{/if}
 							{/if}
 						</div>
+						{/if}
 					</div>
 				</Accordion.Content>
 			</Accordion.Item>

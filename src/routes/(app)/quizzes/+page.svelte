@@ -296,7 +296,7 @@
 						<div class="flex flex-wrap items-center gap-2">
 							<QuizStatusBadge status={quiz.publicationStatus} />
 							<Badge variant="outline">
-								{$t('ux.quizPage.songs', { values: { count: getTotalQuestions(quiz) } })}
+								{$t(quiz?.kind === 'Trivia' ? 'mc.questionCount' : 'ux.quizPage.songs', { values: { count: getTotalQuestions(quiz) } })}
 							</Badge>
 							{#if getTotalQuestions(quiz) > 0}
 								<Badge variant="outline">

@@ -12,6 +12,10 @@ const MAX_CANDIDATES = 4;
 const LIST_CACHE_MS = 60_000;
 /** The chosen demo changes rarely; recompute it every few minutes. */
 const DEMO_CACHE_MS = 5 * 60_000;
+/** The social-proof totals are recounted hourly by the API; no need to ask more often. */
+const STATS_CACHE_MS = 60 * 60_000;
+/** Below this the numbers are better left unsaid. */
+const MIN_STAT = 100;
 
 let demoCache: { value: DemoQuizData | null; expires: number } | null = null;
 let demoInFlight: Promise<DemoQuizData | null> | null = null;
@@ -94,13 +98,18 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 		'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600'
 	});
 
-	const demo = await loadDemo();
+	const [demo, stats] = await Promise.all([
+		loadDemo(),
+		apiGet<{ quizzesCreated: number; plays: number }>('/api/stats/public', { cacheMs: STATS_CACHE_MS })
+	]);
+	const proof =
+		stats.data && stats.data.quizzesCreated >= MIN_STAT && stats.data.plays >= MIN_STAT ? stats.data : null;
 
-	// Promote the season that's running (first in calendar order), computed here so the server
-	// and client render the same strip.
+	// The season that's running (first in calendar order), computed here so the server and the
+	// client render the same line above the hero.
 	const now = new Date();
 	const season = activeSeasons(now)[0];
 	const activeSeason = season ? { slug: season.slug, year: seasonYear(season, now) } : null;
 
-	return { demo, activeSeason };
+	return { demo, activeSeason, proof };
 };

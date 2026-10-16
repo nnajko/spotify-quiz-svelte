@@ -22,6 +22,15 @@ export interface LiveGameTeamScore {
 	lastQuestionPoints: number;
 }
 
+/**
+ * How a game is played: Classic (type artist + answer), Party (which song / which artist, four
+ * options) or Trivia (multiple-choice questions, no songs).
+ */
+export type LiveGameMode = 'Classic' | 'Party' | 'Trivia';
+
+/** Party questions: whether the options are song titles or artists. */
+export type LiveGamePrompt = 'Title' | 'Artist';
+
 /** Game extras chosen by the host; all on by default. */
 export interface LiveGameExtras {
 	guessYear: boolean;
@@ -66,6 +75,8 @@ export interface LiveGameAnswerResult {
 	artistCorrect: boolean;
 	answerCorrect: boolean;
 	year: number | null;
+	/** Multiple choice: the option the player picked (0–3). */
+	choice: number | null;
 	points: number;
 	breakdown: LiveGamePointsBreakdown;
 }
@@ -85,6 +96,16 @@ export interface LiveGameHostView {
 	hasYearStep: boolean;
 	/** The current song's year once revealed. */
 	correctYear: number | null;
+	mode: LiveGameMode;
+	/** The current question's id (party games skip songs without a clip, so look up by id). */
+	currentQuestionId: string | null;
+	prompt: LiveGamePrompt | null;
+	/** The current multiple-choice question's options (A–D); null for typed questions. */
+	options: string[] | null;
+	/** Index of the right option, only once revealed. */
+	correctOption: number | null;
+	/** How many players picked each option, only once revealed. */
+	optionCounts: number[] | null;
 	teams: LiveGameTeamScore[];
 	players: LiveGamePlayerSummary[];
 	answeredCount: number;
@@ -102,6 +123,9 @@ export interface LiveGamePlayerResult {
 	answerCorrect: boolean;
 	correctYear: number | null;
 	yourYear: number | null;
+	/** Multiple choice: the right option and the one this player picked. */
+	correctOption: number | null;
+	yourChoice: number | null;
 	points: number;
 	breakdown: LiveGamePointsBreakdown;
 }
@@ -123,6 +147,12 @@ export interface LiveGamePlayerView {
 	hasYearStep: boolean;
 	isFinalRound: boolean;
 	hasAnswered: boolean;
+	mode: LiveGameMode;
+	prompt: LiveGamePrompt | null;
+	/** The current multiple-choice question's options; never says which one is right before the reveal. */
+	options: string[] | null;
+	/** The option this player locked in for the current question. */
+	yourChoice: number | null;
 	result: LiveGamePlayerResult | null;
 	score: number;
 	rank: number;
@@ -146,6 +176,7 @@ export interface LiveGameInfo {
 	playerCount: number;
 	teams: string[];
 	extras: LiveGameExtras;
+	mode: LiveGameMode;
 }
 
 export interface CreatedLiveGame {

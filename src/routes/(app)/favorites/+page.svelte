@@ -145,7 +145,7 @@
 					<Card.Content class="flex-1">
 						<div class="flex flex-wrap items-center gap-2">
 							<Badge variant="outline">
-								{$t('ux.quizPage.songs', { values: { count: quiz.questionCount } })}
+								{$t(quiz?.kind === 'Trivia' ? 'mc.questionCount' : 'ux.quizPage.songs', { values: { count: quiz.questionCount } })}
 							</Badge>
 							{#if quiz.questionCount > 0}
 								<Badge variant="outline">

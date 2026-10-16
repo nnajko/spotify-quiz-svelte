@@ -2,8 +2,9 @@
 <html lang="sv">
 	<head>
 		<meta charset="utf-8" />
-		<link rel="icon" href="%sveltekit.assets%/favicon.png" />
+		<link rel="icon" href="%sveltekit.assets%/favicon.ico" sizes="48x48" />
 		<link rel="apple-touch-icon" sizes="180x180" href="%sveltekit.assets%/apple-touch-icon.png" />
+		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link
 			rel="preload"
@@ -13,8 +14,8 @@
 			crossorigin="anonymous"
 		/>
 
-		<meta name="theme-color" content="#121212" />
-		<meta name="msapplication-TileColor" content="#1DB954" />
+		<meta name="theme-color" content="#fcfefd" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0f1110" media="(prefers-color-scheme: dark)" />
 
 		<script>
 			// Hide a banner the visitor already dismissed before first paint (see SiteBanner.svelte).
