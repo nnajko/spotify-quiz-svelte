@@ -25,10 +25,12 @@ const sv: LegalDocumentContent = {
 			id: 'service',
 			title: '2. Tjänsten',
 			blocks: [
-				{ p: 'Quizlas är en webbtjänst för musikquiz. Du kan bland annat:' },
+				{ p: 'Quizlas är en webbtjänst för musikquiz och frågesport. Du kan bland annat:' },
 				{
 					ul: [
-						'klistra in en länk till en publik Spotify-spellista och låta AI skapa ett quiz utifrån låtarna',
+						'klistra in en länk till en publik Spotify-spellista och låta AI skriva frågor om låtarna (musikquiz)',
+						'ange ett ämne och låta AI skapa en frågesport med fyra svarsalternativ per fråga',
+						'starta ett partyspel direkt från en spellista, där spelarna gissar låt eller artist bland fyra alternativ',
 						'redigera, spara, dela och skicka in dina quiz för publicering',
 						'spela quiz själv, vara värd på en skärm eller låta spelare svara i sina mobiler',
 						'spela dagens utmaning och tävla på topplistor',
@@ -36,7 +38,7 @@ const sv: LegalDocumentContent = {
 					]
 				},
 				{
-					p: 'Du behöver inget Spotify-konto. Frågor skapas av AI och kan innehålla fel – kontrollera gärna quizet innan du använder det. Smakprov på låtar kommer från tredje part och finns inte för alla låtar. Vi utvecklar tjänsten löpande och funktioner kan ändras.'
+					p: 'Du behöver inget Spotify-konto. Frågor och svarsalternativ i musikquiz och frågesporter skapas av AI och kan innehålla fel – kontrollera gärna quizet innan du använder det och rapportera fel med knappen ”Rapportera fel”. Smakprov på låtar kommer från tredje part och finns inte för alla låtar. Vi utvecklar tjänsten löpande och funktioner kan ändras.'
 				}
 			]
 		},
@@ -60,13 +62,14 @@ const sv: LegalDocumentContent = {
 			blocks: [
 				{
 					ul: [
-						'Att generera ett quiz kostar en kredit. Krediter får du som välkomstbonus när du bekräftar ditt konto, i vissa kampanjer eller genom att köpa dem.',
+						'Att låta AI skapa ett musikquiz eller en frågesport kostar en kredit. Att spela quiz – själv eller som värd – och att starta ett partyspel från en spellista är gratis. Krediter får du som välkomstbonus när du bekräftar ditt konto, i vissa kampanjer eller genom att köpa dem.',
 						'Priser anges i svenska kronor inklusive eventuell moms. Betalning sker via Stripe. Ändrade priser påverkar inte krediter du redan köpt.',
 						'Köpta krediter levereras till ditt konto direkt efter betalningen. Du får en orderbekräftelse via e-post.',
 						'Krediter gäller i två år från det att du fick dem. Oanvända krediter förfaller därefter.',
 						'Om en quizgenerering misslyckas av tekniska skäl får du tillbaka krediten automatiskt.',
 						'Krediter kan inte överföras till någon annan eller växlas mot pengar, förutom i de fall som anges i dessa villkor eller i lag.',
-						'Vi kan begränsa hur ofta quiz genereras (till exempel högst ett quiz per 30 minuter) och hur många låtar ett quiz kan ha. Användare som köpt krediter kan få skapa större quiz.'
+						'Vi kan begränsa hur ofta quiz genereras (till exempel högst ett quiz per 30 minuter) och hur många låtar ett quiz kan ha. Användare som köpt krediter kan få skapa större quiz.',
+						'Partyspel kräver ett konto. Vi kan begränsa hur många partyspel du startar (för närvarande högst tio per timme), och spellistan behöver ha tillräckligt många låtar med smakprov (för närvarande minst åtta).'
 					]
 				}
 			]
@@ -98,7 +101,8 @@ const sv: LegalDocumentContent = {
 						'Du äger det innehåll du skapar. Du ger oss rätt att lagra, visa, anpassa och sprida det i den utsträckning som behövs för att driva och förbättra Quizlas.',
 						'När ett quiz publiceras ger du dessutom andra användare rätt att spela, dela och remixa det inom Quizlas. Remixar visar att de bygger på ditt quiz.',
 						'Ditt användarnamn, eller förnamn och första bokstaven i efternamnet, kan visas på topplistor och på publicerade quiz.',
-						'Du ansvarar för att ditt innehåll inte bryter mot lag eller någon annans rättigheter.'
+						'Du ansvarar för att ditt innehåll inte bryter mot lag eller någon annans rättigheter.',
+						'Partyspel som startas direkt från en spellista är privata och kan inte publiceras.'
 					]
 				},
 				{ p: 'Följande är inte tillåtet:' },
@@ -111,6 +115,9 @@ const sv: LegalDocumentContent = {
 						'innehåll som gör intrång i någon annans immateriella rättigheter',
 						'olämpliga smeknamn i multiplayer-spel'
 					]
+				},
+				{
+					p: 'Reglerna gäller även ämnen du anger för en frågesport. Ämnen kontrolleras automatiskt innan quizet skapas, och ett ämne som inte godkänns kostar ingen kredit.'
 				},
 				{
 					p: 'Quiz som skickas in för publicering granskas automatiskt och vid behov manuellt (se [integritetspolicyn](/privacy#ai)). Vi kan avpublicera eller ta bort innehåll som bryter mot villkoren. Om vi gör det får du veta varför, och du kan be oss ompröva beslutet.'
@@ -140,6 +147,9 @@ const sv: LegalDocumentContent = {
 						'automatiskt hämta innehåll eller överbelasta tjänsten',
 						'skapa flera konton för att få fler gratiskrediter'
 					]
+				},
+				{
+					p: 'I live-spel bestämmer värden över spelet och kan till exempel ta bort spelare och justera poäng. Svar som kommer in efter att tiden för en fråga har gått ut räknas inte. Värden kan se hur länge en spelare har lämnat spelsidan (till exempel bytt flik eller app) medan en fråga är öppen. Den informationen visas bara för värden och sparas inte efter spelet.'
 				}
 			]
 		},
@@ -217,10 +227,12 @@ const en: LegalDocumentContent = {
 			id: 'service',
 			title: '2. The service',
 			blocks: [
-				{ p: 'Quizlas is a web service for music quizzes. Among other things you can:' },
+				{ p: 'Quizlas is a web service for music quizzes and trivia. Among other things you can:' },
 				{
 					ul: [
-						'paste a link to a public Spotify playlist and let AI create a quiz from its songs',
+						'paste a link to a public Spotify playlist and let AI write questions about the songs (music quiz)',
+						'enter a topic and let AI create a trivia quiz with four answer options per question',
+						'start a party game straight from a playlist, where players guess the song or artist from four options',
 						'edit, save and share your quizzes and submit them for publication',
 						'play quizzes yourself, host them on one screen or let players answer on their phones',
 						'play the daily challenge and compete on leaderboards',
@@ -228,7 +240,7 @@ const en: LegalDocumentContent = {
 					]
 				},
 				{
-					p: 'You do not need a Spotify account. Questions are created by AI and may contain mistakes – please check the quiz before you use it. Song previews come from third parties and are not available for every song. We develop the service continuously and features may change.'
+					p: 'You do not need a Spotify account. Questions and answer options in music quizzes and trivia quizzes are created by AI and may contain mistakes – please check the quiz before you use it and report mistakes with the “Report a problem” button. Song previews come from third parties and are not available for every song. We develop the service continuously and features may change.'
 				}
 			]
 		},
@@ -252,13 +264,14 @@ const en: LegalDocumentContent = {
 			blocks: [
 				{
 					ul: [
-						'Generating a quiz costs one credit. You get credits as a welcome bonus when you confirm your account, in some promotions, or by buying them.',
+						'Letting AI create a music quiz or a trivia quiz costs one credit. Playing quizzes – on your own or as a host – and starting a party game from a playlist is free. You get credits as a welcome bonus when you confirm your account, in some promotions, or by buying them.',
 						'Prices are in Swedish kronor including any VAT. Payment is handled by Stripe. Price changes do not affect credits you have already bought.',
 						'Purchased credits are delivered to your account immediately after payment. You receive an order confirmation by email.',
 						'Credits are valid for two years from when you received them. Unused credits expire after that.',
 						'If a quiz generation fails for technical reasons, the credit is returned automatically.',
 						'Credits cannot be transferred to anyone else or exchanged for money, except as set out in these terms or required by law.',
-						'We may limit how often quizzes can be generated (for example at most one quiz per 30 minutes) and how many songs a quiz can have. Users who have bought credits may be able to create larger quizzes.'
+						'We may limit how often quizzes can be generated (for example at most one quiz per 30 minutes) and how many songs a quiz can have. Users who have bought credits may be able to create larger quizzes.',
+						'Party games require an account. We may limit how many party games you start (currently at most ten per hour), and the playlist needs enough songs with previews (currently at least eight).'
 					]
 				}
 			]
@@ -290,7 +303,8 @@ const en: LegalDocumentContent = {
 						'You own the content you create. You give us the right to store, display, adapt and distribute it as needed to run and improve Quizlas.',
 						'When a quiz is published, you also give other users the right to play, share and remix it within Quizlas. Remixes show that they are based on your quiz.',
 						'Your username, or your first name and the first letter of your last name, may be shown on leaderboards and on published quizzes.',
-						'You are responsible for making sure your content does not break the law or anyone else’s rights.'
+						'You are responsible for making sure your content does not break the law or anyone else’s rights.',
+						'Party games started straight from a playlist are private and cannot be published.'
 					]
 				},
 				{ p: 'The following is not allowed:' },
@@ -303,6 +317,9 @@ const en: LegalDocumentContent = {
 						'content that infringes anyone else’s intellectual property',
 						'inappropriate nicknames in multiplayer games'
 					]
+				},
+				{
+					p: 'These rules also apply to topics you enter for a trivia quiz. Topics are checked automatically before the quiz is created, and a topic that is not accepted costs no credit.'
 				},
 				{
 					p: 'Quizzes submitted for publication are reviewed automatically and, where needed, manually (see the [privacy policy](/privacy#ai)). We may unpublish or remove content that breaks these terms. If we do, we tell you why and you can ask us to reconsider.'
@@ -332,6 +349,9 @@ const en: LegalDocumentContent = {
 						'scrape content automatically or overload the service',
 						'create multiple accounts to get more free credits'
 					]
+				},
+				{
+					p: 'In live games the host is in charge and can, for example, remove players and adjust scores. Answers that arrive after the time for a question has run out do not count. The host can see how long a player has left the game page (for example by switching tab or app) while a question is open. That information is shown only to the host and is not kept after the game.'
 				}
 			]
 		},

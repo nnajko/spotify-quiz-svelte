@@ -1478,35 +1478,45 @@
 	},
 	"guide": {
 		"pageTitle": "Så funkar Quizlas – musikquiz själv eller på quizkväll",
-		"metaDescription": "Guide till Quizlas: skapa ett musikquiz från en Spotify-spellista, spela själv eller Dagens quiz, kör quizkväll på storbildsskärmen, låt alla svara i mobilen och styr quizet med mobilen som fjärrkontroll.",
+		"metaDescription": "Guide till Quizlas: starta ett partyquiz från en Spotify-spellista, skapa musikquiz eller frågesport med AI, spela själv eller kör quizkväll i mobilen.",
 		"title": "Så fungerar Quizlas",
-		"subtitle": "Allt du behöver veta för att skapa, spela och leda musikquiz – från första spellistan till fullsatt quizkväll.",
+		"subtitle": "Allt du behöver veta för att skapa, spela och leda musikquiz och frågesport – från första spellistan till fullsatt quizkväll.",
 		"toc": "På den här sidan",
 		"businessLink": "Läs om Quizlas för företag",
+		"partyLink": "Starta ett partyspel",
+		"seasonsLink": "Se julquiz",
 		"sections": {
 			"overview": {
 				"title": "Vad Quizlas är",
-				"body": "Quizlas gör om en publik Spotify-spellista till ett musikquiz. Du klistrar in en länk, och en AI skriver frågor om artisterna, albumen, låttexterna och historierna bakom låtarna.\n\nSedan kan du spela själv, köra quizet på en storbildsskärm för en grupp eller låta alla svara i sina mobiler med live-poängtavla. Varje dag finns också Dagens quiz som alla kan spela gratis."
+				"body": "Quizlas gör musikquiz – och frågesport – för quizkvällen och för dig själv. Det finns tre sätt att göra ett quiz:\n\nPartyläge: klistra in en publik Spotify-spellista och starta direkt. Alla hör låtarna på TV:n och gissar låt eller artist bland fyra alternativ i mobilen. Gratis med ett konto.\n\nMusikquiz med AI-frågor: AI:n skriver frågor om artisterna, albumen, låttexterna och historierna bakom låtarna i din spellista.\n\nFrågesport: skriv ett ämne – till exempel Sverige, 80-talet eller Harry Potter – så skriver AI:n frågor med fyra svarsalternativ.\n\nAlla quiz kan du spela själv eller köra som quizkväll på en TV där alla svarar i mobilen. Varje dag finns också Dagens quiz som alla kan spela gratis, och under Utforska hittar du färdiga quiz från andra."
 			},
 			"account": {
 				"title": "Skapa ett konto",
-				"body": "Registrera dig med e-post och lösenord, eller logga in direkt med ditt Google-konto.\n\nMed e-post får du ett bekräftelsemejl – klicka på länken för att aktivera kontot. När kontot är bekräftat får du 1 gratis kredit så att du kan skapa ditt första quiz. Loggar du in med Google är kontot bekräftat direkt."
+				"body": "Registrera dig med e-post och lösenord, eller logga in direkt med ditt Google-konto.\n\nMed e-post får du ett bekräftelsemejl – klicka på länken för att aktivera kontot. När kontot är bekräftat får du 1 gratis kredit så att du kan skapa ditt första AI-quiz. Loggar du in med Google är kontot bekräftat direkt.\n\nFör att spela behöver du inget konto. För partyspel och för att skapa egna quiz behöver du ett."
 			},
 			"credits": {
 				"title": "Krediter",
-				"body": "Varje quiz du skapar kostar 1 kredit. Fler krediter köper du på kreditsidan, och de levereras direkt efter betalningen. Krediter gäller i två år.\n\nOm en generering misslyckas av tekniska skäl får du tillbaka krediten automatiskt. Du kan skapa ett nytt quiz var 30:e minut."
+				"body": "1 kredit = 1 nytt AI-quiz: ett musikquiz med AI-frågor eller en frågesport. Att spela är alltid gratis – själv, som värd eller som gäst – och partyläget kostar ingenting.\n\nNär du bekräftar ditt konto får du 1 gratis kredit, så det första AI-quizet bjuder vi på. Fler krediter köper du på kreditsidan, och de levereras direkt efter betalningen. Krediter gäller i två år.\n\nOm en generering misslyckas av tekniska skäl får du tillbaka krediten automatiskt. Du kan skapa ett nytt AI-quiz var 30:e minut."
+			},
+			"party": {
+				"title": "Partyläge – starta direkt från en spellista",
+				"body": "Snabbaste vägen till en quizkväll: klistra in länken till en publik Spotify-spellista på startsidan och tryck Starta quiz. Ingen AI behövs, så quizet är klart på några sekunder, och det är gratis – du behöver bara ett konto.\n\nFör varje låt spelas ett smakprov på TV:n, och frågan är antingen ”Vilken låt?” eller ”Vilken artist?”. Alla väljer bland fyra alternativ i mobilen – de felaktiga alternativen är andra låtar från samma spellista. Snabbast rätt svar ger mest poäng, och sista omgången ger dubbla poäng.\n\nSpellistan behöver minst åtta låtar med smakprov. Du kan starta högst tio partyspel i timmen, och startar du samma spellista igen inom ett dygn används samma spel. Partyspel är privata och kan inte publiceras.\n\nPartyläget finns också för alla musikquiz: välj Party i stället för Klassiskt när du startar som värd, eller prova det själv från quizets startsida."
 			},
 			"create": {
-				"title": "Skapa ett quiz från en Spotify-spellista",
-				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Nytt quiz på Quizlas och klistra in länken – tryck Enter eller klicka på knappen.\n\nAllt annat är valfritt och finns under Anpassa. Vill du blanda? Lägg till upp till tre spellistor. Varje spellista blir en egen omgång i quizet, och det kostar ändå bara en kredit. Välj också längd: kort (10 låtar), mellan (15) eller lång (25) – med gratiskrediten blir det alltid kort.\n\nDär väljer du också stil (Klassiskt är förvalt): Festligt för lättare och lekfulla frågor, Klassiskt för en blandning av lätta och kluriga, eller Nördigt för svårare frågor till musiknördar.\n\nMed gratiskrediten får quizet upp till 10 låtar, och efter att du köpt krediter upp till 25. Du behöver inte logga in på Spotify, men spellistan måste vara publik. Spotifys egna spellistor, som Topplistan, Discover Weekly och Daily Mix, går inte att använda – kopiera låtarna till en egen spellista först."
+				"title": "Skapa ett musikquiz med AI-frågor",
+				"body": "Hitta en publik spellista i Spotify, öppna menyn ’⋯’ och välj Dela → Kopiera länk till spellista. Gå till Skapa quiz, välj Musikquiz och klistra in länken – tryck Enter eller klicka på knappen. Quizet kostar 1 kredit.\n\nAllt annat är valfritt och finns under Anpassa. Där väljer du stil – Festligt för lättare och lekfulla frågor, Klassiskt (förvalt) för en blandning av lätta och kluriga, eller Nördigt för svårare frågor till musiknördar – och längd: kort (10 låtar), mellan (15) eller lång (25). Med gratiskrediten blir det alltid kort. Vill du blanda kan du lägga till upp till tre spellistor. Varje spellista blir en egen omgång, och det kostar ändå bara en kredit.\n\nDu behöver inte logga in på Spotify, men spellistan måste vara publik. Spotifys egna spellistor, som Topplistan, Discover Weekly och Daily Mix, går inte att använda – kopiera låtarna till en egen spellista först."
+			},
+			"trivia": {
+				"title": "Frågesport från ett ämne",
+				"body": "Vill du ha frågor om något annat än musik? Gå till Skapa quiz, välj Frågesport och skriv ett ämne – till exempel Sverige, 80-talet, Harry Potter, Sport eller Kontorets julquiz. Ju tydligare ämne, desto bättre frågor. AI:n skriver frågor med ett rätt svar och tre felaktiga alternativ. En frågesport kostar 1 kredit, precis som ett musikquiz, och stil och längd väljer du under Anpassa.\n\nAI:n ska bara använda väletablerade fakta, men kan ändå ha fel – läs gärna igenom frågorna före quizkvällen. I redigeraren kan du ändra frågan, det rätta svaret och de felaktiga alternativen, låta AI:n skriva om en enskild fråga, ändra ordning och ta bort frågor.\n\nÄmnet kontrolleras automatiskt innan quizet skapas. Godkänns det inte kostar det ingen kredit. Skriv inga personuppgifter i ämnet."
 			},
 			"generation": {
 				"title": "Medan AI:n skapar quizet",
-				"body": "Quizlas hämtar låtarna och ber sedan AI:n skriva en fråga per låt. Du ser stegen och ungefär hur lång tid det tar, och du behöver inte vänta kvar på sidan – en markering i menyn visar att ett quiz genereras, och du får en notis med Spela och Redigera när det är klart, oftast inom ett par minuter.\n\nNya quiz är privata utkast. I redigeraren kan du ändra frågor och svar, flytta frågor och omgångar och låta AI:n skriva om en enskild fråga ett begränsat antal gånger per quiz – ångra om du inte gillar resultatet."
+				"body": "Quizlas hämtar låtarna – eller tar ämnet – och ber sedan AI:n skriva frågorna. Du ser stegen och ungefär hur lång tid det tar, och du behöver inte vänta kvar på sidan – en markering i menyn visar att ett quiz skapas, och du får en notis när det är klart, oftast inom ett par minuter.\n\nNär quizet är klart väljer du hur ni vill spela: Kör quizkväll (rekommenderas), Spela själv eller Dela. Nya quiz är privata. I redigeraren kan du ändra frågor och svar, flytta frågor och omgångar och låta AI:n skriva om en enskild fråga ett begränsat antal gånger per quiz – ångra om du inte gillar resultatet."
 			},
 			"playSolo": {
 				"title": "Spela själv",
-				"body": "Öppna ett quiz och välj Spela själv. För varje låt svarar du på två saker: vem artisten är och AI:ns fråga. Spela upp det 30 sekunder långa smakprovet medan du tänker.\n\nVet du inte? Lämna fälten tomma och tryck Vet ej – hoppa över. Stavfel gör inget för artistnamn – svaren jämförs med lite tolerans. I slutet ser du din poäng och alla rätta svar."
+				"body": "Öppna ett quiz och välj Spela själv. I ett musikquiz svarar du för varje låt på två saker: vem artisten är och AI:ns fråga. Spela upp det 30 sekunder långa smakprovet medan du tänker. Har låten ett kontrollerat utgivningsår kan du också gissa året med ett reglage – ju närmare, desto fler årspoäng. I en frågesport väljer du bland fyra alternativ.\n\nVet du inte? Tryck Vet ej – hoppa över. Stavfel gör inget för artistnamn – svaren jämförs med lite tolerans. Har quizet flera omgångar ger finalen dubbla poäng. I slutet ser du din poäng och alla rätta svar.\n\nVill du ha det snabbare? Prova partyläget själv – gissa låt eller artist bland fyra alternativ – eller Snabbspel, där du får en slumpad låt i taget och bygger en svit."
 			},
 			"leaderboards": {
 				"title": "Topplistor",
@@ -1517,44 +1527,58 @@
 				"body": "Varje dag finns ett nytt quiz med fem låtar – samma för alla. Gissa artist och låttitel för varje smakprov. Det första svaret gäller, och du ser direkt om du hade rätt.\n\nDu får en rad med gröna och röda rutor som du kan dela med vänner utan att avslöja svaren. Är du inloggad sparas din statistik och din svit av spelade dagar."
 			},
 			"host": {
-				"title": "Kör quizkväll på en storbildsskärm",
-				"body": "Välj Kör quizkväll på ett quiz och visa sidan på en TV eller projektor. Allt är stort nog att läsas på avstånd, och svaret blir den största texten när du visar det. Fullskärm döljer webbläsaren.\n\nDu styr med tangentbordet: mellanslag spelar och pausar låten, R eller Enter visar svaret, pilarna går framåt och bakåt, S visar poängtavlan och F växlar fullskärm.\n\nVill gästerna hellre skriva på papper? Under Skriv ut finns svarsblad för lagen och ett värdmanus med alla frågor och svar."
+				"title": "Kör quizkväll på TV:n",
+				"body": "Välj Kör quizkväll på ett quiz och visa sidan på en TV eller projektor. Svara på två snabba frågor – hur många ni är och om alla har en mobil – så föreslår Quizlas ett upplägg: alla svarar i mobilen, eller en gemensam skärm där du visar svaren. Under Byt läge ser du alla alternativ.\n\nÄr ni många kan ni spela i lag: slå på Spela i lag och skriv lagens namn direkt i rutan (2–8 lag). Under Extra skoj väljer du Gissa året, Snabbhetsbonus och Dubbla poäng i finalen – allt är påslaget från början. För musikquiz väljer du också Klassiskt eller Party.\n\nNär alla har gått med trycker du Starta. Då visas en Redo-skärm med quizets namn, hur många som är med och kvällens regler. Tryck Starta första frågan så räknar TV:n ner 3-2-1 innan första frågan öppnas.\n\nPå en gemensam skärm styr du med tangentbordet: mellanslag spelar och pausar låten, R eller Enter visar svaret, pilarna går framåt och bakåt, S visar poängtavlan och F växlar fullskärm. Vill gästerna hellre skriva på papper finns svarsblad för lagen och ett värdmanus med alla frågor och svar under Skriv ut."
 			},
 			"phoneGame": {
-				"title": "Låt alla svara i mobilen",
-				"body": "Välj Mobiler när du startar som värd. Skärmen visar en QR-kod och en kod på sex tecken – gästerna går med på quizlas.se/join utan konto eller app. Upp till 50 spelare kan vara med, och du kan dela in dem i 2–8 lag.\n\nAlla svarar i sin mobil medan låten spelas på storbildsskärmen. Poängen räknas automatiskt, med lite extra för snabba svar, och poängtavlan uppdateras live. Som värd kan du justera poäng och ta bort spelare om det behövs."
+				"title": "Alla svarar i mobilen",
+				"body": "I mobilläget visar TV:n en QR-kod och en kod på sex tecken – gästerna går med på quizlas.se/join utan konto eller app. Upp till 50 spelare kan vara med.\n\nLåten startar automatiskt på TV:n när en fråga öppnas. I partyläget och i frågesport har alla 20 sekunder på sig att trycka på rätt alternativ. Svaret låses vid första trycket. När tiden är ute visas rätt svar automatiskt, och den som inte hunnit svara får 0 poäng – svar som kommer för sent räknas inte. Snabbast rätt ger mest poäng. I klassiskt läge skriver spelarna artist och svar i mobilen, och du visar svaret när ni är redo.\n\nEfter varje fråga visas ställningen en kort stund: vem som klättrat, vem som tappat och hur många poäng frågan gav. I mobilen ser var och en sin egen placering. Är Dubbla poäng i finalen påslaget ger sista omgången dubbla poäng. När quizet är slut visas en prispall, och alla kan dela sitt resultat.\n\nSom värd kan du justera poäng och ta bort spelare. Du ser också hur länge en spelare har lämnat spelsidan – till exempel bytt flik eller app – medan en fråga är öppen. Tid borta visas bara för dig, aldrig för spelarna, och du kan dölja den på TV:n med Visa tid borta. Inget av det sparas efter spelet."
 			},
 			"remote": {
 				"title": "Mobilen som fjärrkontroll",
-				"body": "Vill du röra dig fritt i rummet? Klicka Använd mobilen som fjärrkontroll på värdskärmen och skanna QR-koden. Koden fungerar en gång och bara i några minuter, så gästerna kan inte ta över.\n\nI mobilen får du stora knappar för spela/paus, visa svar, nästa och föregående, och du ser vilken fråga ni är på. Låten och svaret visas suddigt tills du trycker på dem, så att ingen kan kika över axeln."
+				"body": "Vill du röra dig fritt i rummet? Klicka Använd mobilen som fjärrkontroll på värdskärmen och skanna QR-koden. Koden fungerar en gång och bara i några minuter, så gästerna kan inte ta över.\n\nI mobilen får du stora knappar för spela/paus, visa svar, nästa och föregående, och du ser vilken fråga ni är på. Låten och svaret visas suddigt tills du trycker på dem, så att ingen kan kika över axeln. Där ser du också tid borta för spelarna, diskret och bara för dig."
 			},
 			"share": {
-				"title": "Dela, publicera och remixa",
-				"body": "Dela ett quiz via delningsknappen – med mobilens delningsmeny, en länk eller en QR-kod. Vem som helst med länken kan spela publicerade quiz, inget konto behövs.\n\nFör att synas på Utforska skickar du in quizet för granskning. Quiz granskas automatiskt och vid behov av en människa, och du får en förklaring om något behöver ändras. Ändrar du ett publicerat quiz granskas det igen.\n\nGillar du någon annans publicerade quiz? Med Remixa får du en egen kopia som utkast som du kan ändra fritt."
+				"title": "Dela, publicera och rapportera fel",
+				"body": "Nya quiz är privata. Dela ett quiz med Dela – via mobilens delningsmeny, en länk eller en QR-kod. Publicerade quiz kan alla med länken spela, utan konto.\n\nFör att andra ska kunna hitta quizet under Utforska trycker du Gör publik. Quizet granskas då automatiskt och vid behov av en människa (Granskas), och blir sedan Publik. Behöver något ändras får du en förklaring (Inte godkänt). Ändrar du ett publicerat quiz granskas det igen. Partyspel kan inte publiceras.\n\nHittar du ett fel – en felaktig fråga eller ett fel svar – tryck Rapportera quiz på quizets sida, så tittar vi och skaparen på det. Gillar du någon annans publicerade quiz? Med Gör en egen version får du en egen kopia som du kan ändra fritt."
 			},
 			"previews": {
 				"title": "Smakprov och Spotify",
-				"body": "Varje låt spelas som ett 30 sekunder långt smakprov direkt i webbläsaren – du behöver varken Spotify eller något annat konto. Några få låtar saknar smakprov, och då står det tydligt.\n\nNär du har svarat på en fråga visas en länk till låten i Spotify, om du vill höra hela. Länken syns inte innan dess, eftersom den skulle avslöja svaret."
+				"body": "Varje låt spelas som ett 30 sekunder långt smakprov direkt i webbläsaren – du behöver varken Spotify eller något annat konto. Några få låtar saknar smakprov, och då står det tydligt. Partyläget använder bara låtar som har smakprov.\n\nNär du har svarat på en fråga visas en länk till låten i Spotify, om du vill höra hela. Länken syns inte innan dess, eftersom den skulle avslöja svaret."
+			},
+			"seasons": {
+				"title": "Säsongsquiz",
+				"body": "Inför jul, nyår, Melodifestivalen, studenten och midsommar finns säsongssidor – till exempel quizlas.se/julquiz – med handplockade färdiga quiz att spela direkt.\n\nDär kan du också göra ett eget: Gör ditt eget öppnar Skapa quiz med säsongens tema förvalt, så får frågorna och titlarna säsongskänsla och stilen Festligt väljs. Vill du inte ha temat tar du bort det med krysset."
 			},
 			"business": {
 				"title": "För företag och evenemang",
-				"body": "Planerar du kickoff, after work, julbord eller konferens? Vi kan ta fram ett skräddarsytt musikquiz för ert event, där alla spelar i mobilen med lag och live-poängtavla, och hjälpa till med upplägget."
+				"body": "Planerar du kickoff, after work, julbord eller konferens? Vi kan ta fram ett skräddarsytt quiz för ert event, där alla spelar i mobilen med lag och live-poängtavla, och hjälpa till med upplägget."
 			}
 		},
 		"illustrations": {
-			"create": "Klistra in en eller flera spellistor och skapa quizet.",
+			"create": "Välj Musikquiz, klistra in spellistan och skapa – resten finns under Anpassa.",
+			"trivia": "Skriv ett ämne så skriver AI:n frågorna.",
 			"generation": "Stegen visas medan quizet skapas, och en notis dyker upp när det är klart.",
-			"solo": "Svara på artist och fråga – eller hoppa över.",
+			"solo": "Svara på artist och fråga och gissa året – eller hoppa över.",
 			"leaderboard": "Topplistan för ett publicerat quiz.",
 			"daily": "Dela resultatet från Dagens quiz utan att avslöja svaren.",
 			"host": "Värdskärmen: stor text, kontroller och kod för att gå med.",
-			"phone": "Så ser det ut i en spelares mobil.",
+			"ready": "Redo-skärmen med kvällens regler och nedräkning före första frågan.",
+			"tvChoice": "Partyläget på TV:n: fyra alternativ med egna färger och former.",
+			"phone": "I mobilen: fyra stora knappar – svaret låses vid första trycket.",
+			"standings": "Ställningen visas en kort stund efter varje fråga.",
 			"remote": "Mobilen som fjärrkontroll – svaret är dolt tills du trycker."
 		},
 		"mock": {
+			"musicQuiz": "Musikquiz",
+			"trivia": "Frågesport",
 			"playlistLabel": "Spellista",
 			"addPlaylist": "Lägg till spellista",
 			"createQuiz": "Skapa quiz",
+			"customize": "Anpassa",
+			"customizeSummary": "Klassiskt · 15 låtar",
+			"topicLabel": "Ämne",
+			"createTrivia": "Skapa frågesport",
 			"step1": "Hämtar låtar",
 			"step2": "Skriver frågor",
 			"step3": "Klart",
@@ -1564,6 +1588,7 @@
 			"playSong": "Spela låt",
 			"artistQuestion": "Vem är artisten?",
 			"songQuestion": "Vad heter låten?",
+			"yearQuestion": "Vilket år?",
 			"skip": "Vet ej – hoppa över",
 			"submit": "Skicka svar",
 			"dailyTitle": "Dagens quiz #{n}",
@@ -1573,6 +1598,15 @@
 			"hostQuestion": "Vilken svensk artist sjöng den här hitten 2010?",
 			"joinAt": "quizlas.se/join",
 			"points": "{n} poäng",
+			"partyMode": "Party",
+			"playersReady": "{n} spelare redo",
+			"readyRule1": "Lyssna på låten",
+			"readyRule2": "Tryck på rätt svar i mobilen",
+			"readyRule3": "Snabbast rätt får mest poäng",
+			"startFirst": "Starta första frågan",
+			"whichSong": "Vilken låt?",
+			"lockHint": "Svaret låses vid första trycket",
+			"standings": "Ställningen",
 			"hostOnly": "Bara för dig",
 			"tapToShow": "Tryck för att visa",
 			"reveal": "Visa svar",

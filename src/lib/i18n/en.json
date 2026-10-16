@@ -1478,83 +1478,107 @@
 	},
 	"guide": {
 		"pageTitle": "How Quizlas works – music quiz solo or at a quiz night",
-		"metaDescription": "Guide to Quizlas: create a music quiz from a Spotify playlist, play solo or the Daily Quiz, host on a big screen, let everyone answer on their phones and control the quiz with your phone as a remote.",
+		"metaDescription": "Guide to Quizlas: start a party quiz from a Spotify playlist, create music quizzes or trivia with AI, play solo or run a quiz night on everyone's phones.",
 		"title": "How Quizlas works",
-		"subtitle": "Everything you need to create, play and host music quizzes – from your first playlist to a packed quiz night.",
+		"subtitle": "Everything you need to know to create, play and host music quizzes and trivia – from your first playlist to a packed quiz night.",
 		"toc": "On this page",
 		"businessLink": "Read about Quizlas for companies",
+		"partyLink": "Start a party game",
+		"seasonsLink": "See Christmas quizzes",
 		"sections": {
 			"overview": {
 				"title": "What Quizlas is",
-				"body": "Quizlas turns a public Spotify playlist into a music quiz. You paste a link, and an AI writes questions about the artists, albums, lyrics and the stories behind the songs.\n\nThen you can play on your own, run the quiz on a big screen for a group, or let everyone answer on their phones with a live scoreboard. There's also a free Daily Quiz that everyone can play."
+				"body": "Quizlas makes music quizzes – and trivia – for quiz nights and for playing on your own. There are three ways to make a quiz:\n\nParty mode: paste a public Spotify playlist and start right away. Everyone hears the songs on the TV and guesses the song or artist from four options on their phone. Free with an account.\n\nMusic quiz with AI questions: the AI writes questions about the artists, albums, lyrics and stories behind the songs in your playlist.\n\nTrivia: enter a topic – for example Sweden, the 80s or Harry Potter – and the AI writes questions with four answer options.\n\nYou can play any quiz on your own or run it as a quiz night on a TV where everyone answers on their phone. There is also a free Daily Quiz every day, and under Explore you find ready-made quizzes from others."
 			},
 			"account": {
 				"title": "Create an account",
-				"body": "Sign up with email and password, or sign in directly with your Google account.\n\nWith email you get a confirmation email – click the link to activate your account. Once your account is confirmed you get 1 free credit so you can create your first quiz. If you sign in with Google, your account is confirmed straight away."
+				"body": "Sign up with email and password, or sign in directly with your Google account.\n\nWith email you get a confirmation email – click the link to activate your account. Once your account is confirmed you get 1 free credit so you can create your first AI quiz. If you sign in with Google, your account is confirmed right away.\n\nYou don't need an account to play. You need one for party games and to create your own quizzes."
 			},
 			"credits": {
 				"title": "Credits",
-				"body": "Each quiz you create costs 1 credit. You can buy more on the credits page, and they're delivered right after payment. Credits are valid for two years.\n\nIf a generation fails for technical reasons, the credit is returned automatically. You can create a new quiz every 30 minutes."
+				"body": "1 credit = 1 new AI quiz: a music quiz with AI questions or a trivia quiz. Playing is always free – on your own, as a host or as a guest – and party mode costs nothing.\n\nWhen you confirm your account you get 1 free credit, so your first AI quiz is on us. You buy more credits on the credits page, and they are delivered right after payment. Credits are valid for two years.\n\nIf a generation fails for technical reasons, the credit is returned automatically. You can create a new AI quiz every 30 minutes."
+			},
+			"party": {
+				"title": "Party mode – start straight from a playlist",
+				"body": "The fastest way to a quiz night: paste the link to a public Spotify playlist on the home page and press Start quiz. No AI is needed, so the quiz is ready in seconds, and it's free – you only need an account.\n\nFor each song a preview plays on the TV, and the question is either “Which song?” or “Which artist?”. Everyone picks from four options on their phone – the wrong options are other songs from the same playlist. The fastest correct answer scores the most, and the last round gives double points.\n\nThe playlist needs at least eight songs with previews. You can start at most ten party games per hour, and starting the same playlist again within a day reuses the same game. Party games are private and cannot be published.\n\nParty mode is also available for every music quiz: choose Party instead of Classic when you start hosting, or try it on your own from the quiz's start page."
 			},
 			"create": {
-				"title": "Create a quiz from a Spotify playlist",
-				"body": "Find a public playlist in Spotify, open the ’⋯’ menu and choose Share → Copy link to playlist. Go to New quiz on Quizlas and paste the link – press Enter or click the button.\n\nEverything else is optional and lives under Customize. Want a mix? Add up to three playlists. Each playlist becomes its own round in the quiz, and it still costs only one credit. Also choose a length: short (10 songs), medium (15) or long (25) – with the free credit it is always short.\n\nThere you can also choose a style (Classic is the default): Festive for easier, playful questions, Classic for a mix of easy and tricky ones, or Nerdy for harder questions for music nerds.\n\nWith the free credit a quiz gets up to 10 songs, and up to 25 once you've bought credits. You don't need to sign in to Spotify, but the playlist must be public. Spotify's own playlists, like Today's Top Hits, Discover Weekly and Daily Mix, can't be used – copy the songs into a playlist of your own first."
+				"title": "Create a music quiz with AI questions",
+				"body": "Find a public playlist in Spotify, open the ‘⋯’ menu and choose Share → Copy link to playlist. Go to Create quiz, choose Music quiz and paste the link – press Enter or click the button. The quiz costs 1 credit.\n\nEverything else is optional and lives under Customize. There you choose a style – Festive for lighter, playful questions, Classic (the default) for a mix of easy and tricky, or Nerdy for harder questions for music buffs – and a length: short (10 songs), medium (15) or long (25). With the free credit it is always short. Want a mix? Add up to three playlists. Each playlist becomes its own round, and it still costs just one credit.\n\nYou don't need to sign in to Spotify, but the playlist must be public. Spotify's own playlists, like Top 50, Discover Weekly and Daily Mix, can't be used – copy the songs to a playlist of your own first."
+			},
+			"trivia": {
+				"title": "Trivia from a topic",
+				"body": "Want questions about something other than music? Go to Create quiz, choose Trivia and enter a topic – for example Sweden, the 80s, Harry Potter, Sport or Office Christmas quiz. The clearer the topic, the better the questions. The AI writes questions with one correct answer and three wrong options. A trivia quiz costs 1 credit, just like a music quiz, and you choose style and length under Customize.\n\nThe AI should only use well-established facts, but it can still be wrong – it's a good idea to read through the questions before the quiz night. In the editor you can change the question, the correct answer and the wrong options, let the AI rewrite a single question, reorder and delete questions.\n\nThe topic is checked automatically before the quiz is created. If it isn't accepted, it costs no credit. Don't put personal data in the topic."
 			},
 			"generation": {
-				"title": "While the AI creates your quiz",
-				"body": "Quizlas fetches the songs and then asks the AI to write one question per song. You see the steps and roughly how long it takes, and you don't need to stay on the page – a badge in the menu shows that a quiz is being generated, and you get a notification with Play and Edit when it's ready, usually within a couple of minutes.\n\nNew quizzes are private drafts. In the editor you can change questions and answers, move questions and rounds, and let the AI rewrite a single question a limited number of times per quiz – undo if you don't like the result."
+				"title": "While the AI creates the quiz",
+				"body": "Quizlas fetches the songs – or takes the topic – and then asks the AI to write the questions. You see the steps and roughly how long it takes, and you don't have to stay on the page – a marker in the menu shows that a quiz is being created, and you get a notification when it's ready, usually within a couple of minutes.\n\nWhen the quiz is ready you choose how to play: Run a quiz night (recommended), Play solo or Share. New quizzes are private. In the editor you can change questions and answers, move questions and rounds, and let the AI rewrite a single question a limited number of times per quiz – undo if you don't like the result."
 			},
 			"playSolo": {
-				"title": "Play on your own",
-				"body": "Open a quiz and choose Play solo. For each song you answer two things: who the artist is and the AI's question. Play the 30-second preview while you think.\n\nDon't know? Leave the fields empty and press Don't know – skip. Small typos in artist names are fine – answers are matched with some tolerance. At the end you see your score and all the correct answers."
+				"title": "Play solo",
+				"body": "Open a quiz and choose Play solo. In a music quiz you answer two things for each song: who the artist is and the AI's question. Play the 30-second preview while you think. If the song has a checked release year you can also guess the year with a slider – the closer you are, the more year points. In a trivia quiz you pick from four options.\n\nDon't know? Press Don't know – skip. Typos don't matter for artist names – answers are compared with some tolerance. If the quiz has several rounds, the final gives double points. At the end you see your score and all the correct answers.\n\nWant something quicker? Try party mode on your own – guess the song or artist from four options – or Quick Play, where you get one random song at a time and build a streak."
 			},
 			"leaderboards": {
 				"title": "Leaderboards",
-				"body": "Published quizzes have a leaderboard. If you play while signed in, your best result is saved, and you appear with your username or your first name and the first letter of your last name – never your email.\n\nIf you play without an account you see where you would have placed, and can sign in to get on the list."
+				"body": "Published quizzes have a leaderboard. If you play signed in, your best result is saved, and you appear with your username or first name and the first letter of your last name – never your email.\n\nIf you play without an account you see the place you would have got, and you can sign in to join the leaderboard."
 			},
 			"daily": {
 				"title": "Daily Quiz",
-				"body": "Every day there's a new quiz with five songs – the same for everyone. Guess the artist and song title for each preview. Your first answer counts, and you see right away whether you were right.\n\nYou get a row of green and red squares you can share with friends without giving away the answers. If you're signed in, your stats and your streak of days played are saved."
+				"body": "Every day there is a new quiz with five songs – the same for everyone. Guess the artist and song title for each preview. Your first answer counts, and you see straight away whether you were right.\n\nYou get a row of green and red squares that you can share with friends without giving away the answers. If you are signed in, your stats and your streak of days played are saved."
 			},
 			"host": {
-				"title": "Run a quiz night on a big screen",
-				"body": "Choose Run a quiz night on a quiz and show the page on a TV or projector. Everything is large enough to read from across the room, and the answer becomes the biggest text when you reveal it. Fullscreen hides the browser.\n\nYou control it with the keyboard: space plays and pauses the song, R or Enter reveals the answer, the arrows go forward and back, S shows the scoreboard and F toggles fullscreen.\n\nWould your guests rather use paper? Under Print you'll find answer sheets for the teams and a host script with all questions and answers."
+				"title": "Run a quiz night on the TV",
+				"body": "Choose Run a quiz night on a quiz and show the page on a TV or projector. Answer two quick questions – how many you are and whether everyone has a phone – and Quizlas suggests a setup: everyone answers on their phone, or one shared screen where you reveal the answers. Under Change mode you see all the options.\n\nIf you are many you can play in teams: turn on Play in teams and type the team names right there (2–8 teams). Under Extra fun you choose Guess the year, Speed bonus and Double points in the final – everything is on from the start. For music quizzes you also choose Classic or Party.\n\nWhen everyone has joined, press Start. A Ready screen shows the quiz name, how many are playing and tonight's rules. Press Start the first question and the TV counts down 3-2-1 before the first question opens.\n\nOn a shared screen you control the quiz with the keyboard: space plays and pauses the song, R or Enter reveals the answer, the arrows go forward and back, S shows the scoreboard and F toggles fullscreen. If your guests prefer pen and paper, there are answer sheets for the teams and a host script with all questions and answers under Print."
 			},
 			"phoneGame": {
-				"title": "Let everyone answer on their phones",
-				"body": "Choose Phones when you start hosting. The screen shows a QR code and a six-character code – guests join at quizlas.se/join without an account or an app. Up to 50 players can take part, and you can split them into 2–8 teams.\n\nEveryone answers on their phone while the song plays on the big screen. Points are counted automatically, with a little extra for fast answers, and the scoreboard updates live. As the host you can adjust points and remove players if needed."
+				"title": "Everyone answers on their phone",
+				"body": "In phone mode the TV shows a QR code and a six-character code – guests join at quizlas.se/join without an account or app. Up to 50 players can take part.\n\nThe song starts automatically on the TV when a question opens. In party mode and trivia everyone has 20 seconds to tap the right option. The answer locks on the first tap. When time is up the correct answer is revealed automatically, and anyone who didn't answer gets 0 points – late answers don't count. The fastest correct answer scores the most. In classic mode players type the artist and answer on their phone, and you reveal the answer when you're ready.\n\nAfter each question the standings are shown briefly: who climbed, who dropped and how many points the question gave. On their phones, everyone sees their own place. If Double points in the final is on, the last round gives double points. When the quiz is over a podium is shown, and everyone can share their result.\n\nAs the host you can adjust scores and remove players. You also see how long a player has left the game page – for example by switching tab or app – while a question is open. Time away is shown only to you, never to the players, and you can hide it on the TV with Show time away. None of it is kept after the game."
 			},
 			"remote": {
-				"title": "Your phone as a remote",
-				"body": "Want to move around the room? Click Use your phone as a remote on the host screen and scan the QR code. The code works once and only for a few minutes, so guests can't take over.\n\nOn your phone you get large buttons for play/pause, reveal, next and previous, and you can see which question you're on. The song and answer are blurred until you tap them, so nobody can peek over your shoulder."
+				"title": "Your phone as a remote control",
+				"body": "Want to move freely around the room? Click Use your phone as a remote on the host screen and scan the QR code. The code works once and only for a few minutes, so guests can't take over.\n\nOn your phone you get big buttons for play/pause, reveal, next and previous, and you see which question you are on. The song and answer stay blurred until you tap them, so nobody can peek over your shoulder. You also see the players' time away there, discreetly and only for you."
 			},
 			"share": {
-				"title": "Share, publish and remix",
-				"body": "Share a quiz with the share button – through your phone's share menu, a link or a QR code. Anyone with the link can play published quizzes, no account needed.\n\nTo appear on Explore, submit your quiz for review. Quizzes are reviewed automatically and by a person when needed, and you get an explanation if something needs changing. If you edit a published quiz, it's reviewed again.\n\nLike someone else's published quiz? Remix gives you your own copy as a draft that you can change freely."
+				"title": "Share, publish and report mistakes",
+				"body": "New quizzes are private. Share a quiz with Share – through your phone's share menu, a link or a QR code. Anyone with the link can play published quizzes, no account needed.\n\nTo let others find your quiz under Explore, press Make public. The quiz is then reviewed automatically and, where needed, by a person (In review), and then becomes Public. If something needs changing you get an explanation (Not approved). If you change a published quiz it is reviewed again. Party games cannot be published.\n\nFound a mistake – a wrong question or answer? Press Report quiz on the quiz page and we and the creator will look at it. Like someone else's published quiz? Make your own version gives you a copy you can change freely."
 			},
 			"previews": {
 				"title": "Previews and Spotify",
-				"body": "Every song plays as a 30-second preview right in your browser – you don't need Spotify or any other account. A few songs have no preview, and then it says so clearly.\n\nOnce you've answered a question, a link to the song on Spotify appears if you want to hear all of it. The link isn't shown before that, because it would give away the answer."
+				"body": "Each song plays as a 30-second preview right in the browser – you don't need Spotify or any other account. A few songs have no preview, and that is clearly shown. Party mode only uses songs that have a preview.\n\nOnce you have answered a question, a link to the song on Spotify appears if you want to hear the whole thing. The link isn't shown before then, since it would give away the answer."
+			},
+			"seasons": {
+				"title": "Seasonal quizzes",
+				"body": "Ahead of Christmas, New Year, Melodifestivalen, graduation and midsummer there are seasonal pages – for example quizlas.se/julquiz – with hand-picked quizzes to play right away.\n\nYou can also make your own there: Make your own opens Create quiz with the season's theme selected, so the questions and titles get a seasonal feel and the Festive style is chosen. Don't want the theme? Remove it with the cross."
 			},
 			"business": {
 				"title": "For companies and events",
-				"body": "Planning a kickoff, after-work event, Christmas party or conference? We can create a tailored music quiz for your event, where everyone plays on their phones with teams and a live scoreboard, and help you with the format."
+				"body": "Planning a kickoff, after-work, Christmas party or conference? We can create a tailored quiz for your event, where everyone plays on their phone with teams and a live scoreboard, and help you plan it."
 			}
 		},
 		"illustrations": {
-			"create": "Paste one or more playlists and create the quiz.",
+			"create": "Choose Music quiz, paste the playlist and create – the rest is under Customize.",
+			"trivia": "Enter a topic and the AI writes the questions.",
 			"generation": "The steps are shown while the quiz is created, and a notification appears when it's ready.",
-			"solo": "Answer the artist and the question – or skip.",
-			"leaderboard": "The leaderboard of a published quiz.",
+			"solo": "Answer the artist and the question and guess the year – or skip.",
+			"leaderboard": "The leaderboard for a published quiz.",
 			"daily": "Share your Daily Quiz result without giving away the answers.",
-			"host": "The host screen: big text, controls and the code to join.",
-			"phone": "What it looks like on a player's phone.",
-			"remote": "Your phone as a remote – the answer stays hidden until you tap it."
+			"host": "The host screen: large text, controls and a code to join.",
+			"ready": "The Ready screen with tonight's rules and a countdown before the first question.",
+			"tvChoice": "Party mode on the TV: four options, each with its own colour and shape.",
+			"phone": "On the phone: four big buttons – the answer locks on the first tap.",
+			"standings": "The standings are shown briefly after each question.",
+			"remote": "Your phone as a remote – the answer is hidden until you tap."
 		},
 		"mock": {
+			"musicQuiz": "Music quiz",
+			"trivia": "Trivia",
 			"playlistLabel": "Playlist",
 			"addPlaylist": "Add playlist",
 			"createQuiz": "Create quiz",
+			"customize": "Customize",
+			"customizeSummary": "Classic · 15 songs",
+			"topicLabel": "Topic",
+			"createTrivia": "Create trivia",
 			"step1": "Fetching songs",
 			"step2": "Writing questions",
 			"step3": "Done",
@@ -1563,7 +1587,8 @@
 			"round": "Round {n}",
 			"playSong": "Play song",
 			"artistQuestion": "Who is the artist?",
-			"songQuestion": "What's the song called?",
+			"songQuestion": "What is the song called?",
+			"yearQuestion": "Which year?",
 			"skip": "Don't know – skip",
 			"submit": "Submit answer",
 			"dailyTitle": "Daily Quiz #{n}",
@@ -1573,6 +1598,15 @@
 			"hostQuestion": "Which Swedish artist sang this hit in 2010?",
 			"joinAt": "quizlas.se/join",
 			"points": "{n} points",
+			"partyMode": "Party",
+			"playersReady": "{n} players ready",
+			"readyRule1": "Listen to the song",
+			"readyRule2": "Tap the right answer on your phone",
+			"readyRule3": "Fastest correct answer scores the most",
+			"startFirst": "Start the first question",
+			"whichSong": "Which song?",
+			"lockHint": "The answer locks on the first tap",
+			"standings": "Standings",
 			"hostOnly": "Only for you",
 			"tapToShow": "Tap to show",
 			"reveal": "Reveal answer",

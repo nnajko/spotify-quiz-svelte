@@ -34,7 +34,7 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Innehåll du skapar',
-							'Quiz, frågor, svar, titlar och beskrivningar, betyg, favoriter och remixar. Publicerade quiz visas för alla. Väljer du ett användarnamn får du en publik profilsida som visar ditt namn och dina publicerade quiz.'
+							'Quiz, frågor, svar, titlar och beskrivningar, ämnen du anger för frågesporter, betyg, favoriter och remixar. Partyspel du startar från en spellista sparas som privata quiz med en referens till spellistan, så att du kan köra dem igen. Publicerade quiz visas för alla. Väljer du ett användarnamn får du en publik profilsida som visar ditt namn och dina publicerade quiz.'
 						],
 						[
 							'Spel och resultat',
@@ -42,7 +42,11 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Multiplayer',
-							'Spelare som går med i ett spel via kod anger ett smeknamn. Smeknamn, svar och poäng hålls bara i serverns minne under spelet och raderas när spelet avslutas eller senast efter fyra timmars inaktivitet.'
+							'Spelare som går med i ett spel via kod anger ett smeknamn och kan välja lag. Smeknamn, lag, svar, poäng och om spelaren är ansluten hålls bara i serverns minne under spelet. Medan en fråga är öppen registreras också när spelsidan döljs och blir synlig igen (till exempel byte av flik eller app eller låst skärm) och när anslutningen bryts. Den sammanlagda tiden (”tid borta”) visas bara för värden – aldrig för andra spelare – och sparas inte. Samma sak gäller när värden kopplar mobilen som fjärrkontroll. Allt raderas när spelet avslutas eller senast efter fyra timmars inaktivitet.'
+						],
+						[
+							'Delade resultat',
+							'Länkar för att dela ett resultat innehåller bara placering, antal spelare, poäng och quizets ID – inga namn.'
 						],
 						[
 							'Köp',
@@ -62,7 +66,7 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Analys (endast med samtycke)',
-							'Om du godkänner analyscookies samlar Google Analytics in information om hur du använder webbplatsen, till exempel besökta sidor, ungefärlig plats och enhetstyp. Uppgifterna är pseudonymiserade men räknas fortfarande som personuppgifter.'
+							'Om du godkänner analyscookies samlar Google Analytics in information om hur du använder webbplatsen, till exempel besökta sidor, ungefärlig plats och enhetstyp. Vi skickar då också händelser om vilka steg du tar (till exempel att du registrerar dig, skapar ett quiz eller startar ett spel) och, om du kom via en länk från till exempel ett avslutat quizspel, varifrån du registrerade dig. Uppgifterna är pseudonymiserade men räknas fortfarande som personuppgifter.'
 						]
 					]
 				}
@@ -95,6 +99,10 @@ const sv: LegalDocumentContent = {
 							'Quiz som skickas in för publicering granskas automatiskt och vid behov manuellt så att olämpligt innehåll inte publiceras (berättigat intresse). Se avsnitt 4.'
 						],
 						[
+							'Rättvisa live-spel',
+							'Visa värden hur länge en spelare har lämnat spelsidan medan en fråga är öppen, så att värden kan hålla spelet rättvist (berättigat intresse). Uppgiften visas bara för värden och sparas inte efter spelet.'
+						],
+						[
 							'Svara på frågor',
 							'Hantera meddelanden via kontaktformuläret (berättigat intresse).'
 						],
@@ -115,7 +123,7 @@ const sv: LegalDocumentContent = {
 			title: '4. AI och automatiserad granskning',
 			blocks: [
 				{
-					p: 'Quizlas använder Google Gemini via ett betalt API för att skriva quizfrågor utifrån låtinformation i spellistan du skickar in. Google använder inte data från det betalda API:et för att träna sina modeller. Vi skickar ingen information om dig som person – bara låtinformation och de inställningar du valt.'
+					p: 'Quizlas använder Google Gemini via ett betalt API för att skriva quizfrågor utifrån låtinformation i spellistan du skickar in, för att skriva frågesporter utifrån ämnet du anger och för att ta reda på när låtar ursprungligen släpptes. Google använder inte data från det betalda API:et för att träna sina modeller. Vi skickar ingen information om dig som person – bara låtinformation, ämnet och de inställningar du valt. Skriv därför inga personuppgifter i ämnet. Partyspel som startas direkt från en spellista använder ingen AI.'
 				},
 				{
 					p: 'När du skickar in ett quiz för publicering granskas texten automatiskt, dels mot en ordlista, dels av Gemini, för att upptäcka till exempel hat, trakasserier eller sexuellt innehåll. Granskningen kan leda till att quizet publiceras eller att du får tillbaka det med en förklaring så att du kan ändra det. Ett quiz avvisas aldrig slutgiltigt utan att en människa har granskat det, och du kan alltid kontakta oss för att få ett beslut omprövat.'
@@ -136,7 +144,7 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Cloudflare',
-							'All trafik till webbplatsen går via Cloudflare, som skyddar mot attacker och snabbar upp sidan. Cloudflare behandlar därför din IP-adress och tekniska uppgifter om anropen.'
+							'All trafik till webbplatsen går via Cloudflare, som skyddar mot attacker och snabbar upp sidan. Cloudflare behandlar därför din IP-adress och tekniska uppgifter om anropen. Cloudflare sparar också tillfälligt kopior av publika sidor (till exempel startsidan och publicerade quiz) så att de laddar snabbare. Sidor med personliga uppgifter, som ditt konto, cachas inte.'
 						],
 						[
 							'Stripe',
@@ -144,7 +152,7 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Google',
-							'Gemini (AI-generering och granskning av quizinnehåll), Google-inloggning om du väljer det, samt Google Analytics om du samtyckt.'
+							'Gemini (AI-generering av musikquiz och frågesporter, kontroll av låtars utgivningsår och granskning av quizinnehåll), Google-inloggning om du väljer det, samt Google Analytics om du samtyckt.'
 						],
 						[
 							'Spotify',
@@ -188,6 +196,7 @@ const sv: LegalDocumentContent = {
 						['Köp', 'Sju år efter utgången av det kalenderår köpet gjordes, enligt bokföringslagen.'],
 						['Kontaktmeddelanden', '12 månader. IP-adressen tas bort efter 30 dagar.'],
 						['Rapporter', '12 månader efter att de hanterats. Ohanterade rapporter sparas tills de hanteras.'],
+						['Live-spel och fjärrkontroll', 'Bara i serverns minne. Raderas när spelet avslutas eller senast efter fyra timmars inaktivitet.'],
 						['Serverloggar', '30 dagar.'],
 						['Länkar för bekräftelse och lösenord', 'Raderas 30 dagar efter att de använts eller gått ut.'],
 						['Analys', 'Enligt inställningen i Google Analytics, högst 14 månader.']
@@ -204,7 +213,7 @@ const sv: LegalDocumentContent = {
 					dl: [
 						[
 							'Nödvändigt (alltid)',
-							'Inloggning (inloggningsnycklar sparas i webbläsarens lokala lagring och gäller i upp till sju dagar), språk, ljust/mörkt läge, ditt val om cookies, ditt anonyma ID för dagens utmaning och – tills du har bekräftat ditt konto – den e-postadress du registrerade dig med, så att vi kan fylla i den när du loggar in.'
+							'Inloggning (inloggningsnycklar sparas i webbläsarens lokala lagring och gäller i upp till sju dagar), språk, ljust/mörkt läge, ditt val om cookies, ditt anonyma ID för dagens utmaning, pågående spel (så att du kan återansluta till ett live-spel eller fortsätta ett quiz), om du har stängt en informationsbanner, visningsval (till exempel om ”tid borta” visas på värdskärmen) och – tills du har bekräftat ditt konto – den e-postadress du registrerade dig med, så att vi kan fylla i den när du loggar in. Under registreringen sparas också tillfälligt (bara tills du stänger fliken) varifrån du kom, till exempel en länk från ett quizspel. Det skickas till Google Analytics bara om du har samtyckt.'
 						],
 						[
 							'Analys (endast med samtycke)',
@@ -302,7 +311,7 @@ const en: LegalDocumentContent = {
 						],
 						[
 							'Content you create',
-							'Quizzes, questions, answers, titles and descriptions, ratings, favourites and remixes. Published quizzes are visible to everyone. If you choose a username you get a public profile page showing your name and your published quizzes.'
+							'Quizzes, questions, answers, titles and descriptions, topics you enter for trivia quizzes, ratings, favourites and remixes. Party games you start from a playlist are saved as private quizzes with a reference to the playlist, so you can run them again. Published quizzes are visible to everyone. If you choose a username you get a public profile page showing your name and your published quizzes.'
 						],
 						[
 							'Games and results',
@@ -310,7 +319,11 @@ const en: LegalDocumentContent = {
 						],
 						[
 							'Multiplayer',
-							'Players who join a game with a code enter a nickname. Nicknames, answers and scores are kept only in the server’s memory during the game and are deleted when the game ends or after at most four hours of inactivity.'
+							'Players who join a game with a code enter a nickname and may pick a team. Nicknames, teams, answers, scores and whether a player is connected are kept only in the server’s memory during the game. While a question is open we also register when the game page is hidden and visible again (for example switching tab or app, or locking the screen) and when the connection drops. The total (“time away”) is shown only to the host – never to other players – and is not stored. The same applies when the host connects a phone as a remote control. Everything is deleted when the game ends or after at most four hours of inactivity.'
+						],
+						[
+							'Shared results',
+							'Links for sharing a result contain only the place, number of players, score and the quiz ID – no names.'
 						],
 						[
 							'Purchases',
@@ -330,7 +343,7 @@ const en: LegalDocumentContent = {
 						],
 						[
 							'Analytics (only with consent)',
-							'If you accept analytics cookies, Google Analytics collects information about how you use the site, such as pages visited, approximate location and device type. The data is pseudonymised but still counts as personal data.'
+							'If you accept analytics cookies, Google Analytics collects information about how you use the site, such as pages visited, approximate location and device type. We then also send events about the steps you take (for example signing up, creating a quiz or starting a game) and, if you arrived through a link from for example a finished quiz game, where you signed up from. The data is pseudonymised but still counts as personal data.'
 						]
 					]
 				}
@@ -362,6 +375,10 @@ const en: LegalDocumentContent = {
 							'Reviewing published quizzes',
 							'Quizzes submitted for publication are reviewed automatically and, where needed, manually so that inappropriate content is not published (legitimate interest). See section 4.'
 						],
+						[
+							'Fair live games',
+							'Showing the host how long a player has left the game page while a question is open, so the host can keep the game fair (legitimate interest). It is shown only to the host and not kept after the game.'
+						],
 						['Answering questions', 'Handling messages sent through the contact form (legitimate interest).'],
 						[
 							'Fixing errors and inappropriate content',
@@ -380,7 +397,7 @@ const en: LegalDocumentContent = {
 			title: '4. AI and automated review',
 			blocks: [
 				{
-					p: 'Quizlas uses Google Gemini through a paid API to write quiz questions from the song information in the playlist you submit. Google does not use data from the paid API to train its models. We send no information about you as a person – only song information and the settings you chose.'
+					p: 'Quizlas uses Google Gemini through a paid API to write quiz questions from the song information in the playlist you submit, to write trivia quizzes from the topic you enter and to find out when songs were originally released. Google does not use data from the paid API to train its models. We send no information about you as a person – only song information, the topic and the settings you chose. So please do not put personal data in the topic. Party games started straight from a playlist use no AI.'
 				},
 				{
 					p: 'When you submit a quiz for publication, its text is reviewed automatically, against a word list and by Gemini, to detect for example hate, harassment or sexual content. The review may publish the quiz or return it to you with an explanation so you can change it. A quiz is never finally rejected without a human review, and you can always contact us to have a decision reconsidered.'
@@ -401,7 +418,7 @@ const en: LegalDocumentContent = {
 						],
 						[
 							'Cloudflare',
-							'All traffic to the site passes through Cloudflare, which protects against attacks and speeds up the site. Cloudflare therefore processes your IP address and technical data about the requests.'
+							'All traffic to the site passes through Cloudflare, which protects against attacks and speeds up the site. Cloudflare therefore processes your IP address and technical data about the requests. Cloudflare also temporarily stores copies of public pages (for example the home page and published quizzes) so they load faster. Pages with personal data, such as your account, are not cached.'
 						],
 						[
 							'Stripe',
@@ -409,7 +426,7 @@ const en: LegalDocumentContent = {
 						],
 						[
 							'Google',
-							'Gemini (AI generation and review of quiz content), Google sign-in if you choose it, and Google Analytics if you have consented.'
+							'Gemini (AI generation of music quizzes and trivia quizzes, checking songs’ release years and reviewing quiz content), Google sign-in if you choose it, and Google Analytics if you have consented.'
 						],
 						[
 							'Spotify',
@@ -450,6 +467,7 @@ const en: LegalDocumentContent = {
 						['Purchases', 'Seven years after the end of the calendar year of the purchase, as required by the Swedish Bookkeeping Act.'],
 						['Contact messages', '12 months. The IP address is removed after 30 days.'],
 						['Reports', '12 months after they were handled. Unhandled reports are kept until they are handled.'],
+						['Live games and remote control', 'Only in the server’s memory. Deleted when the game ends or after at most four hours of inactivity.'],
 						['Server logs', '30 days.'],
 						['Confirmation and password links', 'Deleted 30 days after they were used or expired.'],
 						['Analytics', 'According to the Google Analytics setting, at most 14 months.']
@@ -466,7 +484,7 @@ const en: LegalDocumentContent = {
 					dl: [
 						[
 							'Necessary (always)',
-							'Sign-in (sign-in keys are stored in your browser’s local storage and last up to seven days), language, light/dark mode, your cookie choice, your anonymous daily challenge ID and – until you have confirmed your account – the email address you registered with, so we can fill it in when you log in.'
+							'Sign-in (sign-in keys are stored in your browser’s local storage and last up to seven days), language, light/dark mode, your cookie choice, your anonymous daily challenge ID, games in progress (so you can rejoin a live game or continue a quiz), whether you closed an information banner, display choices (for example whether “time away” is shown on the host screen) and – until you have confirmed your account – the email address you registered with, so we can fill it in when you log in. During sign-up we also temporarily store (only until you close the tab) where you came from, for example a link from a quiz game. It is sent to Google Analytics only if you have consented.'
 						],
 						['Analytics (only with consent)', 'Google Analytics cookies (_ga, _ga_*). They are set only after you accept them.']
 					]

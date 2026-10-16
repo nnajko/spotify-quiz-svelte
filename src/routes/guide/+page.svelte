@@ -8,7 +8,6 @@
 		Sparkles,
 		Coins,
 		Play,
-		Users,
 		Music,
 		Share2,
 		ShieldCheck,
@@ -18,35 +17,41 @@
 		Smartphone,
 		Gamepad2,
 		Trophy,
-		Building2
+		Building2,
+		Lightbulb,
+		PartyPopper,
+		TreePine
 	} from '@lucide/svelte';
-	import GuideIllustration from './GuideIllustration.svelte';
+	import GuideIllustration, { type GuideIllustrationKind } from './GuideIllustration.svelte';
 
-	type Illustration = 'create' | 'generation' | 'solo' | 'daily' | 'host' | 'phone' | 'remote' | 'leaderboard';
-
-	const sections: { id: string; icon: typeof HelpCircle; key: string; illustration?: Illustration }[] = [
+	const sections: {
+		id: string;
+		icon: typeof HelpCircle;
+		key: string;
+		illustrations?: GuideIllustrationKind[];
+		link?: { href: string; key: string };
+	}[] = [
 		{ id: 'overview', icon: HelpCircle, key: 'overview' },
 		{ id: 'account', icon: ShieldCheck, key: 'account' },
 		{ id: 'credits', icon: Coins, key: 'credits' },
-		{ id: 'create', icon: ListMusic, key: 'create', illustration: 'create' },
-		{ id: 'generation', icon: Sparkles, key: 'generation', illustration: 'generation' },
-		{ id: 'play-solo', icon: Play, key: 'playSolo', illustration: 'solo' },
-		{ id: 'leaderboards', icon: Trophy, key: 'leaderboards', illustration: 'leaderboard' },
-		{ id: 'daily', icon: CalendarDays, key: 'daily', illustration: 'daily' },
-		{ id: 'host', icon: Monitor, key: 'host', illustration: 'host' },
-		{ id: 'phone-game', icon: Gamepad2, key: 'phoneGame', illustration: 'phone' },
-		{ id: 'remote', icon: Smartphone, key: 'remote', illustration: 'remote' },
+		{ id: 'party', icon: PartyPopper, key: 'party', illustrations: ['tvChoice'], link: { href: '/party', key: 'partyLink' } },
+		{ id: 'create', icon: ListMusic, key: 'create', illustrations: ['create'] },
+		{ id: 'trivia', icon: Lightbulb, key: 'trivia', illustrations: ['trivia'] },
+		{ id: 'generation', icon: Sparkles, key: 'generation', illustrations: ['generation'] },
+		{ id: 'play-solo', icon: Play, key: 'playSolo', illustrations: ['solo'] },
+		{ id: 'leaderboards', icon: Trophy, key: 'leaderboards', illustrations: ['leaderboard'] },
+		{ id: 'daily', icon: CalendarDays, key: 'daily', illustrations: ['daily'] },
+		{ id: 'host', icon: Monitor, key: 'host', illustrations: ['host', 'ready'] },
+		{ id: 'phone-game', icon: Gamepad2, key: 'phoneGame', illustrations: ['phone', 'standings'] },
+		{ id: 'remote', icon: Smartphone, key: 'remote', illustrations: ['remote'] },
 		{ id: 'share', icon: Share2, key: 'share' },
 		{ id: 'previews', icon: Music, key: 'previews' },
-		{ id: 'business', icon: Building2, key: 'business' }
+		{ id: 'seasons', icon: TreePine, key: 'seasons', link: { href: '/julquiz', key: 'seasonsLink' } },
+		{ id: 'business', icon: Building2, key: 'business', link: { href: '/foretag', key: 'businessLink' } }
 	];
 </script>
 
-<SEO
-	title={$t('guide.pageTitle')}
-	description={$t('guide.metaDescription')}
-	url="/guide"
-/>
+<SEO title={$t('guide.pageTitle')} description={$t('guide.metaDescription')} url="/guide" />
 
 <Navbar />
 
@@ -57,17 +62,14 @@
 	</header>
 
 	<!-- TOC -->
-	<nav class="mb-12 rounded-lg border bg-card p-6">
-		<h2 class="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+	<nav class="mb-12 rounded-lg border bg-card p-6" aria-labelledby="guide-toc">
+		<h2 id="guide-toc" class="mb-4 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
 			{$t('guide.toc')}
 		</h2>
 		<ol class="grid gap-2 sm:grid-cols-2">
 			{#each sections as section, i (section.id)}
 				<li>
-					<a
-						href="#{section.id}"
-						class="flex items-center gap-2 text-sm hover:text-primary"
-					>
+					<a href="#{section.id}" class="flex items-center gap-2 text-sm hover:text-primary">
 						<span class="text-muted-foreground">{i + 1}.</span>
 						<span>{$t(`guide.sections.${section.key}.title`)}</span>
 					</a>
@@ -91,16 +93,16 @@
 					</h2>
 				</div>
 				<div class="prose prose-sm max-w-none space-y-4 text-muted-foreground dark:prose-invert">
-					{#each $t(`guide.sections.${section.key}.body`).split('\n\n') as para}
+					{#each $t(`guide.sections.${section.key}.body`).split('\n\n') as para, p (p)}
 						<p class="leading-relaxed">{para}</p>
 					{/each}
 				</div>
-				{#if section.illustration}
-					<GuideIllustration kind={section.illustration} />
-				{/if}
-				{#if section.key === 'business'}
-					<a href="/foretag" class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
-						{$t('guide.businessLink')} →
+				{#each section.illustrations ?? [] as kind (kind)}
+					<GuideIllustration {kind} />
+				{/each}
+				{#if section.link}
+					<a href={section.link.href} class="mt-4 inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline">
+						{$t(`guide.${section.link.key}`)} →
 					</a>
 				{/if}
 			</section>
