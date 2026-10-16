@@ -2292,5 +2292,29 @@
 			"unverified": "Not checked – no year question",
 			"unverifiedHint": "The year question only appears once the song's original release year has been checked."
 		}
+	},
+	"awayTime": {
+		"awayNow": "Has left the quiz",
+		"awayNowShort": "away now",
+		"thisQuestion": "away {time}",
+		"seconds": "{seconds} s",
+		"minutes": "{minutes} min {seconds} s",
+		"title": "Time away",
+		"description": "How long each player's page was hidden – another tab or app, a locked screen – while a question was open.",
+		"show": "Show time away",
+		"none": "Nobody left the quiz while questions were open."
+	},
+	"standings": {
+		"title": "Standings",
+		"playersLabel": "Leaderboard after the question",
+		"teamsLabel": "Teams after the question",
+		"nextSoon": "The next question opens shortly – press Next to go on right away.",
+		"up": "{count, plural, one {Up # place} other {Up # places}}",
+		"down": "{count, plural, one {Down # place} other {Down # places}}",
+		"yourPlace": "You're {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
+		"points": "+{points} points",
+		"noPoints": "No points this time",
+		"behind": "{gap} points behind {name}",
+		"leading": "You're in the lead!"
 	}
 }

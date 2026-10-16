@@ -2292,5 +2292,29 @@
 			"unverified": "Ej verifierat – ingen årsfråga",
 			"unverifiedHint": "Årsfrågan visas bara när låtens ursprungliga utgivningsår är kontrollerat."
 		}
+	},
+	"awayTime": {
+		"awayNow": "Har lämnat quizet",
+		"awayNowShort": "borta nu",
+		"thisQuestion": "borta {time}",
+		"seconds": "{seconds} s",
+		"minutes": "{minutes} min {seconds} s",
+		"title": "Tid borta",
+		"description": "Hur länge varje spelares sida var dold – annan flik eller app, låst skärm – medan en fråga var öppen.",
+		"show": "Visa tid borta",
+		"none": "Ingen lämnade quizet medan frågorna var öppna."
+	},
+	"standings": {
+		"title": "Ställningen",
+		"playersLabel": "Topplistan efter frågan",
+		"teamsLabel": "Lagen efter frågan",
+		"nextSoon": "Nästa fråga kommer strax – tryck Nästa för att gå vidare direkt.",
+		"up": "{count, plural, one {Upp # placering} other {Upp # placeringar}}",
+		"down": "{count, plural, one {Ner # placering} other {Ner # placeringar}}",
+		"yourPlace": "Du är {place, selectordinal, one {#:a} other {#:e}}",
+		"points": "+{points} poäng",
+		"noPoints": "Inga poäng den här gången",
+		"behind": "{gap} poäng efter {name}",
+		"leading": "Du leder!"
 	}
 }

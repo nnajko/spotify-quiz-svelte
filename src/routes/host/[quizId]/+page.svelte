@@ -34,6 +34,7 @@
 	import Podium, { type PodiumEntry } from '$lib/components/live/Podium.svelte';
 	import ShareResultButton from '$lib/components/live/ShareResultButton.svelte';
 	import PointsBreakdown from '$lib/components/live/PointsBreakdown.svelte';
+	import StandingsBoard, { type StandingsEntry } from '$lib/components/live/StandingsBoard.svelte';
 	import { activeExtraKeys } from '$lib/utils/game-extras';
 	import { eligibleYear } from '$lib/utils/year-guess';
 	import type { GameResult } from '$lib/utils/game-result';
@@ -66,8 +67,10 @@
 		RotateCcw,
 		Sparkles,
 		CalendarDays,
-		Flame
+		Flame,
+		EyeOff
 	} from '@lucide/svelte';
+	import { formatAway } from '$lib/live/away-time';
 
 	type Mode = 'single' | 'phone';
 	type SingleState = 'intro' | 'section-intro' | 'playing' | 'decisive';
@@ -120,6 +123,30 @@
 	// Phone-mode state
 	let connection: HubConnection | null = null;
 	let hostView = $state<LiveGameHostView | null>(null);
+
+	// Time away per player (other tab or app, locked screen) is tracked by the server and shown to
+	// the host only. This switch just hides it on the shared TV; it's remembered per browser.
+	const SHOW_AWAY_KEY = 'quizlas_host_show_away';
+	let showAway = $state(readShowAway());
+
+	function readShowAway(): boolean {
+		try {
+			return typeof localStorage === 'undefined' || localStorage.getItem(SHOW_AWAY_KEY) !== '0';
+		} catch {
+			return true;
+		}
+	}
+
+	function setShowAway(value: boolean) {
+		showAway = value;
+		try {
+			localStorage.setItem(SHOW_AWAY_KEY, value ? '1' : '0');
+		} catch {
+			// Storage blocked: the choice just isn't remembered
+		}
+	}
+
+	const awayText = (seconds: number) => formatAway(seconds, $t);
 	let liveCode = $state<string | null>(null);
 	let connectionLost = $state(false);
 
@@ -156,7 +183,9 @@
 			? phase === 'Question' || phase === 'Reveal'
 			: singleState === 'playing'
 	);
-	const revealed = $derived(mode === 'phone' ? phase === 'Reveal' || phase === 'Scoreboard' : showAnswer);
+	const revealed = $derived(
+		mode === 'phone' ? phase === 'Reveal' || phase === 'Scoreboard' || phase === 'Standings' : showAnswer
+	);
 	const isDecisiveStage = $derived(
 		mode === 'phone' ? phase === 'Decisive' || phase === 'DecisiveReveal' : singleState === 'decisive'
 	);
@@ -505,7 +534,7 @@
 				hostInvoke('Next');
 			} else if (
 				!finalIntroSeen &&
-				(phase === 'Reveal' || phase === 'Scoreboard') &&
+				(phase === 'Reveal' || phase === 'Scoreboard' || phase === 'Standings') &&
 				hostView?.finalRoundStartIndex != null &&
 				hostView.finalRoundStartIndex === currentIndex + 1
 			) {
@@ -518,6 +547,42 @@
 			singleNext();
 		}
 	}
+
+	// ── Leaderboard between questions ──
+	// The server shows it after each revealed question (not after the last). It moves on by itself
+	// after a few seconds; Nästa skips it. The next question's timer starts only when it opens.
+	const STANDINGS_SECONDS = 5;
+
+	$effect(() => {
+		if (mode !== 'phone' || phase !== 'Standings' || showFinalIntro) return;
+		const index = currentIndex;
+		const timer = setTimeout(() => {
+			if (hostView?.phase === 'Standings' && hostView.currentIndex === index && !showFinalIntro) next();
+		}, STANDINGS_SECONDS * 1000);
+		return () => clearTimeout(timer);
+	});
+
+	const standingsEntries = $derived.by<StandingsEntry[]>(() => {
+		if (!hostView) return [];
+		return hostView.teamMode
+			? hostView.teams.map((team) => ({
+					key: `team:${team.name}`,
+					name: team.name,
+					score: team.score,
+					rank: team.rank,
+					previousRank: team.previousRank,
+					lastPoints: team.lastQuestionPoints
+				}))
+			: hostView.players.map((p) => ({
+					key: p.id,
+					name: p.nickname,
+					detail: p.team,
+					score: p.score,
+					rank: p.rank,
+					previousRank: p.previousRank,
+					lastPoints: p.lastQuestionPoints
+				}));
+	});
 
 	function previous() {
 		if (mode === 'phone' && showFinalIntro) {
@@ -708,7 +773,17 @@
 			songArtist: decisive ? null : (current?.question.song?.artist ?? null),
 			answer: decisive ? (quiz.decisiveAnswer ?? null) : (current?.question.answer ?? null),
 			canGoPrevious: isHosting && (mode === 'phone' ? currentIndex > 0 : index > 0 || singleState === 'decisive'),
-			canGoNext: isHosting ? phase !== 'Finished' : mode === 'single'
+			canGoNext: isHosting ? phase !== 'Finished' : mode === 'single',
+			// The remote is the host's own phone, so time away belongs there even when hidden on the TV
+			away:
+				mode === 'phone' && hostView
+					? hostView.players.map((p) => ({
+							nickname: p.nickname,
+							totalSeconds: p.awaySecondsTotal,
+							questionSeconds: p.awaySecondsThisQuestion,
+							isAwayNow: p.isAwayNow
+						}))
+					: null
 		});
 	});
 
@@ -1020,7 +1095,7 @@
 				</div>
 			</div>
 
-			{#if currentIndex >= 0 && (isQuestionStage || phase === 'Scoreboard')}
+			{#if currentIndex >= 0 && (isQuestionStage || phase === 'Scoreboard' || phase === 'Standings')}
 				<Progress
 					value={Math.round(progress)}
 					class="h-2 rounded-none"
@@ -1202,6 +1277,18 @@
 
 							{@render controls()}
 						</div>
+					{:else if mode === 'phone' && phase === 'Standings' && hostView}
+						<div class="flex flex-1 flex-col gap-6">
+							<h1 class="text-center text-[clamp(2rem,5vw,4rem)] font-extrabold">{$t('standings.title')}</h1>
+							{#key currentIndex}
+								<StandingsBoard
+									entries={standingsEntries}
+									label={hostView.teamMode ? $t('standings.teamsLabel') : $t('standings.playersLabel')}
+								/>
+							{/key}
+							<p class="text-center text-muted-foreground">{$t('standings.nextSoon')}</p>
+							{@render controls()}
+						</div>
 					{:else if mode === 'phone' && phase === 'Scoreboard' && hostView}
 						<div class="flex flex-1 flex-col gap-6">
 							<h1 class="text-center text-[clamp(2rem,5vw,4rem)] font-extrabold">{$t('live.host.scoreboard')}</h1>
@@ -1239,6 +1326,7 @@
 							{#if hostView.decisiveAnswers.length > 0}
 								{@render decisiveAnswerList(hostView)}
 							{/if}
+							{@render awaySummary(hostView)}
 							<div class="flex flex-col items-center gap-3">
 								<div class="flex flex-col justify-center gap-3 sm:flex-row">
 									<Button size="lg" class="gap-2" onclick={newPhoneGame}>
@@ -1490,7 +1578,10 @@
 		</Card.Root>
 	{/if}
 	<Card.Root>
-		<Card.Header class="pb-2"><Card.Title class="text-base">{$t('live.host.scoreboard')}</Card.Title></Card.Header>
+		<Card.Header class="flex flex-row items-center justify-between gap-2 space-y-0 pb-2">
+			<Card.Title class="text-base">{$t('live.host.scoreboard')}</Card.Title>
+			{@render showAwaySwitch('side')}
+		</Card.Header>
 		<Card.Content>
 			<ul class="space-y-1.5">
 				{#each view.players as p (p.id)}
@@ -1506,6 +1597,16 @@
 								<CheckCircle2 class="size-3.5 shrink-0 text-primary" />
 							{/if}
 							{#if !p.connected}<span class="sr-only">({$t('live.host.disconnected')})</span>{/if}
+							{#if showAway && phase === 'Question' && p.isAwayNow}
+								<Tip content={$t('awayTime.awayNow')}>
+									<EyeOff class="size-3.5 shrink-0 text-muted-foreground" aria-label={$t('awayTime.awayNow')} />
+								</Tip>
+							{/if}
+							{#if showAway && (phase === 'Reveal' || phase === 'Scoreboard' || phase === 'Standings') && p.awaySecondsThisQuestion > 0}
+								<span class="shrink-0 text-xs text-muted-foreground">
+									{$t('awayTime.thisQuestion', { values: { time: awayText(p.awaySecondsThisQuestion) ?? '' } })}
+								</span>
+							{/if}
 						</span>
 						<span class="flex shrink-0 items-center">
 							<Button variant="ghost" size="icon" class="size-7" aria-label={$t('live.host.adjustDown', { values: { name: p.nickname, points: 5 } })} onclick={() => hostInvoke('AdjustPlayerScore', p.id, -5)}>
@@ -1523,6 +1624,48 @@
 				{/each}
 			</ul>
 		</Card.Content>
+	</Card.Root>
+{/snippet}
+
+{#snippet showAwaySwitch(id: string)}
+	<span class="flex shrink-0 items-center gap-2">
+		<Label for="show-away-{id}" class="text-xs font-normal text-muted-foreground">{$t('awayTime.show')}</Label>
+		<Switch id="show-away-{id}" checked={showAway} onCheckedChange={setShowAway} />
+	</span>
+{/snippet}
+
+{#snippet awaySummary(view: LiveGameHostView)}
+	<Card.Root>
+		<Card.Header class="flex flex-row items-start justify-between gap-3 space-y-0 pb-2">
+			<div class="space-y-1">
+				<Card.Title class="flex items-center gap-2 text-base">
+					<EyeOff class="size-4 text-muted-foreground" aria-hidden="true" />
+					{$t('awayTime.title')}
+				</Card.Title>
+				{#if showAway}
+					<Card.Description>{$t('awayTime.description')}</Card.Description>
+				{/if}
+			</div>
+			{@render showAwaySwitch('summary')}
+		</Card.Header>
+		{#if showAway}
+			<Card.Content>
+				{#if view.players.every((p) => p.awaySecondsTotal === 0)}
+					<p class="text-sm text-muted-foreground">{$t('awayTime.none')}</p>
+				{:else}
+					<ul class="grid gap-x-6 gap-y-1 text-sm sm:grid-cols-2">
+						{#each view.players as p (p.id)}
+							<li class="flex justify-between gap-2">
+								<span class="truncate font-medium">{p.nickname}</span>
+								<span class="shrink-0 tabular-nums {p.awaySecondsTotal > 0 ? '' : 'text-muted-foreground'}">
+									{awayText(p.awaySecondsTotal) ?? '–'}
+								</span>
+							</li>
+						{/each}
+					</ul>
+				{/if}
+			</Card.Content>
+		{/if}
 	</Card.Root>
 {/snippet}
 

@@ -19,6 +19,15 @@ export interface RemoteStatus {
 	answer: string | null;
 	canGoPrevious: boolean;
 	canGoNext: boolean;
+	/** Phone mode: players' time away from the game page (host-only info). */
+	away?: RemoteAwayEntry[] | null;
+}
+
+export interface RemoteAwayEntry {
+	nickname: string;
+	totalSeconds: number;
+	questionSeconds: number;
+	isAwayNow: boolean;
 }
 
 export interface RemoteSessionInfo {
@@ -39,6 +48,8 @@ export interface RemotePairResult {
 /** Keeps texts under the server's 300-character limit so a long title never breaks the relay. */
 const MAX_TEXT = 300;
 const clip = (value: string | null | undefined) => (value ? value.slice(0, MAX_TEXT) : null);
+/** Server limit on away entries (RemoteStatus.MaxAwayEntries). */
+const MAX_AWAY_ENTRIES = 50;
 
 export function clipStatus(status: RemoteStatus): RemoteStatus {
 	return {
@@ -48,7 +59,8 @@ export function clipStatus(status: RemoteStatus): RemoteStatus {
 		sectionTitle: clip(status.sectionTitle),
 		songTitle: clip(status.songTitle),
 		songArtist: clip(status.songArtist),
-		answer: clip(status.answer)
+		answer: clip(status.answer),
+		away: status.away?.slice(0, MAX_AWAY_ENTRIES)
 	};
 }
 

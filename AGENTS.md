@@ -108,6 +108,8 @@ Privacy policy and terms live in `src/lib/legal/` (structured sv/en content rend
 
 - **Solo** `/play/[quizId]`: artist + question per song, skip allowed, early finish, answers scored server-side for published quizzes
 - **Host** `/host/[quizId]`: one screen or phones (`/join/[code]`), teams, live scoreboard, keyboard shortcuts, phone remote (`/remote/[token]`), end podium and `/resultat` share links
+- **Between questions** (phones): Next after a reveal goes to the server's `Standings` phase (not after the last question). The host screen shows `StandingsBoard` (rank changes from `previousRank`/`lastQuestionPoints`) and moves on after 5 s; phones show only their own place and the player directly ahead
+- **Time away** (host only): phones report `ReportPageHidden`/`ReportPageVisible` from the Page Visibility API; the server counts it only while a question is open and puts it in the host view (and the host's remote), never in player views or share links. "Visa tid borta" only hides it on the TV. On becoming visible, the phone reconnects at once (`connectionActionOnVisible`)
 - **Extras** (`extras.*` texts): *Gissa året* only for songs with `song.yearVerified`; speed bonus (phones) and the double-points final come from the server's `LiveGameExtras`/`LiveGamePointsBreakdown`. Solo mirrors the server with `src/lib/utils/solo-scoring.ts` and `year-guess.ts` – change both sides together
 - **Daily** `/daily`: 5 songs per day; shared links `?n=&r=` drive the social preview
 - The "Open in Spotify" link is hidden until a question is answered

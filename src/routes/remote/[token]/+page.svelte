@@ -5,6 +5,7 @@
 	import { t } from '$lib/i18n';
 	import { createGameConnection, ensureStarted, hubErrorCode, hubErrorKey } from '$lib/live/game-connection';
 	import type { RemoteCommand, RemotePairResult, RemoteStatus } from '$lib/live/remote-connection';
+	import { formatAway } from '$lib/live/away-time';
 	import { Button } from '$lib/components/ui/button';
 	import { Badge } from '$lib/components/ui/badge';
 	import {
@@ -193,6 +194,7 @@
 			case 'section-intro':
 				return $t('remote.page.sectionIntro');
 			case 'Scoreboard':
+			case 'Standings':
 				return $t('remote.page.scoreboard');
 			case 'Finished':
 				return $t('remote.page.finished');
@@ -216,6 +218,12 @@
 	const inQuestion = $derived(
 		!!status &&
 			['question', 'reveal', 'Question', 'Reveal', 'decisive', 'Decisive', 'DecisiveReveal'].includes(status.stage ?? '')
+	);
+	/** Players with any time away from the game page (host-only, so it lives on the remote). */
+	const awayEntries = $derived(
+		(status?.mode === 'phone' ? (status.away ?? []) : [])
+			.filter((a) => a.totalSeconds > 0 || a.isAwayNow)
+			.sort((a, b) => Number(b.isAwayNow) - Number(a.isAwayNow) || b.totalSeconds - a.totalSeconds)
 	);
 	const hasSecret = $derived(!!status && (!!status.answer || !!status.songTitle) && inQuestion);
 </script>
@@ -294,6 +302,30 @@
 					<p class="mt-2 text-sm text-muted-foreground">{$t('remote.page.tapToShow')}</p>
 				{/if}
 			</button>
+		{/if}
+
+		{#if awayEntries.length > 0}
+			<div class="mb-4 rounded-xl border bg-card p-4">
+				<p class="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+					<EyeOff class="size-4" aria-hidden="true" />
+					{$t('awayTime.title')}
+				</p>
+				<ul class="space-y-1 text-sm">
+					{#each awayEntries as a (a.nickname)}
+						<li class="flex items-center justify-between gap-2">
+							<span class="flex min-w-0 items-center gap-1.5">
+								<span class="truncate font-medium">{a.nickname}</span>
+								{#if a.isAwayNow}
+									<Badge variant="secondary" class="shrink-0">{$t('awayTime.awayNowShort')}</Badge>
+								{/if}
+							</span>
+							<span class="shrink-0 tabular-nums text-muted-foreground">
+								{formatAway(a.totalSeconds, $t) ?? '–'}
+							</span>
+						</li>
+					{/each}
+				</ul>
+			</div>
 		{/if}
 
 		<div class="mt-auto space-y-3">

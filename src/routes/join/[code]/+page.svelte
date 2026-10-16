@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
 	import { page } from '$app/state';
-	import type { HubConnection } from '@microsoft/signalr';
+	import { HubConnectionState, type HubConnection } from '@microsoft/signalr';
 	import { t } from '$lib/i18n';
 	import { getLiveGameInfo } from '$lib/api/live-games';
 	import {
@@ -16,7 +16,7 @@
 	import { Label } from '$lib/components/ui/label';
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
-	import { CheckCircle2, XCircle, Music, Trophy, WifiOff, Hourglass, Users, Compass, Sparkles, CalendarDays } from '@lucide/svelte';
+	import { CheckCircle2, XCircle, Music, Trophy, WifiOff, Hourglass, Users, Compass, Sparkles, CalendarDays, ArrowUp, ArrowDown } from '@lucide/svelte';
 	import YearSlider from '$lib/components/live/YearSlider.svelte';
 	import PointsBreakdown from '$lib/components/live/PointsBreakdown.svelte';
 	import { activeExtraKeys } from '$lib/utils/game-extras';
@@ -25,6 +25,7 @@
 	import CreatorCta from '$lib/components/live/CreatorCta.svelte';
 	import { trackFunnel } from '$lib/analytics';
 	import type { GameResult } from '$lib/utils/game-result';
+	import { connectionActionOnVisible } from '$lib/live/away-time';
 
 	type Screen = 'loading' | 'join' | 'game' | 'kicked' | 'notFound';
 	interface StoredPlayer {
@@ -254,6 +255,54 @@
 		}
 	}
 
+	// ── Page visibility ──
+	// The phone reports when the game page is hidden (other tab or app, home screen, locked screen)
+	// and for how long. The server counts it only while a question is open and shows it to the host.
+	let hiddenAt: number | null = null;
+
+	function reportHidden() {
+		if (hiddenAt !== null || screen !== 'game') return;
+		hiddenAt = Date.now();
+		if (connection?.state === HubConnectionState.Connected) {
+			connection.invoke('ReportPageHidden').catch(() => {
+				// Best effort: a page being suspended may not get this out
+			});
+		}
+	}
+
+	async function reportVisible() {
+		if (hiddenAt === null || screen !== 'game') return;
+		const awaySeconds = (Date.now() - hiddenAt) / 1000;
+		hiddenAt = null;
+
+		// Coming back from the background: reconnect right away instead of waiting for SignalR's
+		// next retry, then rejoin so the current question and answer state are fetched again.
+		if (connection) {
+			const action = connectionActionOnVisible(connection.state);
+			if (action !== 'none') {
+				connectionState = 'reconnecting';
+				if (action === 'restart') await connection.stop().catch(() => {});
+				if (!(await rejoin())) connectionState = 'disconnected';
+			}
+		}
+
+		if (connection?.state === HubConnectionState.Connected) {
+			connection.invoke('ReportPageVisible', awaySeconds).catch(() => {
+				// Not critical: the server also counts disconnects as time away
+			});
+		}
+	}
+
+	function onVisibilityChange() {
+		if (document.visibilityState === 'hidden') reportHidden();
+		else void reportVisible();
+	}
+
+	function onPageShow(event: PageTransitionEvent) {
+		// Restored from the back/forward cache: the old connection is gone
+		if (event.persisted) void reportVisible();
+	}
+
 	async function retryConnection() {
 		connectionState = 'reconnecting';
 		if (!(await rejoin())) {
@@ -267,6 +316,9 @@
 		connection?.stop();
 	});
 </script>
+
+<svelte:document onvisibilitychange={onVisibilityChange} />
+<svelte:window onpagehide={reportHidden} onpageshow={onPageShow} />
 
 <svelte:head>
 	<title>{info ? `${info.quizTitle} – Quizlas` : $t('live.join.pageTitle')}</title>
@@ -472,6 +524,35 @@
 						</div>
 					</form>
 				{/if}
+			{:else if view.phase === 'Standings'}
+				{@const moved = view.previousRank === null ? 0 : view.previousRank - view.rank}
+				<div class="flex flex-1 flex-col items-center justify-center gap-4 text-center" role="status">
+					<p class="text-sm font-medium uppercase tracking-wider text-muted-foreground">{$t('standings.title')}</p>
+					<p class="flex items-center gap-2 text-4xl font-extrabold">
+						{$t('standings.yourPlace', { values: { place: view.rank } })}
+						{#if moved !== 0}
+							<span
+								class="flex items-center text-2xl {moved > 0 ? 'text-primary' : 'text-destructive'}"
+								aria-label={moved > 0
+									? $t('standings.up', { values: { count: moved } })
+									: $t('standings.down', { values: { count: -moved } })}
+							>
+								{#if moved > 0}<ArrowUp class="size-6" aria-hidden="true" />{:else}<ArrowDown class="size-6" aria-hidden="true" />{/if}
+								<span aria-hidden="true">{Math.abs(moved)}</span>
+							</span>
+						{/if}
+					</p>
+					<p class="text-2xl font-bold tabular-nums {view.lastQuestionPoints > 0 ? 'text-primary' : 'text-muted-foreground'}">
+						{view.lastQuestionPoints > 0
+							? $t('standings.points', { values: { points: view.lastQuestionPoints } })
+							: $t('standings.noPoints')}
+					</p>
+					<p class="text-muted-foreground">
+						{view.ahead
+							? $t('standings.behind', { values: { gap: view.ahead.score - view.score, name: view.ahead.nickname } })
+							: $t('standings.leading')}
+					</p>
+				</div>
 			{:else if (view.phase === 'Reveal' || view.phase === 'Scoreboard') && view.result}
 				{@const result = view.result}
 				<div class="flex items-center justify-between gap-2">

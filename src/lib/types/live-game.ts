@@ -7,12 +7,19 @@ export type LiveGamePhase =
 	| 'Scoreboard'
 	| 'Decisive'
 	| 'DecisiveReveal'
-	| 'Finished';
+	| 'Finished'
+	/** Short leaderboard between a revealed question and the next one */
+	| 'Standings';
 
 export interface LiveGameTeamScore {
 	name: string;
 	score: number;
 	playerCount: number;
+	rank: number;
+	/** Rank before the last revealed question, or null before any reveal. */
+	previousRank: number | null;
+	/** Points from the last revealed question. */
+	lastQuestionPoints: number;
 }
 
 /** Game extras chosen by the host; all on by default. */
@@ -37,8 +44,18 @@ export interface LiveGamePlayerSummary {
 	nickname: string;
 	team: string | null;
 	score: number;
+	rank: number;
+	/** Rank before the last revealed question, or null before any reveal. */
+	previousRank: number | null;
+	/** Points from the last revealed question. */
+	lastQuestionPoints: number;
 	connected: boolean;
 	hasAnswered: boolean;
+	/** Host only: the player's game page is hidden or disconnected right now. */
+	isAwayNow: boolean;
+	/** Host only: seconds away while questions were open, whole game / current question. */
+	awaySecondsTotal: number;
+	awaySecondsThisQuestion: number;
 }
 
 export interface LiveGameAnswerResult {
@@ -109,6 +126,12 @@ export interface LiveGamePlayerView {
 	result: LiveGamePlayerResult | null;
 	score: number;
 	rank: number;
+	/** Rank before the last revealed question, or null before any reveal. */
+	previousRank: number | null;
+	/** Points from the last revealed question. */
+	lastQuestionPoints: number;
+	/** The closest player above this one (null when leading). */
+	ahead: { nickname: string; score: number } | null;
 	playerCount: number;
 	leaderboard: { nickname: string; team: string | null; score: number }[];
 	teams: LiveGameTeamScore[];
