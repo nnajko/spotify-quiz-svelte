@@ -487,19 +487,19 @@
 			}
 		},
 		"steps": {
-			"title": "Så funkar ett musikquiz på Quizlas",
+			"title": "Så funkar Quizlas",
 			"items": [
 				{
 					"title": "Välj spellista eller ämne",
 					"description": "En publik Spotify-spellista för musikquiz och party – eller vilket ämne som helst för frågesport."
 				},
 				{
-					"title": "Alla går med i mobilen",
-					"description": "Visa quizet på TV:n. Alla skannar QR-koden och svarar i mobilen – ingen app och inget konto."
+					"title": "Spela som det passar er",
+					"description": "Själv i webbläsaren, eller på TV:n där alla svarar i mobilen – ingen app och inget konto. Föredrar ni papper kan du läsa upp frågorna och skriva ut svarsblad."
 				},
 				{
-					"title": "Spela och se vem som vinner",
-					"description": "Svara i mobilen – poängen räknas automatiskt och topplistan visas efter varje fråga."
+					"title": "Se vem som vinner",
+					"description": "Spelar ni i mobilen räknas poängen automatiskt och topplistan visas efter varje fråga. Till sist korar ni en vinnare och kan dela resultatet."
 				}
 			]
 		},

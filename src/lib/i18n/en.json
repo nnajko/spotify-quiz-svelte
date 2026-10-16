@@ -487,19 +487,19 @@
 			}
 		},
 		"steps": {
-			"title": "How a music quiz works on Quizlas",
+			"title": "How Quizlas works",
 			"items": [
 				{
 					"title": "Pick a playlist or a topic",
 					"description": "A public Spotify playlist for a music quiz or party – or any topic for trivia."
 				},
 				{
-					"title": "Everyone joins on their phone",
-					"description": "Show the quiz on the TV. Everyone scans the QR code and answers on their phone – no app, no account."
+					"title": "Play the way that suits you",
+					"description": "On your own in the browser, or on the TV with everyone answering on their phone – no app, no account. Prefer paper? Read the questions out and print answer sheets."
 				},
 				{
-					"title": "Play and see who wins",
-					"description": "Answer on your phone – points are counted automatically and the leaderboard shows after every question."
+					"title": "See who wins",
+					"description": "On phones, points are counted automatically and the leaderboard shows after every question. At the end you crown a winner and can share the result."
 				}
 			]
 		},
