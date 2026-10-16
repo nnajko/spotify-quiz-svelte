@@ -12,6 +12,8 @@ export interface QuizOverview {
 	ownerId: string | null;
 	ownerUsername: string | null;
 	ownerDisplayName: string | null;
+	/** Publicly credited to Quizlas: no owner, or owned by an admin account. */
+	isByQuizlas: boolean;
 	createdAt: string | null;
 	updatedAt: string | null;
 	coverImageUrl: string | null;
@@ -33,6 +35,7 @@ export function toQuizOverview(quiz: Quiz): QuizOverview {
 		ownerId: quiz.ownerId,
 		ownerUsername: quiz.ownerUsername ?? null,
 		ownerDisplayName: quiz.ownerDisplayName ?? null,
+		isByQuizlas: quiz.isByQuizlas ?? false,
 		createdAt: quiz.createdAt ?? null,
 		updatedAt: quiz.updatedAt ?? null,
 		coverImageUrl: quiz.coverImageUrl ?? null,

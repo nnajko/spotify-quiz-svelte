@@ -105,7 +105,9 @@
 		if (quiz.coverImageUrl) schema.image = quiz.coverImageUrl;
 		if (quiz.createdAt) schema.dateCreated = quiz.createdAt;
 		if (quiz.updatedAt) schema.dateModified = quiz.updatedAt;
-		if (quiz.ownerUsername && quiz.ownerDisplayName) {
+		if (quiz.isByQuizlas) {
+			schema.author = { '@type': 'Organization', name: 'Quizlas', url: SITE_URL };
+		} else if (quiz.ownerUsername && quiz.ownerDisplayName) {
 			schema.author = {
 				'@type': 'Person',
 				name: quiz.ownerDisplayName,
@@ -313,7 +315,12 @@
 					{#if quiz.description}
 						<Card.Description class="text-base">{quiz.description}</Card.Description>
 					{/if}
-					{#if quiz.ownerUsername && quiz.ownerDisplayName}
+					{#if quiz.isByQuizlas}
+						<p class="text-sm text-muted-foreground">
+							{$t('ux.quizPage.createdBy')}
+							<span class="font-medium text-foreground">{$t('common.brand')}</span>
+						</p>
+					{:else if quiz.ownerUsername && quiz.ownerDisplayName}
 						<p class="text-sm text-muted-foreground">
 							{$t('ux.quizPage.createdBy')}
 							<a href={`/u/${encodeURIComponent(quiz.ownerUsername)}`} class="font-medium text-primary hover:underline">
