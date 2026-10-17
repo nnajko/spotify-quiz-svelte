@@ -56,7 +56,7 @@
 				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
 					<Mail class="h-6 w-6 text-primary-foreground" />
 				</div>
-				<Card.Title class="text-2xl font-bold">{$t('auth.checkEmail.title')}</Card.Title>
+				<h1 class="leading-tight font-semibold text-2xl font-bold">{$t('auth.checkEmail.title')}</h1>
 				<Card.Description>{$t('auth.checkEmail.description')}</Card.Description>
 			</Card.Header>
 			<Card.Content class="space-y-4">

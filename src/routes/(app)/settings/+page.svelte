@@ -162,7 +162,7 @@
 				<Input
 					id="settings-username"
 					bind:value={usernameInput}
-					placeholder="your-name"
+					placeholder={$t('settings.username.placeholder')}
 					maxlength={30}
 				/>
 				{#if !usernameValid}

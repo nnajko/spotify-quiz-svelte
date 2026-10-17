@@ -26,7 +26,7 @@
 
 <button
 	type="button"
-	class="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs transition-colors {favorited
+	class="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs max-sm:min-h-9 max-sm:px-2.5 transition-colors {favorited
 		? 'border-primary bg-primary/10 text-primary'
 		: 'border-input bg-card text-muted-foreground hover:bg-muted'} {interactive
 		? 'cursor-pointer'

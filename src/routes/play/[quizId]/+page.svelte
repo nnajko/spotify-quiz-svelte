@@ -302,7 +302,7 @@
 					<div class="flex h-16 w-16 items-center justify-center rounded-full bg-primary/20 mx-auto mb-4">
 						<Music class="h-8 w-8 text-primary" />
 					</div>
-					<Card.Title class="text-2xl">{quiz.title}</Card.Title>
+					<h1 class="leading-tight font-semibold text-2xl">{quiz.title}</h1>
 					<Card.Description class="text-base">{quiz.description}</Card.Description>
 				</Card.Header>
 				<Card.Content>

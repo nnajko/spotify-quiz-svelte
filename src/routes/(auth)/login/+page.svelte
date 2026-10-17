@@ -72,7 +72,7 @@
 		<Card.Root class="w-full max-w-md">
 			<Card.Header class="space-y-1 text-center">
 				<Logo variant="mark" label="" class="mx-auto mb-4 h-12 w-12" />
-				<Card.Title class="text-2xl font-bold">{$t('auth.login.title')}</Card.Title>
+				<h1 class="leading-tight font-semibold text-2xl font-bold">{$t('auth.login.title')}</h1>
 				<Card.Description>{$t('auth.login.description')}</Card.Description>
 			</Card.Header>
 			<Card.Content>

@@ -184,7 +184,15 @@
 
 	// "Visa på TV": a paired TV shows the game; this screen then works as the controller
 	let tvDialogOpen = $state(false);
-	let tvStatus = $state<TvStatus>({ paired: false, connected: false });
+	const NO_TV: TvStatus = { paired: false, connected: false };
+	let tvStatus = $state<TvStatus>(NO_TV);
+
+	/** The hub can answer null (or an incomplete object); treat anything unexpected as "no TV". */
+	function safeTvStatus(status: TvStatus | null | undefined): TvStatus {
+		return status && typeof status === 'object'
+			? { ...NO_TV, ...status, paired: status.paired === true, connected: status.connected === true }
+			: { ...NO_TV };
+	}
 	let remoteDialogOpen = $state(false);
 	let remoteBusy = $state(false);
 
@@ -579,7 +587,7 @@
 			hostView = view;
 		});
 		connection.on('TvStatus', (status: TvStatus) => {
-			tvStatus = status;
+			tvStatus = safeTvStatus(status);
 		});
 		connection.onreconnecting(() => (connectionLost = true));
 		connection.onreconnected(async () => {
@@ -653,9 +661,9 @@
 	async function refreshTvStatus() {
 		if (!connection) return;
 		try {
-			tvStatus = await connection.invoke<TvStatus>('HostGetTvStatus');
+			tvStatus = safeTvStatus(await connection.invoke<TvStatus | null>('HostGetTvStatus'));
 		} catch {
-			tvStatus = { paired: false, connected: false };
+			tvStatus = { ...NO_TV };
 		}
 	}
 
@@ -663,7 +671,7 @@
 	async function pairTv(code: string): Promise<string | null> {
 		if (!connection) return 'live.errors.connectionFailed';
 		try {
-			tvStatus = await connection.invoke<TvStatus>('HostPairTv', code);
+			tvStatus = safeTvStatus(await connection.invoke<TvStatus | null>('HostPairTv', code));
 			toast.success($t('tv.dialog.pairedToast'));
 			tvDialogOpen = false;
 			return null;
@@ -675,7 +683,7 @@
 	async function unpairTv() {
 		if (!connection) return;
 		try {
-			tvStatus = await connection.invoke<TvStatus>('HostUnpairTv');
+			tvStatus = safeTvStatus(await connection.invoke<TvStatus | null>('HostUnpairTv'));
 		} catch (err) {
 			toast.error($t(hubErrorKey(err)));
 		}
@@ -1105,7 +1113,7 @@
 		<main id="main-content" class="container py-8">
 			<Card.Root class="mx-auto max-w-3xl">
 				<Card.Header class="text-center">
-					<Card.Title class="text-2xl">{quiz.title}</Card.Title>
+					<h1 class="text-2xl font-semibold leading-tight">{quiz.title}</h1>
 					{#if quiz.description}
 						<Card.Description class="text-base">{quiz.description}</Card.Description>
 					{/if}

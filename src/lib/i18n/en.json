@@ -526,7 +526,10 @@
 			"errors": {
 				"passwordMismatch": "Passwords do not match",
 				"passwordLength": "Password must be at least 8 characters"
-			}
+			},
+			"termsNotice": "By creating an account – with email or Google – you accept our {terms} and confirm that you have read the {privacy}.",
+			"termsLink": "terms of use",
+			"privacyLink": "privacy policy"
 		},
 		"checkEmail": {
 			"pageTitle": "Check Your Email - Quizlas",
@@ -952,14 +955,7 @@
 				"description": "Open songs in the Spotify app on your device"
 			},
 			"sections": "Rounds",
-			"startButton": "Start Hosting",
-			"spotify": {
-				"label": "Spotify Connection",
-				"connected": "Connected - ready to stream!",
-				"notConnected": "Connect to stream songs (Premium required)",
-				"connectButton": "Connect Spotify",
-				"connectedBadge": "Connected"
-			}
+			"startButton": "Start Hosting"
 		},
 		"sectionIntro": {
 			"title": "Round {number} of {total}",
@@ -1088,7 +1084,8 @@
 			"toast": {
 				"saved": "Username saved",
 				"error": "Couldn't save username"
-			}
+			},
+			"placeholder": "your-name"
 		},
 		"language": {
 			"title": "Email Language",
@@ -1417,7 +1414,8 @@
 		"notEnoughVotes": "{count, plural, one {# vote} other {# votes}} so far",
 		"aria": {
 			"label": "Rating",
-			"starN": "Rate {n} out of 5"
+			"starN": "Rate {n} out of 5",
+			"average": "Rated {value} out of 5 ({count, plural, one {# vote} other {# votes}})"
 		}
 	},
 	"profile": {
@@ -1604,7 +1602,7 @@
 		"heading": "This track doesn't exist",
 		"description": "Looks like this page skipped a beat. The page you're looking for may have been moved, deleted, or never existed.",
 		"goHome": "Go to Homepage",
-		"explore": "Explore Quizzes",
+		"explore": "Play a quiz",
 		"generic": {
 			"pageTitle": "Error - Quizlas",
 			"heading": "Something went wrong",

@@ -65,13 +65,19 @@
 		isPlaying = false;
 		isBuffering = false;
 		hasError = false;
+		playRequested = false;
 		currentTime = 0;
 		duration = 30;
 	});
 
+	// Only tell the user about a broken clip once they've tried to play it. A list of players
+	// (e.g. the results review) preloads metadata, and an expired link would otherwise toast on page load.
+	let playRequested = false;
+
 	async function handleTogglePlay() {
 		if (!audio || !previewUrl) return;
 		if (audio.paused) {
+			playRequested = true;
 			isBuffering = true;
 			hasError = false;
 			try {
@@ -93,7 +99,7 @@
 		hasError = true;
 		isBuffering = false;
 		isPlaying = false;
-		toast.error($t('ux.player.error'));
+		if (playRequested) toast.error($t('ux.player.error'));
 	}
 
 	function handleVolumeToggle() {

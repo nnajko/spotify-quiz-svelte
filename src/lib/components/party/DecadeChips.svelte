@@ -50,7 +50,7 @@
 			tabindex={value === decade ? 0 : -1}
 			onclick={() => onchange(decade)}
 			onkeydown={(e) => onKeydown(e, i)}
-			class="shrink-0 rounded-full border px-3 py-1 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {value ===
+			class="shrink-0 rounded-full border px-3.5 py-1 max-sm:py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring {value ===
 			decade
 				? 'border-primary bg-primary text-primary-foreground'
 				: 'bg-background hover:border-primary hover:text-primary'}"

@@ -46,7 +46,7 @@
 					{is404 ? $t('error.goHome') : $t('common.goHome')}
 				</Button>
 				{#if is404}
-					<Button href="/explore" variant="outline" size="lg">
+					<Button href="/spela" variant="outline" size="lg">
 						<Compass class="mr-2 h-4 w-4" />
 						{$t('error.explore')}
 					</Button>

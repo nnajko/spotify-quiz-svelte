@@ -756,7 +756,9 @@
 							{$t('quizLength.soloShort', { values: { solo: estimateSoloMinutes(totalQuestions) } })}
 						</Badge>
 					{/if}
-					{#if quiz.style}
+					{#if quiz.kind === 'Trivia'}
+						<Badge variant="outline">{$t('trivia.badge')}</Badge>
+					{:else if quiz.style}
 						<Badge variant="outline">{$t(`quizStyle.${quiz.style.toLowerCase()}.name`)}</Badge>
 					{/if}
 				</div>
@@ -1123,9 +1125,10 @@
 																		href="https://open.spotify.com/track/{question.song.identifier}"
 																		target="_blank"
 																		rel="noopener noreferrer"
-																		class="shrink-0 hover:text-primary"
+																		class="-m-2 shrink-0 rounded p-2 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+																		aria-label="{$t('quickPlay.openInSpotify')}: {question.song.title}"
 																	>
-																		<ExternalLink class="h-3 w-3" />
+																		<ExternalLink class="h-3.5 w-3.5" aria-hidden="true" />
 																	</a>
 																</div>
 															{/if}

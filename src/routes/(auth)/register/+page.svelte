@@ -84,7 +84,7 @@
 		<Card.Root class="w-full max-w-md">
 			<Card.Header class="space-y-1 text-center">
 				<Logo variant="mark" label="" class="mx-auto mb-4 h-12 w-12" />
-				<Card.Title class="text-2xl font-bold">{$t('auth.register.title')}</Card.Title>
+				<h1 class="leading-tight font-semibold text-2xl font-bold">{$t('auth.register.title')}</h1>
 				<Card.Description>{$t('auth.register.description')}</Card.Description>
 				<p class="mx-auto mt-3 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-1 text-sm font-medium text-primary">
 					<Gift class="h-4 w-4" aria-hidden="true" />
@@ -181,6 +181,17 @@
 						{/if}
 					</Button>
 				</form>
+
+				<!-- Signing up (email or Google) means accepting the terms, so say so with links -->
+				<p class="mt-4 text-center text-xs leading-relaxed text-muted-foreground">
+					{#each $t('auth.register.termsNotice', { values: { terms: '\u0000T\u0000', privacy: '\u0000P\u0000' } }).split('\u0000') as part, i (i)}
+						{#if part === 'T'}
+							<a href="/terms" target="_blank" class="underline underline-offset-2 hover:text-primary">{$t('auth.register.termsLink')}</a>
+						{:else if part === 'P'}
+							<a href="/privacy" target="_blank" class="underline underline-offset-2 hover:text-primary">{$t('auth.register.privacyLink')}</a>
+						{:else}{part}{/if}
+					{/each}
+				</p>
 
 				<div class="mt-6">
 					<GoogleSignInButton

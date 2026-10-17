@@ -72,7 +72,7 @@
 				<div class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary">
 					<KeyRound class="h-6 w-6 text-primary-foreground" />
 				</div>
-				<Card.Title class="text-2xl font-bold">{$t('auth.resetPassword.title')}</Card.Title>
+				<h1 class="leading-tight font-semibold text-2xl font-bold">{$t('auth.resetPassword.title')}</h1>
 				<Card.Description>{$t('auth.resetPassword.description')}</Card.Description>
 			</Card.Header>
 			<Card.Content>

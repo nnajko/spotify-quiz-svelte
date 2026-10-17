@@ -15,7 +15,7 @@
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import { toast } from 'svelte-sonner';
-	import { Tv, User, Share2, Pencil, Music, Clock, ChevronRight, Loader2, Send, Hourglass } from '@lucide/svelte';
+	import { Tv, User, Share2, Pencil, Music, Lightbulb, Clock, ChevronRight, Loader2, Send, Hourglass } from '@lucide/svelte';
 
 	const quizId = $derived(page.params.id ?? '');
 
@@ -115,7 +115,11 @@
 					/>
 				{:else}
 					<div class="flex size-28 shrink-0 items-center justify-center rounded-xl bg-primary/15">
-						<Music class="size-12 text-primary" />
+						{#if quiz.kind === 'Trivia'}
+							<Lightbulb class="size-12 text-primary" aria-hidden="true" />
+						{:else}
+							<Music class="size-12 text-primary" aria-hidden="true" />
+						{/if}
 					</div>
 				{/if}
 				<div class="min-w-0 space-y-2">
@@ -128,7 +132,7 @@
 						{#if quiz.kind === 'Trivia'}
 							<Badge variant="outline">{$t('trivia.badge')}</Badge>
 						{/if}
-						{#if styleKey}
+						{#if styleKey && quiz.kind !== 'Trivia'}
 							<Badge variant="outline">{$t(`quizStyle.${styleKey}.name`)}</Badge>
 						{/if}
 						<Badge variant="outline" class="gap-1">

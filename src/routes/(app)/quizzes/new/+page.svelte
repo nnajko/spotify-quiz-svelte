@@ -405,7 +405,7 @@
 					{#each TOPIC_EXAMPLES as example (example)}
 						<button
 							type="button"
-							class="rounded-full border px-3 py-1 text-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							class="rounded-full border px-3.5 py-1 max-sm:py-2 text-sm transition-colors hover:border-primary hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 							onclick={() => (topic = $t(`trivia.create.examples.${example}`))}
 						>
 							{$t(`trivia.create.examples.${example}`)}

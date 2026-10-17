@@ -174,7 +174,7 @@
 						<DropdownMenu.Root>
 							<DropdownMenu.Trigger>
 								{#snippet child({ props })}
-									<Button {...props} variant="outline" size="icon" class="size-8 shrink-0" aria-label={$t('quizzes.card.more')}>
+									<Button {...props} variant="outline" size="icon" class="size-8 shrink-0 max-sm:size-10" aria-label={$t('quizzes.card.more')}>
 										{#if remixingId === quiz.id || removingId === quiz.id}
 											<Loader2 class="h-4 w-4 animate-spin motion-reduce:animate-none" />
 										{:else}

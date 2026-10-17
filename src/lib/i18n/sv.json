@@ -526,7 +526,10 @@
 			"errors": {
 				"passwordMismatch": "Lösenorden matchar inte",
 				"passwordLength": "Lösenordet måste vara minst 8 tecken"
-			}
+			},
+			"termsNotice": "Genom att skapa ett konto – med e-post eller Google – godkänner du våra {terms} och bekräftar att du har läst {privacy}.",
+			"termsLink": "användarvillkor",
+			"privacyLink": "integritetspolicyn"
 		},
 		"checkEmail": {
 			"pageTitle": "Kolla din e-post - Quizlas",
@@ -952,14 +955,7 @@
 				"description": "Öppna låtar i Spotify-appen på din enhet"
 			},
 			"sections": "Omgångar",
-			"startButton": "Starta som värd",
-			"spotify": {
-				"label": "Spotify-anslutning",
-				"connected": "Ansluten - redo att strömma!",
-				"notConnected": "Anslut för att strömma låtar (Premium krävs)",
-				"connectButton": "Anslut Spotify",
-				"connectedBadge": "Ansluten"
-			}
+			"startButton": "Starta som värd"
 		},
 		"sectionIntro": {
 			"title": "Avsnitt {number} av {total}",
@@ -1088,7 +1084,8 @@
 			"toast": {
 				"saved": "Användarnamn sparat",
 				"error": "Kunde inte spara användarnamn"
-			}
+			},
+			"placeholder": "ditt-namn"
 		},
 		"language": {
 			"title": "E-postspråk",
@@ -1417,7 +1414,8 @@
 		"notEnoughVotes": "{count, plural, one {# röst} other {# röster}} hittills",
 		"aria": {
 			"label": "Betyg",
-			"starN": "Betygsätt {n} av 5"
+			"starN": "Betygsätt {n} av 5",
+			"average": "Betyg {value} av 5 ({count, plural, one {# röst} other {# röster}})"
 		}
 	},
 	"profile": {
@@ -1604,7 +1602,7 @@
 		"heading": "Det här spåret finns inte",
 		"description": "Den här sidan verkar ha missat en takt. Sidan du letar efter kan ha flyttats, raderats eller aldrig funnits.",
 		"goHome": "Gå till startsidan",
-		"explore": "Utforska quiz",
+		"explore": "Spela ett quiz",
 		"generic": {
 			"pageTitle": "Fel - Quizlas",
 			"heading": "Något gick fel",

@@ -10,6 +10,8 @@
 	import { isSpotifyOwnedPlaylist, parsePlaylistId } from '$lib/utils/spotify-playlist';
 	import { trackFunnel } from '$lib/analytics';
 	import { SEO } from '$lib/components/seo';
+	import Navbar from '$lib/components/app/Navbar.svelte';
+	import Footer from '$lib/components/app/Footer.svelte';
 	import DecadeChips from '$lib/components/party/DecadeChips.svelte';
 	import { Button } from '$lib/components/ui/button';
 	import { Input } from '$lib/components/ui/input';
@@ -160,7 +162,9 @@
 
 <SEO title={$t('party.seo.title')} description={$t('party.seo.description')} url="/party" />
 
-<main id="main-content" class="container max-w-2xl py-10">
+<div class="flex min-h-screen flex-col">
+<Navbar />
+<main id="main-content" class="container max-w-2xl flex-1 py-10">
 	{#if isStarting}
 		<div class="flex flex-col items-center gap-4 py-16 text-center" role="status">
 			<Loader2 class="size-12 animate-spin text-primary" aria-hidden="true" />
@@ -330,14 +334,14 @@
 			{/if}
 		</div>
 
-		<ul class="mt-8 grid gap-4 sm:grid-cols-3">
+		<ul class="mt-8 grid gap-3 sm:grid-cols-3 sm:gap-4">
 			{#each [
 				{ icon: Sparkles, text: 'party.steps.pick' },
 				{ icon: Tv, text: 'party.steps.tv' },
 				{ icon: Smartphone, text: 'party.steps.phones' }
 			] as step (step.text)}
-				<li class="flex flex-col items-center gap-2 rounded-xl border p-4 text-center text-sm">
-					<step.icon class="size-6 text-primary" aria-hidden="true" />
+				<li class="flex items-center gap-3 text-sm text-muted-foreground sm:flex-col sm:text-center">
+					<span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10"><step.icon class="size-5 text-primary" aria-hidden="true" /></span>
 					{$t(step.text)}
 				</li>
 			{/each}
@@ -348,3 +352,5 @@
 		</p>
 	{/if}
 </main>
+<Footer />
+</div>

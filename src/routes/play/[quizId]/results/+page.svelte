@@ -190,7 +190,7 @@
 				<Card.Root>
 					<Card.Header class="text-center pb-2">
 						<div class="text-6xl mb-4">{grade.emoji}</div>
-						<Card.Title class="text-3xl {grade.color}">{$t(grade.messageKey)}</Card.Title>
+						<h1 class="text-3xl font-semibold leading-tight {grade.color}">{$t(grade.messageKey)}</h1>
 						<Card.Description class="text-lg">{quiz.title}</Card.Description>
 						{#if quiz.ownerUsername && quiz.ownerDisplayName}
 							<p class="text-sm text-muted-foreground">

@@ -103,7 +103,7 @@
 		}
 
 		challenge = result.data;
-		if (result.data.progress.completed) {
+		if (result.data.progress?.completed) {
 			await onCompleted();
 			phase = 'done';
 		} else {
@@ -143,7 +143,7 @@
 		lastReveal = result.data.reveal;
 		challenge = { ...challenge, progress: result.data.progress };
 		phase = 'revealed';
-		if (result.data.progress.completed) {
+		if (result.data.progress?.completed) {
 			await onCompleted();
 		}
 	}
@@ -220,8 +220,8 @@
 	description={shared ? $t('daily.shared.description') : $t('daily.seoDescription')}
 	url="/daily"
 	image={shared
-		? `/og?type=daily&marks=${shared.marks}&title=${encodeURIComponent($t('daily.shared.ogTitle', { values: { score: shared.score, total: SONG_COUNT, number: shared.number } }))}&description=${encodeURIComponent($t('daily.shared.description'))}`
-		: `/og?type=daily&title=${encodeURIComponent($t('daily.title'))}&description=${encodeURIComponent($t('daily.subtitle'))}`}
+		? `/og?type=daily&marks=${shared.marks}&n=${shared.number}&s=${shared.score}`
+		: '/og?type=daily'}
 />
 
 <div class="flex min-h-screen flex-col">

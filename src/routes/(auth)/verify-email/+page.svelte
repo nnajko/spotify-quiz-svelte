@@ -72,7 +72,7 @@
 						<ShieldCheck class="h-6 w-6 text-primary-foreground" />
 					{/if}
 				</div>
-				<Card.Title class="text-2xl font-bold">{$t('auth.verifyEmail.title')}</Card.Title>
+				<h1 class="leading-tight font-semibold text-2xl font-bold">{$t('auth.verifyEmail.title')}</h1>
 				{#if isVerifying}
 					<Card.Description>{$t('auth.verifyEmail.verifying')}</Card.Description>
 				{/if}

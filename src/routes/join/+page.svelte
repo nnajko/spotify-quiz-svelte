@@ -47,7 +47,7 @@
 			<div class="mx-auto mb-2 flex size-14 items-center justify-center rounded-full bg-primary/15">
 				<Smartphone class="size-7 text-primary" />
 			</div>
-			<Card.Title class="text-2xl">{$t('live.join.title')}</Card.Title>
+			<h1 class="leading-tight font-semibold text-2xl">{$t('live.join.title')}</h1>
 			<Card.Description>{$t('live.join.description')}</Card.Description>
 		</Card.Header>
 		<Card.Content>

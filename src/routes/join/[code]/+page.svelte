@@ -415,7 +415,7 @@
 			<Card.Header class="text-center">
 				<Badge variant="secondary" class="mx-auto font-mono tracking-widest">{info.code}</Badge>
 				<Card.Description>{$t('live.join.quizLabel')}</Card.Description>
-				<Card.Title class="text-2xl">{info.quizTitle}</Card.Title>
+				<h1 class="text-2xl font-semibold leading-tight">{info.quizTitle}</h1>
 				{#if tonightLine(info.extras)}
 					<p class="mt-2 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
 						<Sparkles class="size-4 text-primary" aria-hidden="true" />{tonightLine(info.extras)}

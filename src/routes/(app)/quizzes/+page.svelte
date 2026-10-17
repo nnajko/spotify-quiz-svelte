@@ -30,6 +30,7 @@
 		Loader2,
 		Play,
 		Music,
+		Lightbulb,
 		BarChart3,
 		Tv,
 		Ellipsis,
@@ -263,7 +264,7 @@
 			{#each filteredQuizzes as quiz (quiz.id)}
 				<Card.Root class="flex flex-col overflow-hidden pt-0">
 					<!-- Cover Image Thumbnail -->
-					<div class="relative aspect-[16/9] w-full overflow-hidden bg-muted">
+					<div class="relative w-full overflow-hidden bg-muted {quiz.coverImageThumbUrl ? 'aspect-[16/9]' : 'h-24'}">
 						{#if quiz.coverImageThumbUrl}
 							<img
 								src={quiz.coverImageThumbUrl}
@@ -289,7 +290,11 @@
 							{/if}
 						{:else}
 							<div class="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/20 to-primary/5">
-								<Music class="h-8 w-8 text-muted-foreground/50" />
+								{#if quiz.kind === 'Trivia'}
+									<Lightbulb class="h-8 w-8 text-muted-foreground/50" aria-hidden="true" />
+								{:else}
+									<Music class="h-8 w-8 text-muted-foreground/50" aria-hidden="true" />
+								{/if}
 							</div>
 						{/if}
 					</div>
@@ -310,7 +315,10 @@
 									{$t('quizLength.soloShort', { values: { solo: estimateSoloMinutes(getTotalQuestions(quiz)) } })}
 								</Badge>
 							{/if}
-							{#if quiz.style}
+							{#if quiz.kind === 'Trivia'}
+								<!-- Frågesport is always Nördigt, so show the kind instead of a style -->
+								<Badge variant="outline">{$t('trivia.badge')}</Badge>
+							{:else if quiz.style}
 								<Badge variant="outline">{$t(`quizStyle.${quiz.style.toLowerCase()}.name`)}</Badge>
 							{/if}
 						</div>
@@ -328,7 +336,7 @@
 						<DropdownMenu.Root>
 							<DropdownMenu.Trigger>
 								{#snippet child({ props })}
-									<Button {...props} variant="outline" size="icon" class="size-8 shrink-0" aria-label={$t('quizzes.card.more')}>
+									<Button {...props} variant="outline" size="icon" class="size-8 shrink-0 max-sm:size-10" aria-label={$t('quizzes.card.more')}>
 										<Ellipsis class="h-4 w-4" />
 									</Button>
 								{/snippet}
@@ -395,7 +403,7 @@
 						<Button
 							size="icon"
 							variant="ghost"
-							class="size-8 shrink-0"
+							class="size-8 shrink-0 max-sm:size-10"
 							aria-label={$t('quizzes.parties.remove', { values: { title: party.title } })}
 							onclick={() => remove(party)}
 						>

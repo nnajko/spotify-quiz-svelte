@@ -136,7 +136,7 @@
 				<Tip content={$t('nav.credits.tooltip')}>
 					<a
 						href="/credits"
-						class="flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium transition-colors hover:bg-muted"
+						class="flex h-10 items-center gap-1 rounded-md px-2 text-sm font-medium transition-colors hover:bg-muted"
 					>
 						<Coins class="h-4 w-4 text-amber-500" aria-hidden="true" />
 						<span class="tabular-nums">{credits.available}</span>
@@ -204,7 +204,7 @@
 				<LanguageSwitcher />
 				<a
 					href="/login"
-					class="whitespace-nowrap px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+					class="inline-flex h-10 items-center whitespace-nowrap rounded-md px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					{$t('nav.signIn')}
 				</a>

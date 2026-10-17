@@ -42,35 +42,53 @@
 	}
 </script>
 
-<div class="flex items-center gap-1.5" aria-label={$t('rating.aria.label')}>
-	<div class="flex items-center" role={interactive ? 'radiogroup' : undefined}>
+{#snippet starIcon(star: number)}
+	{@const isFilled = filled >= star}
+	{@const isHalf = !isFilled && filled >= star - 0.5}
+	<Star
+		class="{sizeClass} {isFilled
+			? 'fill-amber-400 text-amber-400'
+			: isHalf
+				? 'fill-amber-400/50 text-amber-400'
+				: 'text-muted-foreground/40'}"
+	/>
+{/snippet}
+
+<div class="flex items-center gap-1.5">
+	{#if !interactive}
+		<!-- Read-only: one labelled image, not five disabled buttons for screen readers and taps -->
+		<div
+			class="flex items-center"
+			role="img"
+			aria-label={showAverage
+				? $t('rating.aria.average', { values: { value: value!.toFixed(1), count } })
+				: $t('rating.aria.label')}
+		>
+			{#each [1, 2, 3, 4, 5] as star (star)}
+				<span class="px-0.5" aria-hidden="true">{@render starIcon(star)}</span>
+			{/each}
+		</div>
+	{:else}
+	<div class="flex items-center" role="radiogroup" aria-label={$t('rating.aria.label')}>
 		{#each [1, 2, 3, 4, 5] as star (star)}
-			{@const isFilled = filled >= star}
-			{@const isHalf = !isFilled && filled >= star - 0.5}
 			<button
 				type="button"
-				class="px-0.5 transition-transform {interactive ? 'hover:scale-110 cursor-pointer' : 'cursor-default'}"
+				class="-my-2 rounded px-1 py-2 transition-transform hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				onclick={() => handleClick(star)}
 				onmouseenter={() => interactive && (hovered = star)}
 				onmouseleave={() => interactive && (hovered = null)}
-				disabled={!interactive}
 				aria-label={$t('rating.aria.starN', { values: { n: star } })}
-				aria-checked={interactive ? value === star : undefined}
-				role={interactive ? 'radio' : undefined}
+				aria-checked={value === star}
+				role="radio"
 			>
-				<Star
-					class="{sizeClass} {isFilled
-						? 'fill-amber-400 text-amber-400'
-						: isHalf
-							? 'fill-amber-400/50 text-amber-400'
-							: 'text-muted-foreground/40'}"
-				/>
+				{@render starIcon(star)}
 			</button>
 		{/each}
 	</div>
+	{/if}
 	{#if !hideCount}
 		{#if showAverage}
-			<span class="text-xs text-muted-foreground tabular-nums">
+			<span class="text-xs text-muted-foreground tabular-nums" aria-hidden={!interactive}>
 				{value!.toFixed(1)} <span class="opacity-60">({count})</span>
 			</span>
 		{:else if count > 0}
