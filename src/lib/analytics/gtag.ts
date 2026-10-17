@@ -107,6 +107,9 @@ export function initGA(): void {
 	});
 
 	window.gtag('js', new Date());
+	// GA would otherwise report the full address bar, which can hold secrets (?token= on password
+	// reset and email verification, /remote/{token}) or personal data (?email=).
+	window.gtag('set', safePageFields(window.location.pathname));
 	window.gtag('config', measurementId, {
 		send_page_view: false // We'll send page views manually via SvelteKit navigation
 	});
@@ -130,9 +133,50 @@ export function trackPageView(url: string): void {
 	const measurementId = getMeasurementId();
 	if (!measurementId) return;
 
+	const fields = safePageFields(url);
+	window.gtag('set', fields);
 	window.gtag('config', measurementId, {
-		page_path: url
+		page_path: fields.page_path
 	});
+}
+
+/** Path segments that are credentials or join codes, replaced before anything is sent to GA. */
+const SECRET_PATH_SEGMENTS: [RegExp, string][] = [
+	[/^\/remote\/[^/]+/, '/remote/[token]'],
+	[/^\/tv\/pair\/[^/]+/, '/tv/pair/[code]'],
+	[/^\/join\/[^/]+/, '/join/[code]']
+];
+
+/** Query parameters worth keeping for campaign attribution; everything else is dropped. */
+const KEPT_QUERY_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'ref'];
+
+/**
+ * page_location/page_path/page_referrer without secrets: credential path segments are masked,
+ * the query string is reduced to campaign parameters, and the referrer is reduced to its origin.
+ */
+export function safePageFields(pathname: string): { page_path: string; page_location: string; page_referrer: string } {
+	let path = pathname.split('?')[0].split('#')[0];
+	for (const [pattern, replacement] of SECRET_PATH_SEGMENTS) path = path.replace(pattern, replacement);
+
+	const kept = new URLSearchParams();
+	for (const key of KEPT_QUERY_PARAMS) {
+		const value = new URLSearchParams(window.location.search).get(key);
+		if (value) kept.set(key, value.slice(0, 100));
+	}
+	const query = kept.toString();
+
+	let referrer = '';
+	try {
+		referrer = document.referrer ? new URL(document.referrer).origin : '';
+	} catch {
+		referrer = '';
+	}
+
+	return {
+		page_path: path,
+		page_location: `${window.location.origin}${path}${query ? `?${query}` : ''}`,
+		page_referrer: referrer
+	};
 }
 
 /**

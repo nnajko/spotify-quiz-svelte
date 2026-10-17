@@ -74,7 +74,7 @@
 
 	const ogImageUrl = $derived(
 		quiz
-			? `${SITE_URL}/og?title=${encodeURIComponent(quiz.title)}&description=${encodeURIComponent(quiz.description || '')}&type=quiz${quiz.coverImageUrl ? `&image=${encodeURIComponent(quiz.coverImageUrl)}` : ''}`
+			? `${SITE_URL}/og?type=quiz&id=${quiz.id}`
 			: `${SITE_URL}/og-image.jpg`
 	);
 

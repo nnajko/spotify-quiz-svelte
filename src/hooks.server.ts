@@ -1,4 +1,11 @@
 import type { Handle } from '@sveltejs/kit';
+import { dev } from '$app/environment';
+import {
+	BASE_SECURITY_HEADERS,
+	contentSecurityPolicy,
+	cspHeaderName,
+	inlineScriptHashes
+} from '$lib/server/security-headers';
 
 const CANONICAL_HOST = 'www.quizlas.se';
 const APEX_HOST = 'quizlas.se';
@@ -64,6 +71,20 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	if (isNoindexPath(event.url.pathname)) {
 		response.headers.set('x-robots-tag', 'noindex');
+	}
+
+	for (const [name, value] of Object.entries(BASE_SECURITY_HEADERS)) {
+		if (!response.headers.has(name)) response.headers.set(name, value);
+	}
+
+	// CSP for HTML documents, with the inline scripts actually in this page allowed by hash. In dev
+	// it is report-only, because Vite's client injects inline scripts and a websocket of its own.
+	if (contentType?.startsWith('text/html') && response.body) {
+		const html = await response.text();
+		const headers = new Headers(response.headers);
+		headers.delete('content-length');
+		headers.set(dev ? 'content-security-policy-report-only' : cspHeaderName(), contentSecurityPolicy(await inlineScriptHashes(html)));
+		return new Response(html, { status: response.status, statusText: response.statusText, headers });
 	}
 
 	return response;

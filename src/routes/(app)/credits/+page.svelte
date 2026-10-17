@@ -72,6 +72,16 @@
 		isLoading = false;
 	}
 
+	/** Only ever leave the site for Stripe's own https checkout pages. */
+	function stripeCheckoutUrl(value: string): string | null {
+		try {
+			const url = new URL(value);
+			return url.protocol === 'https:' && (url.hostname === 'stripe.com' || url.hostname.endsWith('.stripe.com')) ? url.href : null;
+		} catch {
+			return null;
+		}
+	}
+
 	async function handlePurchase(packageId: string) {
 		if (!acceptedWaiver) return;
 		purchasingPackageId = packageId;
@@ -82,9 +92,10 @@
 		}
 
 		const result = await createCheckoutSession(packageId, acceptedWaiver);
-		if (result.success) {
+		const checkoutUrl = result.success ? stripeCheckoutUrl(result.data.url) : null;
+		if (checkoutUrl) {
 			// Redirect to Stripe checkout
-			window.location.href = result.data.url;
+			window.location.href = checkoutUrl;
 		} else {
 			toast.error($t('credits.buy.error.checkoutFailed'));
 			purchasingPackageId = null;

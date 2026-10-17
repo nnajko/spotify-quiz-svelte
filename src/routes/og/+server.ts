@@ -94,22 +94,90 @@ const PNG_HEADERS = {
 	'Cache-Control': 'public, max-age=86400, s-maxage=604800' // Cache for 1 day, CDN for 1 week
 };
 
+const DEFAULT_TITLE = SITE_NAME;
+const DEFAULT_DESCRIPTION = 'Musikquiz från din spellista – spela själv eller kör quizkväll';
+
+/**
+ * Text and cover for a card. Never taken from the query string: anyone could otherwise make
+ * quizlas.se serve a branded image with any text they like. Quiz and profile cards look the data
+ * up by id/username (published quizzes and public profiles only); the others use fixed texts
+ * filled in with validated numbers.
+ */
+async function cardContent(type: string, params: URLSearchParams, gameResult: GameResult | null) {
+	if (type === 'quiz') {
+		const id = (params.get('id') ?? '').toLowerCase();
+		if (QUIZ_ID.test(id)) {
+			const { data: quiz } = await apiGet<{ title?: string; description?: string; publicationStatus?: string; coverImageUrl?: string }>(
+				`/api/quizzes/${id}/public`,
+				{ cacheMs: 60_000, timeoutMs: 2500 }
+			);
+			if (quiz?.publicationStatus === 'Approved' && quiz.title) {
+				return {
+					title: truncate(quiz.title, 120),
+					description: truncate(quiz.description || DEFAULT_DESCRIPTION, 300),
+					image: safeImageUrl(quiz.coverImageUrl ?? null)
+				};
+			}
+		}
+		return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, image: null };
+	}
+
+	if (type === 'profile') {
+		const username = (params.get('u') ?? '').toLowerCase();
+		if (/^[a-z0-9-]{1,30}$/.test(username)) {
+			const { data: profile } = await apiGet<{ displayName?: string; quizCount?: number }>(
+				`/api/users/${encodeURIComponent(username)}/profile`,
+				{ cacheMs: 60_000, timeoutMs: 2500 }
+			);
+			if (profile?.displayName) {
+				const count = profile.quizCount ?? 0;
+				return {
+					title: truncate(profile.displayName, 120),
+					description: `Musikquiz av ${truncate(profile.displayName, 60)}. ${count} ${count === 1 ? 'publikt quiz' : 'publika quiz'}.`,
+					image: null
+				};
+			}
+		}
+		return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, image: null };
+	}
+
+	if (type === 'daily') {
+		const number = Number(params.get('n'));
+		const score = Number(params.get('s'));
+		const shared = Number.isInteger(number) && number >= 1 && number <= 100_000 && Number.isInteger(score) && score >= 0 && score <= 5;
+		return shared
+			? {
+					title: `${score}/5 på Dagens låtutmaning #${number}`,
+					description: 'Fem låtar, samma för alla. Gissa artist och titel och se om du kan slå resultatet.',
+					image: null
+				}
+			: { title: 'Dagens låtutmaning', description: 'Fem låtar. Samma för alla. En ny utmaning varje dag.', image: null };
+	}
+
+	if (type === 'game') {
+		const gameQuizTitle = gameResult?.quizId ? await publishedQuizTitle(gameResult.quizId) : null;
+		return {
+			title: gameResultTitle(gameResult),
+			description: truncate(gameQuizTitle ? `”${gameQuizTitle}” – alla svarade i mobilen` : 'Musikquiz där alla svarar i mobilen', 120),
+			image: null
+		};
+	}
+
+	return { title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, image: null };
+}
+
+const QUIZ_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
 export const GET: RequestHandler = async ({ url }) => {
 	// Only the types that render differently; anything else is the default card.
 	const requestedType = url.searchParams.get('type') ?? '';
-	const type = ['quiz', 'daily', 'game'].includes(requestedType) ? requestedType : 'default';
+	const cardType = ['quiz', 'daily', 'game', 'profile'].includes(requestedType) ? requestedType : 'default';
+	// Profiles render like the default card, just with their own text.
+	const type = cardType === 'profile' ? 'default' : cardType;
 	const gameResult = type === 'game' ? parseGameResult(url.searchParams) : null;
-	const gameQuizTitle = gameResult?.quizId ? await publishedQuizTitle(gameResult.quizId) : null;
-
-	const title =
-		type === 'game' ? gameResultTitle(gameResult) : truncate(url.searchParams.get('title') || SITE_NAME, 120);
-	const description =
-		type === 'game'
-			? truncate(gameQuizTitle ? `”${gameQuizTitle}” – alla svarade i mobilen` : 'Musikquiz där alla svarar i mobilen', 120)
-			: truncate(url.searchParams.get('description') || 'Musikquiz från din spellista – spela själv eller kör quizkväll', 300);
+	const { title, description, image } = await cardContent(cardType, url.searchParams, gameResult);
 	// Podium graphic for game results: the shared place is highlighted (none for the host)
 	const highlightedStep = gameResult && gameResult.kind !== 'h' && (gameResult.place ?? 0) <= 3 ? gameResult.place : null;
-	const image = safeImageUrl(url.searchParams.get('image')); // Optional cover image URL
 	// Daily challenge: a row of result squares. Only B/A/T/N/_ marks, max 5, else a decorative row.
 	const marksParam = url.searchParams.get('marks') ?? '';
 	const dailyMarks = /^[BATN_]{5}$/.test(marksParam) ? marksParam : 'BBABN';

@@ -202,6 +202,27 @@ async function register(data: RegisterRequest): Promise<boolean> {
 	}
 }
 
+/** Prefixes/keys that hold a signed-in user's data or game credentials (host keys, remote pairing). */
+const USER_LOCAL_KEYS = ['quizlas_active_host_game', 'quizlas_pending_verification_email', 'quizlas_host_setup'];
+const USER_SESSION_PREFIXES = ['live_host_', 'quiz_play_session_', 'quizlas_remote_pairing', 'signup_source'];
+
+/**
+ * On an explicit logout (or account deletion) also forget host sessions, remote pairings and
+ * other per-user leftovers, so the next person on a shared device can't resume them. Not done
+ * on a mere session expiry, where a host may still want to resume their running game.
+ */
+function clearUserData() {
+	if (typeof window === 'undefined') return;
+	try {
+		for (const key of USER_LOCAL_KEYS) localStorage.removeItem(key);
+		for (const key of Object.keys(sessionStorage)) {
+			if (USER_SESSION_PREFIXES.some((prefix) => key.startsWith(prefix))) sessionStorage.removeItem(key);
+		}
+	} catch {
+		// Storage unavailable - nothing to clear
+	}
+}
+
 async function logout(): Promise<void> {
 	// Logout is anonymous on the backend (the refresh token is the credential), so an expired
 	// access token doesn't matter here
@@ -209,13 +230,15 @@ async function logout(): Promise<void> {
 		await apiLogout({ refreshToken });
 	}
 	clearAuth();
+	clearUserData();
 }
 
 async function deleteAccount(): Promise<boolean> {
 	const result = await apiDeleteAccount();
-	
+
 	if (result.success) {
 		clearAuth();
+		clearUserData();
 		return true;
 	}
 	return false;

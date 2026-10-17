@@ -13,6 +13,19 @@
 
 	let dismissed = $state(false);
 
+	/** The admin-entered link, only if it's https/http or a path on this site (never javascript: etc.). */
+	const safeLink = $derived.by(() => {
+		const link = banner?.linkUrl?.trim();
+		if (!link) return null;
+		if (link.startsWith('/') && !link.startsWith('//') && !link.startsWith('/\\')) return link;
+		try {
+			const url = new URL(link);
+			return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : null;
+		} catch {
+			return null;
+		}
+	});
+
 	onMount(() => {
 		try {
 			dismissed = !!banner && localStorage.getItem(STORAGE_KEY) === banner.id;
@@ -42,12 +55,12 @@
 		<div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-center">
 			<Megaphone class="h-4 w-4 shrink-0" aria-hidden="true" />
 			<p>{banner.text}</p>
-			{#if banner.linkUrl}
+			{#if safeLink}
 				<a
-					href={banner.linkUrl}
+					href={safeLink}
 					class="inline-flex items-center gap-1 font-medium underline underline-offset-2 hover:no-underline"
-					rel={banner.linkUrl.startsWith('http') ? 'noopener noreferrer' : undefined}
-					target={banner.linkUrl.startsWith('http') ? '_blank' : undefined}
+					rel={safeLink.startsWith('http') ? 'noopener noreferrer' : undefined}
+					target={safeLink.startsWith('http') ? '_blank' : undefined}
 				>
 					{banner.linkLabel?.trim() || $t('banner.defaultLinkLabel')}
 				</a>
@@ -56,7 +69,7 @@
 		<button
 			type="button"
 			onclick={dismiss}
-			class="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 hover:bg-primary-foreground/10 focus:outline-none focus:ring-2 focus:ring-primary-foreground/30"
+			class="absolute right-1 top-1/2 flex size-10 -translate-y-1/2 items-center justify-center rounded-md hover:bg-primary-foreground/10 focus:outline-none focus:ring-2 focus:ring-primary-foreground/30"
 			aria-label={$t('banner.dismiss')}
 		>
 			<X class="h-4 w-4" />

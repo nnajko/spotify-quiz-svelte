@@ -69,11 +69,7 @@
 			values: { name: profile.displayName, count: profile.quizCount }
 		})}
 		url="/u/{profile.username}"
-		image={`${SITE_URL}/og?title=${encodeURIComponent(profile.displayName)}&description=${encodeURIComponent(
-			$t('profile.metaDescription', {
-				values: { name: profile.displayName, count: profile.quizCount }
-			})
-		)}&type=profile`}
+		image={`${SITE_URL}/og?type=profile&u=${encodeURIComponent(profile.username)}`}
 	/>
 	{#if personSchema}
 		<JsonLd schema={personSchema} />
