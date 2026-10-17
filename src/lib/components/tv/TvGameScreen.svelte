@@ -10,7 +10,8 @@
 	import Podium, { type PodiumEntry } from '$lib/components/live/Podium.svelte';
 	import { activeExtraKeys } from '$lib/utils/game-extras';
 	import type { LiveGameTvView } from '$lib/types/tv';
-	import { CalendarDays, Music, Sparkles, Star, Trophy, Users } from '@lucide/svelte';
+	import { hostAudio } from '$lib/live/host-audio.svelte';
+	import { CalendarDays, Music, Sparkles, Star, Trophy, Users, VolumeX } from '@lucide/svelte';
 
 	interface Props {
 		view: LiveGameTvView;
@@ -37,17 +38,9 @@
 				: ['hostStart.rules.classic1', 'hostStart.rules.classic2', 'hostStart.rules.classic3']
 	);
 
-	// The answer countdown starts from what the server had left when this question first reached
-	// the TV, so a TV that wakes up mid-question shows the same time as the phones.
-	let countdownSeconds = $state(MC_ANSWER_SECONDS);
-	let countdownFor: string | null = null;
-	$effect(() => {
-		const key = view.currentQuestionId;
-		if (view.phase === 'Question' && key && key !== countdownFor) {
-			countdownFor = key;
-			countdownSeconds = view.secondsLeft ?? MC_ANSWER_SECONDS;
-		}
-	});
+	// The countdown follows the server's clock (when the question opened and how long it stays
+	// open), so a TV that wakes up mid-question shows the same time as the phones and the song.
+	const countdownSeconds = $derived(view.answerWindowSeconds ?? MC_ANSWER_SECONDS);
 
 	// 3-2-1 before the first question, like on the host screen
 	let readyCount = $state<number | null>(null);
@@ -213,7 +206,12 @@
 								<p class="text-[clamp(2rem,5vw,4.5rem)] font-extrabold leading-tight">{view.questionText}</p>
 							{/if}
 							{#if view.phase === 'Question' && view.currentQuestionId}
-								<McCountdown questionKey={view.currentQuestionId} seconds={countdownSeconds} size="lg" />
+								<McCountdown questionKey={view.currentQuestionId} seconds={countdownSeconds} openedAt={view.questionOpenedAt} size="lg" />
+								{#if hostAudio.failed}
+									<p class="flex items-center justify-center gap-2 text-xl text-muted-foreground" role="status">
+										<VolumeX class="size-6" aria-hidden="true" />{$t('mc.clipFailed')}
+									</p>
+								{/if}
 							{/if}
 							<McOptions options={view.options} size="tv" correct={revealed ? view.correctOption : null} counts={revealed ? view.optionCounts : null} />
 							{#if revealed && view.songTitle}

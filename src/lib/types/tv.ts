@@ -78,6 +78,12 @@ export interface LiveGameTvView {
 	options: string[] | null;
 	previewUrl: string | null;
 	secondsLeft: number | null;
+	/** The server's clock when the view was built (ISO), to correct for a skewed device clock. */
+	serverNow?: string;
+	/** When the open multiple-choice question opened (ISO), or null. Countdown and song follow it. */
+	questionOpenedAt?: string | null;
+	/** How long multiple-choice questions stay open: 30 s for party (the clip), 20 s for trivia. */
+	answerWindowSeconds?: number;
 	correctOption: number | null;
 	optionCounts: number[] | null;
 	correctArtist: string | null;

@@ -2382,7 +2382,8 @@
 		"lobby": {
 			"party": "I kväll: party! Lyssna och välj rätt låt eller artist – snabbast vinner.",
 			"trivia": "I kväll: frågesport! Välj rätt alternativ – snabbast vinner."
-		}
+		},
+		"clipFailed": "Låten kunde inte spelas – gissa ändå!"
 	},
 	"party": {
 		"seo": {

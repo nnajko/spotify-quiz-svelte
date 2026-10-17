@@ -15,8 +15,9 @@
 	import { getPartyRound } from '$lib/api/party';
 	import McOptions from '$lib/components/mc/McOptions.svelte';
 	import McCountdown from '$lib/components/mc/McCountdown.svelte';
-	import { MC_OPTIONS, START_COUNTDOWN_SECONDS } from '$lib/components/mc/options';
+	import { MC_ANSWER_SECONDS, MC_OPTIONS, START_COUNTDOWN_SECONDS } from '$lib/components/mc/options';
 	import { hostAudio } from '$lib/live/host-audio.svelte';
+	import { elapsedSince, syncServerClock } from '$lib/live/server-clock';
 	import { startQuizPlay, completeQuizPlay } from '$lib/api/play-tracking';
 	import { createLiveGame } from '$lib/api/live-games';
 	import { createGameConnection, ensureStarted, hubErrorKey } from '$lib/live/game-connection';
@@ -84,6 +85,7 @@
 		Flame,
 		EyeOff,
 		Volume2,
+		VolumeX,
 		ChevronDown,
 		SlidersHorizontal,
 		Tv
@@ -410,6 +412,20 @@
 	// still refuses, hostAudio.blocked shows a "tap to play" button. The clip keeps playing through
 	// the reveal and stops when the standings (or anything else) come up.
 	let autoplayKey: string | null = null;
+
+	// Every view carries the server's clock: keep the countdown and the song in step with it
+	$effect(() => {
+		syncServerClock(hostView?.serverNow);
+	});
+
+	/**
+	 * The clip to play: the game's own link (expiring links are refreshed when the game is created)
+	 * in phone mode, the quiz's link otherwise.
+	 */
+	const currentPreviewUrl = $derived(
+		mode === 'phone' && hostView?.previewUrl ? hostView.previewUrl : (current?.question.song?.previewUrl ?? null)
+	);
+
 	$effect(() => {
 		if (mode !== 'phone' || !hostView) return;
 		// A paired TV plays the songs; this screen stays quiet (and takes over if the TV drops)
@@ -418,14 +434,17 @@
 			return;
 		}
 		const stage = phase;
-		const song = current?.question.song;
-		const key = `${hostView.code}:${hostView.currentQuestionId ?? currentIndex}`;
+		const url = currentPreviewUrl;
+		const view = hostView;
+		const key = `${view.code}:${view.currentQuestionId ?? currentIndex}`;
 		untrack(() => {
 			if (stage === 'Question') {
-				if (key !== autoplayKey && song?.previewUrl) {
+				if (key !== autoplayKey && url) {
 					autoplayKey = key;
-					void hostAudio.play(song.previewUrl);
-					hostAudio.prefetch(flat[currentIndex + 1]?.question.song?.previewUrl);
+					// Party: the song follows the server's clock, so it ends with the countdown
+					const synced = view.mode === 'Party';
+					void hostAudio.play(url, { position: synced ? () => elapsedSince(view.questionOpenedAt) : undefined });
+					hostAudio.prefetch(view.nextPreviewUrl ?? flat[currentIndex + 1]?.question.song?.previewUrl);
 				}
 			} else if (stage !== 'Reveal' && stage !== 'Scoreboard') {
 				hostAudio.stop();
@@ -1535,7 +1554,7 @@
 									{@render mcQuestion(currentOptions)}
 								{:else if !revealed}
 									<div class="flex flex-col items-center gap-8 md:flex-row md:items-center">
-										<HostAudioPlayer bind:this={player} previewUrl={current.question.song?.previewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
+										<HostAudioPlayer bind:this={player} previewUrl={currentPreviewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
 										<div class="min-w-0 flex-1 space-y-6 text-center md:text-left">
 											<div>
 												<p class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{$t('live.host.artistLabel')}</p>
@@ -1578,7 +1597,7 @@
 										{/if}
 										{#if current.question.song}
 											<div class="flex flex-col items-center gap-4 md:flex-row">
-												<HostAudioPlayer bind:this={player} previewUrl={current.question.song.previewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
+												<HostAudioPlayer bind:this={player} previewUrl={currentPreviewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
 												<p class="text-xl text-muted-foreground">
 													<span class="font-semibold text-foreground">{current.question.song.title}</span>
 													· {current.question.song.album} ({current.question.song.year})
@@ -1784,7 +1803,7 @@
 			{#if currentPrompt}
 				<div class="flex flex-col items-center gap-6 md:flex-row">
 					{#if current.question.song}
-						<HostAudioPlayer bind:this={player} previewUrl={current.question.song.previewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
+						<HostAudioPlayer bind:this={player} previewUrl={currentPreviewUrl} onPlayingChange={(p) => (audioPlaying = p)} />
 					{/if}
 					<p class="text-[clamp(2rem,5vw,4.5rem)] font-extrabold leading-tight">
 						{currentPrompt === 'Title' ? $t('mc.whichSong') : $t('mc.whichArtist')}
@@ -1795,7 +1814,17 @@
 			{/if}
 		{/if}
 		{#if mode === 'phone' && phase === 'Question'}
-			<McCountdown questionKey={`${currentIndex}`} size="lg" />
+			<McCountdown
+				questionKey={`${currentIndex}`}
+				seconds={hostView?.answerWindowSeconds ?? MC_ANSWER_SECONDS}
+				openedAt={hostView?.questionOpenedAt}
+				size="lg"
+			/>
+			{#if hostAudio.failed && !tvActive}
+				<p class="flex items-center justify-center gap-2 text-lg text-muted-foreground" role="status">
+					<VolumeX class="size-5" aria-hidden="true" />{$t('mc.clipFailed')}
+				</p>
+			{/if}
 		{/if}
 		<McOptions {options} size="tv" correct={revealed ? correctOption : null} counts={mode === 'phone' && revealed ? (hostView?.optionCounts ?? null) : null} />
 		{#if revealed && current?.question.song}

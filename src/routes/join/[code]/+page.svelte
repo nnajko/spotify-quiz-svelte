@@ -28,7 +28,8 @@
 	import { connectionActionOnVisible } from '$lib/live/away-time';
 	import McOptions from '$lib/components/mc/McOptions.svelte';
 	import McCountdown from '$lib/components/mc/McCountdown.svelte';
-	import { START_COUNTDOWN_SECONDS } from '$lib/components/mc/options';
+	import { MC_ANSWER_SECONDS, START_COUNTDOWN_SECONDS } from '$lib/components/mc/options';
+	import { syncServerClock } from '$lib/live/server-clock';
 
 	type Screen = 'loading' | 'join' | 'game' | 'kicked' | 'notFound';
 	interface StoredPlayer {
@@ -42,6 +43,11 @@
 	let screen = $state<Screen>('loading');
 	let info = $state<LiveGameInfo | null>(null);
 	let view = $state<LiveGamePlayerView | null>(null);
+
+	// Every view carries the server's clock, so the countdown matches the TV and the song
+	$effect(() => {
+		syncServerClock(view?.serverNow);
+	});
 	let connectionState = $state<'connected' | 'reconnecting' | 'disconnected'>('connected');
 	let formError = $state<string | null>(null);
 	let isBusy = $state(false);
@@ -528,7 +534,12 @@
 							{$t('mc.listenOnTv')}
 						</p>
 					{/if}
-					<McCountdown questionKey={`${view.currentIndex}`} onExpire={() => (timeUp = true)} />
+					<McCountdown
+						questionKey={`${view.currentIndex}`}
+						seconds={view.answerWindowSeconds ?? MC_ANSWER_SECONDS}
+						openedAt={view.questionOpenedAt}
+						onExpire={() => (timeUp = true)}
+					/>
 					<div class="transition-opacity motion-reduce:transition-none {timeUp && view.yourChoice === null ? 'opacity-40' : ''}">
 						<McOptions {options} size="phone" selected={view.yourChoice} disabled={isBusy || timeUp} onSelect={submitChoice} />
 					</div>

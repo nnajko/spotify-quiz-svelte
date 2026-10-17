@@ -13,6 +13,7 @@
 	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import McOptions from '$lib/components/mc/McOptions.svelte';
 	import McCountdown from '$lib/components/mc/McCountdown.svelte';
+	import { PARTY_ANSWER_SECONDS } from '$lib/components/mc/options';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
@@ -138,7 +139,7 @@
 					{current.prompt === 'Title' ? $t('mc.whichSong') : $t('mc.whichArtist')}
 				</p>
 				{#if chosen === null}
-					<McCountdown questionKey={current.questionId} />
+					<McCountdown questionKey={current.questionId} seconds={PARTY_ANSWER_SECONDS} />
 				{/if}
 				<McOptions options={current.options} selected={chosen} correct={chosen !== null ? current.correctIndex : null} onSelect={choose} />
 				{#if chosen !== null}

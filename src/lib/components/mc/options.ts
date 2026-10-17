@@ -9,10 +9,14 @@ export const MC_OPTIONS = [
 ] as const;
 
 /**
- * Countdown shown for a multiple-choice question; the full speed bonus is earned in the first
- * seconds. Must match the server's LiveGame.ChoiceAnswerWindow, which closes the question.
+ * Countdown for a trivia question; the full speed bonus is earned in the first seconds. Must match
+ * the server's LiveGame.ChoiceAnswerWindow, which closes the question. Live views also send the
+ * window (answerWindowSeconds), which wins over these defaults.
  */
 export const MC_ANSWER_SECONDS = 20;
+
+/** A party question stays open as long as its 30-second clip (server: LiveGame.PartyAnswerWindow). */
+export const PARTY_ANSWER_SECONDS = 30;
 
 /** Length of the 3-2-1 countdown before the first question (server: LiveGame.StartCountdown). */
 export const START_COUNTDOWN_SECONDS = 3;

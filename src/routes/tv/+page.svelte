@@ -8,6 +8,7 @@
 	import TvGameScreen from '$lib/components/tv/TvGameScreen.svelte';
 	import { createGameConnection, ensureStarted, hubErrorKey } from '$lib/live/game-connection';
 	import { hostAudio } from '$lib/live/host-audio.svelte';
+	import { elapsedSince, syncServerClock } from '$lib/live/server-clock';
 	import { readTvScreen, writeTvScreen } from '$lib/live/tv';
 	import type { LiveGameTvView, TvResumeResult, TvScreenInfo } from '$lib/types/tv';
 	import { Maximize, Volume2, WifiOff } from '@lucide/svelte';
@@ -108,8 +109,19 @@
 	function enableSound() {
 		hostAudio.unlock();
 		soundOn = true;
-		if (view?.phase === 'Question' && view.previewUrl) void hostAudio.play(view.previewUrl);
+		if (view?.phase === 'Question' && view.previewUrl) playCurrent(view);
 	}
+
+	// Party: the song follows the server's clock, so it ends together with the countdown
+	function playCurrent(current: LiveGameTvView) {
+		const synced = current.mode === 'Party';
+		void hostAudio.play(current.previewUrl, { position: synced ? () => elapsedSince(current.questionOpenedAt) : undefined });
+	}
+
+	// Every view carries the server's clock (also after a resume)
+	$effect(() => {
+		syncServerClock(view?.serverNow);
+	});
 
 	let playedKey: string | null = null;
 	$effect(() => {
@@ -121,7 +133,7 @@
 			if (current.phase === 'Question') {
 				if (key !== playedKey && current.previewUrl) {
 					playedKey = key;
-					void hostAudio.play(current.previewUrl);
+					playCurrent(current);
 				}
 			} else if (current.phase !== 'Reveal' && current.phase !== 'Scoreboard') {
 				hostAudio.stop();

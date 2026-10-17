@@ -2382,7 +2382,8 @@
 		"lobby": {
 			"party": "Tonight: party! Listen and pick the right song or artist – fastest wins.",
 			"trivia": "Tonight: trivia! Pick the right option – fastest wins."
-		}
+		},
+		"clipFailed": "The song couldn't be played – take a guess anyway!"
 	},
 	"party": {
 		"seo": {

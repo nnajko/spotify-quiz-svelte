@@ -84,6 +84,12 @@ export interface LiveGameAnswerResult {
 }
 
 export interface LiveGameHostView {
+	/** The server's clock when the view was built (ISO), to correct for a skewed device clock. */
+	serverNow?: string;
+	/** When the open multiple-choice question opened (ISO), or null. Countdown and song follow it. */
+	questionOpenedAt?: string | null;
+	/** How long multiple-choice questions stay open: 30 s for party (the clip), 20 s for trivia. */
+	answerWindowSeconds?: number;
 	code: string;
 	quizId: string;
 	phase: LiveGamePhase;
@@ -110,6 +116,10 @@ export interface LiveGameHostView {
 	correctOption: number | null;
 	/** How many players picked each option, only once revealed. */
 	optionCounts: number[] | null;
+	/** The current question's clip as the game holds it (refreshed if the stored link expires). */
+	previewUrl?: string | null;
+	/** The next question's clip, to load in advance. */
+	nextPreviewUrl?: string | null;
 	teams: LiveGameTeamScore[];
 	players: LiveGamePlayerSummary[];
 	answeredCount: number;
@@ -135,6 +145,12 @@ export interface LiveGamePlayerResult {
 }
 
 export interface LiveGamePlayerView {
+	/** The server's clock when the view was built (ISO), to correct for a skewed device clock. */
+	serverNow?: string;
+	/** When the open multiple-choice question opened (ISO), or null. Countdown and song follow it. */
+	questionOpenedAt?: string | null;
+	/** How long multiple-choice questions stay open: 30 s for party (the clip), 20 s for trivia. */
+	answerWindowSeconds?: number;
 	code: string;
 	quizTitle: string;
 	/** Set when the quiz is published, for share links. */

@@ -2,31 +2,45 @@
 	import { t } from '$lib/i18n';
 	import { Progress } from '$lib/components/ui/progress';
 	import { MC_ANSWER_SECONDS } from './options';
+	import { elapsedSince } from '$lib/live/server-clock';
 
 	interface Props {
 		/** Changes for every question, which restarts the countdown. */
 		questionKey: string;
+		/** Length of the answer window (30 s for party, the song; 20 s for trivia). */
 		seconds?: number;
+		/**
+		 * When the question opened on the server (ISO). With it the countdown follows the server's
+		 * clock – the same source the song is synced to – instead of starting when it appears here.
+		 */
+		openedAt?: string | null;
 		size?: 'sm' | 'lg';
 		/** Called once when the countdown reaches zero (e.g. to lock the answer buttons). */
 		onExpire?: () => void;
 	}
 
-	let { questionKey, seconds = MC_ANSWER_SECONDS, size = 'sm', onExpire }: Props = $props();
+	let { questionKey, seconds = MC_ANSWER_SECONDS, openedAt = null, size = 'sm', onExpire }: Props = $props();
 
 	// Points and the answer deadline come from the server's own clock (it reveals automatically
-	// when the window ends). This starts when the question appears here, so it may be a moment
-	// behind the server, never ahead of it.
+	// when the window ends). Without openedAt this starts when the question appears here, so it may
+	// be a moment behind the server, never ahead of it.
 	let left = $state(MC_ANSWER_SECONDS);
 
 	$effect(() => {
 		void questionKey;
 		const total = seconds;
+		const opened = openedAt;
 		const start = performance.now();
-		left = total;
+		const remaining = () => {
+			const elapsed = elapsedSince(opened);
+			return Math.max(0, total - (elapsed ?? (performance.now() - start) / 1000));
+		};
+		left = remaining();
+		let expired = false;
 		const timer = setInterval(() => {
-			left = Math.max(0, total - (performance.now() - start) / 1000);
-			if (left <= 0) {
+			left = remaining();
+			if (left <= 0 && !expired) {
+				expired = true;
 				clearInterval(timer);
 				onExpire?.();
 			}
