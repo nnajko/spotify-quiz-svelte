@@ -114,7 +114,7 @@ The Swedish site is the default; English is available through the language switc
 - **Credits**: Stripe Checkout with a required immediate-delivery consent.
 - **Publishing**: submit for review; automated moderation feedback appears in the editor. Players can report wrong or inappropriate questions.
 - **Business page** (`/foretag`) with a quote request form.
-- **Seasonal quizzes**: evergreen pages (`/julquiz`, `/nyarsquiz`, `/melodifestivalen-quiz`, `/midsommarquiz`, `/studentquiz`) with hand-picked quizzes, an FAQ and a "make your own" link that themes the AI prompt (`/quizzes/new?tema=<slug>`). The running season is promoted on the landing page, explore and the Spela menu. Seasons are defined in `src/lib/seasons.ts` (and `SeasonCatalog` in the backend).
+- **Seasonal quizzes**: evergreen pages (`/julquiz`, `/nyarsquiz`, `/melodifestivalen-quiz`, `/midsommarquiz`, `/studentquiz`) with hand-picked quizzes, an FAQ and a "make your own" link that themes the AI prompt (`/quizzes/new?tema=<slug>`). The running season is promoted on the landing page and explore. Seasons are defined in `src/lib/seasons.ts` (and `SeasonCatalog` in the backend).
 - **Admin panel** for users, quizzes, songs, questions, sections, banners, the daily challenge, moderation, reports, contact messages and the re-engagement campaign.
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
@@ -126,12 +126,14 @@ The Swedish site is the default; English is available through the language switc
 
 | Route | Description |
 |-------|-------------|
-| `/` | Landing page (server-rendered) |
+| `/` | Landing page (server-rendered): one "Spela nu" button to `/spela` |
+| `/spela`, `/spela/...` | Play wizard: själv/tillsammans → mobil/papper (group only) → musik/frågesport → pick a quiz, slumpa, party (or dagens quiz/snabbspel solo). Each step has its own URL (`/spela/tillsammans/mobil/musik`); choices map to `/play/{id}?start=1`, `/host/{id}?mode=phones` or `/host/{id}?mode=single` |
+| `/skapa` | Create hub: musikquiz from a playlist, frågesport from a topic, party from a playlist |
 | `/explore` | Published quizzes (server-rendered, `?page=N`); old `/explore/<theme>` links 301 here |
 | `/quiz/[quizId]` | Quiz page: play, host, leaderboard, rating, remix, report (server-rendered; drafts open with `?preview=1`) |
 | `/play/[quizId]`, `/play/[quizId]/results` | Solo play and results (parties go to the party round) |
 | `/play/[quizId]/party` | Solo replay of a party: four options per song, scored in the browser |
-| `/party` | Start a party: random songs from the library (decade chips, length) or, behind "eller använd en egen spellista", a playlist. `?decade=1980&length=Medium&start=1` or `?playlist=<url>&start=1` start at once; signed-out users go via `/register` and come back |
+| `/party` | Start a party: random songs from the library (decade chips, length) or, behind "eller använd en egen spellista", a playlist. `?decade=1980&length=Medium&start=1` or `?playlist=<url>&start=1` start at once; signed-out users go via `/register` and come back. `?solo=1` plays the party solo, `?own=1` opens the own-playlist section |
 | `/host/[quizId]`, `/host/[quizId]/summary` | Host on one screen or with phones, and the answer summary |
 | `/join`, `/join/[code]` | Join a live game on a phone |
 | `/resultat` | Shared live-game result (`?k=&p=&n=&s=&q=`, numbers only; noindex) with an OG image from `/og?type=game` |
@@ -188,7 +190,7 @@ The Swedish site is the default; English is available through the language switc
 
 ### Party and Frågesport (multiple choice)
 
-- **Party**: "Vilken låt?" / "Vilken artist?" with four options, wrong options taken from the party's other songs (same era first). Started at `/party` or from the landing hero's Party tab with random songs from the whole library, optionally one decade (`DecadeChips`, counts from `/api/party/decades`), or from a playlist (at least 8 songs with clips). Free, needs an account. Parties are private party-only quizzes; ordinary music quizzes are always played classic
+- **Party**: "Vilken låt?" / "Vilken artist?" with four options, wrong options taken from the party's other songs (same era first). Started from the play page (`/spela`, "Party") or `/party` with random songs from the whole library, optionally one decade (`DecadeChips`, counts from `/api/party/decades`), or from a playlist (at least 8 songs with clips). Free, needs an account. Parties are private party-only quizzes; ordinary music quizzes are always played classic
 - **Frågesport** (trivia quizzes): pick "Frågesport" on `/quizzes/new`, write a topic, and the AI writes multiple-choice questions (one credit). The editor edits the question, the right answer and three wrong ones. `/explore?kind=Trivia` lists only trivia
 - The TV shows A–D with colours and shapes (`McOptions`), a countdown and, after the reveal, how many picked each option; phones lock the first tap. A right answer is 10 points plus up to 10 for speed (live), the final round counts double
 

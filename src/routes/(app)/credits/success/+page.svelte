@@ -60,7 +60,7 @@
 			</div>
 		</Card.Content>
 		<Card.Footer class="flex flex-col gap-3">
-			<Button href="/quizzes/new" class="w-full gap-2">
+			<Button href="/skapa" class="w-full gap-2">
 				<Sparkles class="h-4 w-4" />
 				{$t('credits.success.createQuiz')}
 			</Button>

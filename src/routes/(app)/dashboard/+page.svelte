@@ -8,10 +8,10 @@
 	import * as Card from '$lib/components/ui/card';
 	import { Badge } from '$lib/components/ui/badge';
 	import { Skeleton } from '$lib/components/ui/skeleton';
-	import { HelpCircle, Plus, Sparkles, Coins, Clock, ExternalLink, AtSign, Music, Play, Tv, ChevronRight } from '@lucide/svelte';
+	import { Coins, Clock, ExternalLink, AtSign, Music, Lightbulb, Play, Tv, ChevronRight } from '@lucide/svelte';
 	import { getMyUsername } from '$lib/api/users';
 	import { getQuizzes } from '$lib/api/quizzes';
-	import IntentDoors from '$lib/components/app/IntentDoors.svelte';
+	import CreateOptions from '$lib/components/play/CreateOptions.svelte';
 	import QuizStatusBadge from '$lib/components/app/QuizStatusBadge.svelte';
 
 	const RECENT_COUNT = 3;
@@ -51,46 +51,30 @@
 </svelte:head>
 
 <div class="container py-8">
-	<h1 class="mb-8 text-3xl font-bold tracking-tight">
-		{$t('dashboard.greeting', { values: { firstName: auth.user?.firstName } })}
-	</h1>
+	<div class="mb-8 flex flex-wrap items-center justify-between gap-4">
+		<h1 class="text-3xl font-bold tracking-tight">
+			{$t('dashboard.greeting', { values: { firstName: auth.user?.firstName } })}
+		</h1>
+		<Button href="/spela" size="lg" class="gap-2">
+			<Play class="h-4 w-4" aria-hidden="true" />
+			{$t('dashboard.play')}
+		</Button>
+	</div>
 
-	{#if quizzes && quizzes.length === 0}
-		<!-- First run: the welcome credit is waiting, so lead with creating a quiz -->
-		<Card.Root class="mb-8 border-primary/40 bg-primary/5">
-			<Card.Header>
-				<Card.Title class="flex items-center gap-2 text-xl">
-					<Sparkles class="h-5 w-5 text-primary" aria-hidden="true" />
-					{$t('ux.dashboard.firstQuizTitle')}
-				</Card.Title>
-				<Card.Description>{$t('ux.dashboard.firstQuizDescription')}</Card.Description>
-			</Card.Header>
-			<Card.Content>
-				<ol class="grid gap-3 text-sm sm:grid-cols-3">
-					{#each [1, 2, 3] as n (n)}
-						<li class="flex items-start gap-3">
-							<span
-								class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground"
-								aria-hidden="true">{n}</span
-							>
-							<span>{$t(`dashboard.firstSteps.step${n}`)}</span>
-						</li>
-					{/each}
-				</ol>
-			</Card.Content>
-			<Card.Footer class="flex flex-wrap gap-2">
-				<Button href="/quizzes/new" size="lg" class="gap-2">
-					<Plus class="h-4 w-4" aria-hidden="true" />
-					{$t('ux.dashboard.firstQuizButton')}
-				</Button>
-				<Button variant="ghost" size="lg" href="/guide" class="gap-2">
-					<HelpCircle class="h-4 w-4" aria-hidden="true" />
-					{$t('dashboard.firstSteps.guide')}
-				</Button>
-			</Card.Footer>
-		</Card.Root>
-	{:else if !quizzesFailed}
-		<!-- Returning users: their latest quizzes, one tap from playing -->
+	<!-- What you can make and how: the same three ways as /skapa -->
+	<section class="mb-10" aria-labelledby="create-title">
+		<div class="mb-4 flex flex-wrap items-baseline justify-between gap-3">
+			<h2 id="create-title" class="text-xl font-semibold tracking-tight">{$t('dashboard.create.title')}</h2>
+			<a href="/credits" class="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+				<Coins class="h-4 w-4 text-amber-500" aria-hidden="true" />
+				{$t('createHub.credits', { values: { count: credits.available } })}
+			</a>
+		</div>
+		<CreateOptions compact />
+	</section>
+
+	{#if !quizzesFailed && !(quizzes && quizzes.length === 0)}
+		<!-- Returning users: their latest quizzes, one tap from playing (first-timers start with the create cards above) -->
 		<section class="mb-8" aria-labelledby="recent-title">
 			<div class="mb-4 flex items-baseline justify-between gap-4">
 				<h2 id="recent-title" class="text-xl font-semibold tracking-tight">{$t('dashboard.recent.title')}</h2>
@@ -114,7 +98,11 @@
 									<img src={quiz.coverImageThumbUrl} alt="" class="h-14 w-14 shrink-0 rounded-lg object-cover" loading="lazy" />
 								{:else}
 									<div class="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-										<Music class="h-6 w-6 text-primary" aria-hidden="true" />
+										{#if quiz.kind === 'Trivia'}
+											<Lightbulb class="h-6 w-6 text-primary" aria-hidden="true" />
+										{:else}
+											<Music class="h-6 w-6 text-primary" aria-hidden="true" />
+										{/if}
 									</div>
 								{/if}
 								<div class="min-w-0">
@@ -141,16 +129,6 @@
 			{/if}
 		</section>
 	{/if}
-
-	<!-- The three main intents; a first-timer's "create" is already the card above -->
-	<section class="mb-8" aria-labelledby="doors-title">
-		<h2 id="doors-title" class="mb-4 text-xl font-semibold tracking-tight">{$t('home.dashboardDoorsTitle')}</h2>
-		<IntentDoors
-			createHref="/quizzes/new"
-			hostHref={quizzes && quizzes.length > 0 ? '/quizzes' : '/explore'}
-			omit={quizzes && quizzes.length === 0 ? 'create' : undefined}
-		/>
-	</section>
 
 	<!-- Account basics, kept small -->
 	<div class="grid gap-4 md:grid-cols-2">

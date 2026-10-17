@@ -177,7 +177,10 @@ export type FunnelStep =
 	| 'guest_end_view'
 	| 'guest_cta_click'
 	| 'guest_share'
-	| 'hero_submit'
+	| 'play_now'
+	| 'play_wizard'
+	| 'play_pick'
+	| 'create_hub_pick'
 	| 'party_start'
 	| 'party_choice'
 	| 'trivia_create';

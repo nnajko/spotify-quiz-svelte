@@ -26,8 +26,8 @@
 	// After verifying, the next step is creating the first quiz (the welcome credit is waiting).
 	const continueHref = $derived(
 		auth.isAuthenticated
-			? '/quizzes/new'
-			: `/login?redirectTo=${encodeURIComponent('/quizzes/new')}${pendingEmail ? `&email=${encodeURIComponent(pendingEmail)}` : ''}`
+			? '/skapa'
+			: `/login?redirectTo=${encodeURIComponent('/skapa')}${pendingEmail ? `&email=${encodeURIComponent(pendingEmail)}` : ''}`
 	);
 
 	onMount(async () => {
@@ -44,7 +44,7 @@
 			trackFunnel('email_verified');
 			pendingEmail = takePendingEmail();
 			// Already signed in on this device: go straight to creating the first quiz
-			if (auth.isAuthenticated) goto('/quizzes/new');
+			if (auth.isAuthenticated) goto('/skapa');
 		} else {
 			errorCode = result.error.code;
 			errorMessage = translateError(result.error);

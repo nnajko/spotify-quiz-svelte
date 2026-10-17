@@ -21,6 +21,7 @@
 	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import Leaderboard from '$lib/components/app/Leaderboard.svelte';
 	import ReportDialog from '$lib/components/app/ReportDialog.svelte';
+	import CreateOwnCard from '$lib/components/play/CreateOwnCard.svelte';
 	import { Progress } from '$lib/components/ui/progress';
 	import { submitQuizScore, type QuizScoreResult } from '$lib/api/leaderboard';
 	import {
@@ -32,7 +33,6 @@
 		Share2,
 		Disc3,
 		Star,
-		Sparkles,
 		CalendarDays,
 		Flame
 	} from '@lucide/svelte';
@@ -248,6 +248,9 @@
 					</Card.Content>
 				</Card.Root>
 
+				<!-- After the round: make your own -->
+				<CreateOwnCard source="solo" />
+
 				{#if quiz.publicationStatus === 'Approved'}
 					<Leaderboard quizId={quiz.id} myResult={scoreResult} refreshKey={leaderboardRefresh} />
 				{/if}
@@ -420,19 +423,6 @@
 					</Card.Root>
 				{/if}
 
-				<!-- CTA -->
-				<Card.Root class="bg-muted/50">
-					<Card.Content class="flex flex-col items-center py-8">
-						<h3 class="font-semibold text-lg mb-2">{$t('ux.results.ctaTitle')}</h3>
-						<p class="text-muted-foreground text-center mb-4">
-							{$t('ux.results.ctaDescription')}
-						</p>
-						<Button href={auth.isAuthenticated ? '/quizzes/new' : '/register'} size="lg">
-							<Sparkles class="mr-2 h-4 w-4" aria-hidden="true" />
-							{$t('ux.results.ctaButton')}
-						</Button>
-					</Card.Content>
-				</Card.Root>
 			</div>
 		{/if}
 	</main>

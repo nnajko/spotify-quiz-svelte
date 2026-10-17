@@ -9,6 +9,7 @@
 	import type { PartyRound } from '$lib/types/api';
 	import { SEO } from '$lib/components/seo';
 	import ErrorState from '$lib/components/app/ErrorState.svelte';
+	import CreateOwnCard from '$lib/components/play/CreateOwnCard.svelte';
 	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import McOptions from '$lib/components/mc/McOptions.svelte';
 	import McCountdown from '$lib/components/mc/McCountdown.svelte';
@@ -177,5 +178,6 @@
 				<Button variant="ghost" href="/party">{$t('mc.solo.ownParty')}</Button>
 			</Card.Footer>
 		</Card.Root>
+		<CreateOwnCard source="solo" class="mt-6" />
 	{/if}
 </main>

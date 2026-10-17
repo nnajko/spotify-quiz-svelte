@@ -40,6 +40,8 @@
 
 	let error = $state<string | null>(null);
 	let isStarting = $state(false);
+	/** Play the started party solo (/play/{id}/party) instead of hosting it. */
+	let solo = false;
 
 	const parsedId = $derived(parsePlaylistId(playlistUrl));
 	const ownedBySpotify = $derived(parsedId !== null && isSpotifyOwnedPlaylist(parsedId));
@@ -51,6 +53,10 @@
 
 		const params = page.url.searchParams;
 		const startNow = params.get('start') === '1';
+		// ?solo=1 (from the play page): play the party yourself in the browser instead of hosting it
+		solo = params.get('solo') === '1';
+		// ?own=1 (from the create page): open the own-playlist section straight away
+		if (params.get('own') === '1') showPlaylist = true;
 		const playlistParam = params.get('playlist');
 		const decadeParam = Number(params.get('decade'));
 		if (Number.isInteger(decadeParam) && decadeParam % 10 === 0 && decadeParam >= 1900) decade = decadeParam;
@@ -115,6 +121,7 @@
 		if (request.playlistUrl) return `/party?playlist=${encodeURIComponent(request.playlistUrl)}&start=1`;
 		const query = new URLSearchParams({ start: '1', length: request.length ?? 'Medium' });
 		if (request.decade) query.set('decade', String(request.decade));
+		if (solo) query.set('solo', '1');
 		return `/party?${query}`;
 	}
 
@@ -147,7 +154,7 @@
 			reused: result.data.reused,
 			songs: result.data.songCount
 		});
-		goto(`/host/${result.data.quizId}?mode=phones`, { replaceState: true });
+		goto(solo ? `/play/${result.data.quizId}/party` : `/host/${result.data.quizId}?mode=phones`, { replaceState: true });
 	}
 </script>
 

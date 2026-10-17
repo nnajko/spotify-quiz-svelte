@@ -793,7 +793,7 @@
 
 		{@render leaderboard()}
 
-		<Button href="/explore" variant="ghost" class="gap-2">
+		<Button href="/spela" variant="ghost" class="gap-2">
 			<Compass class="size-4" aria-hidden="true" />
 			{$t('guestEnd.cta.secondary')}
 		</Button>

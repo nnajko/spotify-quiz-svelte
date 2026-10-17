@@ -46,6 +46,7 @@
 	import { readHostSetup, writeHostSetup } from '$lib/utils/host-setup';
 	import Podium, { type PodiumEntry } from '$lib/components/live/Podium.svelte';
 	import ShareResultButton from '$lib/components/live/ShareResultButton.svelte';
+	import CreateOwnCard from '$lib/components/play/CreateOwnCard.svelte';
 	import PointsBreakdown from '$lib/components/live/PointsBreakdown.svelte';
 	import StandingsBoard, { type StandingsEntry } from '$lib/components/live/StandingsBoard.svelte';
 	import { activeExtraKeys } from '$lib/utils/game-extras';
@@ -339,6 +340,8 @@
 		applySavedSetup();
 		resumable = readHostSession() !== null;
 		if (quiz && page.url.searchParams.get('mode') === 'phones') await startFromPhonesLink();
+		// ?mode=single (play page → "En skärm + papper"): one shared screen, with the answer sheets up front
+		else if (quiz && page.url.searchParams.get('mode') === 'single') mode = 'single';
 	});
 
 	async function startFromPhonesLink() {
@@ -1134,6 +1137,11 @@
 					<div class="flex flex-col items-center gap-3">
 						<div class="flex w-full flex-col justify-center gap-3 sm:flex-row">
 							{#if mode === 'single'}
+								<!-- Paper play: print the answer sheets first, then start on the shared screen -->
+								<Button size="lg" variant="outline" class="h-14 gap-2 px-8 text-lg" href="/quizzes/{quizId}/print">
+									<Printer class="h-5 w-5" aria-hidden="true" />
+									{$t('flow.host.printSheets')}
+								</Button>
 								<Button size="lg" class="h-14 px-12 text-lg" onclick={startSingle} disabled={totalQuestions === 0 || partyLoading}>
 									<Play class="mr-2 h-5 w-5" />
 									{$t('flow.host.start')}
@@ -1640,6 +1648,7 @@
 									<Button size="lg" variant="ghost" href="/host/{quizId}/summary">{$t('live.host.backToSummary')}</Button>
 								</div>
 								<p class="text-sm text-muted-foreground">{$t('guestEnd.host.shareHint')}</p>
+								<CreateOwnCard source="host" class="mt-4 w-full max-w-2xl" />
 							</div>
 						</div>
 					{/if}

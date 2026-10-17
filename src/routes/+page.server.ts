@@ -1,7 +1,7 @@
 import { env } from '$env/dynamic/public';
 import { apiGet } from '$lib/server/api';
 import type { PageServerLoad } from './$types';
-import type { PartyDecades, PublicQuizSummary, PublicQuizzesResponse, Quiz } from '$lib/types/api';
+import type { PublicQuizSummary, PublicQuizzesResponse, Quiz } from '$lib/types/api';
 import type { DemoQuizData, DemoQuestion } from '$lib/components/app/demo-quiz';
 import { activeSeasons, seasonYear } from '$lib/seasons';
 
@@ -119,12 +119,10 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 		'cache-control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=600'
 	});
 
-	const [demo, popular, stats, partyDecades] = await Promise.all([
+	const [demo, popular, stats] = await Promise.all([
 		loadDemo(),
 		loadPopular(),
-		apiGet<{ quizzesCreated: number; plays: number }>('/api/stats/public', { cacheMs: STATS_CACHE_MS }),
-		// The Party tab's decade chips (the API caches the counts for an hour too)
-		apiGet<PartyDecades>('/api/party/decades', { cacheMs: STATS_CACHE_MS })
+		apiGet<{ quizzesCreated: number; plays: number }>('/api/stats/public', { cacheMs: STATS_CACHE_MS })
 	]);
 	const proof =
 		stats.data && stats.data.quizzesCreated >= MIN_STAT && stats.data.plays >= MIN_STAT ? stats.data : null;
@@ -135,5 +133,5 @@ export const load: PageServerLoad = async ({ setHeaders }) => {
 	const season = activeSeasons(now)[0];
 	const activeSeason = season ? { slug: season.slug, year: seasonYear(season, now) } : null;
 
-	return { demo, popular, activeSeason, proof, partyDecades: partyDecades.data ?? null };
+	return { demo, popular, activeSeason, proof };
 };

@@ -12,7 +12,10 @@
 
 	let { source }: Props = $props();
 
-	const href = $derived(auth.isAuthenticated ? `/quizzes/new?ref=${source}` : `/register?ref=${source}`);
+	// Signed in: the create hub (/skapa) with all three ways to make a quiz. Signed out: sign up first, then back there.
+	const href = $derived(
+		auth.isAuthenticated ? '/skapa' : `/register?ref=${source}&redirectTo=${encodeURIComponent('/skapa')}`
+	);
 </script>
 
 <section class="rounded-2xl border-2 border-primary/40 bg-primary/5 p-5" aria-labelledby="creator-cta-title">

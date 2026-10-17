@@ -33,6 +33,8 @@ interface PublicQuizzesResponse {
  */
 const staticPages = [
 	{ path: '/', priority: '1.0', changefreq: 'daily' },
+	{ path: '/spela', priority: '0.9', changefreq: 'weekly' },
+	{ path: '/skapa', priority: '0.7', changefreq: 'monthly' },
 	{ path: '/explore', priority: '0.8', changefreq: 'daily' },
 	{ path: '/daily', priority: '0.8', changefreq: 'daily' },
 	{ path: '/quick-play', priority: '0.7', changefreq: 'weekly' },

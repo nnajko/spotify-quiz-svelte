@@ -12,6 +12,7 @@ import type {
 	UpdateQuizVisibilityRequest,
 	QuizSubmission,
 	RemixQuizResponse,
+	QuizKind,
 	Result
 } from '$lib/types/api';
 
@@ -51,6 +52,11 @@ export async function getPublicQuizzes(
 	const url = `/api/quizzes/public${queryString ? `?${queryString}` : ''}`;
 
 	return api.get<PublicQuizzesResponse>(url, { requiresAuth: false });
+}
+
+/** "Slumpa ett quiz": one random published quiz of the given kind. Doesn't require auth. */
+export async function getRandomPublicQuiz(kind: QuizKind): Promise<Result<{ quizId: string }>> {
+	return api.get<{ quizId: string }>(`/api/quizzes/public/random?kind=${kind}`, { requiresAuth: false });
 }
 
 // Update quiz visibility (public/private) - Admin only

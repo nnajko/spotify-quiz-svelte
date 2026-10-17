@@ -26,7 +26,7 @@
 	const total = $derived(demo.questions.length);
 	const maxScore = $derived(total * 2);
 	const current = $derived(demo.questions[index]);
-	const createHref = $derived(auth.isAuthenticated ? '/quizzes/new' : '/register');
+	const createHref = $derived(auth.isAuthenticated ? '/skapa' : `/register?ref=demo&redirectTo=${encodeURIComponent('/skapa')}`);
 
 	let artistField = $state<HTMLInputElement | null>(null);
 

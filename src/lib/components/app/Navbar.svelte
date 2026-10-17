@@ -16,22 +16,16 @@
 		Trophy,
 		LogOut,
 		User,
-		Menu,
 		Coins,
 		Shield,
 		Mail,
-		Compass,
 		Settings,
 		Bookmark,
-		Zap,
-		CalendarDays,
 		Plus,
 		Play,
-		ChevronDown,
 		LoaderCircle
 	} from '@lucide/svelte';
 	import { setMode, userPrefersMode } from 'mode-watcher';
-	import { activeSeasons } from '$lib/seasons';
 
 	interface NavLink {
 		href: string;
@@ -39,41 +33,17 @@
 		icon: Component;
 	}
 
-	/** The season page that's running (julquiz in Nov–Dec …). Menus only render when opened, so no SSR mismatch. */
-	const seasonLinks: NavLink[] = activeSeasons().map((season) => ({
-		href: `/${season.slug}`,
-		labelKey: `seasons.${season.slug}.name`,
-		icon: season.icon
-	}));
-
-	/** Everything under "Spela": ready-made quizzes that need no account. */
-	const playLinks: NavLink[] = [
-		...seasonLinks,
-		{ href: '/explore', labelKey: 'nav.explore', icon: Compass },
-		{ href: '/daily', labelKey: 'nav.daily', icon: CalendarDays },
-		{ href: '/quick-play', labelKey: 'nav.quickPlay', icon: Zap }
-	];
-
 	const languages = [
 		{ code: 'sv', label: 'Svenska' },
 		{ code: 'en', label: 'English' }
 	];
 
-	const isPlayActive = $derived(playLinks.some((l) => isActive(l.href)));
+	/** The one main item: the play page (/spela and its steps). */
+	const isPlayActive = $derived(page.url.pathname.startsWith('/spela'));
 
 	async function handleLogout() {
 		await auth.logout();
 		goto('/login');
-	}
-
-	function isActive(href: string): boolean {
-		return page.url.pathname.startsWith(href);
-	}
-
-	function linkClass(active: boolean): string {
-		return `flex items-center gap-2 whitespace-nowrap text-sm font-medium transition-colors hover:text-primary ${
-			active ? 'text-primary' : 'text-muted-foreground'
-		}`;
 	}
 
 	// Credits for the badge: fetched once and then only when older than a minute, so moving between
@@ -129,37 +99,27 @@
 <header class="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
 	<div class="container flex h-14 items-center gap-2">
 		<!-- Logo: the Q mark on small screens, the full logo from sm -->
-		<a href="/" class="mr-2 flex shrink-0 items-center lg:mr-4" aria-label={$t('common.brand')}>
+		<a href="/" class="mr-1 flex shrink-0 items-center sm:mr-3" aria-label={$t('common.brand')}>
 			<Logo variant="mark" label="" class="h-8 w-8 sm:hidden" />
 			<Logo label="" class="hidden h-8 w-auto sm:block" />
 		</a>
 
-		{#if auth.isAuthenticated}
-			<!-- Desktop: the three main intents – play, my quizzes and create (the button on the right) -->
-			<nav aria-label={$t('nav.mainNavigation')} class="hidden md:flex md:flex-1 md:items-center md:gap-6">
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<button type="button" {...props} class={linkClass(isPlayActive)}>
-								<Play class="h-4 w-4" aria-hidden="true" />
-								{$t('nav.play')}
-								<ChevronDown class="h-3.5 w-3.5" aria-hidden="true" />
-							</button>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content preventScroll={false} align="start" class="w-52">
-						{#each playLinks as link (link.href)}
-							{@render menuLink(link)}
-						{/each}
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
-				<a href="/quizzes" class={linkClass(page.url.pathname === '/quizzes')}>
-					<Trophy class="h-4 w-4" aria-hidden="true" />
-					{$t('nav.myQuizzes')}
-				</a>
-			</nav>
+		<!-- The one main item, for everyone: the play page. Creating and the rest live in the profile menu. -->
+		<nav aria-label={$t('nav.mainNavigation')}>
+			<Button
+				href="/spela"
+				variant={isPlayActive ? 'secondary' : 'ghost'}
+				size="sm"
+				class="gap-1.5 {isPlayActive ? 'text-primary' : ''}"
+				aria-current={isPlayActive ? 'page' : undefined}
+			>
+				<Play class="h-4 w-4" aria-hidden="true" />
+				{$t('nav.play')}
+			</Button>
+		</nav>
 
-			<div class="flex flex-1 items-center justify-end gap-1.5 sm:gap-2 md:flex-none">
+		{#if auth.isAuthenticated}
+			<div class="flex flex-1 items-center justify-end gap-1.5 sm:gap-2">
 				{#if generations.count > 0}
 					<!-- Background quiz generation in progress -->
 					<a
@@ -184,12 +144,7 @@
 					</a>
 				</Tip>
 
-				<Button href="/quizzes/new" size="sm" class="gap-1.5">
-					<Plus class="h-4 w-4" aria-hidden="true" />
-					<span class="sr-only sm:not-sr-only">{$t('nav.createQuiz')}</span>
-				</Button>
-
-				<!-- Profile menu: everything that isn't one of the three main intents -->
+				<!-- Profile menu: creating, your quizzes and everything else (the same menu on every screen size) -->
 				<DropdownMenu.Root>
 					<DropdownMenu.Trigger>
 						{#snippet child({ props })}
@@ -214,6 +169,8 @@
 							</div>
 						</DropdownMenu.Label>
 						<DropdownMenu.Separator />
+						{@render menuLink({ href: '/skapa', labelKey: 'nav.createQuiz', icon: Plus })}
+						{@render menuLink({ href: '/quizzes', labelKey: 'nav.myQuizzes', icon: Trophy })}
 						{@render menuLink({ href: '/dashboard', labelKey: 'nav.dashboard', icon: LayoutDashboard })}
 						{@render menuLink({ href: '/favorites', labelKey: 'nav.favorites', icon: Bookmark })}
 						<DropdownMenu.Item>
@@ -225,6 +182,7 @@
 								</a>
 							{/snippet}
 						</DropdownMenu.Item>
+						<DropdownMenu.Separator />
 						{@render menuLink({ href: '/settings', labelKey: 'nav.settings', icon: Settings })}
 						{@render menuLink({ href: '/contact', labelKey: 'nav.contact', icon: Mail })}
 						{#if auth.isAdmin}
@@ -239,36 +197,11 @@
 						</DropdownMenu.Item>
 					</DropdownMenu.Content>
 				</DropdownMenu.Root>
-
-				<!-- Mobile menu: the same three intents as the desktop bar -->
-				<DropdownMenu.Root>
-					<DropdownMenu.Trigger>
-						{#snippet child({ props })}
-							<Button variant="ghost" size="icon" class="md:hidden" {...props}>
-								<Menu class="h-5 w-5" />
-								<span class="sr-only">{$t('nav.toggleMenu')}</span>
-							</Button>
-						{/snippet}
-					</DropdownMenu.Trigger>
-					<DropdownMenu.Content preventScroll={false} class="w-56" align="end">
-						{@render menuLink({ href: '/quizzes/new', labelKey: 'nav.createQuiz', icon: Plus })}
-						{@render menuLink({ href: '/quizzes', labelKey: 'nav.myQuizzes', icon: Trophy })}
-						<DropdownMenu.Separator />
-						<DropdownMenu.Label class="text-xs font-normal text-muted-foreground">{$t('nav.play')}</DropdownMenu.Label>
-						{#each playLinks as link (link.href)}
-							{@render menuLink(link)}
-						{/each}
-					</DropdownMenu.Content>
-				</DropdownMenu.Root>
 			</div>
 		{:else}
-			<!-- Logged out: ready-made quizzes and one way in. Everything else lives in the footer. -->
+			<!-- Logged out: play, sign in and one way in. Everything else lives in the footer. -->
 			<div class="flex flex-1 items-center justify-end gap-1 sm:gap-2">
 				<LanguageSwitcher />
-				<a href="/explore" class="{linkClass(isActive('/explore'))} px-2 max-[359px]:hidden" aria-label={$t('nav.explore')}>
-					<Compass class="h-4 w-4 min-[380px]:hidden sm:block" aria-hidden="true" />
-					<span class="max-[379px]:sr-only">{$t('nav.explore')}</span>
-				</a>
 				<a
 					href="/login"
 					class="whitespace-nowrap px-2 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"

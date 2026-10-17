@@ -63,7 +63,7 @@
 					open.spotify.com/playlist/4uLU6h…
 				</div>
 				<div class="mt-2 rounded-md bg-primary py-2 text-center text-sm font-semibold text-primary-foreground">
-					{$t('home.hero.modes.music.submit')}
+					{$t('home.illustration.createButton')}
 				</div>
 			</div>
 		{:else if kind === 'join'}

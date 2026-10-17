@@ -10,6 +10,8 @@
 	const linkClass = 'text-muted-foreground transition-colors hover:text-primary';
 
 	const playLinks = [
+		{ href: '/spela', key: 'nav.play' },
+		{ href: '/skapa', key: 'nav.createQuiz' },
 		{ href: '/explore', key: 'footer.links.explore' },
 		{ href: '/explore?kind=Trivia', key: 'footer.links.trivia' },
 		{ href: '/daily', key: 'nav.daily' },

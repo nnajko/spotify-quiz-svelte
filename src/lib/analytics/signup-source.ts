@@ -2,7 +2,7 @@
  * Where a sign-up came from (e.g. /register?ref=live from a quiz-night guest). Kept in
  * sessionStorage so it survives the Google sign-in round trip. Only known values are kept.
  */
-const SIGNUP_SOURCES = ['live', 'demo', 'daily', 'share'] as const;
+const SIGNUP_SOURCES = ['live', 'demo', 'daily', 'share', 'solo', 'play'] as const;
 export type SignupSource = (typeof SIGNUP_SOURCES)[number];
 
 const STORAGE_KEY = 'signup_source';

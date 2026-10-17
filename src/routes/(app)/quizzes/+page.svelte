@@ -135,7 +135,7 @@
 				{$t('quizzes.description')}
 			</p>
 		</div>
-		<Button href="/quizzes/new">
+		<Button href="/skapa">
 			<Plus class="mr-2 h-4 w-4" />
 			{$t('quizzes.createButton')}
 		</Button>
@@ -242,7 +242,7 @@
 				<p class="text-muted-foreground text-center max-w-sm mt-1">
 					{$t('quizzes.empty.description')}
 				</p>
-				<Button class="mt-4" href="/quizzes/new">
+				<Button class="mt-4" href="/skapa">
 					<Plus class="mr-2 h-4 w-4" />
 					{$t('quizzes.empty.button')}
 				</Button>

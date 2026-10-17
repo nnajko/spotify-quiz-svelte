@@ -13,6 +13,7 @@
 	import { Separator } from '$lib/components/ui/separator';
 	import PreviewPlayer from '$lib/components/app/PreviewPlayer.svelte';
 	import ReportDialog from '$lib/components/app/ReportDialog.svelte';
+	import CreateOwnCard from '$lib/components/play/CreateOwnCard.svelte';
 	import {
 		CheckCircle,
 		RotateCcw,
@@ -147,6 +148,9 @@
 						</div>
 					</Card.Content>
 				</Card.Root>
+
+				<!-- After the quiz night: make your own -->
+				<CreateOwnCard source="host" />
 
 				<!-- All Questions and Answers -->
 				<Card.Root>
