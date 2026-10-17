@@ -18,6 +18,7 @@
 	import Footer from '$lib/components/app/Footer.svelte';
 	import ChoiceCard from '$lib/components/play/ChoiceCard.svelte';
 	import PlayQuizPicker from '$lib/components/play/PlayQuizPicker.svelte';
+	import MyQuizzesPick from '$lib/components/play/MyQuizzesPick.svelte';
 	import DecadeChips from '$lib/components/party/DecadeChips.svelte';
 	import { SEO } from '$lib/components/seo';
 	import { Button } from '$lib/components/ui/button';
@@ -225,6 +226,16 @@
 					description={$t('playWizard.type.trivia.description')}
 				/>
 			</div>
+			<p class="mt-6 text-center text-sm text-muted-foreground">
+				{$t('playWizard.create.step3')}
+				<a
+					href="/skapa"
+					onclick={() => trackFunnel('play_create_cta', { source: 'step3', who: choice.who ?? 'none' })}
+					class="inline-flex min-h-10 items-center font-medium text-primary underline-offset-4 hover:underline"
+				>
+					{$t('playWizard.create.step3Link')} →
+				</a>
+			</p>
 		{:else}
 			<h1 class="mb-2 text-3xl font-extrabold tracking-tight md:text-4xl">
 				{choice.type === 'trivia' ? $t('playWizard.source.titleTrivia') : $t('playWizard.source.titleMusic')}
@@ -301,9 +312,13 @@
 				{/if}
 			</div>
 
+			{#key kind}
+				<MyQuizzesPick {kind} hrefFor={(id) => quizTarget(choice, id)} onpick={() => pick('mine')} />
+			{/key}
+
 			<section aria-labelledby="picker-title">
 				<h2 id="picker-title" class="mb-4 text-xl font-bold tracking-tight">{$t('playWizard.source.listTitle')}</h2>
-				<PlayQuizPicker {kind} hrefFor={quizHref} onpick={() => pick('list')} />
+				<PlayQuizPicker {kind} hrefFor={quizHref} onpick={() => pick('list')} group={choice.who === 'group'} />
 			</section>
 		{/if}
 	</main>

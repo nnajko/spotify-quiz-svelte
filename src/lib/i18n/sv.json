@@ -2715,6 +2715,23 @@
 			"noResults": "Inga quiz matchar din sökning.",
 			"empty": "Det finns inga quiz här ännu.",
 			"more": "Visa fler"
+		},
+		"create": {
+			"card": {
+				"musicTitle": "Gör ett eget musikquiz – av er spellista",
+				"triviaTitle": "Gör en egen frågesport – om valfritt ämne",
+				"groupHint": "Gör kvällen personlig – t.ex. födelsedagsbarnets favoritlåtar.",
+				"soloHint": "AI:n skriver frågorna åt dig på ett par minuter.",
+				"price": "Första quizet gratis"
+			},
+			"emptyTrivia": "Skapa en frågesport om ”{query}”",
+			"emptyMusic": "Hittar du inget? Gör ett musikquiz av din egen spellista",
+			"emptyHint": "AI:n skriver frågorna åt dig · första quizet gratis",
+			"endOfList": "Inte rätt quiz?",
+			"endOfListLink": "Gör ett eget",
+			"step3": "Vill du hellre göra ett eget?",
+			"step3Link": "Skapa quiz",
+			"mine": "Dina quiz"
 		}
 	},
 	"createHub": {

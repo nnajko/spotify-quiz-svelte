@@ -8,6 +8,11 @@
 	import { Button } from '$lib/components/ui/button';
 	import { Skeleton } from '$lib/components/ui/skeleton';
 	import StarRating from '$lib/components/app/StarRating.svelte';
+	import CreateQuizCard from './CreateQuizCard.svelte';
+	import { auth } from '$lib/stores/auth.svelte';
+	import { trackFunnel } from '$lib/analytics';
+	import { registerUrl } from '$lib/utils/redirect';
+	import { createTarget } from '$lib/utils/play-wizard';
 	import type { PublicQuizSort, PublicQuizSummary, QuizKind } from '$lib/types/api';
 	import { ChevronRight, Lightbulb, Music, Search } from '@lucide/svelte';
 
@@ -16,9 +21,14 @@
 		/** Where a quiz is played (solo, host with phones or paper). */
 		hrefFor: (quiz: PublicQuizSummary) => string;
 		onpick?: (quiz: PublicQuizSummary) => void;
+		/** Playing together (adds the "make the night personal" hint to the create card). */
+		group?: boolean;
 	}
 
-	let { kind, hrefFor, onpick }: Props = $props();
+	let { kind, hrefFor, onpick, group = false }: Props = $props();
+
+	const type = $derived(kind === 'Trivia' ? 'trivia' : 'music');
+	const createHref = $derived(auth.isAuthenticated ? createTarget(type) : registerUrl(createTarget(type)));
 
 	const PAGE_SIZE = 12;
 	const SEARCH_DELAY_MS = 300;
@@ -30,6 +40,8 @@
 	let hasMore = $state(false);
 	let loading = $state(true);
 	let failed = $state(false);
+	/** The search the current results belong to (not what's being typed right now). */
+	let loadedSearch = $state('');
 	let requestId = 0;
 	let searchTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -56,6 +68,7 @@
 			return load(1, false);
 		}
 		quizzes = append ? [...quizzes, ...result.data.items] : result.data.items;
+		loadedSearch = search.trim();
 		page = nextPage;
 		hasMore = result.data.hasNextPage;
 	}
@@ -115,11 +128,20 @@
 			{/each}
 		</ul>
 	{:else if quizzes.length === 0}
-		<p class="rounded-xl border border-dashed p-6 text-center text-muted-foreground">
-			{search.trim() ? $t('playWizard.picker.noResults') : $t('playWizard.picker.empty')}
-		</p>
+		<!-- Nothing to play: suggest making it instead (a trivia search becomes the topic) -->
+		<div class="space-y-3">
+			<p class="text-center text-muted-foreground">
+				{loadedSearch ? $t('playWizard.picker.noResults') : $t('playWizard.picker.empty')}
+			</p>
+			<div class="mx-auto max-w-md">
+				<CreateQuizCard {type} {group} source="empty_search" query={loadedSearch} />
+			</div>
+		</div>
 	{:else}
 		<ul class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+			{#if !loadedSearch}
+				<li class="min-w-0"><CreateQuizCard {type} {group} source="list_card" /></li>
+			{/if}
 			{#each quizzes as quiz (quiz.id)}
 				<li class="min-w-0">
 					<a
@@ -167,6 +189,18 @@
 					{$t('playWizard.picker.more')}
 				</Button>
 			</div>
+		{:else}
+			<!-- End of the list: a quiet way out for those who didn't find the right one -->
+			<p class="text-center text-sm text-muted-foreground">
+				{$t('playWizard.create.endOfList')}
+				<a
+					href={createHref}
+					onclick={() => trackFunnel('play_create_cta', { source: 'end_of_list', kind: type, signedIn: auth.isAuthenticated })}
+					class="inline-flex min-h-10 items-center font-medium text-primary underline-offset-4 hover:underline"
+				>
+					{$t('playWizard.create.endOfListLink')} →
+				</a>
+			</p>
 		{/if}
 	{/if}
 </div>

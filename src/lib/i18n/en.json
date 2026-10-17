@@ -2715,6 +2715,23 @@
 			"noResults": "No quizzes match your search.",
 			"empty": "There are no quizzes here yet.",
 			"more": "Show more"
+		},
+		"create": {
+			"card": {
+				"musicTitle": "Make your own music quiz – from your playlist",
+				"triviaTitle": "Make your own trivia quiz – about any topic",
+				"groupHint": "Make the night personal – e.g. the birthday person’s favourite songs.",
+				"soloHint": "The AI writes the questions for you in a couple of minutes.",
+				"price": "First quiz free"
+			},
+			"emptyTrivia": "Create a trivia quiz about “{query}”",
+			"emptyMusic": "Can’t find one? Make a music quiz from your own playlist",
+			"emptyHint": "The AI writes the questions for you · first quiz free",
+			"endOfList": "Not the right quiz?",
+			"endOfListLink": "Make your own",
+			"step3": "Rather make your own?",
+			"step3Link": "Create a quiz",
+			"mine": "Your quizzes"
 		}
 	},
 	"createHub": {

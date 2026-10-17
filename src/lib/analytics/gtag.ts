@@ -224,6 +224,7 @@ export type FunnelStep =
 	| 'play_now'
 	| 'play_wizard'
 	| 'play_pick'
+	| 'play_create_cta'
 	| 'create_hub_pick'
 	| 'party_start'
 	| 'party_choice'

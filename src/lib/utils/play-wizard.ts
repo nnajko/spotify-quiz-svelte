@@ -75,6 +75,15 @@ export function currentStep(choice: PlayChoice): PlayStep {
 	return 'source';
 }
 
+/** Where "make your own" leads for a quiz type; trivia can carry a topic (e.g. an empty search). */
+export function createTarget(type: PlayType, topic?: string): string {
+	if (type === 'music') return '/quizzes/new';
+	const query = new URLSearchParams({ kind: 'trivia' });
+	const trimmed = topic?.trim();
+	if (trimmed) query.set('topic', trimmed.slice(0, 100));
+	return `/quizzes/new?${query}`;
+}
+
 /** Where a picked quiz is played, depending on the choices. */
 export function quizTarget(choice: PlayChoice, quizId: string): string {
 	if (choice.who === 'solo') return `/play/${quizId}?start=1`;
