@@ -271,7 +271,6 @@
 			"alreadyAnswered": "Du har redan svarat.",
 			"invalidAdjustment": "Justeringen måste vara mellan −100 och 100.",
 			"noQuestions": "Quizet har inga frågor.",
-			"tooManyActiveGames": "Du har redan max antal aktiva spel. Avsluta ett först.",
 			"notAuthorized": "Du får inte styra det här spelet.",
 			"rateLimited": "För många försök. Vänta en stund.",
 			"connectionFailed": "Kunde inte ansluta till spelet. Kontrollera nätet och försök igen."

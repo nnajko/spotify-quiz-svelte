@@ -271,7 +271,6 @@
 			"alreadyAnswered": "You have already answered.",
 			"invalidAdjustment": "Adjustments must be between −100 and 100.",
 			"noQuestions": "This quiz has no questions.",
-			"tooManyActiveGames": "You already have the maximum number of active games. End one first.",
 			"notAuthorized": "You're not allowed to control this game.",
 			"rateLimited": "Too many attempts. Please wait a moment.",
 			"connectionFailed": "Couldn't connect to the game. Check your connection and try again."
