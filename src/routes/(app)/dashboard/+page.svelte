@@ -13,6 +13,7 @@
 	import { getQuizzes } from '$lib/api/quizzes';
 	import CreateOptions from '$lib/components/play/CreateOptions.svelte';
 	import QuizStatusBadge from '$lib/components/app/QuizStatusBadge.svelte';
+	import ActiveGamesCard from '$lib/components/app/ActiveGamesCard.svelte';
 
 	const RECENT_COUNT = 3;
 
@@ -60,6 +61,9 @@
 			{$t('dashboard.play')}
 		</Button>
 	</div>
+
+	<!-- Unfinished live games: continue or end them from any device (hidden when there are none) -->
+	<ActiveGamesCard />
 
 	<!-- What you can make and how: the same three ways as /skapa -->
 	<section class="mb-10" aria-labelledby="create-title">

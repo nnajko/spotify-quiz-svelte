@@ -3,14 +3,15 @@
 	import { t, enableLanguageSwitcher } from '$lib/i18n';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { changePassword } from '$lib/api/auth';
-	import { setUsername, getMyUsername } from '$lib/api/users';
+	import { setUsername, getMyUsername, getEmailPreferences, updateEmailPreferences } from '$lib/api/users';
+	import { Switch } from '$lib/components/ui/switch';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { Input } from '$lib/components/ui/input';
 	import { Label } from '$lib/components/ui/label';
-	import { Lock, Loader2, KeyRound, AlertTriangle, Trash2, Globe, AtSign, ExternalLink } from '@lucide/svelte';
+	import { Lock, Loader2, KeyRound, AlertTriangle, Trash2, Globe, AtSign, ExternalLink, Mail } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 	import { translateError } from '$lib/utils/translate-error';
 
@@ -29,7 +30,28 @@
 	const USERNAME_REGEX = /^[a-z0-9-]{3,30}$/;
 	const usernameValid = $derived(usernameInput === '' || USERNAME_REGEX.test(usernameInput));
 
+	// Service emails ("Ditt quiz är klart"); null until loaded
+	let quizReadyEmails = $state<boolean | null>(null);
+	let isSavingEmailPreferences = $state(false);
+
+	async function setQuizReadyEmails(value: boolean) {
+		const previous = quizReadyEmails;
+		quizReadyEmails = value;
+		isSavingEmailPreferences = true;
+		const result = await updateEmailPreferences({ quizReady: value });
+		isSavingEmailPreferences = false;
+		if (result.success) {
+			toast.success($t('settings.emails.saved'));
+		} else {
+			quizReadyEmails = previous;
+			toast.error(translateError(result.error));
+		}
+	}
+
 	onMount(async () => {
+		getEmailPreferences().then((r) => {
+			if (r.success) quizReadyEmails = r.data.quizReady;
+		});
 		const result = await getMyUsername();
 		if (result.success) {
 			usernameInput = result.data.username ?? '';
@@ -236,6 +258,31 @@
 		</Card.Content>
 	</Card.Root>
 	{/if}
+
+	<!-- Service emails -->
+	<Card.Root class="mb-6">
+		<Card.Header>
+			<Card.Title class="flex items-center gap-2">
+				<Mail class="h-5 w-5" />
+				{$t('settings.emails.title')}
+			</Card.Title>
+			<Card.Description>{$t('settings.emails.description')}</Card.Description>
+		</Card.Header>
+		<Card.Content>
+			<div class="flex items-start justify-between gap-4">
+				<Label for="quiz-ready-emails" class="flex-1 flex-col items-start gap-1 font-normal">
+					<span class="font-medium">{$t('settings.emails.quizReady')}</span>
+					<span class="text-sm text-muted-foreground">{$t('settings.emails.quizReadyHint')}</span>
+				</Label>
+				<Switch
+					id="quiz-ready-emails"
+					checked={quizReadyEmails ?? true}
+					disabled={quizReadyEmails === null || isSavingEmailPreferences}
+					onCheckedChange={setQuizReadyEmails}
+				/>
+			</div>
+		</Card.Content>
+	</Card.Root>
 
 	<!-- Change Password -->
 	<Card.Root>

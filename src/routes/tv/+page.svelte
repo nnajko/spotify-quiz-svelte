@@ -40,6 +40,10 @@
 		connection.on('TvState', (next: LiveGameTvView) => {
 			view = next;
 		});
+		// The host adjusts the TV's volume from their phone
+		connection.on('TvVolume', (volume: number) => {
+			hostAudio.setVolume(volume);
+		});
 		connection.on('TvUnpaired', () => {
 			view = null;
 			hostAudio.stop();

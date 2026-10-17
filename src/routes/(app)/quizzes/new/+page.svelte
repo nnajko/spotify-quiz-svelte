@@ -70,7 +70,7 @@
 	const TOPIC_MAX = 200;
 	const trimmedTopic = $derived(topic.trim());
 	const topicValid = $derived(trimmedTopic.length >= TOPIC_MIN && trimmedTopic.length <= TOPIC_MAX);
-	const TOPIC_EXAMPLES = ['sweden', 'eighties', 'harryPotter', 'officeChristmas', 'sport', 'film'] as const;
+	const TOPIC_EXAMPLES = ['sweden', 'eighties', 'harryPotter', 'christmasMovies', 'sport', 'film'] as const;
 	let selectedIds = $state<Set<string>>(new Set());
 	let trackSearch = $state('');
 

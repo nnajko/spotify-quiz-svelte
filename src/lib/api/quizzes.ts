@@ -13,6 +13,7 @@ import type {
 	QuizSubmission,
 	RemixQuizResponse,
 	QuizKind,
+	PublicQuizSummary,
 	Result
 } from '$lib/types/api';
 
@@ -52,6 +53,15 @@ export async function getPublicQuizzes(
 	const url = `/api/quizzes/public${queryString ? `?${queryString}` : ''}`;
 
 	return api.get<PublicQuizzesResponse>(url, { requiresAuth: false });
+}
+
+/**
+ * "Nästa quiz" after a solo round: up to three published quizzes like the one just played.
+ * Sends the session when there is one, so quizzes the player has already played are skipped.
+ */
+export async function getNextQuizzes(quizId: string, kind?: QuizKind): Promise<Result<{ items: PublicQuizSummary[] }>> {
+	const query = kind ? `?kind=${kind}` : '';
+	return api.get<{ items: PublicQuizSummary[] }>(`/api/quizzes/${encodeURIComponent(quizId)}/next${query}`);
 }
 
 /** "Slumpa ett quiz": one random published quiz of the given kind. Doesn't require auth. */

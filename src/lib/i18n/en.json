@@ -1119,6 +1119,13 @@
 				"success": "Password changed successfully",
 				"error": "Failed to change password. Please check your current password and try again."
 			}
+		},
+		"emails": {
+			"title": "Email",
+			"description": "Emails about your own quizzes. We send no newsletters.",
+			"quizReady": "Email me when a quiz is ready",
+			"quizReadyHint": "Only if you left the page while the quiz was being created.",
+			"saved": "Saved."
 		}
 	},
 	"contact": {
@@ -1480,7 +1487,7 @@
 			},
 			"trivia": {
 				"title": "Trivia from a topic",
-				"body": "Want questions about something other than music? Go to Create quiz, choose Trivia and enter a topic – for example Sweden, the 80s, Harry Potter, Sport or Office Christmas quiz. The clearer the topic, the better the questions. The AI writes questions with one correct answer and three wrong options. Trivia is always at nerd level with hard questions, for players who want a challenge. It costs 1 credit, just like a music quiz, and you choose the length under Customize.\n\nThe AI should only use well-established facts, but it can still be wrong – it's a good idea to read through the questions before the quiz night. In the editor you can change the question, the correct answer and the wrong options, let the AI rewrite a single question, reorder and delete questions.\n\nThe topic is checked automatically before the quiz is created. If it isn't accepted, it costs no credit. Don't put personal data in the topic."
+				"body": "Want questions about something other than music? Go to Create quiz, choose Trivia and enter a topic – for example Sweden, the 80s, Harry Potter, Sport or Christmas films. The clearer the topic, the better the questions. The AI writes questions with one correct answer and three wrong options. Trivia is always at nerd level with hard questions, for players who want a challenge. It costs 1 credit, just like a music quiz, and you choose the length under Customize.\n\nThe AI should only use well-established facts, but it can still be wrong – it's a good idea to read through the questions before the quiz night. In the editor you can change the question, the correct answer and the wrong options, let the AI rewrite a single question, reorder and delete questions.\n\nThe topic is checked automatically before the quiz is created. If it isn't accepted, it costs no credit. Don't put personal data in the topic."
 			},
 			"generation": {
 				"title": "While the AI creates the quiz",
@@ -1868,6 +1875,13 @@
 			"success": "The song was swapped and the question updated.",
 			"successNoPreview": "The song was swapped, but the new song has no preview either.",
 			"error": "The song could not be swapped"
+		},
+		"bulk": {
+			"button": "{count, plural, one {Replace # song without a preview} other {Replace # songs without a preview}}",
+			"progress": "Replacing song {done} of {total} …",
+			"summary": "{swapped, plural, one {# song replaced} other {# songs replaced}}{stillMissing, plural, =0 {} one { · # still without a preview} other { · # still without a preview}}{failed, plural, =0 {} one { · # failed} other { · # failed}}",
+			"limited": "Only {count} replacements left for this quiz.",
+			"noneLeft": "No replacements left for this quiz – remove the questions instead."
 		}
 	},
 	"quizLength": {
@@ -1971,8 +1985,7 @@
 			"host": "We ran a quiz night on Quizlas – {total, plural, one {# player} other {# players}} answered on their phones!"
 		},
 		"host": {
-			"runAgain": "Run it again",
-			"shareHint": "Share the night with the group – the link shows the result and the quiz."
+			"runAgain": "Run it again"
 		},
 		"page": {
 			"titlePlayer": "I came {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} of {total} at a quiz night",
@@ -2462,7 +2475,7 @@
 				"sweden": "Sweden",
 				"eighties": "The 80s",
 				"harryPotter": "Harry Potter",
-				"officeChristmas": "Office Christmas quiz",
+				"christmasMovies": "Christmas films",
 				"sport": "Sport",
 				"film": "Film"
 			}
@@ -2770,5 +2783,59 @@
 		"title": "Make your own quiz",
 		"body": "From your playlist, about any topic – or start a party for free.",
 		"button": "Create a quiz"
+	},
+	"nextQuiz": {
+		"title": "Next quiz",
+		"playNext": "Play next",
+		"play": "Play",
+		"shuffle": "Pick a random one",
+		"songs": "{count, plural, one {# song} other {# songs}}",
+		"questions": "{count, plural, one {# question} other {# questions}}",
+		"anotherParty": "Play another"
+	},
+	"activeGames": {
+		"title": "Games in progress",
+		"compactTitle": "You have a game in progress with this quiz",
+		"meta": "code {code} · {players, plural, one {# player} other {# players}} · {ago}",
+		"players": "{count, plural, one {# player} other {# players}}",
+		"tv": "TV connected",
+		"resume": "Continue",
+		"end": "End",
+		"endTitle": "End the game?",
+		"endDescription": "The game with \"{title}\" ends and the players see the final results.",
+		"ended": "The game has ended.",
+		"resumeFailed": "The game no longer exists – it may have ended or timed out."
+	},
+	"install": {
+		"title": "Add Quizlas to your home screen",
+		"body": "Open Quizlas like an app – full screen, one tap away.",
+		"add": "Add",
+		"later": "Not now",
+		"dismiss": "Close",
+		"iosStep1": "Tap Share in Safari",
+		"iosStep2": "Choose Add to Home Screen"
+	},
+	"nextRound": {
+		"title": "Play again",
+		"description": "The next round runs in the same game – all players and the TV stay.",
+		"same": "Same quiz again",
+		"party": "A new party",
+		"partyDecade": "Pick a decade for the party",
+		"startParty": "Start party",
+		"random": "Shuffle a quiz",
+		"mine": "Or pick one of your quizzes",
+		"mineEmpty": "You don't have any quizzes yet.",
+		"starting": "Starting…",
+		"keepsPlayers": "Scores reset for the round, but the evening standings add up.",
+		"hint": "Play again and everyone stays – nobody needs to scan the QR code again.",
+		"freshGame": "Start a brand new game instead",
+		"eveningTitle": "Evening total ({rounds} rounds)",
+		"eveningPlace": "Evening total: place {place} of {total} · {score} points"
+	},
+	"volume": {
+		"label": "Volume",
+		"tvLabel": "TV volume",
+		"up": "Volume up",
+		"down": "Volume down"
 	}
 }

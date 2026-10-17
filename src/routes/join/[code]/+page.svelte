@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, onDestroy } from 'svelte';
+	import { markGamePlayed } from '$lib/utils/install';
 	import { page } from '$app/state';
 	import { HubConnectionState, type HubConnection } from '@microsoft/signalr';
 	import { t } from '$lib/i18n';
@@ -35,7 +36,14 @@
 	interface StoredPlayer {
 		playerId: string;
 		playerKey: string;
+		/** When it was saved; identities older than a game's lifetime are ignored. */
+		savedAt?: number;
 	}
+
+	// Kept in localStorage so a player who closes the browser or reloads rejoins with their score.
+	// Live games live at most a few hours, so older identities are dropped.
+	const PLAYER_TTL_MS = 12 * 60 * 60 * 1000;
+	const LAST_NICKNAME_KEY = 'quizlas_last_nickname';
 
 	const code = $derived(normalizeJoinCode(page.params.code ?? ''));
 	const storageKey = $derived(`live_player_${code}`);
@@ -152,13 +160,22 @@
 		if (view?.phase === 'Finished' && !endTracked) {
 			endTracked = true;
 			trackFunnel('guest_end_view', { place: view.rank, players: view.playerCount, team_mode: teamMode });
+			markGamePlayed();
 		}
 	});
 
 	function readStored(): StoredPlayer | null {
 		try {
-			const raw = sessionStorage.getItem(storageKey);
-			return raw ? (JSON.parse(raw) as StoredPlayer) : null;
+			// sessionStorage: identities saved before players were kept across browser restarts
+			const raw = localStorage.getItem(storageKey) ?? sessionStorage.getItem(storageKey);
+			if (!raw) return null;
+			const stored = JSON.parse(raw) as StoredPlayer;
+			if (!stored.playerId || !stored.playerKey) return null;
+			if (stored.savedAt && Date.now() - stored.savedAt > PLAYER_TTL_MS) {
+				writeStored(null);
+				return null;
+			}
+			return stored;
 		} catch {
 			return null;
 		}
@@ -166,10 +183,27 @@
 
 	function writeStored(value: StoredPlayer | null) {
 		try {
-			if (value) sessionStorage.setItem(storageKey, JSON.stringify(value));
-			else sessionStorage.removeItem(storageKey);
+			sessionStorage.removeItem(storageKey);
+			if (value) localStorage.setItem(storageKey, JSON.stringify({ ...value, savedAt: Date.now() }));
+			else localStorage.removeItem(storageKey);
 		} catch {
 			// Private mode - reconnect after reload just won't work
+		}
+	}
+
+	function rememberNickname(name: string) {
+		try {
+			localStorage.setItem(LAST_NICKNAME_KEY, name);
+		} catch {
+			// Not essential
+		}
+	}
+
+	function lastNickname(): string {
+		try {
+			return localStorage.getItem(LAST_NICKNAME_KEY) ?? '';
+		} catch {
+			return '';
 		}
 	}
 
@@ -224,6 +258,7 @@
 		info = result.data;
 		if (await rejoin()) return;
 		team = info.teams[0] ?? null;
+		if (!nickname) nickname = lastNickname();
 		screen = 'join';
 	}
 
@@ -241,6 +276,7 @@
 			await ensureStarted(conn);
 			const result = await conn.invoke<LiveGameJoinResult>('Join', code, name, team);
 			writeStored({ playerId: result.playerId, playerKey: result.playerKey });
+			rememberNickname(name);
 			view = result.view;
 			connectionState = 'connected';
 			screen = 'game';
@@ -782,6 +818,11 @@
 			{:else}
 				<p class="text-xl font-semibold">{$t('guestEnd.yourPlace', { values: { place: view.rank, total: view.playerCount } })}</p>
 				<p class="text-muted-foreground">{$t('guestEnd.yourScore', { values: { score: view.score } })}</p>
+			{/if}
+			{#if (view.roundNumber ?? 1) > 1 && view.eveningRank != null}
+				<p class="mx-auto w-fit rounded-full bg-primary/10 px-4 py-1.5 font-semibold text-primary">
+					{$t('nextRound.eveningPlace', { values: { place: view.eveningRank, total: view.playerCount, score: view.eveningScore ?? view.score } })}
+				</p>
 			{/if}
 		</div>
 

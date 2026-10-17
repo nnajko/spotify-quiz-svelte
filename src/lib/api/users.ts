@@ -29,3 +29,16 @@ export async function getPublicProfile(username: string): Promise<Result<PublicP
 		requiresAuth: false
 	});
 }
+
+/** Optional service emails the user can turn off under Inställningar. */
+export interface EmailPreferences {
+	quizReady: boolean;
+}
+
+export async function getEmailPreferences(): Promise<Result<EmailPreferences>> {
+	return api.get<EmailPreferences>('/api/users/me/email-preferences');
+}
+
+export async function updateEmailPreferences(preferences: EmailPreferences): Promise<Result<void>> {
+	return api.put<void>('/api/users/me/email-preferences', preferences);
+}

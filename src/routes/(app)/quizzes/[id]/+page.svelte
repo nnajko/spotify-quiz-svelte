@@ -52,7 +52,8 @@
 		Pencil,
 		RotateCw,
 		GripVertical,
-		BarChart3, ChevronUp, ChevronDown, Printer, Flag, CheckCheck, Shuffle, VolumeX, Play, Tv, Ellipsis } from '@lucide/svelte';
+		BarChart3, ChevronUp, ChevronDown, Printer, Flag, CheckCheck, Shuffle, VolumeX, Play, Tv, Ellipsis, RefreshCw } from '@lucide/svelte';
+	import { Progress } from '$lib/components/ui/progress';
 
 	let quiz = $state<Quiz | null>(null);
 	let isLoading = $state(true);
@@ -511,6 +512,50 @@
 		replacingQuestionId = null;
 	}
 
+	// "Byt alla låtar utan smakprov": the same swap, one song at a time. Each swap uses one of the
+	// quiz's regenerations, so it stops when they run out.
+	let bulkReplace = $state<{ done: number; total: number } | null>(null);
+	const bulkReplaceCount = $derived(Math.min(questionsWithoutPreview, regenerationsRemaining));
+
+	async function replaceAllWithoutPreview() {
+		if (!quiz || bulkReplace || replacingQuestionId) return;
+		const targets = quiz.sections
+			.flatMap((section) => section.questions)
+			.filter((q) => q.song && !q.song.previewUrl)
+			.slice(0, bulkReplaceCount);
+		if (targets.length === 0) return;
+
+		let swapped = 0;
+		let stillMissing = 0;
+		let failed = 0;
+		bulkReplace = { done: 0, total: targets.length };
+		for (const question of targets) {
+			replacingQuestionId = question.id;
+			const result = await replaceQuestionSong(quiz.id, question.id);
+			if (result.success) {
+				for (const section of quiz.sections) {
+					const i = section.questions.findIndex((q) => q.id === question.id);
+					if (i !== -1) section.questions[i] = { ...section.questions[i], ...result.data };
+				}
+				quiz.regenerationsUsed = (quiz.regenerationsUsed ?? 0) + 1;
+				if (result.data.song?.previewUrl) swapped++;
+				else stillMissing++;
+			} else {
+				failed++;
+				// Out of regenerations (or rate limited): the rest would fail the same way
+				if (result.error.code === 'Quiz.RegenerationLimitReached' || result.error.code.endsWith('RateLimited')) break;
+			}
+			bulkReplace = { done: bulkReplace.done + 1, total: targets.length };
+		}
+		replacingQuestionId = null;
+		bulkReplace = null;
+
+		const summary = $t('songSwap.bulk.summary', { values: { swapped, stillMissing, failed } });
+		if (failed > 0) toast.error(summary);
+		else toast.success(summary);
+		void refreshStatusAfterEdit();
+	}
+
 	function setQuestionText(questionId: string, text: string, answer: string) {
 		if (!quiz) return;
 		for (const section of quiz.sections) {
@@ -884,10 +929,36 @@
 				role="status"
 			>
 				<VolumeX class="mt-0.5 h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" aria-hidden="true" />
-				<p>
-					{$t('songSwap.summary', { values: { count: questionsWithoutPreview } })}
-					{canReplaceSongs ? $t('songSwap.summaryHintSwap') : $t('songSwap.summaryHintDelete')}
-				</p>
+				<div class="min-w-0 flex-1 space-y-3">
+					<p>
+						{$t('songSwap.summary', { values: { count: questionsWithoutPreview } })}
+						{canReplaceSongs ? $t('songSwap.summaryHintSwap') : $t('songSwap.summaryHintDelete')}
+					</p>
+					{#if canReplaceSongs}
+						{#if bulkReplace}
+							<div class="space-y-1.5" role="status" aria-live="polite">
+								<p class="font-medium">
+									{$t('songSwap.bulk.progress', { values: { done: bulkReplace.done, total: bulkReplace.total } })}
+								</p>
+								<Progress value={Math.round((bulkReplace.done / bulkReplace.total) * 100)} class="h-2" />
+							</div>
+						{:else if bulkReplaceCount > 0}
+							<div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+								<Button size="sm" variant="outline" disabled={replacingQuestionId !== null} onclick={replaceAllWithoutPreview}>
+									<RefreshCw class="mr-2 h-4 w-4" aria-hidden="true" />
+									{$t('songSwap.bulk.button', { values: { count: bulkReplaceCount } })}
+								</Button>
+								{#if bulkReplaceCount < questionsWithoutPreview}
+									<span class="text-xs text-muted-foreground">
+										{$t('songSwap.bulk.limited', { values: { count: bulkReplaceCount } })}
+									</span>
+								{/if}
+							</div>
+						{:else}
+							<p class="text-xs text-muted-foreground">{$t('songSwap.bulk.noneLeft')}</p>
+						{/if}
+					{/if}
+				</div>
 			</div>
 		{/if}
 

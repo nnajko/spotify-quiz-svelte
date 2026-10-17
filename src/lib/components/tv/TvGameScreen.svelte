@@ -305,6 +305,21 @@
 					<Podium entries={podium} size="tv" label={view.teamMode ? $t('guestEnd.teamPodiumLabel') : $t('guestEnd.podiumLabel')} />
 				{/if}
 				{@render scoreboard()}
+				{#if (view.roundNumber ?? 1) > 1}
+					<section class="space-y-3" aria-labelledby="tv-evening-title">
+						<h2 id="tv-evening-title" class="text-center text-[clamp(1.5rem,3vw,2.5rem)] font-bold">
+							{$t('nextRound.eveningTitle', { values: { rounds: view.roundNumber }})}
+						</h2>
+						<ol class="space-y-2">
+							{#each [...view.players].sort((a, b) => (b.eveningScore ?? b.score) - (a.eveningScore ?? a.score)).slice(0, 5) as p, i (p.id)}
+								<li class="flex items-center justify-between gap-4 rounded-lg border px-5 py-2 text-[clamp(1.25rem,2.2vw,2rem)] font-semibold">
+									<span class="truncate">{i + 1}. {p.nickname}</span>
+									<span class="tabular-nums text-primary">{p.eveningScore ?? p.score}</span>
+								</li>
+							{/each}
+						</ol>
+					</section>
+				{/if}
 			</div>
 		{/if}
 	</main>

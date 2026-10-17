@@ -1119,6 +1119,13 @@
 				"success": "Lösenordet har ändrats",
 				"error": "Kunde inte byta lösenord. Kontrollera ditt nuvarande lösenord och försök igen."
 			}
+		},
+		"emails": {
+			"title": "E-post",
+			"description": "Mejl om dina egna quiz. Vi skickar inga nyhetsbrev.",
+			"quizReady": "Mejla mig när ett quiz är klart",
+			"quizReadyHint": "Bara om du har lämnat sidan medan quizet skapades.",
+			"saved": "Sparat."
 		}
 	},
 	"contact": {
@@ -1480,7 +1487,7 @@
 			},
 			"trivia": {
 				"title": "Frågesport från ett ämne",
-				"body": "Vill du ha frågor om något annat än musik? Gå till Skapa quiz, välj Frågesport och skriv ett ämne – till exempel Sverige, 80-talet, Harry Potter, Sport eller Kontorets julquiz. Ju tydligare ämne, desto bättre frågor. AI:n skriver frågor med ett rätt svar och tre felaktiga alternativ. Frågesporten är alltid på nördnivå med svåra frågor, för den som vill bli utmanad. Den kostar 1 kredit, precis som ett musikquiz, och längden väljer du under Anpassa.\n\nAI:n ska bara använda väletablerade fakta, men kan ändå ha fel – läs gärna igenom frågorna före quizkvällen. I redigeraren kan du ändra frågan, det rätta svaret och de felaktiga alternativen, låta AI:n skriva om en enskild fråga, ändra ordning och ta bort frågor.\n\nÄmnet kontrolleras automatiskt innan quizet skapas. Godkänns det inte kostar det ingen kredit. Skriv inga personuppgifter i ämnet."
+				"body": "Vill du ha frågor om något annat än musik? Gå till Skapa quiz, välj Frågesport och skriv ett ämne – till exempel Sverige, 80-talet, Harry Potter, Sport eller Julfilmer. Ju tydligare ämne, desto bättre frågor. AI:n skriver frågor med ett rätt svar och tre felaktiga alternativ. Frågesporten är alltid på nördnivå med svåra frågor, för den som vill bli utmanad. Den kostar 1 kredit, precis som ett musikquiz, och längden väljer du under Anpassa.\n\nAI:n ska bara använda väletablerade fakta, men kan ändå ha fel – läs gärna igenom frågorna före quizkvällen. I redigeraren kan du ändra frågan, det rätta svaret och de felaktiga alternativen, låta AI:n skriva om en enskild fråga, ändra ordning och ta bort frågor.\n\nÄmnet kontrolleras automatiskt innan quizet skapas. Godkänns det inte kostar det ingen kredit. Skriv inga personuppgifter i ämnet."
 			},
 			"generation": {
 				"title": "Medan AI:n skapar quizet",
@@ -1868,6 +1875,13 @@
 			"success": "Låten är bytt och frågan uppdaterad.",
 			"successNoPreview": "Låten är bytt, men inte heller den nya låten har något smakprov.",
 			"error": "Det gick inte att byta låt"
+		},
+		"bulk": {
+			"button": "{count, plural, one {Byt # låt utan smakprov} other {Byt # låtar utan smakprov}}",
+			"progress": "Byter låt {done} av {total} …",
+			"summary": "{swapped, plural, one {# låt bytt} other {# låtar bytta}}{stillMissing, plural, =0 {} one { · # saknar fortfarande smakprov} other { · # saknar fortfarande smakprov}}{failed, plural, =0 {} one { · # gick inte} other { · # gick inte}}",
+			"limited": "Bara {count} byten kvar för det här quizet.",
+			"noneLeft": "Inga byten kvar för det här quizet – ta bort frågorna i stället."
 		}
 	},
 	"quizLength": {
@@ -1971,8 +1985,7 @@
 			"host": "Vi körde quizkväll med Quizlas – {total} spelare svarade i mobilen!"
 		},
 		"host": {
-			"runAgain": "Kör igen",
-			"shareHint": "Dela kvällen med gänget – länken visar resultatet och quizet."
+			"runAgain": "Kör igen"
 		},
 		"page": {
 			"titlePlayer": "Jag kom {place, selectordinal, one {#:a} other {#:e}} av {total} på quizkväll",
@@ -2462,7 +2475,7 @@
 				"sweden": "Sverige",
 				"eighties": "80-talet",
 				"harryPotter": "Harry Potter",
-				"officeChristmas": "Kontorets julquiz",
+				"christmasMovies": "Julfilmer",
 				"sport": "Sport",
 				"film": "Film"
 			}
@@ -2770,5 +2783,59 @@
 		"title": "Gör ett eget quiz",
 		"body": "Av din spellista, om valfritt ämne – eller kör party gratis.",
 		"button": "Skapa quiz"
+	},
+	"nextQuiz": {
+		"title": "Nästa quiz",
+		"playNext": "Spela nästa",
+		"play": "Spela",
+		"shuffle": "Slumpa ett annat",
+		"songs": "{count, plural, one {# låt} other {# låtar}}",
+		"questions": "{count, plural, one {# fråga} other {# frågor}}",
+		"anotherParty": "Spela en till"
+	},
+	"activeGames": {
+		"title": "Pågående spel",
+		"compactTitle": "Du har ett pågående spel med det här quizet",
+		"meta": "kod {code} · {players, plural, one {# spelare} other {# spelare}} · {ago}",
+		"players": "{count, plural, one {# spelare} other {# spelare}}",
+		"tv": "TV ansluten",
+		"resume": "Fortsätt",
+		"end": "Avsluta",
+		"endTitle": "Avsluta spelet?",
+		"endDescription": "Spelet med \"{title}\" avslutas och spelarna ser slutresultatet.",
+		"ended": "Spelet är avslutat.",
+		"resumeFailed": "Spelet finns inte längre – det kan ha avslutats eller gått ut."
+	},
+	"install": {
+		"title": "Lägg till Quizlas på hemskärmen",
+		"body": "Öppna Quizlas som en app – i helskärm och med ett tryck.",
+		"add": "Lägg till",
+		"later": "Inte nu",
+		"dismiss": "Stäng",
+		"iosStep1": "Tryck på Dela i Safari",
+		"iosStep2": "Välj Lägg till på hemskärmen"
+	},
+	"nextRound": {
+		"title": "Kör igen",
+		"description": "Nästa runda körs i samma spel – alla spelare och TV:n är kvar.",
+		"same": "Samma quiz igen",
+		"party": "Ett nytt party",
+		"partyDecade": "Välj årtionde för partyt",
+		"startParty": "Starta party",
+		"random": "Slumpa ett quiz",
+		"mine": "Eller välj ett av dina quiz",
+		"mineEmpty": "Du har inga egna quiz ännu.",
+		"starting": "Startar…",
+		"keepsPlayers": "Poängen nollställs för rundan, men kvällens ställning räknas ihop.",
+		"hint": "Kör igen så är alla kvar – ingen behöver skanna QR-koden igen.",
+		"freshGame": "Starta ett helt nytt spel i stället",
+		"eveningTitle": "Kvällen totalt ({rounds} rundor)",
+		"eveningPlace": "Kvällen totalt: {place}:a av {total} · {score} poäng"
+	},
+	"volume": {
+		"label": "Volym",
+		"tvLabel": "Volym på TV:n",
+		"up": "Högre volym",
+		"down": "Lägre volym"
 	}
 }

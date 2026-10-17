@@ -14,3 +14,11 @@ export async function createLiveGame(quizId: string, teams: string[], extras?: L
 export async function getLiveGameInfo(code: string): Promise<Result<LiveGameInfo>> {
 	return api.get<LiveGameInfo>(`/api/live-games/${encodeURIComponent(code)}`, { requiresAuth: false });
 }
+
+/**
+ * "Kör igen": plays the next round on the same game (same code, players, teams and TV) with
+ * this quiz. Only the host who created the game; the game must have finished.
+ */
+export async function startNextRound(code: string, hostKey: string, quizId: string): Promise<Result<void>> {
+	return api.post<void>(`/api/live-games/${encodeURIComponent(code)}/next-round`, { hostKey, quizId });
+}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Logo from '$lib/components/brand/Logo.svelte';
+	import { markGamePlayed } from '$lib/utils/install';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { getPublicQuiz } from '$lib/api/quizzes';
@@ -22,6 +23,7 @@
 	import Leaderboard from '$lib/components/app/Leaderboard.svelte';
 	import ReportDialog from '$lib/components/app/ReportDialog.svelte';
 	import CreateOwnCard from '$lib/components/play/CreateOwnCard.svelte';
+	import NextQuizCard from '$lib/components/play/NextQuizCard.svelte';
 	import { Progress } from '$lib/components/ui/progress';
 	import { submitQuizScore, type QuizScoreResult } from '$lib/api/leaderboard';
 	import {
@@ -72,6 +74,8 @@
 	);
 
 	onMount(async () => {
+		// Reaching the results counts as a finished game ("Lägg till på hemskärmen" afterwards)
+		markGamePlayed();
 		const id = page.params.quizId;
 		if (!id) {
 			isLoading = false;
@@ -248,7 +252,8 @@
 					</Card.Content>
 				</Card.Root>
 
-				<!-- After the round: make your own -->
+				<!-- After the round: play the next one, or make your own -->
+				<NextQuizCard quizId={quiz.id} kind={quiz.kind ?? 'Music'} />
 				<CreateOwnCard source="solo" />
 
 				{#if quiz.publicationStatus === 'Approved'}

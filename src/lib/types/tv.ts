@@ -37,6 +37,8 @@ export interface LiveGameTvPlayer {
 	previousRank: number | null;
 	lastQuestionPoints: number;
 	connected: boolean;
+	/** Points over all rounds of the evening, including this one ("Kör igen" keeps adding). */
+	eveningScore?: number;
 	hasAnswered: boolean;
 }
 
@@ -60,6 +62,8 @@ export interface LiveGameTvAnswer {
 export interface LiveGameTvView {
 	code: string;
 	quizTitle: string;
+	/** 1 for the first round; each "Kör igen" on the same game adds one. */
+	roundNumber?: number;
 	phase: LiveGamePhase;
 	countdownStarted: boolean;
 	currentIndex: number;

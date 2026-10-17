@@ -65,7 +65,24 @@ export interface PlayOptions {
 	position?: () => number | null;
 }
 
+const VOLUME_KEY = 'quizlas_volume';
+/** The last seconds of a clip fade out instead of cutting off. */
+const FADE_END_SECONDS = 1.5;
+/** Stopping (reveal, standings) fades out over this long instead of cutting off. */
+const FADE_STOP_MS = 400;
+
+function readVolume(): number {
+	try {
+		const value = Number(localStorage.getItem(VOLUME_KEY));
+		return Number.isFinite(value) && localStorage.getItem(VOLUME_KEY) !== null ? Math.min(1, Math.max(0, value)) : 1;
+	} catch {
+		return 1;
+	}
+}
+
 class HostAudio {
+	/** The host's volume, 0..1 (remembered on this device). iOS ignores it: the device buttons decide there. */
+	volume = $state(typeof window === 'undefined' ? 1 : readVolume());
 	playing = $state(false);
 	loading = $state(false);
 	/** 0..1 through the current clip */
@@ -88,13 +105,20 @@ class HostAudio {
 	#position: (() => number | null) | null = null;
 	#retryTimer: ReturnType<typeof setTimeout> | null = null;
 	#prefetched: HTMLAudioElement | null = null;
+	/** 0..1 multiplier for fades; the element's volume is volume × fade. */
+	#fade = 1;
+	#fadeFrame: number | null = null;
 
 	#element(): HTMLAudioElement | null {
 		if (typeof window === 'undefined') return null;
 		if (this.#audio) return this.#audio;
 		const audio = new Audio();
 		audio.preload = 'auto';
-		audio.addEventListener('play', () => (this.playing = true));
+		audio.volume = this.volume;
+		audio.addEventListener('play', () => {
+			this.playing = true;
+			this.#startFadeLoop();
+		});
 		audio.addEventListener('playing', () => {
 			this.loading = false;
 			log('playing', audio.currentSrc);
@@ -102,7 +126,10 @@ class HostAudio {
 			this.#seekToPosition();
 		});
 		audio.addEventListener('canplay', () => this.#seekToPosition());
-		audio.addEventListener('pause', () => (this.playing = false));
+		audio.addEventListener('pause', () => {
+			this.playing = false;
+			this.#stopFadeLoop();
+		});
 		audio.addEventListener('ended', () => {
 			this.playing = false;
 			this.progress = 1;
@@ -120,6 +147,68 @@ class HostAudio {
 		});
 		this.#audio = audio;
 		return audio;
+	}
+
+	/** Sets the host's volume (0..1), remembers it and applies it right away. */
+	setVolume(value: number) {
+		const volume = Math.min(1, Math.max(0, Number.isFinite(value) ? value : 1));
+		this.volume = volume;
+		try {
+			localStorage.setItem(VOLUME_KEY, String(volume));
+		} catch {
+			// Not essential
+		}
+		this.#applyVolume();
+	}
+
+	#applyVolume() {
+		if (this.#audio) this.#audio.volume = Math.min(1, Math.max(0, this.volume * this.#fade));
+	}
+
+	/** While a clip plays, its last seconds fade out so it doesn't cut off abruptly. */
+	#startFadeLoop() {
+		if (this.#fadeFrame !== null || typeof requestAnimationFrame === 'undefined') return;
+		const tick = () => {
+			const audio = this.#audio;
+			if (!audio || audio.paused) {
+				this.#fadeFrame = null;
+				return;
+			}
+			const remaining = audio.duration - audio.currentTime;
+			const fade = Number.isFinite(remaining) && remaining < FADE_END_SECONDS ? Math.max(0, remaining / FADE_END_SECONDS) : 1;
+			if (fade !== this.#fade) {
+				this.#fade = fade;
+				this.#applyVolume();
+			}
+			this.#fadeFrame = requestAnimationFrame(tick);
+		};
+		this.#fadeFrame = requestAnimationFrame(tick);
+	}
+
+	#stopFadeLoop() {
+		if (this.#fadeFrame !== null && typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(this.#fadeFrame);
+		this.#fadeFrame = null;
+	}
+
+	/** Fades the playing clip out quickly, then pauses it – unless a newer request took over. */
+	#fadeOutAndPause(request: number) {
+		const audio = this.#audio;
+		if (!audio || audio.paused) {
+			audio?.pause();
+			return;
+		}
+		this.#stopFadeLoop();
+		const from = this.#fade;
+		const started = performance.now();
+		const step = () => {
+			if (request !== this.#request) return;
+			const t = Math.min(1, (performance.now() - started) / FADE_STOP_MS);
+			this.#fade = from * (1 - t);
+			this.#applyVolume();
+			if (t < 1) requestAnimationFrame(step);
+			else audio.pause();
+		};
+		requestAnimationFrame(step);
 	}
 
 	#isSilence(src: string): boolean {
@@ -219,6 +308,8 @@ class HostAudio {
 
 		const request = ++this.#request;
 		this.#wantPlaying = true;
+		this.#fade = 1;
+		this.#applyVolume();
 		this.#position = options.position ?? this.#position;
 		this.blocked = false;
 		this.failed = false;
@@ -289,11 +380,11 @@ class HostAudio {
 	 * so it keeps its permission to play the next song without a tap.
 	 */
 	stop() {
-		this.#request++;
+		const request = ++this.#request;
 		this.#wantPlaying = false;
 		this.#position = null;
 		this.#clearRetry();
-		this.#audio?.pause();
+		this.#fadeOutAndPause(request);
 		this.url = null;
 		this.progress = 0;
 		this.playing = false;

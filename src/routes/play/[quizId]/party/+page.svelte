@@ -49,6 +49,18 @@
 		)
 	);
 
+	/**
+	 * "Spela en till": a fresh library party with the same decade and length. Library parties are
+	 * titled "Party – 80-tal" / "Party – blandat"; anything else (a playlist party) uses all decades.
+	 */
+	const anotherPartyHref = $derived.by(() => {
+		const params = new URLSearchParams({ start: '1', solo: '1' });
+		const yy = round?.title.match(/^Party – (\d{2})-tal$/)?.[1];
+		if (yy) params.set('decade', String(Number(yy) >= 30 ? 1900 + Number(yy) : 2000 + Number(yy)));
+		params.set('length', total >= 25 ? 'Long' : total <= 10 ? 'Short' : 'Medium');
+		return `/party?${params}`;
+	});
+
 	onMount(async () => {
 		const result = await getPartyRound(quizId);
 		if (result.success) {
@@ -170,7 +182,10 @@
 				</Card.Description>
 			</Card.Header>
 			<Card.Footer class="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-				<Button onclick={start}>
+				<Button href={anotherPartyHref} onclick={() => trackFunnel('play_pick', { source: 'next', kind: 'Party' })}>
+					<Play class="mr-2 size-4" aria-hidden="true" />{$t('nextQuiz.anotherParty')}
+				</Button>
+				<Button variant="outline" onclick={start}>
 					<RotateCcw class="mr-2 size-4" aria-hidden="true" />{$t('mc.solo.playAgain')}
 				</Button>
 				<Button variant="outline" href="/host/{quizId}">

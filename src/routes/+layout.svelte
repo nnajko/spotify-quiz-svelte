@@ -15,6 +15,7 @@
 	import { trackPageView } from '$lib/analytics';
 	import CookieConsent from '$lib/components/app/CookieConsent.svelte';
 	import SiteBanner from '$lib/components/app/SiteBanner.svelte';
+	import InstallPrompt from '$lib/components/app/InstallPrompt.svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import { t } from '$lib/i18n';
@@ -87,6 +88,10 @@
 	</Tooltip.Provider>
 	{#if page.route.id !== '/tv'}
 		<CookieConsent />
+	{/if}
+	<!-- "Lägg till på hemskärmen" after the first finished game; never on the TV or in the backoffice -->
+	{#if !page.route.id?.startsWith('/tv') && !page.route.id?.startsWith('/admin')}
+		<InstallPrompt />
 	{/if}
 	<ConfirmDialogHost />
 {/if}

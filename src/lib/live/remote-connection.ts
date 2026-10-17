@@ -2,7 +2,7 @@ import type { HubConnection } from '@microsoft/signalr';
 import { createGameConnection, ensureStarted } from './game-connection';
 
 /** Commands a paired phone can send to the host screen (mirrors RemoteCommands on the server). */
-export type RemoteCommand = 'next' | 'previous' | 'reveal' | 'togglePlay' | 'scoreboard' | 'start';
+export type RemoteCommand = 'next' | 'previous' | 'reveal' | 'togglePlay' | 'scoreboard' | 'start' | 'volumeUp' | 'volumeDown';
 
 /** What the host screen shows, relayed to the paired phone. Includes host-only info (song, answer). */
 export interface RemoteStatus {
@@ -21,6 +21,8 @@ export interface RemoteStatus {
 	canGoNext: boolean;
 	/** Phone mode: players' time away from the game page (host-only info). */
 	away?: RemoteAwayEntry[] | null;
+	/** Song volume on the host screen or its paired TV, 0..1. */
+	volume?: number | null;
 }
 
 export interface RemoteAwayEntry {

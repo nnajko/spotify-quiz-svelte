@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Logo from '$lib/components/brand/Logo.svelte';
+	import { markGamePlayed } from '$lib/utils/install';
 	import { Progress } from '$lib/components/ui/progress';
 	import { Switch } from '$lib/components/ui/switch';
 	import { askConfirm } from '$lib/stores/confirm.svelte';
@@ -17,6 +18,7 @@
 	import McCountdown from '$lib/components/mc/McCountdown.svelte';
 	import { MC_ANSWER_SECONDS, MC_OPTIONS, START_COUNTDOWN_SECONDS } from '$lib/components/mc/options';
 	import { hostAudio } from '$lib/live/host-audio.svelte';
+	import { createWakeLock } from '$lib/live/wake-lock';
 	import { elapsedSince, syncServerClock } from '$lib/live/server-clock';
 	import { startQuizPlay, completeQuizPlay } from '$lib/api/play-tracking';
 	import { createLiveGame } from '$lib/api/live-games';
@@ -43,6 +45,11 @@
 	import { readActiveHostGame, writeActiveHostGame } from '$lib/live/tv';
 	import type { TvStatus } from '$lib/types/tv';
 	import TvHelpDialog from '$lib/components/host/TvHelpDialog.svelte';
+	import VolumeControl from '$lib/components/host/VolumeControl.svelte';
+	import NextRoundDialog from '$lib/components/live/NextRoundDialog.svelte';
+	import { startNextRound } from '$lib/api/live-games';
+	import ActiveGamesCard from '$lib/components/app/ActiveGamesCard.svelte';
+	import { getLiveGameHostAccess } from '$lib/api/my-live-games';
 	import * as Collapsible from '$lib/components/ui/collapsible';
 	import { readHostSetup, writeHostSetup } from '$lib/utils/host-setup';
 	import Podium, { type PodiumEntry } from '$lib/components/live/Podium.svelte';
@@ -348,11 +355,40 @@
 		document.addEventListener('fullscreenchange', onFullscreenChange);
 		await loadQuiz();
 		applySavedSetup();
+		// ?resume=CODE ("Pågående spel"): take over one of your own games from another device
+		const resumeCode = page.url.searchParams.get('resume');
+		if (quiz && resumeCode && (await adoptOwnGame(resumeCode))) {
+			resumable = true;
+			await resumePhoneGame();
+			return;
+		}
 		resumable = readHostSession() !== null;
 		if (quiz && page.url.searchParams.get('mode') === 'phones') await startFromPhonesLink();
 		// ?mode=single (play page → "En skärm + papper"): one shared screen, with the answer sheets up front
 		else if (quiz && page.url.searchParams.get('mode') === 'single') mode = 'single';
 	});
+
+	// A phone game reaching its podium counts as a finished game on this device (install prompt)
+	let finishMarked = false;
+	$effect(() => {
+		if (hostView?.phase === 'Finished' && !finishMarked) {
+			finishMarked = true;
+			markGamePlayed();
+		}
+	});
+
+	/** Fetches the host key of one of the signed-in user's games and stores it like a local session. */
+	async function adoptOwnGame(code: string): Promise<boolean> {
+		await auth.whenReady();
+		if (!auth.isAuthenticated) return false;
+		const result = await getLiveGameHostAccess(code);
+		if (!result.success || result.data.quizId !== quizId) {
+			toast.error($t('activeGames.resumeFailed'));
+			return false;
+		}
+		writeHostSession({ code: result.data.code, hostKey: result.data.hostKey });
+		return true;
+	}
 
 	async function startFromPhonesLink() {
 		autoStarting = true;
@@ -394,7 +430,14 @@
 		writeHostSetup({ mode, teamMode, teamNames: teamNames.map((n) => n.trim()).filter(Boolean), guessYear, speedBonus, doubleFinal });
 	}
 
+	// Keep the host's screen on during a phone game (also when it's the controller for a paired TV)
+	const wakeLock = createWakeLock();
+	$effect(() => {
+		wakeLock.set(mode === 'phone' && hostView !== null && phase !== 'Finished');
+	});
+
 	onDestroy(() => {
+		wakeLock.set(false);
 		if (typeof document !== 'undefined') {
 			document.removeEventListener('fullscreenchange', onFullscreenChange);
 		}
@@ -762,6 +805,46 @@
 			: null
 	);
 
+	// ── "Kör igen": the next round on the same game (players, teams and the TV stay) ──
+	let nextRoundOpen = $state(false);
+
+	async function startNextRoundWith(nextQuizId: string): Promise<boolean> {
+		const session = readHostSession();
+		if (!session) return false;
+		const result = await startNextRound(session.code, session.hostKey, nextQuizId);
+		if (!result.success) {
+			toast.error(translateError(result.error));
+			return false;
+		}
+		showFinalIntro = false;
+		finalIntroSeen = false;
+		trackFunnel('host_start', { mode: 'phone', play: 'next_round', players: hostView?.players.length ?? 0, teams: hostView?.teamMode ?? false });
+		if (nextQuizId !== quizId) {
+			// Another quiz: open its host page and take the running game along (phones and TV follow)
+			writeActiveHostGame(nextQuizId, session);
+			window.location.assign(`/host/${nextQuizId}?mode=phones`);
+		}
+		return true;
+	}
+
+	/** Song volume: on this device, and on the paired TV when one is connected. */
+	function setVolume(value: number) {
+		hostAudio.setVolume(value);
+		if (tvStatus.paired) void hostInvoke('HostSetTvVolume', value);
+	}
+
+	// A newly paired TV starts at the host's volume
+	let tvVolumeSent = false;
+	$effect(() => {
+		const paired = tvActive;
+		if (paired && !tvVolumeSent) {
+			tvVolumeSent = true;
+			untrack(() => void hostInvoke('HostSetTvVolume', hostAudio.volume));
+		} else if (!paired) {
+			tvVolumeSent = false;
+		}
+	});
+
 	function newPhoneGame() {
 		showFinalIntro = false;
 		finalIntroSeen = false;
@@ -1012,6 +1095,12 @@
 			case 'scoreboard':
 				if (mode === 'phone' && (phase === 'Question' || phase === 'Reveal')) hostInvoke('ShowScoreboard');
 				break;
+			case 'volumeUp':
+				setVolume(Math.round(Math.min(1, hostAudio.volume + 0.1) * 10) / 10);
+				break;
+			case 'volumeDown':
+				setVolume(Math.round(Math.max(0, hostAudio.volume - 0.1) * 10) / 10);
+				break;
 		}
 	}
 
@@ -1034,6 +1123,7 @@
 			questionNumber: current && !decisive ? currentIndex + 1 : null,
 			totalQuestions,
 			isPlaying: audioPlaying,
+			volume: hostAudio.volume,
 			revealed: decisive ? decisiveRevealed : revealed,
 			songTitle: decisive ? null : (current?.question.song?.title ?? null),
 			songArtist: decisive ? null : (current?.question.song?.artist ?? null),
@@ -1081,6 +1171,9 @@
 />
 
 <TvPairDialog bind:open={tvDialogOpen} status={tvStatus} onPair={pairTv} onUnpair={unpairTv} />
+{#if quiz}
+	<NextRoundDialog bind:open={nextRoundOpen} currentQuizId={quizId ?? ""} currentTitle={quiz.title} onStart={startNextRoundWith} />
+{/if}
 
 <svelte:head>
 	<title>{quiz?.title ? $t('host.pageTitle', { values: { title: quiz.title } }) : $t('host.pageTitleLoading')}</title>
@@ -1174,6 +1267,9 @@
 									{$t('flow.host.start')}
 								</Button>
 							{:else if auth.isAuthenticated}
+								{#if quizId && !resumable}
+									<ActiveGamesCard {quizId} compact />
+								{/if}
 								{#if resumable}
 									<Button size="lg" variant="outline" class="h-14 px-8 text-lg" onclick={resumePhoneGame}>
 										{$t('live.host.resume')}
@@ -1351,6 +1447,7 @@
 					</Badge>
 				{/if}
 				<div class="ml-auto flex shrink-0 items-center gap-1">
+					<VolumeControl value={hostAudio.volume} onchange={setVolume} tv={tvActive} />
 					{#if mode === 'phone' && hostView}
 						<Tip content={tvStatus.paired ? $t('tv.host.pairedTip') : $t('tv.host.showOnTv')}>
 							<Button
@@ -1656,13 +1753,16 @@
 								/>
 							{/if}
 							{@render bigScoreboard(hostView)}
+							{#if (hostView.roundNumber ?? 1) > 1}
+								{@render eveningTotals(hostView)}
+							{/if}
 							{#if hostView.decisiveAnswers.length > 0}
 								{@render decisiveAnswerList(hostView)}
 							{/if}
 							{@render awaySummary(hostView)}
 							<div class="flex flex-col items-center gap-3">
 								<div class="flex flex-col justify-center gap-3 sm:flex-row">
-									<Button size="lg" class="gap-2" onclick={newPhoneGame}>
+									<Button size="lg" class="gap-2" onclick={() => (nextRoundOpen = true)}>
 										<RotateCcw class="size-5" aria-hidden="true" />
 										{$t('guestEnd.host.runAgain')}
 									</Button>
@@ -1674,7 +1774,8 @@
 									{/if}
 									<Button size="lg" variant="ghost" href="/host/{quizId}/summary">{$t('live.host.backToSummary')}</Button>
 								</div>
-								<p class="text-sm text-muted-foreground">{$t('guestEnd.host.shareHint')}</p>
+								<p class="text-sm text-muted-foreground">{$t('nextRound.hint')}</p>
+								<Button variant="link" size="sm" onclick={newPhoneGame}>{$t('nextRound.freshGame')}</Button>
 								<CreateOwnCard source="host" class="mt-4 w-full max-w-2xl" />
 							</div>
 						</div>
@@ -2084,6 +2185,37 @@
 		<Label for="show-away-{id}" class="text-xs font-normal text-muted-foreground">{$t('awayTime.show')}</Label>
 		<Switch id="show-away-{id}" checked={showAway} onCheckedChange={setShowAway} />
 	</span>
+{/snippet}
+
+{#snippet eveningTotals(view: LiveGameHostView)}
+	<!-- After "Kör igen": points over all rounds of the evening -->
+	<Card.Root>
+		<Card.Header class="pb-2">
+			<Card.Title class="flex items-center gap-2 text-base">
+				<Trophy class="size-4 text-primary" aria-hidden="true" />
+				{$t('nextRound.eveningTitle', { values: { rounds: view.roundNumber ?? 1 } })}
+			</Card.Title>
+		</Card.Header>
+		<Card.Content>
+			<ol class="space-y-1 text-lg">
+				{#if view.teamMode}
+					{#each [...view.teams].sort((a, b) => (b.eveningScore ?? b.score) - (a.eveningScore ?? a.score)) as team, i (team.name)}
+						<li class="flex justify-between gap-2">
+							<span class="truncate">{i + 1}. {team.name}</span>
+							<span class="font-bold tabular-nums text-primary">{team.eveningScore ?? team.score}</span>
+						</li>
+					{/each}
+				{:else}
+					{#each [...view.players].sort((a, b) => (b.eveningScore ?? b.score) - (a.eveningScore ?? a.score)) as p, i (p.id)}
+						<li class="flex justify-between gap-2">
+							<span class="truncate">{i + 1}. {p.nickname}</span>
+							<span class="font-bold tabular-nums text-primary">{p.eveningScore ?? p.score}</span>
+						</li>
+					{/each}
+				{/if}
+			</ol>
+		</Card.Content>
+	</Card.Root>
 {/snippet}
 
 {#snippet awaySummary(view: LiveGameHostView)}

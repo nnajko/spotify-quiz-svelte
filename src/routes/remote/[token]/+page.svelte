@@ -19,7 +19,9 @@
 		Gamepad2,
 		WifiOff,
 		Loader2,
-		QrCode
+		QrCode,
+		Volume1,
+		Volume2
 	} from '@lucide/svelte';
 
 	type ViewState = 'connecting' | 'paired' | 'error' | 'revoked';
@@ -389,6 +391,30 @@
 					<ChevronRight class="ml-1 size-6" />
 				</Button>
 			</div>
+
+			{#if status?.volume != null}
+				<div class="flex items-center justify-between gap-3 rounded-xl border p-2" role="group" aria-label={$t('volume.label')}>
+					<Button
+						variant="ghost"
+						class="h-12 w-14"
+						onclick={() => send('volumeDown')}
+						disabled={sending !== null || status.volume <= 0}
+						aria-label={$t('volume.down')}
+					>
+						<Volume1 class="size-6" aria-hidden="true" />
+					</Button>
+					<span class="text-sm font-medium tabular-nums">{$t('volume.label')} {Math.round(status.volume * 100)} %</span>
+					<Button
+						variant="ghost"
+						class="h-12 w-14"
+						onclick={() => send('volumeUp')}
+						disabled={sending !== null || status.volume >= 1}
+						aria-label={$t('volume.up')}
+					>
+						<Volume2 class="size-6" aria-hidden="true" />
+					</Button>
+				</div>
+			{/if}
 
 			{#if !wakeLockSupported}
 				<p class="text-center text-xs text-muted-foreground">{$t('remote.page.keepScreenOn')}</p>

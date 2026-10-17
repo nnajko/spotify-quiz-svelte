@@ -1,5 +1,6 @@
 <script lang="ts">
 	import Logo from '$lib/components/brand/Logo.svelte';
+	import { markGamePlayed } from '$lib/utils/install';
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { getPublicQuiz } from '$lib/api/quizzes';
@@ -53,6 +54,8 @@
 	const totalQuestions = $derived(allQuestionsWithSections().length);
 
 	onMount(async () => {
+		// Reaching the results counts as a finished game ("Lägg till på hemskärmen" afterwards)
+		markGamePlayed();
 		const id = page.params.quizId;
 		if (!id) {
 			isLoading = false;

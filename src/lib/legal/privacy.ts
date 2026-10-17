@@ -88,7 +88,7 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Tjänstemeddelanden',
-							'E-post för att bekräfta din adress, återställa lösenord, bekräfta köp och informera om viktiga ändringar eller problem med ditt konto (avtal och berättigat intresse). Vi skickar inga marknadsföringsutskick.'
+							'E-post för att bekräfta din adress, återställa lösenord, bekräfta köp och informera om viktiga ändringar eller problem med ditt konto (avtal och berättigat intresse). Lämnar du sidan medan ett quiz skapas mejlar vi dig när det är klart – det kan du stänga av under Inställningar. Vi skickar inga marknadsföringsutskick.'
 						],
 						[
 							'Säkerhet och missbruksskydd',
@@ -366,7 +366,7 @@ const en: LegalDocumentContent = {
 						],
 						[
 							'Service emails',
-							'Emails to confirm your address, reset your password, confirm purchases and tell you about important changes or problems with your account (contract and legitimate interest). We do not send marketing emails.'
+							'Emails to confirm your address, reset your password, confirm purchases and tell you about important changes or problems with your account (contract and legitimate interest). If you leave the page while a quiz is being created, we email you when it is ready – you can turn this off under Settings. We do not send marketing emails.'
 						],
 						[
 							'Security and abuse prevention',

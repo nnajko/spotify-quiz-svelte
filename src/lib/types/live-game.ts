@@ -22,6 +22,8 @@ export interface LiveGameTeamScore {
 	previousRank: number | null;
 	/** Points from the last revealed question. */
 	lastQuestionPoints: number;
+	/** Points over all rounds of the evening, including this one ("Kör igen" keeps adding). */
+	eveningScore?: number;
 }
 
 /**
@@ -61,6 +63,8 @@ export interface LiveGamePlayerSummary {
 	/** Points from the last revealed question. */
 	lastQuestionPoints: number;
 	connected: boolean;
+	/** Points over all rounds of the evening, including this one ("Kör igen" keeps adding). */
+	eveningScore?: number;
 	hasAnswered: boolean;
 	/** Host only: the player's game page is hidden or disconnected right now. */
 	isAwayNow: boolean;
@@ -92,6 +96,9 @@ export interface LiveGameHostView {
 	answerWindowSeconds?: number;
 	code: string;
 	quizId: string;
+	quizTitle?: string;
+	/** 1 for the first round; each "Kör igen" on the same game adds one. */
+	roundNumber?: number;
 	phase: LiveGamePhase;
 	/** Ready phase: the host started the 3-2-1 countdown; the server opens question 1 when it ends. */
 	countdownStarted: boolean;
@@ -153,6 +160,8 @@ export interface LiveGamePlayerView {
 	answerWindowSeconds?: number;
 	code: string;
 	quizTitle: string;
+	/** 1 for the first round; each "Kör igen" on the same game adds one. */
+	roundNumber?: number;
 	/** Set when the quiz is published, for share links. */
 	publicQuizId: string | null;
 	playerId: string;
@@ -184,8 +193,12 @@ export interface LiveGamePlayerView {
 	lastQuestionPoints: number;
 	/** The closest player above this one (null when leading). */
 	ahead: { nickname: string; score: number } | null;
+	/** Points over all rounds of the evening, including this one ("Kör igen" keeps adding). */
+	eveningScore?: number;
+	/** Place by eveningScore (equal scores share a place). */
+	eveningRank?: number;
 	playerCount: number;
-	leaderboard: { nickname: string; team: string | null; score: number }[];
+	leaderboard: { nickname: string; team: string | null; score: number; eveningScore?: number }[];
 	teams: LiveGameTeamScore[];
 	decisiveQuestion: string | null;
 	decisiveAnswer: string | null;
