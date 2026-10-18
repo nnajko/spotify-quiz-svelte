@@ -18,6 +18,8 @@ export interface LegalSection {
 export interface LegalDocumentContent {
 	title: string;
 	lastUpdatedLabel: string;
+	/** Shown under the date, e.g. when changes take effect later for existing users. */
+	effectiveNote?: string;
 	tocTitle: string;
 	intro: string;
 	sections: LegalSection[];

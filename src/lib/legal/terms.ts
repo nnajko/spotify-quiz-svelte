@@ -2,7 +2,9 @@ import type { LegalDocumentContent, LegalLocale } from './types';
 
 const sv: LegalDocumentContent = {
 	title: 'Användarvillkor',
-	lastUpdatedLabel: 'Gäller från',
+	lastUpdatedLabel: 'Uppdaterade',
+	effectiveNote:
+		'Gäller direkt för nya användare. För dig som redan har ett konto gäller ändringarna 30 dagar efter att vi har meddelat dig via e-post, tidigast den 17 november 2026.',
 	tocTitle: 'Innehåll',
 	intro:
 		'Dessa villkor gäller när du använder Quizlas. Genom att skapa ett konto, köpa krediter eller använda tjänsten godkänner du villkoren. Villkoren begränsar aldrig de rättigheter du har som konsument enligt tvingande lag.',
@@ -204,7 +206,9 @@ const sv: LegalDocumentContent = {
 
 const en: LegalDocumentContent = {
 	title: 'Terms of Service',
-	lastUpdatedLabel: 'Effective from',
+	lastUpdatedLabel: 'Updated',
+	effectiveNote:
+		'These apply immediately to new users. If you already have an account, the changes apply 30 days after we have notified you by email, and no earlier than 17 November 2026.',
 	tocTitle: 'Contents',
 	intro:
 		'These terms apply when you use Quizlas. By creating an account, buying credits or using the service you accept the terms. They never limit the rights you have as a consumer under mandatory law.',

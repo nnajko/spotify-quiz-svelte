@@ -65,6 +65,9 @@
 	<header class="mb-10">
 		<h1 class="mb-3 text-3xl font-bold tracking-tight md:text-4xl">{content.title}</h1>
 		<p class="text-sm text-muted-foreground">{content.lastUpdatedLabel} {effectiveDate}</p>
+		{#if content.effectiveNote}
+			<p class="mt-1 text-sm text-muted-foreground">{content.effectiveNote}</p>
+		{/if}
 		<p class="mt-6 text-lg leading-relaxed text-muted-foreground">{@render rich(content.intro)}</p>
 	</header>
 
