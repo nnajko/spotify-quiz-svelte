@@ -33,6 +33,8 @@ export async function getPublicProfile(username: string): Promise<Result<PublicP
 /** Optional service emails the user can turn off under Inställningar. */
 export interface EmailPreferences {
 	quizReady: boolean;
+	/** News and offers from Quizlas (admin mailings). */
+	news: boolean;
 }
 
 export async function getEmailPreferences(): Promise<Result<EmailPreferences>> {

@@ -34,7 +34,8 @@ const NOINDEX_PREFIXES = [
 	'/reset-password',
 	'/verify-email',
 	'/check-email',
-	'/og'
+	'/og',
+	'/avregistrera'
 ];
 
 function isNoindexPath(pathname: string): boolean {

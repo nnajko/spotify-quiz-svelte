@@ -1122,9 +1122,11 @@
 		},
 		"emails": {
 			"title": "Email",
-			"description": "Emails about your own quizzes. We send no newsletters.",
+			"description": "Choose which emails you want from Quizlas. Emails about your account, such as password resets, are always sent.",
 			"quizReady": "Email me when a quiz is ready",
 			"quizReadyHint": "Only if you left the page while the quiz was being created.",
+			"news": "News and offers from Quizlas",
+			"newsHint": "A few emails about new features, seasonal quizzes and offers. Unsubscribe any time.",
 			"saved": "Saved."
 		}
 	},
@@ -2837,5 +2839,21 @@
 		"tvLabel": "TV volume",
 		"up": "Volume up",
 		"down": "Volume down"
+	},
+	"unsubscribe": {
+		"pageTitle": "Unsubscribe from news",
+		"pageDescription": "Stop news and offers from Quizlas.",
+		"working": "Unsubscribing…",
+		"doneTitle": "You have unsubscribed from news",
+		"doneBody": "We won’t send any more news or offers to {email}.",
+		"serviceNote": "You will still get emails about your account, such as password resets.",
+		"resubscribe": "Subscribe again",
+		"toSite": "Go to Quizlas",
+		"resubscribedTitle": "Welcome back!",
+		"resubscribedBody": "{email} will get news and offers from Quizlas again.",
+		"unsubscribeAgain": "Unsubscribe again",
+		"invalidTitle": "This link doesn’t work",
+		"invalidBody": "The unsubscribe link is invalid. Sign in and change your email settings instead.",
+		"toSettings": "Go to settings"
 	}
 }

@@ -88,7 +88,11 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Tjänstemeddelanden',
-							'E-post för att bekräfta din adress, återställa lösenord, bekräfta köp och informera om viktiga ändringar eller problem med ditt konto (avtal och berättigat intresse). Lämnar du sidan medan ett quiz skapas mejlar vi dig när det är klart – det kan du stänga av under Inställningar. Vi skickar inga marknadsföringsutskick.'
+							'E-post för att bekräfta din adress, återställa lösenord, bekräfta köp och informera om viktiga ändringar eller problem med ditt konto (avtal och berättigat intresse). Lämnar du sidan medan ett quiz skapas mejlar vi dig när det är klart – det kan du stänga av under Inställningar.'
+						],
+						[
+							'Nyheter och erbjudanden',
+							'Har du ett konto kan vi ibland mejla dig om nya funktioner, säsongsquiz och erbjudanden från Quizlas. Ett sådant mejl kan innehålla en gåva, till exempel en bonuskredit. Rättslig grund: berättigat intresse och vår kundrelation med dig (marknadsföringslagen). Varje mejl har en länk för att avsluta, och du kan när som helst stänga av nyheter under Inställningar. Mejl om ditt konto, som lösenordsåterställning, får du ändå.'
 						],
 						[
 							'Säkerhet och missbruksskydd',
@@ -140,7 +144,7 @@ const sv: LegalDocumentContent = {
 						['Hetzner Online GmbH', 'Servrar, databas och loggar. Data lagras i Finland (EU).'],
 						[
 							'Brevo',
-							'Skickar våra e-postmeddelanden, till exempel bekräftelse av e-postadress, lösenordsåterställning och orderbekräftelser. Brevo behandlar din e-postadress, ditt namn och innehållet i meddelandet. Brevo är ett franskt företag och lagrar uppgifterna inom EU.'
+							'Skickar våra e-postmeddelanden, till exempel bekräftelse av e-postadress, lösenordsåterställning, orderbekräftelser och nyhetsmejl. Brevo behandlar din e-postadress, ditt namn och innehållet i meddelandet. Brevo är ett franskt företag och lagrar uppgifterna inom EU.'
 						],
 						[
 							'Cloudflare',
@@ -194,6 +198,7 @@ const sv: LegalDocumentContent = {
 							'Kontouppgifter, krediter, inloggningar och dina partyspel raderas direkt. Quiz du har skapat finns kvar utan koppling till dig. Vill du att de också tas bort, radera dem innan du tar bort kontot eller kontakta oss.'
 						],
 						['Partyspel', 'Raderas automatiskt 30 dagar efter att de startades, och direkt om du raderar ditt konto.'],
+						['Utskick', 'Vilka nyhetsmejl du har fått och när sparas så länge du har ditt konto, så att ingen får samma mejl eller bonuskredit två gånger. Raderas när du raderar ditt konto.'],
 						['Köp', 'Sju år efter utgången av det kalenderår köpet gjordes, enligt bokföringslagen.'],
 						['Kontaktmeddelanden', '12 månader. IP-adressen tas bort efter 30 dagar.'],
 						['Rapporter', '12 månader efter att de hanterats. Ohanterade rapporter sparas tills de hanteras.'],
@@ -366,7 +371,11 @@ const en: LegalDocumentContent = {
 						],
 						[
 							'Service emails',
-							'Emails to confirm your address, reset your password, confirm purchases and tell you about important changes or problems with your account (contract and legitimate interest). If you leave the page while a quiz is being created, we email you when it is ready – you can turn this off under Settings. We do not send marketing emails.'
+							'Emails to confirm your address, reset your password, confirm purchases and tell you about important changes or problems with your account (contract and legitimate interest). If you leave the page while a quiz is being created, we email you when it is ready – you can turn this off under Settings.'
+						],
+						[
+							'News and offers',
+							'If you have an account, we may occasionally email you about new features, seasonal quizzes and offers from Quizlas. Such an email may include a gift, for example a bonus credit. Legal basis: legitimate interest and our customer relationship with you (Swedish Marketing Act). Every email has an unsubscribe link, and you can turn news off at any time under Settings. You will still get emails about your account, such as password resets.'
 						],
 						[
 							'Security and abuse prevention',
@@ -415,7 +424,7 @@ const en: LegalDocumentContent = {
 						['Hetzner Online GmbH', 'Servers, database and logs. Data is stored in Finland (EU).'],
 						[
 							'Brevo',
-							'Sends our emails, for example email confirmation, password resets and order confirmations. Brevo processes your email address, your name and the content of the message. Brevo is a French company and stores the data within the EU.'
+							'Sends our emails, for example email confirmation, password resets, order confirmations and news emails. Brevo processes your email address, your name and the content of the message. Brevo is a French company and stores the data within the EU.'
 						],
 						[
 							'Cloudflare',
@@ -466,6 +475,7 @@ const en: LegalDocumentContent = {
 							'Account data, credits, sessions and your party games are deleted immediately. Quizzes you created remain without any link to you. If you want them removed too, delete them before deleting your account or contact us.'
 						],
 						['Party games', 'Deleted automatically 30 days after they were started, and immediately if you delete your account.'],
+						['Mailings', 'Which news emails you have received, and when, is kept as long as you have your account, so nobody gets the same email or bonus credit twice. Deleted when you delete your account.'],
 						['Purchases', 'Seven years after the end of the calendar year of the purchase, as required by the Swedish Bookkeeping Act.'],
 						['Contact messages', '12 months. The IP address is removed after 30 days.'],
 						['Reports', '12 months after they were handled. Unhandled reports are kept until they are handled.'],

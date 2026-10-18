@@ -10,6 +10,7 @@ import {
 	Mail,
 	MailCheck,
 	Megaphone,
+	Send,
 	ShieldCheck,
 	Sparkles,
 	Users,
@@ -118,6 +119,13 @@ export const adminNav: AdminNavGroup[] = [
 				badge: 'unreadMessages',
 				keywords: ['kontakt'],
 				isActive: exact('/admin/messages')
+			},
+			{
+				href: '/admin/mailings',
+				labelKey: 'admin.shell.nav.mailings',
+				icon: Send,
+				keywords: ['utskick', 'nyhetsbrev', 'mejl', 'e-post'],
+				isActive: exact('/admin/mailings')
 			},
 			{
 				href: '/admin/reengagement',

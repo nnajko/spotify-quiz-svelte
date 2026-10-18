@@ -140,6 +140,7 @@ The Swedish site is the default; English is available through the language switc
 | `/remote/[token]` | Phone remote control for the host |
 | `/tv` | "Visa på TV": a TV (or any big screen) shows a code, the host pairs it and the TV shows the game |
 | `/tv/pair/[code]` | Opened from the TV's QR code on the host's phone; pairs the TV with the running game |
+| `/avregistrera` | Unsubscribe link from news emails (`?token=`, no login, client-only, noindex); unsubscribes on load and offers "Prenumerera igen" |
 | `/daily` | Daily challenge (`?n=&r=` shared result links) |
 | `/[season]` | Seasonal page, e.g. `/julquiz` (server-rendered; the `season` param matcher only accepts the fixed slugs) |
 | `/quick-play` | Guess random songs |
@@ -162,7 +163,7 @@ The Swedish site is the default; English is available through the language switc
 
 ### Admin
 
-`/admin`, `/admin/users`, `/admin/quizzes`, `/admin/seasons`, `/admin/banners`, `/admin/daily`, `/admin/moderation`, `/admin/moderation/terms`, `/admin/reports`, `/admin/messages`, `/admin/reengagement`, `/admin/tools`. "Skapa quiz med AI" (on quizzes and seasons) generates a Quizlas-owned quiz without credits, with optional extra AI instructions, a theme, a season to add it to and immediate publishing.
+`/admin`, `/admin/users`, `/admin/quizzes`, `/admin/seasons`, `/admin/banners`, `/admin/daily`, `/admin/moderation`, `/admin/moderation/terms`, `/admin/reports`, `/admin/messages`, `/admin/mailings`, `/admin/reengagement`, `/admin/tools`. "Skapa quiz med AI" (on quizzes and seasons) generates a Quizlas-owned quiz without credits, with optional extra AI instructions, a theme, a season to add it to and immediate publishing. **Utskick** (`/admin/mailings`) sends news emails: write in a small markup with `{förnamn}`, `{villkorsdatum}`, `{spelaUrl}` and `{skapaUrl}` (help under "Så formaterar du"), preview it as the admin would receive it (sandboxed iframe), send a test to yourself, pick the audience (all verified, paying customers or only me), optionally give a bonus credit, then start; sending is paced by the API and the page shows progress, pause/resume/cancel and failed recipients to retry. "Ny från mall" opens the "Quizlas 2.0 + uppdaterade villkor" template (`src/lib/components/admin/mailing-template.ts`).
 
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 

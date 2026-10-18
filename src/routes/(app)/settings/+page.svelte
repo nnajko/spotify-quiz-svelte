@@ -3,7 +3,7 @@
 	import { t, enableLanguageSwitcher } from '$lib/i18n';
 	import { auth } from '$lib/stores/auth.svelte';
 	import { changePassword } from '$lib/api/auth';
-	import { setUsername, getMyUsername, getEmailPreferences, updateEmailPreferences } from '$lib/api/users';
+	import { setUsername, getMyUsername, getEmailPreferences, updateEmailPreferences, type EmailPreferences } from '$lib/api/users';
 	import { Switch } from '$lib/components/ui/switch';
 	import { onMount } from 'svelte';
 	import { Button } from '$lib/components/ui/button';
@@ -30,27 +30,28 @@
 	const USERNAME_REGEX = /^[a-z0-9-]{3,30}$/;
 	const usernameValid = $derived(usernameInput === '' || USERNAME_REGEX.test(usernameInput));
 
-	// Service emails ("Ditt quiz är klart"); null until loaded
-	let quizReadyEmails = $state<boolean | null>(null);
+	// Optional emails: "Ditt quiz är klart" and news from Quizlas; null until loaded
+	let emailPreferences = $state<EmailPreferences | null>(null);
 	let isSavingEmailPreferences = $state(false);
 
-	async function setQuizReadyEmails(value: boolean) {
-		const previous = quizReadyEmails;
-		quizReadyEmails = value;
+	async function setEmailPreference(key: keyof EmailPreferences, value: boolean) {
+		if (!emailPreferences) return;
+		const previous = emailPreferences;
+		emailPreferences = { ...emailPreferences, [key]: value };
 		isSavingEmailPreferences = true;
-		const result = await updateEmailPreferences({ quizReady: value });
+		const result = await updateEmailPreferences(emailPreferences);
 		isSavingEmailPreferences = false;
 		if (result.success) {
 			toast.success($t('settings.emails.saved'));
 		} else {
-			quizReadyEmails = previous;
+			emailPreferences = previous;
 			toast.error(translateError(result.error));
 		}
 	}
 
 	onMount(async () => {
 		getEmailPreferences().then((r) => {
-			if (r.success) quizReadyEmails = r.data.quizReady;
+			if (r.success) emailPreferences = r.data;
 		});
 		const result = await getMyUsername();
 		if (result.success) {
@@ -276,9 +277,21 @@
 				</Label>
 				<Switch
 					id="quiz-ready-emails"
-					checked={quizReadyEmails ?? true}
-					disabled={quizReadyEmails === null || isSavingEmailPreferences}
-					onCheckedChange={setQuizReadyEmails}
+					checked={emailPreferences?.quizReady ?? true}
+					disabled={emailPreferences === null || isSavingEmailPreferences}
+					onCheckedChange={(value) => setEmailPreference('quizReady', value)}
+				/>
+			</div>
+			<div class="mt-5 flex items-start justify-between gap-4 border-t pt-5">
+				<Label for="news-emails" class="flex-1 flex-col items-start gap-1 font-normal">
+					<span class="font-medium">{$t('settings.emails.news')}</span>
+					<span class="text-sm text-muted-foreground">{$t('settings.emails.newsHint')}</span>
+				</Label>
+				<Switch
+					id="news-emails"
+					checked={emailPreferences?.news ?? true}
+					disabled={emailPreferences === null || isSavingEmailPreferences}
+					onCheckedChange={(value) => setEmailPreference('news', value)}
 				/>
 			</div>
 		</Card.Content>

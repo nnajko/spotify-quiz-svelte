@@ -1122,9 +1122,11 @@
 		},
 		"emails": {
 			"title": "E-post",
-			"description": "Mejl om dina egna quiz. Vi skickar inga nyhetsbrev.",
+			"description": "Välj vilka mejl du vill få från Quizlas. Mejl om ditt konto, som lösenordsåterställning, skickas alltid.",
 			"quizReady": "Mejla mig när ett quiz är klart",
 			"quizReadyHint": "Bara om du har lämnat sidan medan quizet skapades.",
+			"news": "Nyheter och erbjudanden från Quizlas",
+			"newsHint": "Ett fåtal mejl om nya funktioner, säsongsquiz och erbjudanden. Du kan avsluta när du vill.",
 			"saved": "Sparat."
 		}
 	},
@@ -2837,5 +2839,21 @@
 		"tvLabel": "Volym på TV:n",
 		"up": "Högre volym",
 		"down": "Lägre volym"
+	},
+	"unsubscribe": {
+		"pageTitle": "Avregistrera från nyheter",
+		"pageDescription": "Avsluta nyheter och erbjudanden från Quizlas.",
+		"working": "Avregistrerar…",
+		"doneTitle": "Du är avregistrerad från nyheter",
+		"doneBody": "Vi skickar inga fler nyheter eller erbjudanden till {email}.",
+		"serviceNote": "Mejl om ditt konto, som lösenordsåterställning, får du fortfarande.",
+		"resubscribe": "Prenumerera igen",
+		"toSite": "Till Quizlas",
+		"resubscribedTitle": "Välkommen tillbaka!",
+		"resubscribedBody": "{email} får nyheter och erbjudanden från Quizlas igen.",
+		"unsubscribeAgain": "Avregistrera igen",
+		"invalidTitle": "Länken fungerar inte",
+		"invalidBody": "Avregistreringslänken är ogiltig. Logga in och ändra dina mejlinställningar i stället.",
+		"toSettings": "Till inställningar"
 	}
 }

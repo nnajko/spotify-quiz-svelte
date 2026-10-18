@@ -24,4 +24,4 @@ export const business = {
 } as const;
 
 /** Version / effective date of the current legal texts. Bump when either text changes. */
-export const LEGAL_TEXTS_VERSION = '2026-10-17';
+export const LEGAL_TEXTS_VERSION = '2026-10-18';
