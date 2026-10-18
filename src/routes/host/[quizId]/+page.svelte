@@ -46,6 +46,7 @@
 	import type { TvStatus } from '$lib/types/tv';
 	import TvHelpDialog from '$lib/components/host/TvHelpDialog.svelte';
 	import VolumeControl from '$lib/components/host/VolumeControl.svelte';
+	import PauseOverlay from '$lib/components/live/PauseOverlay.svelte';
 	import NextRoundDialog from '$lib/components/live/NextRoundDialog.svelte';
 	import { startNextRound } from '$lib/api/live-games';
 	import ActiveGamesCard from '$lib/components/app/ActiveGamesCard.svelte';
@@ -95,7 +96,9 @@
 		VolumeX,
 		ChevronDown,
 		SlidersHorizontal,
-		Tv
+		Tv,
+		Pause,
+		Play as PlayIcon
 	} from '@lucide/svelte';
 	import { formatAway } from '$lib/live/away-time';
 
@@ -869,7 +872,44 @@
 	// Shared controls (buttons + keyboard)
 	// ──────────────────────────────────────────────
 
+	// ── Pausa ──
+	// Phone mode: the server freezes the timers and answers. One screen: a local pause of the song.
+	let localPaused = $state(false);
+	const isPaused = $derived(mode === 'phone' ? hostView?.paused === true : localPaused);
+	const canPause = $derived(isHosting && phase !== 'Finished');
+
+	function togglePause() {
+		if (!canPause) return;
+		if (mode === 'phone') {
+			hostAudio.unlock();
+			hostInvoke(isPaused ? 'HostResume' : 'HostPause');
+		} else {
+			localPaused = !localPaused;
+			if (localPaused) hostAudio.pause();
+		}
+	}
+
+	// The song follows the pause: stop it while paused, continue when the game goes on again
+	// (party clips seek to where the server's clock says they should be).
+	let pausedAudio = false;
+	$effect(() => {
+		const paused = isPaused;
+		const resumeAt = hostView?.resumeAt ?? null;
+		untrack(() => {
+			if (paused) {
+				if (hostAudio.playing || resumeAt) {
+					pausedAudio = pausedAudio || hostAudio.playing;
+					hostAudio.pause();
+				}
+			} else if (pausedAudio) {
+				pausedAudio = false;
+				if (!tvActive && (mode !== 'phone' || phase === 'Question')) void hostAudio.play();
+			}
+		});
+	});
+
 	function next() {
+		if (isPaused) return;
 		if (mode === 'phone') {
 			// Every Start/Next press is a user gesture: keep the shared audio element allowed to play
 			hostAudio.unlock();
@@ -900,7 +940,7 @@
 	const STANDINGS_SECONDS = 5;
 
 	$effect(() => {
-		if (mode !== 'phone' || phase !== 'Standings' || showFinalIntro) return;
+		if (mode !== 'phone' || phase !== 'Standings' || showFinalIntro || isPaused) return;
 		const index = currentIndex;
 		const timer = setTimeout(() => {
 			if (hostView?.phase === 'Standings' && hostView.currentIndex === index && !showFinalIntro) next();
@@ -931,6 +971,7 @@
 	});
 
 	function previous() {
+		if (isPaused) return;
 		if (mode === 'phone' && showFinalIntro) {
 			showFinalIntro = false;
 			finalIntroSeen = false;
@@ -939,6 +980,7 @@
 	}
 
 	function reveal() {
+		if (isPaused) return;
 		if (mode === 'phone') {
 			if (phase === 'Question' || phase === 'Decisive') hostInvoke('Reveal');
 		} else if (singleState === 'playing') {
@@ -999,6 +1041,13 @@
 			case 'F':
 				event.preventDefault();
 				toggleFullscreen();
+				break;
+			case 'p':
+			case 'P':
+				if (canPause) {
+					event.preventDefault();
+					togglePause();
+				}
 				break;
 			case 's':
 			case 'S':
@@ -1095,6 +1144,12 @@
 			case 'scoreboard':
 				if (mode === 'phone' && (phase === 'Question' || phase === 'Reveal')) hostInvoke('ShowScoreboard');
 				break;
+			case 'pause':
+				if (!isPaused) togglePause();
+				break;
+			case 'resume':
+				if (isPaused) togglePause();
+				break;
 			case 'volumeUp':
 				setVolume(Math.round(Math.min(1, hostAudio.volume + 0.1) * 10) / 10);
 				break;
@@ -1124,6 +1179,7 @@
 			totalQuestions,
 			isPlaying: audioPlaying,
 			volume: hostAudio.volume,
+			paused: isPaused,
 			revealed: decisive ? decisiveRevealed : revealed,
 			songTitle: decisive ? null : (current?.question.song?.title ?? null),
 			songArtist: decisive ? null : (current?.question.song?.artist ?? null),
@@ -1153,11 +1209,24 @@
 		{ keys: '→', label: 'live.host.shortcuts.next' },
 		{ keys: '←', label: 'live.host.shortcuts.previous' },
 		{ keys: 'S', label: 'live.host.shortcuts.scoreboard' },
+		{ keys: 'P', label: 'live.host.shortcuts.pause' },
 		{ keys: 'F', label: 'live.host.shortcuts.fullscreen' }
 	];
 </script>
 
 <svelte:window onkeydown={handleKeydown} />
+
+{#if isPaused && isHosting && !tvActive}
+	<PauseOverlay size="host" resumeAt={mode === 'phone' ? (hostView?.resumeAt ?? null) : null}>
+		{#snippet actions()}
+			{#if !hostView?.resumeAt}
+				<Button size="lg" class="h-14 px-10 text-lg" onclick={togglePause}>
+					<PlayIcon class="mr-2 size-5" />{$t('pause.resume')}
+				</Button>
+			{/if}
+		{/snippet}
+	</PauseOverlay>
+{/if}
 
 <TvHelpDialog bind:open={tvHelpOpen} />
 
@@ -1446,7 +1515,27 @@
 						{$t('tv.host.disconnected')}
 					</Badge>
 				{/if}
+				{#if isPaused}
+					<Badge variant="secondary" class="shrink-0 gap-1" role="status">
+						<Pause class="size-3" />
+						{$t('pause.pausedBadge')}
+					</Badge>
+				{/if}
 				<div class="ml-auto flex shrink-0 items-center gap-1">
+					{#if canPause}
+						<Tip content={isPaused ? $t('pause.resumeTip') : $t('pause.pauseTip')}>
+							<Button
+								variant={isPaused ? 'default' : 'ghost'}
+								size="sm"
+								onclick={togglePause}
+								aria-label={isPaused ? $t('pause.resume') : $t('pause.pause')}
+								aria-pressed={isPaused}
+							>
+								{#if isPaused}<PlayIcon class="size-4" />{:else}<Pause class="size-4" />{/if}
+								<span class="hidden md:inline">{isPaused ? $t('pause.resume') : $t('pause.pause')}</span>
+							</Button>
+						</Tip>
+					{/if}
 					<VolumeControl value={hostAudio.volume} onchange={setVolume} tv={tvActive} />
 					{#if mode === 'phone' && hostView}
 						<Tip content={tvStatus.paired ? $t('tv.host.pairedTip') : $t('tv.host.showOnTv')}>
@@ -1520,6 +1609,8 @@
 							onStartCountdown={startCountdown}
 							onShowScoreboard={() => hostInvoke('ShowScoreboard')}
 							onOpenTv={() => (tvDialogOpen = true)}
+							paused={isPaused}
+							onTogglePause={togglePause}
 						/>
 					{:else if mode === 'phone' && phase === 'Lobby' && hostView}
 						<!-- Lobby: join instructions -->
@@ -1919,6 +2010,7 @@
 				questionKey={`${currentIndex}`}
 				seconds={hostView?.answerWindowSeconds ?? MC_ANSWER_SECONDS}
 				openedAt={hostView?.questionOpenedAt}
+				frozenSeconds={hostView?.paused ? (hostView.pausedSecondsLeft ?? null) : null}
 				size="lg"
 			/>
 			{#if hostAudio.failed && !tvActive}

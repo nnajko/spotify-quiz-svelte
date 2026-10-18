@@ -242,7 +242,8 @@
 				"next": "Next",
 				"previous": "Previous",
 				"scoreboard": "Show scores (phone game)",
-				"fullscreen": "Fullscreen"
+				"fullscreen": "Fullscreen",
+				"pause": "Pause / continue"
 			},
 			"exit": "Exit",
 			"play": "Play the song",
@@ -273,7 +274,8 @@
 			"noQuestions": "This quiz has no questions.",
 			"notAuthorized": "You're not allowed to control this game.",
 			"rateLimited": "Too many attempts. Please wait a moment.",
-			"connectionFailed": "Couldn't connect to the game. Check your connection and try again."
+			"connectionFailed": "Couldn't connect to the game. Check your connection and try again.",
+			"paused": "Paused – answer when the quiz continues."
 		}
 	},
 	"banner": {
@@ -2855,5 +2857,38 @@
 		"invalidTitle": "This link doesn’t work",
 		"invalidBody": "The unsubscribe link is invalid. Sign in and change your email settings instead.",
 		"toSettings": "Go to settings"
+	},
+	"pause": {
+		"title": "Paused",
+		"body": "The quiz is paused – we will continue shortly.",
+		"resumingIn": "Continuing in",
+		"pause": "Pause",
+		"resume": "Continue",
+		"pauseTip": "Pause the quiz (P)",
+		"resumeTip": "Continue the quiz (P)",
+		"pausedBadge": "Paused",
+		"answersPaused": "Paused – answer when the quiz continues.",
+		"pauseQuiz": "Pause the quiz"
+	},
+	"feedback": {
+		"title": "Give feedback",
+		"description": "What do you like? What's missing or not working? We read everything.",
+		"ratingLabel": "How do you like Quizlas? (optional)",
+		"ratings": {
+			"love": "Love it",
+			"good": "Good",
+			"ok": "Okay",
+			"bad": "Bad"
+		},
+		"messageLabel": "Your thoughts",
+		"messagePlaceholder": "What do you like? What's missing or not working?",
+		"emailLabel": "Your email (optional)",
+		"emailPlaceholder": "name@example.com",
+		"emailHint": "Only if you'd like us to be able to reply.",
+		"privacyNote": "We store your text, the page you were on and whether you used a phone or a computer – nothing else.",
+		"send": "Send",
+		"thanks": "Thanks! We'll read what you wrote.",
+		"footerLink": "Give feedback",
+		"afterGame": "Tell us what you think of Quizlas"
 	}
 }

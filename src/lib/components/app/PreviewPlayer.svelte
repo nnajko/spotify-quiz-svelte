@@ -6,6 +6,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import * as Card from '$lib/components/ui/card';
 	import { Play, Pause, Music, ExternalLink, Volume2, VolumeX, LoaderCircle } from '@lucide/svelte';
+	import { clipErrorType, reportClipFailure } from '$lib/utils/clip-report';
 
 	interface Props {
 		previewUrl?: string | null;
@@ -87,19 +88,22 @@
 				isBuffering = false;
 				isPlaying = false;
 				// NotAllowedError = autoplay policy; the user can simply press play again.
-				if (!(e instanceof DOMException && e.name === 'NotAllowedError')) handleError();
+				if (!(e instanceof DOMException && e.name === 'NotAllowedError')) handleError(e);
 			}
 		} else {
 			audio.pause();
 		}
 	}
 
-	function handleError() {
+	/** `cause` is the play() rejection; for the element's error event the MediaError is read instead. */
+	function handleError(cause?: unknown) {
 		if (hasError) return;
 		hasError = true;
 		isBuffering = false;
 		isPlaying = false;
 		if (playRequested) toast.error($t('ux.player.error'));
+		// A clip that can't load is worth knowing about even if nobody pressed play yet
+		reportClipFailure(previewUrl, clipErrorType(cause instanceof Event || cause === undefined ? audio?.error : cause));
 	}
 
 	function handleVolumeToggle() {
@@ -131,7 +135,7 @@
 		onwaiting={() => (isBuffering = true)}
 		ontimeupdate={() => audio && (currentTime = audio.currentTime)}
 		onloadedmetadata={() => audio && Number.isFinite(audio.duration) && (duration = audio.duration)}
-		onerror={handleError}
+		onerror={(event) => handleError(event)}
 	></audio>
 {/if}
 

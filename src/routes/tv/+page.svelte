@@ -145,6 +145,24 @@
 		});
 	});
 
+	// "Pausa": the clip stops while the game is paused and continues when it goes on again (party
+	// clips seek to where the server's clock says they should be)
+	let pausedSound = false;
+	$effect(() => {
+		const paused = view?.paused === true;
+		untrack(() => {
+			if (paused) {
+				if (hostAudio.playing) {
+					pausedSound = true;
+					hostAudio.pause();
+				}
+			} else if (pausedSound) {
+				pausedSound = false;
+				if (soundOn && view?.phase === 'Question') void hostAudio.play();
+			}
+		});
+	});
+
 	// ──────────────────────────────────────────────
 	// Screen
 	// ──────────────────────────────────────────────

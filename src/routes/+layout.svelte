@@ -16,6 +16,7 @@
 	import CookieConsent from '$lib/components/app/CookieConsent.svelte';
 	import SiteBanner from '$lib/components/app/SiteBanner.svelte';
 	import InstallPrompt from '$lib/components/app/InstallPrompt.svelte';
+	import FeedbackDialog from '$lib/components/app/FeedbackDialog.svelte';
 	import { browser } from '$app/environment';
 	import { page } from '$app/state';
 	import { t } from '$lib/i18n';
@@ -94,4 +95,7 @@
 		<InstallPrompt />
 	{/if}
 	<ConfirmDialogHost />
+	{#if page.route.id !== '/tv'}
+		<FeedbackDialog />
+	{/if}
 {/if}

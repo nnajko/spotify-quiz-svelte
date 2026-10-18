@@ -4,7 +4,7 @@
 	import { Button } from '$lib/components/ui/button';
 	import { MC_OPTIONS } from '$lib/components/mc/options';
 	import type { LiveGameHostView } from '$lib/types/live-game';
-	import { ChevronLeft, ChevronRight, Eye, Play, Trophy, Tv, Users } from '@lucide/svelte';
+	import { ChevronLeft, ChevronRight, Eye, Pause, Play, Trophy, Tv, Users } from '@lucide/svelte';
 
 	/** The host-only answer key for the current question (never shown on the TV before the reveal). */
 	export interface ControllerQuestion {
@@ -24,9 +24,24 @@
 		onStartCountdown: () => void;
 		onShowScoreboard: () => void;
 		onOpenTv: () => void;
+		/** The game is paused ("Pausa"). */
+		paused?: boolean;
+		onTogglePause?: () => void;
 	}
 
-	let { view, quizTitle, question, onNext, onPrevious, onReveal, onStartCountdown, onShowScoreboard, onOpenTv }: Props = $props();
+	let {
+		view,
+		quizTitle,
+		question,
+		onNext,
+		onPrevious,
+		onReveal,
+		onStartCountdown,
+		onShowScoreboard,
+		onOpenTv,
+		paused = false,
+		onTogglePause
+	}: Props = $props();
 
 	const isQuestion = $derived(view.phase === 'Question' || view.phase === 'Decisive');
 	const connectedPlayers = $derived(view.players.filter((p) => p.connected).length);
@@ -83,7 +98,15 @@
 	{/if}
 
 	<div class="mt-auto grid gap-3">
-		{#if view.phase === 'Lobby'}
+		{#if paused}
+			<!-- Paused: the only thing to do is continue (the TV shows the break screen) -->
+			<p class="rounded-xl border border-primary/30 bg-primary/5 p-4 text-center font-semibold" role="status">
+				{view.resumeAt ? $t('pause.resumingIn') + '…' : $t('pause.body')}
+			</p>
+			<Button size="lg" class="h-16 text-xl" onclick={onTogglePause} disabled={!!view.resumeAt}>
+				<Play class="mr-2 size-6" />{$t('pause.resume')}
+			</Button>
+		{:else if view.phase === 'Lobby'}
 			<Button size="lg" class="h-16 text-xl" onclick={onNext} disabled={view.players.length === 0}>
 				<Play class="mr-2 size-6" />{$t('live.host.start')}
 			</Button>
@@ -118,6 +141,11 @@
 					</Button>
 				{/if}
 			</div>
+		{/if}
+		{#if !paused && onTogglePause && view.phase !== 'Finished'}
+			<Button size="lg" variant="outline" class="h-12" onclick={onTogglePause}>
+				<Pause class="mr-2 size-5" />{$t('pause.pause')}
+			</Button>
 		{/if}
 	</div>
 </section>

@@ -10,6 +10,7 @@ import {
 	Mail,
 	MailCheck,
 	Megaphone,
+	VolumeOff,
 	Send,
 	ShieldCheck,
 	Sparkles,
@@ -153,6 +154,14 @@ export const adminNav: AdminNavGroup[] = [
 				icon: ListFilter,
 				keywords: ['ordlista', 'ord'],
 				isActive: exact('/admin/moderation/terms')
+			},
+			{
+				href: '/admin/song-failures',
+				labelKey: 'admin.shell.nav.songFailures',
+				icon: VolumeOff,
+				badge: 'songPlaybackFailures',
+				keywords: ['ljudklipp', 'smakprov', 'låtar', 'fel'],
+				isActive: exact('/admin/song-failures')
 			},
 			{
 				href: '/admin/tools',

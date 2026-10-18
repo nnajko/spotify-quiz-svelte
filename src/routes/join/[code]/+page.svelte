@@ -29,6 +29,7 @@
 	import { connectionActionOnVisible } from '$lib/live/away-time';
 	import McOptions from '$lib/components/mc/McOptions.svelte';
 	import McCountdown from '$lib/components/mc/McCountdown.svelte';
+	import PauseOverlay from '$lib/components/live/PauseOverlay.svelte';
 	import { MC_ANSWER_SECONDS, START_COUNTDOWN_SECONDS } from '$lib/components/mc/options';
 	import { syncServerClock } from '$lib/live/server-clock';
 
@@ -398,6 +399,10 @@
 <svelte:document onvisibilitychange={onVisibilityChange} />
 <svelte:window onpagehide={reportHidden} onpageshow={onPageShow} />
 
+{#if view?.paused && view.phase !== 'Finished'}
+	<PauseOverlay size="phone" resumeAt={view.resumeAt ?? null} />
+{/if}
+
 <svelte:head>
 	<title>{info ? `${info.quizTitle} – Quizlas` : $t('live.join.pageTitle')}</title>
 	<meta name="robots" content="noindex" />
@@ -574,6 +579,7 @@
 						questionKey={`${view.currentIndex}`}
 						seconds={view.answerWindowSeconds ?? MC_ANSWER_SECONDS}
 						openedAt={view.questionOpenedAt}
+						frozenSeconds={view.paused ? (view.pausedSecondsLeft ?? null) : null}
 						onExpire={() => (timeUp = true)}
 					/>
 					<div class="transition-opacity motion-reduce:transition-none {timeUp && view.yourChoice === null ? 'opacity-40' : ''}">

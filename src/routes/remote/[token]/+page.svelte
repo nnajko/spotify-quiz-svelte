@@ -21,7 +21,8 @@
 		Loader2,
 		QrCode,
 		Volume1,
-		Volume2
+		Volume2,
+		Coffee
 	} from '@lucide/svelte';
 
 	type ViewState = 'connecting' | 'paired' | 'error' | 'revoked';
@@ -219,6 +220,12 @@
 	const canScoreboard = $derived(
 		!!status && status.mode === 'phone' && (status.stage === 'Question' || status.stage === 'Reveal')
 	);
+	// "Pausa" exists while a game is running (not on the intro or when it has ended)
+	const canPause = $derived(
+		!!status && status.stage !== null && status.stage !== 'intro' && status.stage !== 'Finished' && status.stage !== 'finished'
+	);
+	const isPaused = $derived(status?.paused === true);
+
 	const inQuestion = $derived(
 		!!status &&
 			['question', 'reveal', 'Question', 'Reveal', 'decisive', 'Decisive', 'DecisiveReveal'].includes(status.stage ?? '')
@@ -333,14 +340,21 @@
 		{/if}
 
 		<div class="mt-auto space-y-3">
-			{#if canStart}
+			{#if isPaused}
+				<p class="rounded-xl border border-primary/30 bg-primary/5 p-3 text-center font-semibold" role="status">
+					{$t('pause.body')}
+				</p>
+				<Button class="h-20 w-full text-xl" onclick={() => send('resume')} disabled={sending !== null}>
+					<Play class="mr-2 size-7" />{$t('pause.resume')}
+				</Button>
+			{:else if canStart}
 				<Button class="h-16 w-full text-lg" onclick={() => send('start')} disabled={sending !== null}>
 					<Play class="mr-2 size-6" />
 					{$t('remote.page.start')}
 				</Button>
 			{/if}
 
-			{#if inQuestion}
+			{#if inQuestion && !isPaused}
 				<Button
 					class="h-20 w-full text-xl"
 					variant={status?.isPlaying ? 'secondary' : 'default'}
@@ -365,14 +379,14 @@
 				</Button>
 			{/if}
 
-			{#if canScoreboard}
+			{#if canScoreboard && !isPaused}
 				<Button class="h-14 w-full" variant="outline" onclick={() => send('scoreboard')} disabled={sending !== null}>
 					<Trophy class="mr-2 size-5" />
 					{$t('remote.page.showScoreboard')}
 				</Button>
 			{/if}
 
-			<div class="grid grid-cols-2 gap-3">
+			<div class="grid grid-cols-2 gap-3" class:hidden={isPaused}>
 				<Button
 					class="h-16 text-lg"
 					variant="outline"
@@ -391,6 +405,12 @@
 					<ChevronRight class="ml-1 size-6" />
 				</Button>
 			</div>
+
+			{#if canPause && !isPaused}
+				<Button class="h-14 w-full" variant="outline" onclick={() => send('pause')} disabled={sending !== null}>
+					<Coffee class="mr-2 size-5" />{$t('pause.pauseQuiz')}
+				</Button>
+			{/if}
 
 			{#if status?.volume != null}
 				<div class="flex items-center justify-between gap-3 rounded-xl border p-2" role="group" aria-label={$t('volume.label')}>

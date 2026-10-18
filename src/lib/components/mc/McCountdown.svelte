@@ -17,9 +17,11 @@
 		size?: 'sm' | 'lg';
 		/** Called once when the countdown reaches zero (e.g. to lock the answer buttons). */
 		onExpire?: () => void;
+		/** While the game is paused: the frozen seconds left; the countdown stands still. */
+		frozenSeconds?: number | null;
 	}
 
-	let { questionKey, seconds = MC_ANSWER_SECONDS, openedAt = null, size = 'sm', onExpire }: Props = $props();
+	let { questionKey, seconds = MC_ANSWER_SECONDS, openedAt = null, size = 'sm', onExpire, frozenSeconds = null }: Props = $props();
 
 	// Points and the answer deadline come from the server's own clock (it reveals automatically
 	// when the window ends). Without openedAt this starts when the question appears here, so it may
@@ -30,6 +32,11 @@
 		void questionKey;
 		const total = seconds;
 		const opened = openedAt;
+		if (frozenSeconds != null) {
+			// Paused: show the remaining time and wait; resuming moves openedAt on the server
+			left = Math.max(0, Math.min(total, frozenSeconds));
+			return;
+		}
 		const start = performance.now();
 		const remaining = () => {
 			const elapsed = elapsedSince(opened);

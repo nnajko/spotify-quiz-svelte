@@ -11,6 +11,7 @@
 	import * as DropdownMenu from '$lib/components/ui/dropdown-menu';
 	import LanguageSwitcher from './LanguageSwitcher.svelte';
 	import Logo from '$lib/components/brand/Logo.svelte';
+	import { feedback } from '$lib/stores/feedback.svelte';
 	import {
 		LayoutDashboard,
 		Trophy,
@@ -19,6 +20,7 @@
 		Coins,
 		Shield,
 		Mail,
+		MessageSquareHeart,
 		Settings,
 		Bookmark,
 		Plus,
@@ -185,6 +187,10 @@
 						<DropdownMenu.Separator />
 						{@render menuLink({ href: '/settings', labelKey: 'nav.settings', icon: Settings })}
 						{@render menuLink({ href: '/contact', labelKey: 'nav.contact', icon: Mail })}
+						<DropdownMenu.Item onclick={() => feedback.show('menu')} class="cursor-pointer">
+							<MessageSquareHeart class="h-4 w-4" aria-hidden="true" />
+							{$t('feedback.footerLink')}
+						</DropdownMenu.Item>
 						{#if auth.isAdmin}
 							{@render menuLink({ href: '/admin', labelKey: 'admin.nav.title', icon: Shield })}
 						{/if}

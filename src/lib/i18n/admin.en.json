@@ -500,8 +500,8 @@
 			}
 		},
 		"messages": {
-			"title": "Contact Messages",
-			"description": "View and manage contact form submissions.",
+			"title": "Messages",
+			"description": "Messages from the contact form and the feedback dialog.",
 			"table": {
 				"email": "Email",
 				"message": "Message",
@@ -532,6 +532,24 @@
 				"all": "All",
 				"unread": "Unread",
 				"read": "Read"
+			},
+			"kinds": {
+				"label": "Kind",
+				"all": "All kinds",
+				"contact": "Contact",
+				"feedback": "Feedback"
+			},
+			"feedback": {
+				"rating": "Rating",
+				"ratingValue": "{rating} of 4",
+				"page": "Page",
+				"device": "Device",
+				"devices": {
+					"mobile": "Mobile",
+					"desktop": "Desktop"
+				},
+				"noText": "Just a rating, no text.",
+				"anonymous": "Anonymous"
 			}
 		},
 		"reports": {
@@ -601,7 +619,8 @@
 				"moderation": "AI moderation",
 				"terms": "Word list",
 				"tools": "Tools",
-				"seasons": "Seasons"
+				"seasons": "Seasons",
+				"songFailures": "Songs that won't play"
 			},
 			"command": {
 				"title": "Search admin",
@@ -743,6 +762,69 @@
 			"previewSubject": "Subject",
 			"yes": "Yes",
 			"no": "No"
+		},
+		"songFailures": {
+			"title": "Songs that won't play",
+			"description": "Preview clips that failed to play, as reported by browsers. Fetch a new preview, remove it or mark it as resolved.",
+			"period": "Period",
+			"empty": "No playback failures",
+			"emptyDescription": "Every preview played without problems in this period.",
+			"noPreview": "No preview",
+			"table": {
+				"song": "Song",
+				"failures": "Failures",
+				"sources": "Played in",
+				"preview": "Current preview",
+				"quizzes": "Quizzes",
+				"last": "Last"
+			},
+			"sheet": {
+				"types": "Error types",
+				"failedHosts": "Failing sources",
+				"quizzes": "Used in {count, plural, one {# quiz} other {# quizzes}}",
+				"noQuizzes": "The song isn't used in any quiz.",
+				"party": "Party"
+			},
+			"status": {
+				"Draft": "Private",
+				"PendingApproval": "In review",
+				"Approved": "Public",
+				"Rejected": "Not approved"
+			},
+			"errorTypes": {
+				"network": "Network",
+				"decode": "Couldn't decode",
+				"unsupported": "Invalid file/link",
+				"aborted": "Aborted",
+				"stalled": "Stalled",
+				"unknown": "Unknown"
+			},
+			"sources": {
+				"host": "Host screen",
+				"tv": "TV",
+				"solo": "Solo",
+				"daily": "Daily quiz",
+				"quick": "Quick play",
+				"party": "Party",
+				"other": "Other"
+			},
+			"actions": {
+				"refreshPreview": "Fetch new preview",
+				"removePreview": "Remove preview",
+				"resolve": "Mark as resolved"
+			},
+			"removeDialog": {
+				"title": "Remove the preview?",
+				"description": "\"{title}\" will then play without audio until a new preview is fetched."
+			},
+			"toast": {
+				"loadError": "Couldn't load the playback failures",
+				"actionError": "That didn't work – try again",
+				"refreshed": "New preview saved ({host})",
+				"noPreviewFound": "No new preview found – the song now has no preview",
+				"removed": "The preview was removed",
+				"resolved": "Marked as resolved"
+			}
 		}
 	}
 }

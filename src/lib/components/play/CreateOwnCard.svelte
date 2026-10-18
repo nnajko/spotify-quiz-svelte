@@ -5,6 +5,7 @@
 	import { registerUrl } from '$lib/utils/redirect';
 	import { Button } from '$lib/components/ui/button';
 	import { Sparkles } from '@lucide/svelte';
+	import FeedbackLink from '$lib/components/app/FeedbackLink.svelte';
 
 	/** "Gör ett eget quiz" after a round (solo results, host summary): one line and a link to /skapa. */
 	interface Props {
@@ -29,3 +30,6 @@
 		{$t('createOwn.button')}
 	</Button>
 </section>
+<div class="mt-2 flex justify-center">
+	<FeedbackLink source={source === 'host' ? 'host' : 'results'} />
+</div>

@@ -127,10 +127,11 @@ export async function getUsers(): Promise<Result<User[]>> {
 export async function getContactMessages(
 	page: number = 1,
 	pageSize: number = 20,
-	filters: { status?: 'all' | 'unread' | 'read'; search?: string } = {}
+	filters: { status?: 'all' | 'unread' | 'read'; search?: string; kind?: 'all' | 'contact' | 'feedback' } = {}
 ): Promise<Result<ContactMessagesResponse>> {
 	const query = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
 	if (filters.status && filters.status !== 'all') query.set('status', filters.status);
+	if (filters.kind && filters.kind !== 'all') query.set('kind', filters.kind);
 	if (filters.search) query.set('search', filters.search);
 	return api.get<ContactMessagesResponse>(`/api/admin/contact-messages?${query}`);
 }

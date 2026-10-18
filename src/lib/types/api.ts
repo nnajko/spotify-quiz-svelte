@@ -634,8 +634,16 @@ export interface ContactRequest {
 // Contact Message (Admin)
 export interface ContactMessage {
 	id: string;
+	/** Empty for anonymous feedback. */
 	email: string;
 	message: string;
+	kind: 'Contact' | 'Feedback';
+	/** Feedback only: 1 (🙁) to 4 (😍). */
+	rating?: number | null;
+	/** Feedback only: the page it was sent from. */
+	pagePath?: string | null;
+	/** Feedback only. */
+	deviceKind?: 'mobile' | 'desktop' | null;
 	isRead: boolean;
 	created: string;
 	readAt: string | null;

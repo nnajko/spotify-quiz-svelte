@@ -5,7 +5,7 @@ const POLL_MS = 60_000;
 
 /** Sidebar counts for the admin backoffice, polled while an admin page is open. */
 class AdminBadgesStore {
-	counts = $state<AdminBadges>({ pendingReview: 0, openReports: 0, unreadMessages: 0, moderationFlagged: 0 });
+	counts = $state<AdminBadges>({ pendingReview: 0, openReports: 0, unreadMessages: 0, moderationFlagged: 0, songPlaybackFailures: 0 });
 	#timer: ReturnType<typeof setInterval> | undefined;
 	#subscribers = 0;
 

@@ -53,8 +53,8 @@ const sv: LegalDocumentContent = {
 							'Vilket paket du köpt, belopp, tidpunkt, Stripes referens för betalningen samt ditt samtycke till direkt leverans. Vi tar aldrig emot eller lagrar kortuppgifter – de hanteras av Stripe.'
 						],
 						[
-							'Kontaktformuläret',
-							'Din e-postadress, ditt meddelande och den IP-adress meddelandet skickades från. Skickar du en förfrågan om företagsevent sparar vi även de uppgifter du anger, till exempel namn, företag, telefonnummer, datum och antal deltagare.'
+							'Kontaktformuläret och Tyck till',
+							'Din e-postadress, ditt meddelande och den IP-adress meddelandet skickades från. Skickar du en förfrågan om företagsevent sparar vi även de uppgifter du anger, till exempel namn, företag, telefonnummer, datum och antal deltagare. Skickar du synpunkter via Tyck till sparar vi ditt meddelande, ditt eventuella betyg, vilken sida du var på (utan resten av adressen), om du använde mobil eller dator och IP-adressen – och din e-postadress bara om du anger den eller är inloggad.'
 						],
 						[
 							'Rapporter',
@@ -108,7 +108,7 @@ const sv: LegalDocumentContent = {
 						],
 						[
 							'Svara på frågor',
-							'Hantera meddelanden via kontaktformuläret (berättigat intresse).'
+							'Hantera meddelanden via kontaktformuläret och synpunkter via Tyck till (berättigat intresse).'
 						],
 						[
 							'Rätta fel och olämpligt innehåll',
@@ -200,7 +200,7 @@ const sv: LegalDocumentContent = {
 						['Partyspel', 'Raderas automatiskt 30 dagar efter att de startades, och direkt om du raderar ditt konto.'],
 						['Utskick', 'Vilka nyhetsmejl du har fått och när sparas så länge du har ditt konto, så att ingen får samma mejl eller bonuskredit två gånger. Raderas när du raderar ditt konto.'],
 						['Köp', 'Sju år efter utgången av det kalenderår köpet gjordes, enligt bokföringslagen.'],
-						['Kontaktmeddelanden', '12 månader. IP-adressen tas bort efter 30 dagar.'],
+						['Kontaktmeddelanden och synpunkter', '12 månader. IP-adressen tas bort efter 30 dagar.'],
 						['Rapporter', '12 månader efter att de hanterats. Ohanterade rapporter sparas tills de hanteras.'],
 						['Live-spel och fjärrkontroll', 'Bara i serverns minne. Raderas när spelet avslutas eller senast efter fyra timmars inaktivitet.'],
 						['Serverloggar', '30 dagar.'],
@@ -336,8 +336,8 @@ const en: LegalDocumentContent = {
 							'The package you bought, amount, time, Stripe’s payment reference and your consent to immediate delivery. We never receive or store card details – Stripe handles them.'
 						],
 						[
-							'Contact form',
-							'Your email address, your message and the IP address it was sent from. If you send a request about a company event, we also store the details you enter, such as name, company, phone number, date and number of participants.'
+							'Contact form and feedback',
+							'Your email address, your message and the IP address it was sent from. If you send a request about a company event, we also store the details you enter, such as name, company, phone number, date and number of participants. If you send feedback, we store your message, your rating if you give one, which page you were on (without the rest of the address), whether you used a phone or a computer and the IP address – and your email address only if you enter it or are logged in.'
 						],
 						[
 							'Reports',
@@ -389,7 +389,7 @@ const en: LegalDocumentContent = {
 							'Fair live games',
 							'Showing the host how long a player has left the game page while a question is open, so the host can keep the game fair (legitimate interest). It is shown only to the host and not kept after the game.'
 						],
-						['Answering questions', 'Handling messages sent through the contact form (legitimate interest).'],
+						['Answering questions', 'Handling messages sent through the contact form and feedback (legitimate interest).'],
 						[
 							'Fixing errors and inappropriate content',
 							'Receiving and handling reports about incorrect or inappropriate quizzes so that content stays correct and safe (legitimate interest).'
@@ -477,7 +477,7 @@ const en: LegalDocumentContent = {
 						['Party games', 'Deleted automatically 30 days after they were started, and immediately if you delete your account.'],
 						['Mailings', 'Which news emails you have received, and when, is kept as long as you have your account, so nobody gets the same email or bonus credit twice. Deleted when you delete your account.'],
 						['Purchases', 'Seven years after the end of the calendar year of the purchase, as required by the Swedish Bookkeeping Act.'],
-						['Contact messages', '12 months. The IP address is removed after 30 days.'],
+						['Contact messages and feedback', '12 months. The IP address is removed after 30 days.'],
 						['Reports', '12 months after they were handled. Unhandled reports are kept until they are handled.'],
 						['Live games and remote control', 'Only in the server’s memory. Deleted when the game ends or after at most four hours of inactivity.'],
 						['Server logs', '30 days.'],

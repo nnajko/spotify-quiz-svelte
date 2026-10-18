@@ -6,6 +6,45 @@ export interface AdminBadges {
 	openReports: number;
 	unreadMessages: number;
 	moderationFlagged: number;
+	/** Songs whose clip failed to play in the last 24 hours. */
+	songPlaybackFailures: number;
+}
+
+export interface SongPlaybackFailure {
+	songId: string;
+	title: string;
+	artist: string;
+	failures: number;
+	lastFailedAt: string;
+	/** Failures per error type: network, decode, unsupported, aborted, stalled, unknown. */
+	errorTypes: Record<string, number>;
+	/** Failures per place it was played: host, tv, solo, daily, quick, party, other. */
+	sources: Record<string, number>;
+	failedHosts: string[];
+	currentPreviewHost: string | null;
+	hasPreview: boolean;
+	quizCount: number;
+}
+
+export interface SongPlaybackFailuresPage {
+	items: SongPlaybackFailure[];
+	totalCount: number;
+	page: number;
+	pageSize: number;
+}
+
+export interface SongQuiz {
+	id: string;
+	title: string;
+	publicationStatus: string;
+	isPartyOnly: boolean;
+}
+
+export type SongPlaybackAction = 'refresh-preview' | 'remove-preview' | 'resolve';
+
+export interface SongPlaybackActionResult {
+	hasPreview: boolean;
+	previewHost: string | null;
 }
 
 export interface AdminStatsTotals {

@@ -1,3 +1,5 @@
+import { clipErrorType, reportClipFailure } from '$lib/utils/clip-report';
+
 /**
  * One shared audio element for the host screen and the TV.
  *
@@ -223,6 +225,7 @@ class HostAudio {
 	#fail() {
 		this.#clearRetry();
 		this.#wantPlaying = false;
+		reportClipFailure(this.url, clipErrorType(this.#audio?.error));
 		this.#audio?.pause();
 		this.failed = true;
 		this.loading = false;

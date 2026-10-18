@@ -5,6 +5,7 @@
 	import JoinQrCode from '$lib/components/host/JoinQrCode.svelte';
 	import McOptions from '$lib/components/mc/McOptions.svelte';
 	import McCountdown from '$lib/components/mc/McCountdown.svelte';
+	import PauseOverlay from '$lib/components/live/PauseOverlay.svelte';
 	import { MC_ANSWER_SECONDS, START_COUNTDOWN_SECONDS } from '$lib/components/mc/options';
 	import StandingsBoard, { type StandingsEntry } from '$lib/components/live/StandingsBoard.svelte';
 	import Podium, { type PodiumEntry } from '$lib/components/live/Podium.svelte';
@@ -94,6 +95,10 @@
 		return { diff, names: guesses.filter((r) => Math.abs((r.year ?? 0) - (view.correctYear ?? 0)) === diff).map((r) => r.nickname) };
 	});
 </script>
+
+{#if view.paused && view.phase !== 'Finished'}
+	<PauseOverlay size="tv" resumeAt={view.resumeAt ?? null} />
+{/if}
 
 <div class="flex min-h-dvh flex-col bg-background text-foreground">
 	<header class="flex items-center gap-4 border-b px-6 py-3 md:px-10">
@@ -206,7 +211,13 @@
 								<p class="text-[clamp(2rem,5vw,4.5rem)] font-extrabold leading-tight">{view.questionText}</p>
 							{/if}
 							{#if view.phase === 'Question' && view.currentQuestionId}
-								<McCountdown questionKey={view.currentQuestionId} seconds={countdownSeconds} openedAt={view.questionOpenedAt} size="lg" />
+								<McCountdown
+									questionKey={view.currentQuestionId}
+									seconds={countdownSeconds}
+									openedAt={view.questionOpenedAt}
+									frozenSeconds={view.paused ? (view.pausedSecondsLeft ?? null) : null}
+									size="lg"
+								/>
 								{#if hostAudio.failed}
 									<p class="flex items-center justify-center gap-2 text-xl text-muted-foreground" role="status">
 										<VolumeX class="size-6" aria-hidden="true" />{$t('mc.clipFailed')}

@@ -6,6 +6,7 @@
 	import { SEASONS } from '$lib/seasons';
 	import { setMode, userPrefersMode } from 'mode-watcher';
 	import Logo from '$lib/components/brand/Logo.svelte';
+	import { feedback } from '$lib/stores/feedback.svelte';
 
 	const linkClass = 'text-muted-foreground transition-colors hover:text-primary';
 
@@ -78,6 +79,11 @@
 					{#each aboutLinks as link (link.href)}
 						<li><a href={link.href} class={linkClass}>{$t(link.key)}</a></li>
 					{/each}
+					<li>
+						<button type="button" onclick={() => feedback.show('footer')} class={linkClass}>
+							{$t('feedback.footerLink')}
+						</button>
+					</li>
 					{#if !auth.isAuthenticated}
 						<li><a href="/login" class={linkClass}>{$t('footer.links.login')}</a></li>
 						<li><a href="/register" class={linkClass}>{$t('footer.links.register')}</a></li>

@@ -500,8 +500,8 @@
 			}
 		},
 		"messages": {
-			"title": "Kontaktmeddelanden",
-			"description": "Visa och hantera kontaktformulär.",
+			"title": "Meddelanden",
+			"description": "Meddelanden från kontaktformuläret och Tyck till.",
 			"table": {
 				"email": "E-post",
 				"message": "Meddelande",
@@ -532,6 +532,24 @@
 				"all": "Alla",
 				"unread": "Olästa",
 				"read": "Lästa"
+			},
+			"kinds": {
+				"label": "Typ",
+				"all": "Alla typer",
+				"contact": "Kontakt",
+				"feedback": "Tyck till"
+			},
+			"feedback": {
+				"rating": "Betyg",
+				"ratingValue": "{rating} av 4",
+				"page": "Sida",
+				"device": "Enhet",
+				"devices": {
+					"mobile": "Mobil",
+					"desktop": "Dator"
+				},
+				"noText": "Bara ett betyg, ingen text.",
+				"anonymous": "Anonym"
 			}
 		},
 		"reports": {
@@ -601,7 +619,8 @@
 				"moderation": "AI-moderering",
 				"terms": "Ordlista",
 				"tools": "Verktyg",
-				"seasons": "Säsonger"
+				"seasons": "Säsonger",
+				"songFailures": "Låtar som inte spelas"
 			},
 			"command": {
 				"title": "Sök i admin",
@@ -743,6 +762,69 @@
 			"previewSubject": "Ämne",
 			"yes": "Ja",
 			"no": "Nej"
+		},
+		"songFailures": {
+			"title": "Låtar som inte spelas",
+			"description": "Smakprov som inte gick att spela, rapporterat från webbläsarna. Hämta ett nytt smakprov, ta bort det eller markera som löst.",
+			"period": "Period",
+			"empty": "Inga uppspelningsfel",
+			"emptyDescription": "Alla smakprov har spelats utan problem under perioden.",
+			"noPreview": "Inget smakprov",
+			"table": {
+				"song": "Låt",
+				"failures": "Fel",
+				"sources": "Spelat i",
+				"preview": "Smakprov nu",
+				"quizzes": "Quiz",
+				"last": "Senast"
+			},
+			"sheet": {
+				"types": "Feltyper",
+				"failedHosts": "Misslyckade källor",
+				"quizzes": "Används i {count, plural, one {# quiz} other {# quiz}}",
+				"noQuizzes": "Låten används inte i något quiz.",
+				"party": "Party"
+			},
+			"status": {
+				"Draft": "Privat",
+				"PendingApproval": "Granskas",
+				"Approved": "Publik",
+				"Rejected": "Inte godkänt"
+			},
+			"errorTypes": {
+				"network": "Nätverk",
+				"decode": "Kunde inte avkodas",
+				"unsupported": "Ogiltig fil/länk",
+				"aborted": "Avbruten",
+				"stalled": "Fastnade",
+				"unknown": "Okänt"
+			},
+			"sources": {
+				"host": "Värdskärm",
+				"tv": "TV",
+				"solo": "Spela själv",
+				"daily": "Dagens quiz",
+				"quick": "Snabbspel",
+				"party": "Party",
+				"other": "Övrigt"
+			},
+			"actions": {
+				"refreshPreview": "Hämta nytt smakprov",
+				"removePreview": "Ta bort smakprov",
+				"resolve": "Markera som löst"
+			},
+			"removeDialog": {
+				"title": "Ta bort smakprovet?",
+				"description": "\"{title}\" spelas då utan ljud tills ett nytt smakprov hämtas."
+			},
+			"toast": {
+				"loadError": "Kunde inte ladda uppspelningsfelen",
+				"actionError": "Det gick inte – försök igen",
+				"refreshed": "Nytt smakprov sparat ({host})",
+				"noPreviewFound": "Hittade inget nytt smakprov – låten saknar nu smakprov",
+				"removed": "Smakprovet är borttaget",
+				"resolved": "Markerad som löst"
+			}
 		}
 	}
 }

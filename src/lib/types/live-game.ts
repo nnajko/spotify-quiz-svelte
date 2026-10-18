@@ -102,6 +102,14 @@ export interface LiveGameHostView {
 	phase: LiveGamePhase;
 	/** Ready phase: the host started the 3-2-1 countdown; the server opens question 1 when it ends. */
 	countdownStarted: boolean;
+	/** The host paused the game ("Pausa"): timers and answers are frozen. */
+	paused?: boolean;
+	/** When the pause started (ISO), or null. */
+	pausedAt?: string | null;
+	/** When a requested resume takes effect after a 3-2-1 (ISO), or null. */
+	resumeAt?: string | null;
+	/** While paused during a multiple-choice question: the frozen seconds left. */
+	pausedSecondsLeft?: number | null;
 	currentIndex: number;
 	totalQuestions: number;
 	hasDecisiveQuestion: boolean;
@@ -170,6 +178,14 @@ export interface LiveGamePlayerView {
 	phase: LiveGamePhase;
 	/** Ready phase: the host started the 3-2-1 countdown. */
 	countdownStarted: boolean;
+	/** The host paused the game ("Pausa"): timers and answers are frozen. */
+	paused?: boolean;
+	/** When the pause started (ISO), or null. */
+	pausedAt?: string | null;
+	/** When a requested resume takes effect after a 3-2-1 (ISO), or null. */
+	resumeAt?: string | null;
+	/** While paused during a multiple-choice question: the frozen seconds left. */
+	pausedSecondsLeft?: number | null;
 	currentIndex: number;
 	totalQuestions: number;
 	sectionTitle: string | null;

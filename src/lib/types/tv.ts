@@ -66,6 +66,14 @@ export interface LiveGameTvView {
 	roundNumber?: number;
 	phase: LiveGamePhase;
 	countdownStarted: boolean;
+	/** The host paused the game ("Pausa"): timers and answers are frozen. */
+	paused?: boolean;
+	/** When the pause started (ISO), or null. */
+	pausedAt?: string | null;
+	/** When a requested resume takes effect after a 3-2-1 (ISO), or null. */
+	resumeAt?: string | null;
+	/** While paused during a multiple-choice question: the frozen seconds left. */
+	pausedSecondsLeft?: number | null;
 	currentIndex: number;
 	totalQuestions: number;
 	hasDecisiveQuestion: boolean;

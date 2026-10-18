@@ -242,7 +242,8 @@
 				"next": "Nästa",
 				"previous": "Föregående",
 				"scoreboard": "Visa poäng (mobilspel)",
-				"fullscreen": "Helskärm"
+				"fullscreen": "Helskärm",
+				"pause": "Pausa / fortsätt"
 			},
 			"exit": "Avsluta",
 			"play": "Spela låten",
@@ -273,7 +274,8 @@
 			"noQuestions": "Quizet har inga frågor.",
 			"notAuthorized": "Du får inte styra det här spelet.",
 			"rateLimited": "För många försök. Vänta en stund.",
-			"connectionFailed": "Kunde inte ansluta till spelet. Kontrollera nätet och försök igen."
+			"connectionFailed": "Kunde inte ansluta till spelet. Kontrollera nätet och försök igen.",
+			"paused": "Pausat – svara när quizet fortsätter."
 		}
 	},
 	"banner": {
@@ -2855,5 +2857,38 @@
 		"invalidTitle": "Länken fungerar inte",
 		"invalidBody": "Avregistreringslänken är ogiltig. Logga in och ändra dina mejlinställningar i stället.",
 		"toSettings": "Till inställningar"
+	},
+	"pause": {
+		"title": "Pausat",
+		"body": "Quizet är pausat – vi fortsätter snart.",
+		"resumingIn": "Vi fortsätter om",
+		"pause": "Pausa",
+		"resume": "Fortsätt",
+		"pauseTip": "Pausa quizet (P)",
+		"resumeTip": "Fortsätt quizet (P)",
+		"pausedBadge": "Pausat",
+		"answersPaused": "Pausat – svara när quizet fortsätter.",
+		"pauseQuiz": "Pausa quizet"
+	},
+	"feedback": {
+		"title": "Tyck till",
+		"description": "Vad gillar du? Vad saknas eller krånglar? Vi läser allt.",
+		"ratingLabel": "Hur tycker du att Quizlas är? (valfritt)",
+		"ratings": {
+			"love": "Toppen",
+			"good": "Bra",
+			"ok": "Okej",
+			"bad": "Dåligt"
+		},
+		"messageLabel": "Din åsikt",
+		"messagePlaceholder": "Vad gillar du? Vad saknas eller krånglar?",
+		"emailLabel": "Din e-post (valfritt)",
+		"emailPlaceholder": "namn@exempel.se",
+		"emailHint": "Bara om du vill att vi ska kunna svara dig.",
+		"privacyNote": "Vi sparar din text, sidan du var på och om du använde mobil eller dator – inget annat.",
+		"send": "Skicka",
+		"thanks": "Tack! Vi läser det du skrev.",
+		"footerLink": "Tyck till",
+		"afterGame": "Tyck till om Quizlas"
 	}
 }
